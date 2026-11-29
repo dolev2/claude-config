@@ -270,6 +270,7 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
         ),
         (r"/pulls/(\d+)/merge", lambda m, q: merge_route(state, i(m[1]), method)),
         (r"/commits/([0-9a-f]+)/check-runs", lambda m, q: check_runs(state, m[1])),
+        (r"/branches", lambda m, q: read_only(method, lambda: branches(state))),
         (
             r"/git/matching-refs/heads/(.+)",
             lambda m, q: matching_refs(state, unquote(m[1])),
@@ -345,6 +346,13 @@ def matching_refs(state: State, branch: str) -> list[dict]:
     refs = state.git(f"--git-dir={remote}", "for-each-ref", "--format=%(refname)")
     prefix = f"refs/heads/{branch}"
     return [{"ref": r} for r in refs.splitlines() if r.startswith(prefix)]
+
+
+def branches(state: State) -> list[dict]:
+    """GET branches: every head of the bare remote, by name."""
+    return [
+        {"name": r["ref"].removeprefix("refs/heads/")} for r in matching_refs(state, "")
+    ]
 
 
 def paged(result: object, query: dict) -> object:

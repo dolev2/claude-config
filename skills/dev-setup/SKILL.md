@@ -57,7 +57,7 @@ and `sync-project.yml`, and keep the gate.
 Exact names; the skills and scripts read them. List what exists first:
 
 ```bash
-gh label list --limit 300 --json name,description --jq '.[] | "\(.name)\t\(.description)"'
+python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/labels" --field name --field description
 ```
 
 Create only the labels that are missing, without `--force`: it would silently overwrite the

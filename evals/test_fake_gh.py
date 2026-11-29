@@ -493,3 +493,26 @@ def test_rest_patch_sets_the_milestone_by_number(folder, capsys):
     code, _, err = gh(capsys, "api", "-X", "PATCH", path, "-F", "milestone=7")
     assert code == 1
     assert "422" in err
+
+
+def test_branches_lists_every_head_of_the_remote(folder, capsys, tmp_path):
+    remote = tmp_path / "remote.git"
+    work = tmp_path / "work"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+    subprocess.run(
+        [*git, "-C", str(work), "commit", "-q", "--allow-empty", "-m", "x"], check=True
+    )
+    for ref in ("main", "main:claude/issue-12-x"):
+        subprocess.run(
+            ["git", "-C", str(work), "push", "-q", str(remote), ref], check=True
+        )
+    state_file = folder / "state.json"
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    state_file.write_text(
+        json.dumps(state | {"git_remote": str(remote)}), encoding="utf-8"
+    )
+    code, out, _ = gh(capsys, "api", "repos/acme/demo/branches?per_page=100&page=1")
+    assert code == 0
+    assert sorted(b["name"] for b in json.loads(out)) == ["claude/issue-12-x", "main"]

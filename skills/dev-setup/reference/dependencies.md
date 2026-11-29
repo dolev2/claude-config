@@ -7,8 +7,8 @@
 
 ```bash
 # מה חוסם את <N>
-gh api repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by \
-  --jq '.[] | "\(.number) \(.state) \(.title)"'
+python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by" \
+  --field number --field state --field title
 
 # להוסיף: <N> חסום ע"י <B>. ה-API מקבל את ה-id של B, לא את המספר
 BID=$(gh api repos/{owner}/{repo}/issues/<B> --jq .id)

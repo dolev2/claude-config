@@ -158,7 +158,7 @@ orchestrator, or after any spec merge). A bug or a `process` issue goes
 into `current_sprint`, without asking (the sprint rule: `reference/pipeline.md`).
 **No source, in a list that opens with no question** (step 1, item 1; S-1.66, "מה נפתח" 5):
 an issue never opens without a milestone.
-1. Read the open milestones: `gh api "repos/{owner}/{repo}/milestones?state=open&per_page=100"`.
+1. Read the open milestones: `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/milestones?state=open" --field number --field title`.
    Pick the one whose title is the topic of the parts (the spec chapter, or the proposal's
    name).
 2. None fits: open one named for the topic, in English, since milestone titles are
@@ -211,8 +211,9 @@ The report (step 5, or item 6 of a breakdown) carries the PR's link.
 ## Step 5: Verify and report
 
 ```bash
-gh api repos/{owner}/{repo}/issues/<parent>/sub_issues --jq '.[] | "\(.number) \(.title)"'
-gh api repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by --jq '[.[].number]'
+S="$HOME/.claude/skills/dev-setup/scripts"
+python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<parent>/sub_issues" --field number --field title
+python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by" --field number
 gh issue view <N> --json labels,milestone --jq '[.labels[].name], .milestone.title'
 ```
 

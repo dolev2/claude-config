@@ -54,7 +54,8 @@ When Dolev names an issue rather than a branch:
    ```
    None, and the issue is a backlog proposal: its spec PR says `Refs #<I>`, not `Closes`
    (`reference/specs.md`). Look for an open PR from a `claude/spec-*` branch that mentions it:
-   `gh pr list --search "<I>" --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("claude/spec-"))'`.
+   `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/pulls?state=open" --field number --field head.ref --field body`,
+   the rows whose `head.ref` starts with `claude/spec-` and whose body names `#<I>`.
    None at all: say so and stop; there is nothing to merge. More than one: list them and ask which.
    The issue is normally in `status:in-review`; another status is not a reason to stop, since
    Dolev asked by name, but say so in the summary.
@@ -124,7 +125,8 @@ and ask whether to fix and retry.
 ## Step 4: Open the PR, or reuse the open one
 
 ```bash
-gh pr list --head <branch> --state open --json number,url
+python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>" \
+  --field number --field html_url
 ```
 
 A PR is already open for this branch: use it (the push in step 2 updated it). Otherwise:
@@ -312,7 +314,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --changes <merge s
 A line per part (`new`, `changed`, `deleted`), and under a changed or deleted part a line
 per open issue that points at it, with its action: `close`, `explore` or `ask`. A `close`
 issue that has an open PR: mark it in the list, since that PR stays open for Dolev
-(`gh pr list --search "Closes #<I>" --state open`). Exit 1 means the issues were not read: say
+(`python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/pulls?state=open" --field number --field body`, the rows
+whose body says `Closes #<I>`). Exit 1 means the issues were not read: say
 so and run nothing, neither the breakdown nor the update, until they are.
 **A spec PR that merges several spec files into one** (`dev-setup`, step 8, item 5): every
 part reads as deleted from the old file and new in the new one. Run no breakdown and offer no

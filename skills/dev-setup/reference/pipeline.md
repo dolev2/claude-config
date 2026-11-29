@@ -110,7 +110,7 @@ gh issue edit <N> --add-label "status:ready-to-execute" --remove-label "status:e
 
 ## ספרינטים
 
-**הספרינט הוא milestone של GitHub.** milestone הוא ברמת ה-repo, ו-`gh issue list --milestone` פשוט עובד. ללוח יש שדה `Milestone` מובנה שמשקף אותו. הכותרות באנגלית בכוונה, כי הן עוברות כארגומנט בשורת פקודה. ייתכן שלכל milestone יש issue עוטף, והמשימות הן sub-issues שלו; ה-CLAUDE.md של ה-repo אומר אם כן.
+**הספרינט הוא milestone של GitHub.** milestone הוא ברמת ה-repo, ו-`rank_issues.py` קורא לפיו את ה-issues של הספרינט. ללוח יש שדה `Milestone` מובנה שמשקף אותו. הכותרות באנגלית בכוונה, כי הן עוברות כארגומנט בשורת פקודה. ייתכן שלכל milestone יש issue עוטף, והמשימות הן sub-issues שלו; ה-CLAUDE.md של ה-repo אומר אם כן.
 
 **הספרינט הנוכחי = ה-milestone הפתוח בעל המספר הנמוך ביותר שיש בו issues פתוחים.** PR לא נספר (`scripts/sprint_rule.py`, #164). אין תאריכי יעד. כשספרינט נגמר, הבא הופך לנוכחי בלי שאף אחד מעדכן.
 

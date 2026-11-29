@@ -3,26 +3,22 @@
 ## לפני שנוגעים ב-issue: לקרוא את כל ההקשר
 
 ```bash
-gh issue view <N> --comments
+S="$HOME/.claude/skills/dev-setup/scripts"
 gh issue view <N> --json body,labels,title
+python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/comments" --field user.login --field created_at --field body
 ```
 
 ובנוסף:
 
 1. **sub-issues** ו-issues שמפנים אליו:
    ```bash
-   gh api graphql -f query='
-     query($owner:String!,$repo:String!,$num:Int!){
-       repository(owner:$owner,name:$repo){
-         issue(number:$num){
-           subIssues(first:50){ nodes{ number title state } }
-           timelineItems(first:100, itemTypes:[CROSS_REFERENCED_EVENT]){
-             nodes{ ... on CrossReferencedEvent { source { ... on Issue { number title state } } } }
-           }
-         }}}' -F owner={owner} -F repo={repo} -F num=<N>
+   python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/sub_issues" --field number --field title --field state
+   python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/timeline" \
+     --field event --field source.issue.number --field source.issue.title --field source.issue.pull_request.url
    ```
-   (`gh` ממלא `{owner}` ו-`{repo}` מה-repo הנוכחי.) כל sub-issue פתוח הוא חלק מהמשימה, ולא סוגרים את האם לפניו.
-2. **ה-PR המקושר**: סעיף Development, או `gh pr list --search "<N>"`.
+   (`gh` ממלא `{owner}` ו-`{repo}` מה-repo הנוכחי.) מי שמפנה: השורות שה-`event` שלהן `cross-referenced`. כל sub-issue פתוח הוא חלק מהמשימה, ולא סוגרים את האם לפניו.
+   כל רשימה נקראת ב-`gh_list.py`, כדי שתהיה שלמה גם בענן (S-5.10, `cloud.md`).
+2. **ה-PR המקושר**: סעיף Development, או ב-timeline שלמעלה: שורת `cross-referenced` שיש לה `pull_request` היא PR שמפנה ל-issue.
 3. **התלויות**: `dependencies.md`.
 4. **החלק באפיון**: שורת `אפיון:` בסעיף "הקשר / קישורים" (הקובץ והמזהה), והחלק עצמו מ-`origin/<default>` (`specs.md`).
 
