@@ -7,15 +7,18 @@ skills/dev-setup/reference/ or in evals/ runs them all. Linux and cloud only: Ba
 case needs the sandbox (bubblewrap and socat).
 The decision: docs/decisions/183-skill-evals.md.
 
-Exit codes: 0 every case passed (or nothing to run), 1 a case failed, 2 not run
-(missing tools, a work folder the sandbox cannot reach) or stopped at the cost ceiling.
+Exit codes: 0 every chosen case ran and passed (or nothing to run), 1 a case failed,
+2 not run (missing tools, a work folder the sandbox cannot reach), or a chosen case did
+not run (the cost ceiling stopped the run, or skipped a paid grader in it).
 """
 
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -179,6 +182,32 @@ def install_fake_gh(work: Path) -> Path:
     return fake / "bin"
 
 
+def case_header(case_yaml: Path) -> tuple[str, list[str]]:
+    """A case's name and tags, read from the top level of its case.yaml."""
+    text = case_yaml.read_text(encoding="utf-8")
+    name = re.search(r"^name:\s*(\S+)", text, re.M)
+    tags = re.search(r"^tags:\s*\[([^\]]*)\]", text, re.M)
+    tag_list = (
+        [t.strip().strip("\"'") for t in tags.group(1).split(",")] if tags else []
+    )
+    return (name.group(1) if name else case_yaml.parent.name), [
+        t for t in tag_list if t
+    ]
+
+
+def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[str]:
+    """The names of the cases the run asked for: by tag (none: all) and by glob."""
+    names = []
+    for case_yaml in sorted(cases.glob("*/case.yaml")):
+        name, case_tags = case_header(case_yaml)
+        if tags and not set(tags) & set(case_tags):
+            continue
+        if case_glob and not fnmatch.fnmatch(name, case_glob):
+            continue
+        names.append(name)
+    return names
+
+
 def eval_command(plugin: Path, args: argparse.Namespace, tags: list[str]) -> list[str]:
     """The `claude plugin eval` command line."""
     command = [
@@ -285,13 +314,16 @@ def main(argv: list[str] | None = None) -> int:
     if not result.exists():
         print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
         return 2
-    lines, failed = summarize(
-        json.loads(result.read_text(encoding="utf-8")), SKILLS, plugin
+    chosen = selected_cases(plugin / "evals", [] if args.holdout else tags, args.case)
+    lines, failed, incomplete = summarize(
+        json.loads(result.read_text(encoding="utf-8")), SKILLS, plugin, chosen
     )
     print("\n".join(lines))
     print(f"הדוח המלא: {result}")
     if failed:
         return 1
+    if incomplete:
+        return 2
     return 2 if code == 2 else (1 if code else 0)
 
 

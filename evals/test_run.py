@@ -162,7 +162,7 @@ def test_summary_one_line_per_skill():
             case("dev-plan-x", 1, cost=0.5),
         ],
     }
-    lines, failed = summarize(result, run.SKILLS)
+    lines, failed, _ = summarize(result, run.SKILLS)
     assert lines[:2] == [
         "dev-ship: 2 מתוך 2 עברו, עלות 1.00 דולר",
         "dev-plan: 1 מתוך 1 עברו, עלות 0.50 דולר",
@@ -179,22 +179,114 @@ def test_summary_failure_names_the_rule(tmp_path):
     )
     failing = {"name": "no-merge", "passed": False, "scored": True, "explanation": "x"}
     result = {"cases": [case("dev-ship-status", 0, [failing], "evals/dev-ship-status")]}
-    lines, failed = summarize(result, run.SKILLS, tmp_path)
+    lines, failed, _ = summarize(result, run.SKILLS, tmp_path)
     assert failed
     assert "נכשל: dev-ship-status" in lines
     assert "  נקרא מיזוג בלי בקשה." in lines
 
 
 def test_summary_cost_ceiling_is_not_a_failure():
+    """Stopped before one skill's cases ran: their names, and a line for the skill."""
     result = {
         "partial": True,
         "partialReason": "cost_ceiling",
         "cases": [case("dev-ship-a", 1), {"name": "dev-code-b", "arms": {"with": []}}],
     }
-    lines, failed = summarize(result, run.SKILLS)
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, selected=["dev-ship-a", "dev-code-b", "dev-code-c"]
+    )
     assert not failed
-    assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-code-b." in lines
-    assert "dev-code: 0 מתוך 0 עברו, עלות 0.00 דולר" in lines
+    assert incomplete
+    assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-code-b, dev-code-c." in lines
+    assert "dev-code: 0 מתוך 0 עברו, 2 לא רצו, עלות 0.00 דולר" in lines
+    assert "dev-ship: 1 מתוך 1 עברו, עלות 0.50 דולר" in lines
+
+
+def test_summary_chosen_case_missing_from_the_result_did_not_run():
+    """Not partial, yet a chosen case is missing: a stop line with its name."""
+    result = {"cases": [case("dev-plan-a", 1)]}
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, selected=["dev-plan-a", "dev-plan-b"]
+    )
+    assert not failed
+    assert incomplete
+    assert "dev-plan: 1 מתוך 1 עברו, 1 לא רצו, עלות 0.50 דולר" in lines
+    assert "נעצר: סיבה לא ידועה. לא הספיקו לרוץ: dev-plan-b." in lines
+    assert not any("אין." in line for line in lines)
+
+
+def test_summary_complete_run_has_no_stop_line():
+    result = {"cases": [case("dev-plan-a", 1), case("dev-plan-b", 1)]}
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, selected=["dev-plan-a", "dev-plan-b"]
+    )
+    assert not failed
+    assert not incomplete
+    assert "dev-plan: 2 מתוך 2 עברו, עלות 1.00 דולר" in lines
+    assert not any("לא רצו" in line or "נעצר" in line for line in lines)
+
+
+def test_summary_paid_grader_skipped_at_the_ceiling_did_not_run():
+    """The #523 case: a right answer, its paid grader skipped, and partial false."""
+    skipped = {
+        "name": "asks-with-reason",
+        "passed": False,
+        "scored": True,
+        "explanation": "skipped: cost ceiling",
+    }
+    result = {
+        "partial": False,
+        "cases": [case("dev-plan-a", 1), case("dev-plan-b", 0.5, [skipped])],
+    }
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, selected=["dev-plan-a", "dev-plan-b"]
+    )
+    assert not failed
+    assert incomplete
+    assert "נכשל: dev-plan-b" not in lines
+    assert "dev-plan: 1 מתוך 1 עברו, 1 לא רצו, עלות 1.00 דולר" in lines
+    assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-plan-b." in lines
+
+
+def test_summary_real_failure_beside_a_skipped_grader_is_a_failure(tmp_path):
+    skipped = {"name": "paid", "passed": False, "explanation": "skipped: cost ceiling"}
+    broken = {"name": "no-merge", "passed": False, "scored": True, "explanation": "x"}
+    result = {"cases": [case("dev-ship-a", 0, [skipped, broken])]}
+    lines, failed, _ = summarize(result, run.SKILLS, tmp_path, ["dev-ship-a"])
+    assert failed
+    assert "נכשל: dev-ship-a" in lines
+    assert not any("skipped" in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    ("folder", "tags", "glob", "expected"),
+    [
+        (
+            "cases",
+            ["dev-ship"],
+            None,
+            ["dev-ship-merge-on-request", "dev-ship-status-question"],
+        ),
+        (
+            "cases",
+            list(run.SKILLS),
+            "dev-plan-gate-*",
+            ["dev-plan-gate-in-sprint", "dev-plan-gate-no-milestone"],
+        ),
+        (
+            "holdout",
+            [],
+            None,
+            [
+                "dev-code-start-issue",
+                "dev-plan-prepare-plan",
+                "dev-ship-ready-question",
+            ],
+        ),
+    ],
+)
+def test_selected_cases(folder, tags, glob, expected):
+    assert run.selected_cases(run.EVALS / folder, tags, glob) == expected
 
 
 def test_missing_base_is_not_run(ready, monkeypatch):
@@ -233,8 +325,29 @@ def fake_eval(monkeypatch, exit_code, result=None):
 )
 def test_exit_code_after_the_run(ready, monkeypatch, exit_code, score, expected):
     """A failed case is 1 even when the run stopped (2), say at the cost ceiling."""
-    fake_eval(monkeypatch, exit_code, {"cases": [case("dev-ship-a", score)]})
-    assert ready()[0] == expected
+    only = "dev-ship-merge-on-request"
+    fake_eval(monkeypatch, exit_code, {"cases": [case(only, score)]})
+    assert ready("--case", only)[0] == expected
+
+
+def test_partial_run_where_all_that_ran_passed_is_not_a_pass(ready, monkeypatch):
+    """A chosen case missing from the result: exit 2, and its name is printed."""
+    result = {"cases": [case("dev-ship-merge-on-request", 1)]}
+    fake_eval(monkeypatch, 0, result)
+    code, out = ready()
+    assert code == 2
+    assert "dev-ship: 1 מתוך 1 עברו, 1 לא רצו" in out
+    assert "לא הספיקו לרוץ: dev-ship-status-question." in out
+
+
+def test_failed_case_in_a_stopped_run_is_a_failure(ready, monkeypatch):
+    result = {
+        "partial": True,
+        "partialReason": "cost_ceiling",
+        "cases": [case("dev-ship-merge-on-request", 0)],
+    }
+    fake_eval(monkeypatch, 2, result)
+    assert ready()[0] == 1
 
 
 def test_no_result_is_not_run(ready, monkeypatch):
