@@ -34,8 +34,8 @@ jobs:
 
       - run: pip install pytest ruff==0.17.2
 
-      - run: ruff check .
-      - run: ruff format --check .
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
       - run: python .github/file_guide_check.py
 
       # The local path: this repo is the action's home, so a change to it runs here first.
