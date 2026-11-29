@@ -12,6 +12,7 @@ python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/comments" --field user.l
 
 1. **sub-issues** ו-issues שמפנים אליו:
    ```bash
+   S="$HOME/.claude/skills/dev-setup/scripts"
    python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/sub_issues" --field number --field title --field state
    python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/timeline" \
      --field event --field source.issue.number --field source.issue.title --field source.issue.pull_request.url

@@ -17,12 +17,13 @@ INSTEAD = 'python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "<path>"'
 
 GRAPHQL_LIST = re.compile(
     r"gh (?:issue|pr|label) list\b|gh issue view\b[^`\n|]*--comments\b"
+    r"|--json\b[^`\n|]*\b(?:closedByPullRequestsReferences|closingIssuesReferences)\b"
 )
 PAGINATE = re.compile(r"gh api\b[^`\n]*--paginate\b")
 GRAPHQL_FIRST = re.compile(r"\b(?:first|last):\s*\d+")
 GH_API = re.compile(r"gh api\b([^`\n|;]*)")
 WRITE_FLAG = re.compile(r"(?:^|\s)(?:-f|-F|--field|--raw-field|--input)(?:\s|=)")
-METHOD = re.compile(r"(?:^|\s)(?:-X|--method)[\s=]+(\w+)")
+METHOD = re.compile(r"(?:^|\s)(?:-X|--method)[\s=]*(\w+)")
 COLLECTIONS = {
     "issues",
     "pulls",
@@ -44,6 +45,7 @@ COLLECTIONS = {
     "jobs",
     "artifacts",
     "tags",
+    "rulesets",
     "releases",
     "collaborators",
 }
@@ -64,7 +66,7 @@ def collection_read(args: str) -> str | None:
         return None
     if not method and WRITE_FLAG.search(args):
         return None
-    words = [w.strip("\"'") for w in args.split()]
+    words = [w.strip("\"'()") for w in args.split()]
     paths = [w for w in words if "/" in w and not w.startswith("-")]
     if not paths:
         return None
@@ -144,6 +146,11 @@ def test_no_text_reads_a_list_in_an_old_form():
         "`gh api R/commits/<sha>/check-runs`",
         "gh api -X GET repos/o/r/issues/1/comments",
         "subIssues(first:50){ nodes{ number } }",
+        "gh issue view <I> --json closedByPullRequestsReferences",
+        "gh pr view <N> --json closingIssuesReferences --jq '.[]'",
+        "gh api repos/{owner}/{repo}/rulesets --jq '.[].id'",
+        "X=$(gh api repos/o/r/labels)",
+        "gh api -XGET repos/o/r/labels -f per_page=100",
     ],
 )
 def test_an_old_form_fails_with_its_line_and_the_form_instead(line):
@@ -165,6 +172,7 @@ def test_an_old_form_fails_with_its_line_and_the_form_instead(line):
         "gh api -X PATCH R/issues/<N> --input body.json",
         "gh api -X DELETE R/issues/<N>/labels/<l>",
         "gh issue view <N> --json body,labels,title",
+        "BID=$(gh api repos/{owner}/{repo}/issues/<B> --jq .id)",
         "`--paginate` נחסם בענן, ולכן הסקריפטים לא משתמשים בו.",
         "gh api -X GET search/issues -f q='repo:o/r is:issue \"x\"'",
     ],

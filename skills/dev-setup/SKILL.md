@@ -176,7 +176,7 @@ gh api repos/{owner}/{repo} --jq .visibility
   writes to the rulesets API (a read works). Step 7 hands the step to Dolev.
 - `public`, otherwise: read what is there, and create the ruleset only when it is missing:
   ```bash
-  gh api repos/{owner}/{repo}/rulesets --jq '.[] | "\(.id) \(.name)"'
+  python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/rulesets" --field id --field name
   gh api -X POST repos/{owner}/{repo}/rulesets \
     --input "$HOME/.claude/skills/dev-setup/templates/ruleset-main.json"
   ```
