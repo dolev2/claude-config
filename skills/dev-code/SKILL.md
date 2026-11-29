@@ -36,7 +36,8 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
 1. Check the WIP gate before starting a **new** issue (repairs are exempt). A named issue
    labelled `paused` gets the question of step 2 first, before this gate:
    ```bash
-   gh issue list --state open --label "status:in-review" --json number,title,url
+   python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues?state=open&labels=status:in-review" \
+     --no-pulls --field number --field title --field html_url
    ```
    **Three or more: do not start without asking.** List them for Dolev and ask whether to go
    ahead anyway. Continue only on an explicit yes. The gate (what counts, what is exempt, and

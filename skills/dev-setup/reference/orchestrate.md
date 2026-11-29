@@ -56,7 +56,7 @@
 3. אל תוסיף ואל תסיר קישורי Blocked by, ואל תפצל משימות. הצע בתגובה ב-issue, וההורה מחליט.
 4. אל תשתמש ב-send_message: השירות מקפיץ לדולב חלון על כל הודעה. הדיווח הוא מה שב-GitHub: בתכנון ה-Plan בגוף ה-issue והתווית; בקוד PR עם Closes #<N>, status:in-review, והערת המסירה ב-issue (מה השתנה, הקבצים, ה-head sha, מה נבדק, ותחת #### משימות המשך כל משימת המשך, מוצר או תהליך, או "אין משימות המשך", לפי reference/follow-ups.md); באג, צורך בקישור או בפיצול, או תקיעה: תגובה ב-issue, ואז מסיימים את התור.
 5. לעולם אל תמזג ואל תריץ dev-ship. בתכנון: תוכנית בלי שאלה ממשיכה לקוד באותו תור (dev-plan צעד 8); תוכנית עם שאלה, תוכנית רחבה מהחלק, או השער של אין חלק באפיון: תגובה ב-issue, וסוף התור. בקוד: עצור אחרי PR ירוק עם status:in-review והערה ב-issue; כשדגל החיוב דולק (wait_ci.py מחזיר billing-flag, או billing בלי not-written), PR אחרי הבדיקות המקומיות. ל-CI מחכים ב-wait_ci.py ברקע, לא באירועי PR; אדום מתקנים ומחכים שוב, בלי גבול סבבים; נתקע (כשל שלא מתקנים מתוך ה-branch, או timeout): תגובה ב-issue, וסוף התור. בלי חלון השאלות של סוף dev-plan ו-dev-code.
-6. אל תיגע ב-issues אחרים, ואל תוסיף תווית שלא ברשימת התוויות של הריפו (gh api "repos/<repo>/labels?per_page=100" --paginate).
+6. אל תיגע ב-issues אחרים, ואל תוסיף תווית שלא ברשימת התוויות של הריפו (python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/<repo>/labels" --field name).
 7. עמודי ה-Artifact של "חייו של issue" לא מתפרסמים ממך: הפרסום הוא של מי שממזג.
 8. אל תקרא לאף כלי של claude-code-remote, גם לא ל-set_session_title: השם כבר נקבע ב-create_session, והשירות מקפיץ לדולב חלון על כל קריאה כזו מבן.
 9. שער ה-WIP של dev-code (שלב 1, שלושה ומעלה ב-in-review): נפתחת על ready-to-execute, והמתזמר כבר בדק אותו: דלג עליו. תכננת בתור הזה: לפני הקוד, sprint_state.py --may-code <N> --wait 30 ברקע, עם timeout של 40 דקות, בלי שאלה; יציאה 1: תגובה ב-issue עם הסיבה, והתור נגמר ב-status:ready-to-execute (dev-plan צעד 8).
@@ -96,7 +96,7 @@
 ## branches יתומים
 branch של משימה שנסגרה בלי מיזוג, או שלא נמחק אחרי המיזוג, נשאר ב-GitHub. מהענן אי אפשר למחוק אותו: `git push` שמוחק branch נחסם (`git-flow.md`, "בסשן ענן").
 לכן בסוף הספרינט המתזמר מדווח עליהם, ולא מוחק:
-1. הרשימה: `gh api "repos/<repo>/branches?per_page=100" --paginate --jq '.[].name'`, רק השמות `claude/issue-<N>-*`.
+1. הרשימה: `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/<repo>/branches" --field name`, רק השמות `claude/issue-<N>-*`.
 2. לכל אחד, `gh api repos/<repo>/issues/<N> --jq .state`. יתום הוא branch שה-issue שלו `closed`.
 3. הדיווח לדולב, בסיכום של סוף הספרינט: כל branch יתום עם המספר והשם של ה-issue, וקישור לדף `https://github.com/<repo>/branches`, שבו מוחקים אותו ביד.
    branch של issue פתוח לא נכנס לרשימה: הוא עוד עבודה.

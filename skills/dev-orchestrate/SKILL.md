@@ -196,8 +196,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    a coding child for a new issue (`ready-to-execute`; `needs-repair` is exempt, and a child
    that plans checks the gate itself after its plan, `sprint_state.py --may-code`, S-2.17), count the repo's open issues in `status:in-review`, the whole repo as in
    `dev-code`, not only the sprint:
-   `gh api "repos/<repo>/issues?state=open&labels=status:in-review&per_page=100" --paginate`,
-   leaving out what has `pull_request` (`cloud.md`). Three or more: that child does not
+   `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/<repo>/issues?state=open&labels=status:in-review" --no-pulls --field number`
+   (`--no-pulls` leaves out the PRs, `cloud.md`). Three or more: that child does not
    open, and the question goes into step 5's window. It opens only on Dolev's explicit yes
    for that issue; with no answer, the next check asks again. "Wait" is written in a
    comment on the issue (with the marker), and while the gate stays closed later checks do

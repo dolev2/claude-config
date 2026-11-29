@@ -57,7 +57,7 @@ and `sync-project.yml`, and keep the gate.
 Exact names; the skills and scripts read them. List what exists first:
 
 ```bash
-gh label list --limit 300 --json name,description --jq '.[] | "\(.name)\t\(.description)"'
+python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/labels" --field name --field description
 ```
 
 Create only the labels that are missing, without `--force`: it would silently overwrite the
@@ -176,7 +176,7 @@ gh api repos/{owner}/{repo} --jq .visibility
   writes to the rulesets API (a read works). Step 7 hands the step to Dolev.
 - `public`, otherwise: read what is there, and create the ruleset only when it is missing:
   ```bash
-  gh api repos/{owner}/{repo}/rulesets --jq '.[] | "\(.id) \(.name)"'
+  python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/rulesets" --field id --field name
   gh api -X POST repos/{owner}/{repo}/rulesets \
     --input "$HOME/.claude/skills/dev-setup/templates/ruleset-main.json"
   ```

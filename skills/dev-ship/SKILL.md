@@ -45,16 +45,17 @@ orchestrator's merge of S-2.18 is the same run: one PR per check, after its ques
 
 When Dolev names an issue rather than a branch:
 
-1. Find its open PR: the PRs that close it (`Closes #<I>`), of which the open one.
+1. Find its open PR: the PRs that close it (`Closes #<I>`), of which the open one. The PRs
+   that mention the issue are on its timeline, and each is read once:
    ```bash
-   for P in $(gh issue view <I> --json closedByPullRequestsReferences \
-                --jq '.closedByPullRequestsReferences[].number'); do
-     gh pr view "$P" --json number,state,headRefName --jq 'select(.state=="OPEN")'
-   done
+   python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<I>/timeline" \
+     --field event --field source.issue.number --field source.issue.state --field source.issue.pull_request.url
+   gh api repos/{owner}/{repo}/pulls/<P> --jq '.head.ref, .body'
    ```
+   The open PRs are the `cross-referenced` rows with state `open` and a `pull_request` url.
+   The one to merge says `Closes #<I>` in its body.
    None, and the issue is a backlog proposal: its spec PR says `Refs #<I>`, not `Closes`
-   (`reference/specs.md`). Look for an open PR from a `claude/spec-*` branch that mentions it:
-   `gh pr list --search "<I>" --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("claude/spec-"))'`.
+   (`reference/specs.md`). Take the open PR among the same rows whose `head.ref` starts with `claude/spec-`.
    None at all: say so and stop; there is nothing to merge. More than one: list them and ask which.
    The issue is normally in `status:in-review`; another status is not a reason to stop, since
    Dolev asked by name, but say so in the summary.
@@ -124,7 +125,8 @@ and ask whether to fix and retry.
 ## Step 4: Open the PR, or reuse the open one
 
 ```bash
-gh pr list --head <branch> --state open --json number,url
+python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>" \
+  --field number --field html_url
 ```
 
 A PR is already open for this branch: use it (the push in step 2 updated it). Otherwise:
@@ -165,8 +167,9 @@ Skip this step when `ready` was `False`. It runs on every pipeline merge, whethe
 the issue or the branch:
 
 ```bash
-gh pr view <N> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'
+gh api repos/{owner}/{repo}/pulls/<N> --jq .body
 ```
+The issues it closes are the numbers of its `Closes #<n>` lines (REST has no list of them, `reference/cloud.md`).
 
 For each issue, read its "שאלות פתוחות" section (`issue-body.md`). A spec PR (branch
 `claude/spec-*`) also has that section in its own body: read it there too. A box still unticked: list
@@ -229,8 +232,9 @@ The sync adds it too once the issue closes as completed, but only on its next ru
 here makes the board right at once.
 
 ```bash
-gh pr view <N> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'
+gh api repos/{owner}/{repo}/pulls/<N> --jq .body
 ```
+The issues it closes are the numbers of its `Closes #<n>` lines (REST has no list of them, `reference/cloud.md`).
 
 Empty output: the PR closes no issue. Say so and move on. A spec PR of a backlog proposal
 (`Refs`) is that case: the proposal stays `status:backlog` until the breakdown closes it. Otherwise, for each issue, swap the
@@ -312,7 +316,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --changes <merge s
 A line per part (`new`, `changed`, `deleted`), and under a changed or deleted part a line
 per open issue that points at it, with its action: `close`, `explore` or `ask`. A `close`
 issue that has an open PR: mark it in the list, since that PR stays open for Dolev
-(`gh pr list --search "Closes #<I>" --state open`). Exit 1 means the issues were not read: say
+(its open PRs read from its timeline, as in step 0b, and the one whose body says
+`Closes #<I>`). Exit 1 means the issues were not read: say
 so and run nothing, neither the breakdown nor the update, until they are.
 **A spec PR that merges several spec files into one** (`dev-setup`, step 8, item 5): every
 part reads as deleted from the old file and new in the new one. Run no breakdown and offer no
