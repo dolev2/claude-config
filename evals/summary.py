@@ -123,10 +123,10 @@ def summarize(
         for case in skill_cases:
             if not runs_of(case):
                 unfinished.append(case)
-            elif case.get("aggregates", {}).get("score", 0) >= threshold:
-                passed.append(case)
             elif skipped_at_ceiling(case) and not failures(case, plugin):
                 unfinished.append(case)
+            elif case.get("aggregates", {}).get("score", 0) >= threshold:
+                passed.append(case)
             else:
                 failed.append(case)
         cost = sum(case_cost(c) for c in skill_cases)
@@ -140,9 +140,9 @@ def summarize(
             failed_lines.append(f"נכשל: {case['name']}")
             failed_lines += [f"  {reason}" for reason in failures(case, plugin)]
     lines += failed_lines
-    if result.get("partial") or not_run:
+    if not_run:
         skipped = any(skipped_at_ceiling(c) for c in cases)
-        names = ", ".join(not_run) or "אין"
+        names = ", ".join(not_run)
         lines.append(f"{stop_reason(result, skipped)}. לא הספיקו לרוץ: {names}.")
     models = {m for c in cases if (m := model_of(c))}
     total = result.get("costUsd") or 0

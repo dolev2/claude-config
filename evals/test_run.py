@@ -258,35 +258,40 @@ def test_summary_real_failure_beside_a_skipped_grader_is_a_failure(tmp_path):
     assert not any("skipped" in line for line in lines)
 
 
+@pytest.fixture
+def case_folder(tmp_path):
+    """Three cases: inline tags, block tags, and a quoted name."""
+    headers = {
+        "a": "name: dev-plan-a\ntags: [dev-plan]\n",
+        "b": "name: dev-plan-b\ntags:\n  - dev-plan\n  - extra\ncontext: {}\n",
+        "c": 'name: "dev-ship-c"\ntags: ["dev-ship"]\n',
+    }
+    for folder, text in headers.items():
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "case.yaml").write_text(text, encoding="utf-8")
+    return tmp_path
+
+
 @pytest.mark.parametrize(
-    ("folder", "tags", "glob", "expected"),
+    ("tags", "glob", "expected"),
     [
-        (
-            "cases",
-            ["dev-ship"],
-            None,
-            ["dev-ship-merge-on-request", "dev-ship-status-question"],
-        ),
-        (
-            "cases",
-            list(run.SKILLS),
-            "dev-plan-gate-*",
-            ["dev-plan-gate-in-sprint", "dev-plan-gate-no-milestone"],
-        ),
-        (
-            "holdout",
-            [],
-            None,
-            [
-                "dev-code-start-issue",
-                "dev-plan-prepare-plan",
-                "dev-ship-ready-question",
-            ],
-        ),
+        (["dev-plan"], None, ["dev-plan-a", "dev-plan-b"]),
+        (["dev-ship"], None, ["dev-ship-c"]),
+        (["dev-plan", "dev-ship"], "*-b", ["dev-plan-b"]),
+        ([], None, ["dev-plan-a", "dev-plan-b", "dev-ship-c"]),
     ],
 )
-def test_selected_cases(folder, tags, glob, expected):
-    assert run.selected_cases(run.EVALS / folder, tags, glob) == expected
+def test_selected_cases(case_folder, tags, glob, expected):
+    """By tag (none, as in the held-out set: all) and by --case glob."""
+    assert run.selected_cases(case_folder, tags, glob) == expected
+
+
+def test_summary_partial_with_every_chosen_case_run_has_no_stop_line():
+    result = {"partial": True, "cases": [case("dev-plan-a", 1)]}
+    lines, failed, incomplete = summarize(result, run.SKILLS, selected=["dev-plan-a"])
+    assert not failed
+    assert not incomplete
+    assert not any("נעצר" in line for line in lines)
 
 
 def test_missing_base_is_not_run(ready, monkeypatch):

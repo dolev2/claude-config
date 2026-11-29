@@ -183,16 +183,23 @@ def install_fake_gh(work: Path) -> Path:
 
 
 def case_header(case_yaml: Path) -> tuple[str, list[str]]:
-    """A case's name and tags, read from the top level of its case.yaml."""
+    """A case's name and tags, read from the top level of its case.yaml.
+
+    Tags in either YAML list form: inline ([a, b]) or one "- a" line each.
+    """
     text = case_yaml.read_text(encoding="utf-8")
     name = re.search(r"^name:\s*(\S+)", text, re.M)
-    tags = re.search(r"^tags:\s*\[([^\]]*)\]", text, re.M)
-    tag_list = (
-        [t.strip().strip("\"'") for t in tags.group(1).split(",")] if tags else []
-    )
-    return (name.group(1) if name else case_yaml.parent.name), [
-        t for t in tag_list if t
-    ]
+    inline = re.search(r"^tags:\s*\[([^\]]*)\]", text, re.M)
+    block = re.search(r"^tags:\s*\n((?:\s+-\s*\S.*\n?)+)", text, re.M)
+    if inline:
+        raw = inline.group(1).split(",")
+    elif block:
+        raw = [line.strip()[1:] for line in block.group(1).splitlines()]
+    else:
+        raw = []
+    tags = [t.strip().strip("\"'") for t in raw]
+    case_name = name.group(1).strip("\"'") if name else case_yaml.parent.name
+    return case_name, [t for t in tags if t]
 
 
 def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[str]:
@@ -202,7 +209,8 @@ def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[
         name, case_tags = case_header(case_yaml)
         if tags and not set(tags) & set(case_tags):
             continue
-        if case_glob and not fnmatch.fnmatch(name, case_glob):
+        # The same * and ? glob `claude plugin eval --case` takes (reference/tests.md).
+        if case_glob and not fnmatch.fnmatchcase(name, case_glob):
             continue
         names.append(name)
     return names
