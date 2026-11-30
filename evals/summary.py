@@ -1,7 +1,9 @@
 """The lines run.py prints from a `claude plugin eval --json` result.
 
-One line per skill ("dev-ship: 2 מתוך 2 עברו, עלות 1.20 דולר"), then each failed case
-with the rule its failing grader stands for: the first line of the grader file's body.
+One line per skill ("dev-ship: 2 מתוך 2 עברו, עלות 1.20 דולר"; with ", 1 לא רצו" when a
+chosen case did not run), then each failed case with the rule its failing grader stands
+for: the first line of the grader file's body. A run that did not run every chosen case
+ends with a stop line that names them.
 """
 
 from __future__ import annotations
@@ -38,6 +40,14 @@ def case_cost(case: dict) -> float:
     )
 
 
+CEILING_SKIP = "skipped: cost ceiling"
+
+
+def ceiling_skipped(grader: dict) -> bool:
+    """A paid grader the cost ceiling skipped: it did not run, it did not fail."""
+    return str(grader.get("explanation", "")).startswith(CEILING_SKIP)
+
+
 def failures(case: dict, plugin: Path) -> list[str]:
     """Why a case failed: each failing grader's rule, and each run error, once.
 
@@ -50,6 +60,8 @@ def failures(case: dict, plugin: Path) -> list[str]:
             reasons.append(f"הריצה נגמרה בשגיאה: {run['error']}")
         for grader in run.get("graders", []):
             if grader.get("passed") or not grader.get("scored", True):
+                continue
+            if ceiling_skipped(grader):
                 continue
             rule = rule_text(case_dir, grader["name"])
             reasons.append(rule or f"{grader['name']}: {grader.get('explanation', '')}")
@@ -69,39 +81,74 @@ def model_of(case: dict) -> str | None:
     return None
 
 
+def skipped_at_ceiling(case: dict) -> bool:
+    """Whether any run of the case had a grader skipped at the cost ceiling."""
+    return any(
+        ceiling_skipped(grader)
+        for run in runs_of(case)
+        for grader in run.get("graders", [])
+    )
+
+
+def stop_reason(result: dict, skipped: bool) -> str:
+    """Why the run stopped, in the words of the stop line."""
+    reason = result.get("partialReason")
+    if reason == "cost_ceiling" or (skipped and not reason):
+        return "נעצר בתקרת העלות"
+    return f"נעצר: {reason or 'סיבה לא ידועה'}"
+
+
 def summarize(
-    result: dict, skills: tuple[str, ...], plugin: Path = Path()
-) -> tuple[list[str], bool]:
-    """Printed lines, and whether any case that ran failed; plugin: the built plugin."""
+    result: dict,
+    skills: tuple[str, ...],
+    plugin: Path = Path(),
+    selected: list[str] | None = None,
+) -> tuple[list[str], bool, bool]:
+    """Printed lines, whether a case that ran failed, and whether a case did not run.
+
+    plugin: the built plugin. selected: the names of the cases chosen for the run; one
+    missing from the result did not run. A case whose paid grader the cost ceiling
+    skipped, with no real failure, did not finish running: it is not a failure.
+    """
     threshold = result.get("suite", {}).get("threshold", 1)
+    cases = list(result.get("cases", []))
+    present = {c["name"] for c in cases}
+    cases += [{"name": name} for name in selected or [] if name not in present]
     by_skill: dict[str, list[dict]] = {}
-    for case in result.get("cases", []):
+    for case in cases:
         by_skill.setdefault(skill_of(case["name"], skills), []).append(case)
-    lines, failed_lines = [], []
-    for skill, cases in by_skill.items():
-        ran = [c for c in cases if runs_of(c)]
-        passed = [
-            c for c in ran if c.get("aggregates", {}).get("score", 0) >= threshold
-        ]
-        cost = sum(case_cost(c) for c in cases)
+    lines, failed_lines, not_run = [], [], []
+    for skill, skill_cases in by_skill.items():
+        passed, failed, unfinished = [], [], []
+        for case in skill_cases:
+            if not runs_of(case):
+                unfinished.append(case)
+            elif skipped_at_ceiling(case) and not failures(case, plugin):
+                unfinished.append(case)
+            elif case.get("aggregates", {}).get("score", 0) >= threshold:
+                passed.append(case)
+            else:
+                failed.append(case)
+        cost = sum(case_cost(c) for c in skill_cases)
+        ran = len(passed) + len(failed)
+        missing = f", {len(unfinished)} לא רצו" if unfinished else ""
         lines.append(
-            f"{skill}: {len(passed)} מתוך {len(ran)} עברו, עלות {cost:.2f} דולר"
+            f"{skill}: {len(passed)} מתוך {ran} עברו{missing}, עלות {cost:.2f} דולר"
         )
-        for case in ran:
-            if case not in passed:
-                failed_lines.append(f"נכשל: {case['name']}")
-                failed_lines += [f"  {reason}" for reason in failures(case, plugin)]
+        not_run += [c["name"] for c in unfinished]
+        for case in failed:
+            failed_lines.append(f"נכשל: {case['name']}")
+            failed_lines += [f"  {reason}" for reason in failures(case, plugin)]
     lines += failed_lines
-    if result.get("partial"):
-        reason = result.get("partialReason")
-        unstarted = [c["name"] for c in result.get("cases", []) if not runs_of(c)]
-        stop = "נעצר בתקרת העלות" if reason == "cost_ceiling" else f"נעצר: {reason}"
-        lines.append(f"{stop}. לא הספיקו לרוץ: {', '.join(unstarted) or 'אין'}.")
-    models = {m for c in result.get("cases", []) if (m := model_of(c))}
+    if not_run:
+        skipped = any(skipped_at_ceiling(c) for c in cases)
+        names = ", ".join(not_run)
+        lines.append(f"{stop_reason(result, skipped)}. לא הספיקו לרוץ: {names}.")
+    models = {m for c in cases if (m := model_of(c))}
     total = result.get("costUsd") or 0
     lines.append(
         f"סך הכל: {total:.2f} דולר (שווי נומינלי), "
         f"{result.get('durationSeconds', 0):.0f} שניות, "
         f"מודל: {', '.join(sorted(models)) or 'לא ידוע'}"
     )
-    return lines, bool(failed_lines)
+    return lines, bool(failed_lines), bool(not_run)
