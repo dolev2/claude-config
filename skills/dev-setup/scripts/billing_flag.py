@@ -5,7 +5,9 @@ read and written with git through the bare clone of pipeline_shas.py, never thro
 REST: a cloud session of another repo reaches claude-config only by anonymous git
 (claude-config #211). Every change is a new commit on top of the last one, pushed as a
 fast-forward; turning the flag off is a commit with "blocked": false, never a deleted
-branch. Why a branch: docs/decisions/378-billing-flag-on-a-branch.md.
+branch. A branch with no `billing.json` on it reads as off, like no branch at all, and
+the next turn-on writes the file on top of it (S-1.77). Why a branch:
+docs/decisions/378-billing-flag-on-a-branch.md.
 
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/billing_flag.py" status                 # off | on <since> <source> <run>
@@ -68,14 +70,19 @@ def fetch(cache: Path) -> bool:
 
 
 def read(cache: Path = CACHE) -> dict:
-    """The flag as on GitHub now; OFF when there is no branch. Raises when git fails."""
-    if not fetch(cache):
+    """The flag as on GitHub now. Raises when git fails, or the file does not parse.
+
+    OFF when there is no branch, and when the branch has no file (S-1.77): with no
+    record of a turn-on there is nothing to show, and the next turn-on puts it back.
+    """
+    blob = flag_blob(cache) if fetch(cache) else None
+    if blob is None:
         return dict(OFF)
-    return json.loads(git("-C", str(cache), "cat-file", "blob", flag_blob(cache)))
+    return json.loads(git("-C", str(cache), "cat-file", "blob", blob))
 
 
-def flag_blob(cache: Path) -> str:
-    """The sha of the flag's file on the branch. Raises ValueError when it is not there.
+def flag_blob(cache: Path) -> str | None:
+    """The sha of the flag's file on the branch; None when it is not there.
 
     A name that ends in a line break counts too: a write from Windows once passed the
     name to mktree in text mode, and it was stored as `billing.json\\r` (claude-config
@@ -85,7 +92,7 @@ def flag_blob(cache: Path) -> str:
         meta, _, name = entry.partition("\t")
         if name.rstrip("\r\n") == FILE:
             return meta.split()[2]
-    raise ValueError(f"{FILE} is not on {BRANCH}")
+    return None
 
 
 def write(cache: Path, flag: dict, message: str) -> None:
