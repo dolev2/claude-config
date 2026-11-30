@@ -11,8 +11,6 @@ same skills work in every repo that carries the pipeline:
 
 - repo and default branch      - the `origin` remote, then REST (GraphQL is blocked
                                  in cloud sessions, claude-config #138)
-- the project number           - the PROJECT_NUMBER repository variable; None when
-                                 it is missing or unreadable (blocked in the cloud)
 - the current sprint           - the lowest-numbered open milestone with an open
                                  issue, PRs not counted (sprint_rule.py)
 - where the issue forms live   - the repo's own .github/ISSUE_TEMPLATE, or else the
@@ -61,7 +59,7 @@ FORM_FILES = [
     ".github/ISSUE_TEMPLATE/bug.yml",
 ]
 PIPELINE_FILES = [
-    ".github/workflows/sync-project.yml",
+    ".github/workflows/close-out.yml",
     ".github/workflows/open-questions-gate.yml",
 ]
 
@@ -177,7 +175,6 @@ def main(argv: list[str] | None = None) -> None:
     root = repo_root() if not args.repo else None
     labels = {label["name"] for label in read_list(f"repos/{repo}/labels") or []}
     missing = [name for name in REQUIRED_LABELS if name not in labels]
-    code, project = run("gh", "variable", "get", "PROJECT_NUMBER", "--repo", repo)
     forms = issue_forms(root, repo)
     missing_files = (
         [f for f in PIPELINE_FILES if not (root / f).exists()] if root else []
@@ -195,7 +192,6 @@ def main(argv: list[str] | None = None) -> None:
         "ready": not missing,
         "missing_labels": missing,
         "area_labels": sorted(name for name in labels if name.startswith("area:")),
-        "project_number": int(project) if code == 0 and project.isdigit() else None,
         "current_sprint": current_sprint(repo),
         "root": str(root) if root else None,
         "issue_forms": forms,

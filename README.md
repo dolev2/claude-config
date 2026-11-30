@@ -35,7 +35,7 @@
 | `settings.json` | ההגדרות של Claude Code לכל הפרויקטים: הרשאות, hooks ומשתני סביבה. |
 | `.claude/CLAUDE.md` | ההנחיות לעבודה על הריפו הזה, שנטענות רק בסשן שעובד בתוכו. |
 | `.github/workflows/tests.yml` | ה-CI: ה-lint והבדיקות על כל PR ועל כל push ל-`main`. |
-| `.github/workflows/open-questions-gate.yml`, `sync-project.yml` | שער השאלות והסנכרון ללוח, כי המשימות של הריפו עוברות באותו צינור כמו כל פרויקט. |
+| `.github/workflows/open-questions-gate.yml`, `close-out.yml` | שער השאלות והסגירה כהושלם, כי המשימות של הריפו עוברות באותו צינור כמו כל פרויקט. |
 | `.github/file_guide_check.py` | בודק שכל קובץ מתואר ב-README הקרוב אליו: עותק של התבנית, עם החריגים של הריפו מתחת ל-`--- local ---`. |
 | `.github/holdout_check.py` | נכשל כש-PR משנה גם סקיל וגם את `evals/holdout/`, כדי שהסט השמור יישאר מדד אמיתי. |
 

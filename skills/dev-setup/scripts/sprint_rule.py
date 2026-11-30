@@ -5,9 +5,7 @@ issue (../reference/pipeline.md, "ספרינטים"). A pull request does not co
 `milestone.open_issues` counts open PRs too, so a sprint whose last issue closed while a
 PR stayed open would still read as current there (claude-config #164).
 
-rank_issues.py, pipeline_info.py and the board's sprint view all call this function.
-The board sync is downloaded as a flat folder of its own, so it carries a copy at
-actions/project-sync/sprint_rule.py; test_sprint_rule.py keeps the two identical.
+rank_issues.py and pipeline_info.py both call this function.
 """
 
 

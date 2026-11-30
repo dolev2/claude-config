@@ -15,8 +15,8 @@
 | `web-guidance.md` | קוד ווב לפי Modern Web Guidance (S-4.16): מתי חל, הפקודות בגרסה הנעוצה, הסריקה ושורת המסירה. רק `dev-code` קורא, ורק במשימה עם קוד ווב |
 | `specs.md` | שלב האפיון: מתי `dev-spec` רץ, ה-PR שלו, הפירוק ל-issues וה-PR של שורות "פתוח", סימון Done, באג (ומתי הוא חוזר לתכנון מלא), השער של issue בלי אפיון, וההעברה בריפו ישן |
 | `after-merge.md` | ההצעה לסשן של המשימה הבאה, ופרסום מחדש של עמוד Artifact |
-| `setup.md` | מה ש-`dev-setup` מתקין ולמה: הסנכרון עם הלוח, הטפסים, השער, Netlify, lint |
-| `board.md` | לוח ה-Project בהתקנה: יצירה וקישור, `EXPECTED_BOARDS`, שדה Status, ה-token בשתי גרסאות, והתצוגות |
+| `setup.md` | מה ש-`dev-setup` מתקין ולמה: האוטומציות (הסגירה כהושלם והשער), למה אין לוח, הטפסים, Netlify, lint |
+| `board.md` | הורדת הלוח מריפו שהותקן עם לוח (`dev-setup` שלב 4): מתי, מה מציעים, ומה קורה כשמשהו לא הולך |
 | `repo-files.md` | הקבצים ש-`dev-setup` מוסיף לריפו: lint, Netlify, מדריך הקבצים והבדיקה שלו |
 | `parallel.md` | עבודה במקביל ב-`dev-code`: קובץ החלקים, סוכן לכל חלק, החיבור והניקוי |
 | `diagram.md` | תרשים הצינור. אף סקיל לא קורא אותו בזמן ריצה |
@@ -45,7 +45,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ```
 
 `pipeline_info.py` מדפיס את מה שנקרא מה-repo עצמו: `repo`, `default_branch` (בהמשך: `<default>`),
-`project_number`, `current_sprint` (סעיף "ספרינטים" למטה), `area_labels`,
+`current_sprint` (סעיף "ספרינטים" למטה), `area_labels`,
 `issue_forms` (מאיפה נקראים הטפסים), `repo_skills`, ומה שחסר או שונה מהתבניות: `lint` (הגדרות
 ה-lint ובדיקת מדריך הקבצים), `netlify` (כלל הדילוג; `setup.md`).
 
@@ -79,7 +79,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 | `status:ready-to-execute` | מוכן לביצוע: התוכנית נכתבה, בלי שאלה פתוחה. `dev-plan` מתחיל את הקוד מיד, באותו סשן | Claude | Claude (Execute) |
 | `status:needs-repair` | חזר לתיקון אחרי בדיקה | Claude | Claude (Execute) |
 | `status:in-review` | Claude סיים, PR פתוח. דולב סוקר, ומאשר את חלון ההרשאה של המיזוג או מבקש מיזוג בצ'אט | דולב | דולב: תיקון (`needs-repair`), אישור בחלון ההרשאה אחרי המסירה (S-3.13) או מהמתזמר (S-2.18), או בקשת מיזוג שמפעילה את `dev-ship`. דחייה בחלון משאירה אותו כאן |
-| `status:done` | מוזג | — | `dev-ship` אחרי המיזוג, או הסנכרון כש-issue נסגר כהושלם |
+| `status:done` | מוזג | — | `dev-ship` אחרי המיזוג, או `close-out.yml` כש-issue נסגר כהושלם |
 | `status:backlog` | רעיון או הצעה, לא בצינור. נשאר כך גם בזמן שנכתב לו אפיון, ונסגר אחרי הפירוק (`specs.md`) | דולב | דולב, או "תכתוב אפיון ל-#N" (`dev-spec`) |
 | `area:*` | אזור, לפי מה שקיים ב-repo | — | Claude ממלא אם חסר |
 | `bug` / `task` | סוג | — | — |
@@ -110,7 +110,7 @@ gh issue edit <N> --add-label "status:ready-to-execute" --remove-label "status:e
 
 ## ספרינטים
 
-**הספרינט הוא milestone של GitHub.** milestone הוא ברמת ה-repo, ו-`rank_issues.py` קורא לפיו את ה-issues של הספרינט. ללוח יש שדה `Milestone` מובנה שמשקף אותו. הכותרות באנגלית בכוונה, כי הן עוברות כארגומנט בשורת פקודה. ייתכן שלכל milestone יש issue עוטף, והמשימות הן sub-issues שלו; ה-CLAUDE.md של ה-repo אומר אם כן.
+**הספרינט הוא milestone של GitHub.** milestone הוא ברמת ה-repo, ו-`rank_issues.py` קורא לפיו את ה-issues של הספרינט. הכותרות באנגלית בכוונה, כי הן עוברות כארגומנט בשורת פקודה. ייתכן שלכל milestone יש issue עוטף, והמשימות הן sub-issues שלו; ה-CLAUDE.md של ה-repo אומר אם כן.
 
 **הספרינט הנוכחי = ה-milestone הפתוח בעל המספר הנמוך ביותר שיש בו issues פתוחים.** PR לא נספר (`scripts/sprint_rule.py`, #164). אין תאריכי יעד. כשספרינט נגמר, הבא הופך לנוכחי בלי שאף אחד מעדכן.
 

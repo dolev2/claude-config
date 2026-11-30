@@ -1,6 +1,6 @@
 ---
 name: dev-ship
-description: Ships a finished branch in the current repo end to end — commits outstanding work, rebases onto the default branch, runs the test suite, opens a PR, waits for CI, squash-merges it, moves the linked issue to status:done so the board lands it in Done, and cleans up the branch. This is the pipeline's only merge path: an issue in status:in-review merges when Dolev asks for it in the chat ("תמזג את #12"), or approves the merge's permission prompt when dev-code or dev-spec runs this right after a hand-off. Use in any of Dolev's repos whenever he asks to ship, merge and clean up, finish or close out a branch, or to merge a specific issue ("תשחרר", "תמזג ותנקה", "תמזג את #N", "ship it"). Works with or without the pipeline labels (without them it skips the issue step). Prefer this over the generic pr-ship skill; if the repo has its own repo-specific ship skill, use that instead.
+description: Ships a finished branch in the current repo end to end — commits outstanding work, rebases onto the default branch, runs the test suite, opens a PR, waits for CI, squash-merges it, moves the linked issue to status:done, and cleans up the branch. This is the pipeline's only merge path: an issue in status:in-review merges when Dolev asks for it in the chat ("תמזג את #12"), or approves the merge's permission prompt when dev-code or dev-spec runs this right after a hand-off. Use in any of Dolev's repos whenever he asks to ship, merge and clean up, finish or close out a branch, or to merge a specific issue ("תשחרר", "תמזג ותנקה", "תמזג את #N", "ship it"). Works with or without the pipeline labels (without them it skips the issue step). Prefer this over the generic pr-ship skill; if the repo has its own repo-specific ship skill, use that instead.
 ---
 
 # Ship a branch
@@ -228,8 +228,8 @@ reason `gh` or the MCP tool gives. Do not retry blindly and do not force anythin
 Skip this step when `ready` was `False`.
 
 Every merged issue comes from `status:in-review`, and `status:done` is what says "merged".
-The sync adds it too once the issue closes as completed, but only on its next run; setting it
-here makes the board right at once.
+The close-out action adds it too once the issue closes as completed (S-1.60); setting it here
+makes the label right at once, without waiting for that run.
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/<N> --jq .body
@@ -248,7 +248,7 @@ gh issue edit <I> --add-label "status:done" $CUR
 
 The open questions were checked before the merge (step 4c); a box ticked or not, the issue is
 merged now, and `status:done` says exactly that. If the issue already carries `status:done`
-(the sync got there first, after the issue closed), the command is a no-op and that is
+(the close-out action got there first, after the issue closed), the command is a no-op and that is
 correct; verify rather than assume.
 
 ## Step 7: Clean up locally

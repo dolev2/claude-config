@@ -1,12 +1,7 @@
-"""sprint_rule.py: the one rule for the current sprint, and its copy for the board."""
-
-from pathlib import Path
+"""sprint_rule.py: the one rule for the current sprint."""
 
 import pytest
 from sprint_rule import current_sprint
-
-HERE = Path(__file__).resolve().parent
-COPY = HERE.parent / "actions" / "project-sync" / "sprint_rule.py"
 
 
 def item(milestone_number, title="", state="open", milestone_state="open", pr=False):
@@ -53,10 +48,3 @@ def test_graphql_shaped_nodes_count_too():
     node = {"milestone": {"number": 4, "title": "W4", "state": "OPEN"}}
     assert current_sprint([node]) == "W4"
 
-
-def test_the_board_sync_carries_an_identical_copy():
-    # The board sync is downloaded as a flat folder, so it keeps its own copy.
-    assert COPY.read_bytes() == (HERE / "sprint_rule.py").read_bytes(), (
-        "actions/project-sync/sprint_rule.py differs from scripts/sprint_rule.py: "
-        "copy the scripts version over it"
-    )

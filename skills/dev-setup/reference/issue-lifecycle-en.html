@@ -160,7 +160,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <span class="eyebrow">claude-config · the pipeline</span>
   <h1>Life of an issue</h1>
   <p>From the proposal to the squash merge: who moves the issue at each stage, which skill runs, and what happens in git.</p>
-  <p>Labels are the source of truth. The board only mirrors them.</p>
+  <p>Labels are the source of truth, and there is no board. Dolev sees them in the work status and on the graph page.</p>
   <div class="legend">
     <span><i class="dot human"></i>Dolev</span>
     <span><i class="dot claude"></i>Claude, inside a skill</span>
@@ -437,7 +437,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       </div>
       <div class="lane-cell"><span class="eyebrow">Git</span>
         <p>No branch yet.</p>
-        <p><code>sync-project.yml</code> syncs the labels to the board.</p>
+        <p>An issue closed as completed gets <code>status:done</code> from <code>close-out.yml</code>.</p>
       </div>
     </div>
   </article>
@@ -618,7 +618,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <tr><td>Merge (<code>dev-ship</code>)</td><td><code>gh pr merge</code></td><td>The GitHub MCP tool</td><td>No prompt when Dolev asked in his last message, an approval prompt without a request, in both. After a hand-off, the prompt is the merge question. Cleanup: <code>git checkout --detach origin/main</code>.</td></tr>
       <tr><td>The orchestrator (<code>dev-orchestrate</code>)</td><td>No</td><td>Yes</td><td>Child sessions in parallel, followed on GitHub: a background watch of their issues, PR events and a fallback check. The section below.</td></tr>
       <tr><td>Publishing this page</td><td>Yes</td><td>When the Artifact tool is available</td><td>Not available: tell Dolev the publish is pending.</td></tr>
-      <tr><td>The board and pipeline setup (<code>dev-setup</code>)</td><td>Yes</td><td>No</td><td>Blocked even over REST (claude-config #140).</td></tr>
+      <tr><td>Taking an old board off, and pipeline setup (<code>dev-setup</code>)</td><td>Yes</td><td>No</td><td>Blocked even over REST (claude-config #140).</td></tr>
     </tbody>
   </table>
   </div>

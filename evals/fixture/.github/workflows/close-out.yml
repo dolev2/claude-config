@@ -1,0 +1,4 @@
+# stub for the evals: the close-out action does not run here
+name: close-out
+on: workflow_dispatch
+jobs: {}

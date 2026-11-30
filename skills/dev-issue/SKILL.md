@@ -117,8 +117,8 @@ For a bug, follow `bug.yml` instead (with the standard template: משימה קש
 The area is a label only (`area:*`, below), not a section of the body. Older issues may still
 carry an `אזור` section; leave it as it is.
 
-**To change an issue's state, change its labels only.** The board follows the labels, and a
-card moved by hand goes back on the next sync (`reference/setup.md`).
+**To change an issue's state, change its labels only.** The labels are the source of truth,
+and there is no board (`reference/setup.md`).
 
 Write the body to a file with LF line endings and pass `--body-file`, never an inline string
 with `\n` (`reference/issue-body.md`).
@@ -169,7 +169,7 @@ an issue never opens without a milestone.
    (it is numbered below the old one, or no lower milestone still has an open issue), the
    report says it became the current sprint.
 In a list that agrees first (step 1, item 2), a missing milestone is part of the question. If the repo numbers its tasks in titles, sub-issues continue the
-parent's numbering (`13א.`, `13ב.`), so the board reads in order.
+parent's numbering (`13א.`, `13ב.`), so lists read in order.
 
 ## Step 4: Link
 
@@ -221,8 +221,7 @@ Report each new issue to Dolev, in Hebrew, one line each: a link with its title,
 (`S-x.y`), its milestone and its blockers; then a line for each milestone this run opened
 (step 3).
 A task that opened as a backlog idea for lack of an open part gets the offer "תכתוב אפיון ל-#N"
-(step 2), and the PR of the "פתוח" lines, when step 4b opened one, gets its link. If the repo has
-`sync-project.yml`, a board column that has not updated yet catches up within a few hours.
+(step 2), and the PR of the "פתוח" lines, when step 4b opened one, gets its link.
 
 ## Mode: breaking down a spec (פירוק אפיון)
 

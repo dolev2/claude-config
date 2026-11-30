@@ -42,7 +42,7 @@
 - **שינוי בכלל של הצינור: קודם בקובץ הבעלים שלו**, לפי `skills/dev-setup/reference/owners.md`. מקום אחר מפנה אליו, ולא מעתיק.
 
 ## צינור העבודה
-משימות מנוהלות כ-issues ב-[dolev2/claude-config](https://github.com/dolev2/claude-config), עם תוויות `status:*`, ולוח [Project מס' 9](https://github.com/users/dolev2/projects/9).
+משימות מנוהלות כ-issues ב-[dolev2/claude-config](https://github.com/dolev2/claude-config), עם תוויות `status:*`, בלי לוח Project (S-1.60).
 ה-milestones הם הספרינטים. המנגנון: הסקילים `dev-spec`, `dev-issue`, `dev-next`, `dev-plan`, `dev-code`, `dev-ship`, והמסמך `skills/dev-setup/reference/pipeline.md`.
 משימות על תהליך העבודה, על הסקילים ועל ההנחיות הגלובליות נפתחות כאן, ולא בריפו של פרויקט.
 

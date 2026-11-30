@@ -1,4 +1,4 @@
-# stub for the evals: the board sync does not run here
+# stub for the evals: the open-questions gate does not run here
 name: gate
 on: workflow_dispatch
 jobs: {}

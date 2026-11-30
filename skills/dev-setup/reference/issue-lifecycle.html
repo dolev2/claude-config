@@ -160,7 +160,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <span class="eyebrow">claude-config · צינור העבודה</span>
   <h1>חייו של issue</h1>
   <p>מההצעה ועד ה-squash merge: מי מזיז את ה-issue בכל שלב, איזה סקיל רץ, ומה קורה ב-git.</p>
-  <p>התוויות הן מקור האמת. הלוח רק משקף אותן.</p>
+  <p>התוויות הן מקור האמת, ואין לוח. דולב רואה אותן בסקירה ובעמוד הגרף.</p>
   <div class="legend">
     <span><i class="dot human"></i>דולב</span>
     <span><i class="dot claude"></i>Claude, בתוך סקיל</span>
@@ -457,7 +457,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <p>עוד אין branch.</p>
-        <p><code>sync-project.yml</code> מסנכרן את התוויות ללוח.</p>
+        <p>issue שנסגר כהושלם מקבל <code>status:done</code> מ-<code>close-out.yml</code>.</p>
       </div>
     </div>
   </article>
@@ -638,7 +638,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <tr><td>מיזוג (<code>dev-ship</code>)</td><td><code>gh pr merge</code></td><td>כלי ה-MCP של GitHub</td><td>בלי חלון כשדולב ביקש בהודעה האחרונה, וחלון אישור בלי בקשה, בשתי הסביבות. אחרי מסירה, החלון הוא שאלת המיזוג. בניקוי: <code>git checkout --detach origin/main</code>.</td></tr>
       <tr><td>המתזמר (<code>dev-orchestrate</code>)</td><td>לא</td><td>כן</td><td>סשנים-בנים במקביל, ומעקב ב-GitHub: בדיקה ברקע של ה-issues שלהם, אירועי PR ובדיקת גיבוי. הסעיף הבא.</td></tr>
       <tr><td>פרסום העמוד הזה</td><td>כן</td><td>כשכלי Artifact זמין</td><td>לא זמין: מדווחים לדולב שהפרסום מחכה.</td></tr>
-      <tr><td>הלוח והקמת הצינור (<code>dev-setup</code>)</td><td>כן</td><td>לא</td><td>חסומים גם ב-REST (claude-config #140).</td></tr>
+      <tr><td>הורדת לוח ישן והקמת הצינור (<code>dev-setup</code>)</td><td>כן</td><td>לא</td><td>חסומים גם ב-REST (claude-config #140).</td></tr>
     </tbody>
   </table>
   </div>
