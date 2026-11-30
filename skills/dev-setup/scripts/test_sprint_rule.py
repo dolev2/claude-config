@@ -47,4 +47,3 @@ def test_graphql_shaped_nodes_count_too():
     # gh_rest.py nodes: no `state` of their own, the milestone state in capitals.
     node = {"milestone": {"number": 4, "title": "W4", "state": "OPEN"}}
     assert current_sprint([node]) == "W4"
-

@@ -50,14 +50,6 @@ COLLECTIONS = {
     "collaborators",
 }
 
-# Text where an old form is not an instruction to run it, with why.
-EXEMPT = {
-    # The board's GraphQL is blocked in the cloud over REST too (cloud.md,
-    # "מה חסום גם ב-REST"), so it has no form there; dev-setup runs it on the computer.
-    "skills/dev-setup/reference/board.md": {"graphql-first"},
-    "skills/dev-setup/reference/setup.md": {"graphql-first"},
-}
-
 
 def collection_read(args: str) -> str | None:
     """The path of a `gh api` read whose last segment is a collection, else None."""
@@ -89,7 +81,6 @@ def cloud_table_command_cell(path: str, line: str) -> str:
 def problems(path: str, text: str) -> list[str]:
     """One message per old list form in `text`: the file, the line and what to write."""
     found = []
-    exempt = EXEMPT.get(path, set())
     for number, raw in enumerate(text.splitlines(), 1):
         line = cloud_table_command_cell(path, raw)
         where = f"{path}:{number}"
@@ -97,7 +88,7 @@ def problems(path: str, text: str) -> list[str]:
             found.append(f"{where}: --paginate; write {INSTEAD}")
         if match := GRAPHQL_LIST.search(line):
             found.append(f"{where}: `{match[0]}` (GraphQL); write {INSTEAD}")
-        if "graphql-first" not in exempt and GRAPHQL_FIRST.search(line):
+        if GRAPHQL_FIRST.search(line):
             found.append(f"{where}: a GraphQL list (first:/last:); write {INSTEAD}")
         for args in GH_API.findall(line):
             if "--paginate" in args:
@@ -187,9 +178,3 @@ def test_the_command_cell_of_the_cloud_table_is_not_an_instruction():
     found = problems(path, row)
     assert len(found) == 1 and "gh api R/labels" in found[0]
     assert problems(path, "| `gh label list` | gh_list.py `R/labels` |") == []
-
-
-def test_the_board_docs_may_keep_their_graphql():
-    line = "views(first:20){nodes{id}}"
-    assert problems("skills/dev-setup/reference/setup.md", line) == []
-    assert problems("skills/dev-setup/reference/pipeline.md", line) != []
