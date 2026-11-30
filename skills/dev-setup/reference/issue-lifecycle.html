@@ -457,7 +457,6 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <p>עוד אין branch.</p>
-        <p>issue שנסגר כהושלם מקבל <code>status:done</code> מ-<code>close-out.yml</code>.</p>
       </div>
     </div>
   </article>
@@ -607,7 +606,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
     <div class="lanes">
       <div class="lane-cell"><span class="eyebrow">תוויות</span>
         <div class="flowline"><span class="label h">in-review</span><span class="arrow">→</span><span class="label c">done</span></div>
-        <p><code>dev-ship</code> מסמן <code>done</code> אחרי המיזוג, ו-<code>done</code> אומר רק "מוזג". ה-issue נסגר דרך <code>Closes #N</code>, והכרטיס נוחת ב-Done.</p>
+        <p><code>dev-ship</code> מסמן <code>done</code> אחרי המיזוג, ו-<code>done</code> אומר רק "מוזג". ה-issue נסגר דרך <code>Closes #N</code>. issue שנסגר כהושלם בלי מיזוג מקבל <code>done</code> מ-<code>close-out.yml</code>.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">סקיל</span>
         <p><b class="mono">dev-ship</b>: הדרך היחידה למיזוג.</p>

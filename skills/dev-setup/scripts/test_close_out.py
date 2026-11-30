@@ -32,7 +32,7 @@ def issue(labels, state="closed", reason="completed"):
 
 
 class FakeGh:
-    """Stands in for the gh CLI: answers the issue read, records the label write."""
+    """Stands in for the gh CLI: answers the issue read, records the label writes."""
 
     def __init__(self, item, fail=False):
         self.item = item
@@ -42,8 +42,11 @@ class FakeGh:
     def __call__(self, *args, stdin=None):
         if self.fail:
             raise RuntimeError("gh api repos/x failed: HTTP 401")
-        if "PUT" in args:
-            self.writes.append(json.loads(stdin)["labels"])
+        if "DELETE" in args:
+            self.writes.append(("remove", args[-1].rsplit("/", 1)[1]))
+            return "[]"
+        if "POST" in args:
+            self.writes.append(("add", *json.loads(stdin)["labels"]))
             return "[]"
         return json.dumps(self.item)
 
@@ -65,17 +68,13 @@ def test_needs_done_label(labels, state, reason, expected):
     assert load().needs_done_label(labels, state, reason) is expected
 
 
-def test_done_labels_replace_every_status():
-    labels = ["task", "status:in-review", "area:skills", "status:explore"]
-    assert load().done_labels(labels) == ["task", "area:skills", "status:done"]
-
-
 def test_close_out_writes_status_done(monkeypatch):
     module = load()
     fake = FakeGh(issue(["task", "status:in-review", "process"]))
     monkeypatch.setattr(module, "gh", fake)
     assert module.close_out("dolev2/x", "7") == "#7 closed as completed -> status:done"
-    assert fake.writes == [["task", "process", "status:done"]]
+    # Only the status label is touched, so a label added meanwhile is kept.
+    assert fake.writes == [("remove", "status:in-review"), ("add", "status:done")]
 
 
 def test_close_out_leaves_not_planned_alone(monkeypatch):
@@ -116,6 +115,9 @@ def test_old_sync_action_runs_close_out_and_no_board():
     """A repo that still has sync-project.yml must not fail (S-1.60, state 1)."""
     text = SHIM.read_text(encoding="utf-8")
     assert "close-out/close_out.py" in text
+    assert (SHIM.parent.parent / "close-out" / "close_out.py").exists()
+    # Only on a close: an expired PROJECT_TOKEN must not fail every label change.
+    assert "if: github.event.action == 'closed'" in text
     for name in ("token", "project-number", "sync-marker", "project-owner", "issue"):
         assert f"  {name}:" in text
     assert sorted(p.name for p in SHIM.parent.iterdir()) == ["action.yml"]

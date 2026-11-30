@@ -34,6 +34,9 @@ runs:
   using: composite
   steps:
     - name: Close out
+      # Old workflows also run on opened and labeled. Only a close has work, and reading
+      # the issue on every event would fail them all once PROJECT_TOKEN expires.
+      if: github.event.action == 'closed'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}

@@ -34,13 +34,6 @@ def needs_done_label(labels: list[str], state: str, state_reason: str | None) ->
     )
 
 
-def done_labels(labels: list[str]) -> list[str]:
-    """The labels with every status:* label replaced by status:done."""
-    return [label for label in labels if not label.startswith("status:")] + [
-        "status:done"
-    ]
-
-
 def gh(*args: str, stdin: str | None = None) -> str:
     """Run the gh CLI and return its stdout; raise RuntimeError when it fails."""
     p = subprocess.run(
@@ -62,11 +55,16 @@ def close_out(repo: str, number: str) -> str | None:
     labels = [label["name"] for label in issue["labels"]]
     if not needs_done_label(labels, issue["state"], issue.get("state_reason")):
         return None
-    body = json.dumps({"labels": done_labels(labels)})
+    # Only the status labels change: a label put on the issue between the read and
+    # the write (the gate's warning, say) must survive, so no whole-list rewrite.
+    for label in labels:
+        if label.startswith("status:"):
+            gh("api", "-X", "DELETE", f"repos/{repo}/issues/{number}/labels/{label}")
+    body = json.dumps({"labels": ["status:done"]})
     gh(
         "api",
         "-X",
-        "PUT",
+        "POST",
         f"repos/{repo}/issues/{number}/labels",
         "--input",
         "-",
