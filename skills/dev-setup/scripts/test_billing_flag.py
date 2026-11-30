@@ -246,3 +246,63 @@ def test_mktree_gets_no_line_break(remote, cache, monkeypatch):
     billing_flag.turn_on(cache, "manual", None, lambda: "2026-11-15T10:00:00")
     assert "\n" not in seen["stdin"]
     assert on_github(remote)["blocked"] is True
+
+
+def branch_without_file(bare, content=None):
+    """The flag's branch as a cut-off write or a hand edit left it (S-1.77).
+
+    No `billing.json` on it, or, with `content`, the file holding that text.
+    """
+    entry = b""
+    if content is not None:
+        blob = sh_input(bare, content.encode(), "hash-object", "-w", "--stdin")
+        entry = f"100644 blob {blob}\t{billing_flag.FILE}\n".encode()
+    tree = sh_input(bare, entry, "mktree")
+    author = ("-c", "user.name=t", "-c", "user.email=t@e")
+    commit = sh(bare, *author, "commit-tree", tree, "-m", "hand edit")
+    sh(bare, "update-ref", billing_flag.REF, commit.strip())
+    return commit.strip()
+
+
+def test_a_branch_without_the_file_is_off_with_no_warning(
+    remote, cache, monkeypatch, capsys
+):
+    branch_without_file(remote)
+    monkeypatch.setattr(billing_flag, "CACHE", cache)
+    assert billing_flag.main(["status"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "off\n"
+    assert out.err == ""
+    assert billing_flag.current(cache) is None
+    assert capsys.readouterr().err == ""
+
+
+def test_on_writes_the_file_on_the_existing_branch(remote, cache, monkeypatch, capsys):
+    before = branch_without_file(remote)
+    flag = billing_flag.turn_on(cache, "manual", None, lambda: "2026-11-30T09:00:00")
+    assert billing_flag.status_line(flag) == "on 2026-11-30T09:00:00 manual -"
+    assert on_github(remote)["blocked"] is True
+    log = sh(remote, "log", "--format=%H", billing_flag.REF).split()
+    assert log == [log[0], before]
+    monkeypatch.setattr(billing_flag, "CACHE", cache)
+    assert billing_flag.main(["status"]) == 0
+    assert capsys.readouterr().out == "on 2026-11-30T09:00:00 manual -\n"
+
+
+def test_off_on_a_branch_without_the_file_writes_nothing(
+    remote, cache, monkeypatch, capsys
+):
+    before = branch_without_file(remote)
+    monkeypatch.setattr(billing_flag, "CACHE", cache)
+    assert billing_flag.main(["off"]) == 0
+    assert capsys.readouterr().out == "off\n"
+    assert sh(remote, "rev-parse", billing_flag.REF).strip() == before
+
+
+def test_a_file_that_does_not_parse_stays_unknown(remote, cache, monkeypatch, capsys):
+    branch_without_file(remote, content="{not json")
+    monkeypatch.setattr(billing_flag, "CACHE", cache)
+    assert billing_flag.main(["status"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "unknown\n"
+    assert "billing flag was not read" in out.err
