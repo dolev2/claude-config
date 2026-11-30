@@ -73,7 +73,7 @@ def read(cache: Path = CACHE) -> dict:
     """The flag as on GitHub now. Raises when git fails, or the file does not parse.
 
     OFF when there is no branch, and when the branch has no file (S-1.77): with no
-    record of a turn-on there is nothing to show, and the next write puts it back.
+    record of a turn-on there is nothing to show, and the next turn-on puts it back.
     """
     blob = flag_blob(cache) if fetch(cache) else None
     if blob is None:

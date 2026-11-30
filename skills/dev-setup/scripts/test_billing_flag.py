@@ -248,7 +248,7 @@ def test_mktree_gets_no_line_break(remote, cache, monkeypatch):
     assert on_github(remote)["blocked"] is True
 
 
-def branch_without_file(bare, content=None):
+def hand_edited_branch(bare, content=None):
     """The flag's branch as a cut-off write or a hand edit left it (S-1.77).
 
     No `billing.json` on it, or, with `content`, the file holding that text.
@@ -267,7 +267,7 @@ def branch_without_file(bare, content=None):
 def test_a_branch_without_the_file_is_off_with_no_warning(
     remote, cache, monkeypatch, capsys
 ):
-    branch_without_file(remote)
+    hand_edited_branch(remote)
     monkeypatch.setattr(billing_flag, "CACHE", cache)
     assert billing_flag.main(["status"]) == 0
     out = capsys.readouterr()
@@ -278,7 +278,7 @@ def test_a_branch_without_the_file_is_off_with_no_warning(
 
 
 def test_on_writes_the_file_on_the_existing_branch(remote, cache, monkeypatch, capsys):
-    before = branch_without_file(remote)
+    before = hand_edited_branch(remote)
     flag = billing_flag.turn_on(cache, "manual", None, lambda: "2026-11-30T09:00:00")
     assert billing_flag.status_line(flag) == "on 2026-11-30T09:00:00 manual -"
     assert on_github(remote)["blocked"] is True
@@ -292,7 +292,7 @@ def test_on_writes_the_file_on_the_existing_branch(remote, cache, monkeypatch, c
 def test_off_on_a_branch_without_the_file_writes_nothing(
     remote, cache, monkeypatch, capsys
 ):
-    before = branch_without_file(remote)
+    before = hand_edited_branch(remote)
     monkeypatch.setattr(billing_flag, "CACHE", cache)
     assert billing_flag.main(["off"]) == 0
     assert capsys.readouterr().out == "off\n"
@@ -300,7 +300,7 @@ def test_off_on_a_branch_without_the_file_writes_nothing(
 
 
 def test_a_file_that_does_not_parse_stays_unknown(remote, cache, monkeypatch, capsys):
-    branch_without_file(remote, content="{not json")
+    hand_edited_branch(remote, content="{not json")
     monkeypatch.setattr(billing_flag, "CACHE", cache)
     assert billing_flag.main(["status"]) == 0
     out = capsys.readouterr()
