@@ -24,6 +24,7 @@
 - **`node` זמין**, למשל לתרשימים.
 - **HTML ל-PNG דרך Edge במצב headless.** `msedge.exe` לא ב-PATH: הנתיב `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
   הפקודה המלאה, עם הדגלים והרוחב: `skills/dev-setup/reference/ux.md` ("צילומים למסירה"). כאן רק עובדות הסביבה.
+  **אותה פקודה מכל מעטפת, גם מ-Git Bash:** היא מחכה ש-Edge יסיים. הרצה ישירה של `msedge.exe` מ-Git Bash חוזרת מיד, בלי תמונה (`ux.md`).
   בלי `--user-data-dir` נפרד, Edge שכבר פתוח בולע את הקריאה ולא נוצרת תמונה.
   **מתאים לצילום ברוחב מחשב בלבד.** `--window-size` קובע גודל חלון ולא viewport.
   ברוחב 375 העמוד מוצג רחב יותר, ונראה כאילו הוא גולל הצידה.
