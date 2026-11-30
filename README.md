@@ -77,8 +77,8 @@ git checkout -- .
 
 מהשורש של הריפו. אותן פקודות כמו ב-`.claude/CLAUDE.md`, בכוונה (`skills/dev-setup/reference/owners.md`):
 ```bash
-ruff check .
-ruff format --check .
+python -m ruff check .
+python -m ruff format --check .
 python .github/file_guide_check.py
 python -m pytest skills/dev-setup/scripts hooks evals
 python .github/holdout_check.py

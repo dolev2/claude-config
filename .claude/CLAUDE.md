@@ -69,15 +69,16 @@
 ## בדיקות
 מהשורש של הריפו (או של ה-worktree). חייבות לעבור לפני PR:
 ```
-ruff check .
-ruff format --check .
+python -m ruff check .
+python -m ruff format --check .
 python .github/file_guide_check.py
 python -m pytest skills/dev-setup/scripts hooks evals
 python .github/holdout_check.py
 ```
 בסביבה נקייה: קודם `pip install pytest ruff==0.17.2`.
 
-**גם כש-`ruff` כבר מותקן, בודקים את הגרסה:** כש-`ruff --version` מחזיר גרסה אחרת מהנעוצה בשורה שלמעלה, מתקינים את הנעוצה לפני הבדיקות, כי גרסה אחרת מפילה בדיקות שאין בהן באג (משימת תהליך מ-#335, PR #409, 15.11.2026).
+**גם כש-`ruff` כבר מותקן, בודקים את הגרסה:** כש-`python -m ruff --version` מחזיר גרסה אחרת מהנעוצה בשורה שלמעלה, מתקינים את הנעוצה לפני הבדיקות, כי גרסה אחרת מפילה בדיקות שאין בהן באג (משימת תהליך מ-#335, PR #409, 15.11.2026).
+הפקודות מריצות את `ruff` דרך `python -m`, ולא דרך הפקודה הקצרה, כי עותק ישן יכול לקדום בנתיב לזה שההתקנה התקינה (S-4.17, #566).
 
 **חבילה מותנית, תרחישי הסקילים:** `python evals/run.py --model <המודל של הסשן>`, כשה-diff נוגע בסקיל מכוסה, ב-`skills/dev-setup/reference/` או ב-`evals/`.
 היא מריצה את הסקילים מול GitHub מדומה, ורצה בענן וב-Linux בלבד (`bubblewrap`, `socat`). מתי ואיך: `skills/dev-setup/reference/tests.md`.
