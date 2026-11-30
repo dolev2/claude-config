@@ -190,10 +190,13 @@ def test_repo_and_branch_come_from_the_remote_and_rest(monkeypatch, capsys, tmp_
     assert info["ready"] is True
 
 
-def test_unreadable_project_number_is_none(monkeypatch, capsys, tmp_path):
-    """In a cloud session the Actions variables are blocked (HTTP 403)."""
+def test_no_board_field_and_close_out_is_a_pipeline_file(monkeypatch, capsys, tmp_path):
+    """The board is gone (S-1.60): no project number, and close-out.yml is required."""
     fake_gh(monkeypatch, root=tmp_path)
-    assert run_main(monkeypatch, capsys)["project_number"] is None
+    info = run_main(monkeypatch, capsys)
+    assert "project_number" not in info
+    assert ".github/workflows/close-out.yml" in info["missing_files"]
+    assert not any("sync-project" in f for f in info["missing_files"])
 
 
 def test_unreadable_repo_exits_with_gh_error(monkeypatch):

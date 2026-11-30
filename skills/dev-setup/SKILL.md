@@ -1,6 +1,6 @@
 ---
 name: dev-setup
-description: Installs Dolev's GitHub × Claude Code issue pipeline in the current repo — the status:/area: labels, a check that the shared task and bug issue forms reach the repo, the label→board sync workflow, the open-questions gate, sprint milestones, a linked Project board, and a pointer in CLAUDE.md — so that dev-issue, dev-next, dev-spec, dev-plan, dev-code and dev-ship work there — and moves a repo installed before the spec-first order onto it. Use whenever Dolev asks to set up, install, bootstrap or add "the pipeline" / "הצינור" / "the workflow from CRM" to a repo, starts a new project and wants the same flow, or when another dev-* skill reports the pipeline is missing. Also holds the shared reference files and scripts the other dev-* skills use.
+description: Installs Dolev's GitHub × Claude Code issue pipeline in the current repo — the status:/area: labels, a check that the shared task and bug issue forms reach the repo, the close-out workflow, the open-questions gate, sprint milestones, and a pointer in CLAUDE.md — so that dev-issue, dev-next, dev-spec, dev-plan, dev-code and dev-ship work there — and moves a repo installed before the spec-first order onto it, or installed with a Project board off it. Use whenever Dolev asks to set up, install, bootstrap or add "the pipeline" / "הצינור" / "the workflow from CRM" to a repo, starts a new project and wants the same flow, or when another dev-* skill reports the pipeline is missing. Also holds the shared reference files and scripts the other dev-* skills use.
 ---
 
 # Set up the pipeline in a repo
@@ -11,7 +11,7 @@ templates. What each file is, and why it exists: the file guide in this folder's
 
 Read `reference/pipeline.md`, `reference/setup.md`, `reference/review-app.md` and
 `reference/tests.md` (how the test commands in `CLAUDE.md` are read) before step 1,
-so you know what each piece is for. `reference/board.md` (steps 4–5) and
+so you know what each piece is for. `reference/board.md` (step 4) and
 `reference/repo-files.md` (steps 3 and 6) hold the details of those steps, and
 `reference/specs.md` the move to the spec-first order (step 8).
 
@@ -29,7 +29,7 @@ issue form: show the diff against the template and ask.
 
 ## Step 1: Agree on the setup before writing anything
 
-Everything here writes to GitHub (labels, milestones, a board, repo settings) or to the repo.
+Everything here writes to GitHub (labels, milestones, repo settings) or to the repo.
 Show Dolev, in chat, one list, and wait for his yes:
 
 | item | default | ask about |
@@ -37,7 +37,6 @@ Show Dolev, in chat, one list, and wait for his yes:
 | repo | from `gh repo view` | — |
 | `area:*` labels | `backend`, `frontend`, `both`, `infra` | fit this project? |
 | milestones (sprints) | none | the names, in order; titles in English |
-| Project board | a new user project named after the repo, linked to it | create one, reuse one, or skip |
 | CI tests workflow | only if the repo has none | which commands |
 | lint | ruff for Python, eslint for React (JavaScript), by the files in the repo | — |
 | "Automatically delete head branches" | on (why: `reference/git-flow.md`) | — |
@@ -45,12 +44,8 @@ Show Dolev, in chat, one list, and wait for his yes:
 | ruleset `protect-main` on the default branch | on, in a public repo (from a cloud session: left to Dolev, step 7); a private one is skipped | — |
 | file guide in `README.md` | only if `missing_files` names it | the description line of a new `README.md` |
 
-Without a board the pipeline still works: labels are the source of truth. Then skip step 4
-and `sync-project.yml`, and keep the gate.
-
-**The board's scheduled sync is central**, run once for every repo from dolev2/.github, so
-`sync-project.yml` here has issue events only, and step 4 updates `EXPECTED_BOARDS`
-(`reference/board.md`).
+There is no Project board: labels are the source of truth (S-1.60). A repo installed with a
+board gets step 4 instead, which offers to take it off.
 
 ## Step 2: Labels
 
@@ -113,11 +108,10 @@ only what is missing:
   `dolev2/claude-config/skills/dev-setup/actions/open-questions-gate@main`; there is no script to copy.
   A repo that still has `.github/scripts/check_open_questions.py` from an older install: replace
   its workflow with the template and delete the script (show Dolev the diff first).
-- `workflows/sync-project.yml`: as is, when there is a board. It calls the shared action
-  `dolev2/claude-config/skills/dev-setup/actions/project-sync@main`; there is no script to copy.
-  A repo that still has `.github/scripts/sync_project.py`: replace the workflow and delete the
-  script. A `SYNC_MARKER` variable or a `sync-marker:` line left from an older install is
-  ignored since #111; leave it.
+- `workflows/close-out.yml`: as is. It calls the shared action
+  `dolev2/claude-config/skills/dev-setup/actions/close-out@main`, which gives an issue closed as
+  completed `status:done`. A repo that still has `workflows/sync-project.yml` gets it in step 4,
+  in place of that file.
 
 If the repo has no CI and Dolev agreed to one, build `.github/workflows/tests.yml` from
 `templates/.github/workflows/tests.yml`: the default branch, the folders, the repo's test
@@ -137,17 +131,18 @@ on the stack actually in the repo; do not invent commands.
 In a repo with code, lint fails on what is already there: fixing it is the repo's lint task,
 not a setup run.
 
-## Step 4: The Project board
+## Step 4: Take a board off (a repo installed with one)
 
-Follow `reference/board.md`, in this order:
+Only when the repo has `.github/workflows/sync-project.yml` or a `PROJECT_NUMBER` variable;
+otherwise skip it. Follow `reference/board.md`: propose each item, and do it only on Dolev's
+yes for that item.
 
-1. Create the board, link it to the repo, add the Area field, and set `PROJECT_NUMBER`.
-2. Count the boards and set `EXPECTED_BOARDS` on dolev2/.github; never add 1.
-3. Rewrite the built-in Status field so its options match `STATUS_OPTIONS` exactly.
-4. Give Dolev the `PROJECT_TOKEN` command, in both versions (PowerShell and bash), to run
-   himself. **The token is his step, never yours**: never ask him to paste it into the chat.
+1. Replace `sync-project.yml` with `close-out.yml` from the template.
+2. Delete the `PROJECT_NUMBER` variable and the `PROJECT_TOKEN` secret.
+3. Delete the board, one board at a time, each on his yes for that board. Only the board:
+   never an issue, a label or a milestone.
 
-The views come after the milestones, at the end of step 5: the sprint view filters on one.
+A board he does not approve stays, disconnected, and is not offered again until he asks.
 
 ## Step 5: Milestones and repo settings
 
@@ -194,16 +189,13 @@ gh api repos/dolev2/claude-config --jq .visibility   # expect: public
 
 Private: tell Dolev. Then every gate run fails on "Unable to resolve action".
 
-With a board, give it its views now that the milestones exist: `board_views.py`, as
-`reference/board.md` says.
-
 ## Step 6: CLAUDE.md
 
 Add a short section to the repo's `CLAUDE.md` (create the file only if Dolev agrees):
 
 ```markdown
 ## צינור העבודה
-משימות מנוהלות כ-issues ב-<owner/repo>, עם תוויות `status:*`<, ולוח Project מס' N>.
+משימות מנוהלות כ-issues ב-<owner/repo>, עם תוויות `status:*`, בלי לוח Project.
 ה-milestones הם הספרינטים. המנגנון: הסקילים `dev-issue`, `dev-next`, `dev-plan`, `dev-code`,
 `dev-ship`, ולפניהם `dev-spec` לאפיון (ב-`~/.claude/skills/`), והמסמך `dev-setup/reference/pipeline.md`.
 האפיונים ב-`docs/specs/`.
@@ -235,9 +227,9 @@ copy of `file_guide_check.py` with the `files` job, and add `README.md merge=uni
 python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ```
 
-Expect `ready: True`, `missing_files: []` and `lint: []` (the sync files are allowed missing when there
-is no board). The file changes are uncommitted: offer to ship them with `dev-ship`. Then tell
-Dolev what is left for him: the `PROJECT_TOKEN` secret and the first issues (`dev-issue`).
+Expect `ready: True`, `missing_files: []` and `lint: []`. The file changes are uncommitted: offer to ship them with `dev-ship`. Then tell
+Dolev what is left for him: the first issues (`dev-issue`), and what step 4 left for his
+computer, when it ran in a cloud session.
 A public repo set up from a cloud session adds the ruleset to that list: one line to run from
 his computer, with the repo spelled out (`{owner}/{repo}` resolves only inside its folder,
 and `\` does not continue a line in PowerShell),

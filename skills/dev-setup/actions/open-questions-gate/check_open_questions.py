@@ -4,7 +4,7 @@ Why this exists
 ---------------
 `status:in-review` means "the PR is open; Dolev reviews it and asks for the merge".
 That is the last stop before the merge, so a question still unanswered must be seen
-there: once the issue is merged it moves to `status:done` and lands in Done, where
+there: once the issue is merged it moves to `status:done`, where
 nobody re-reads the thread. claude-config #108 moved the gate here from `status:done`,
 which now means "merged" and comes too late to stop anything. On `status:done` the gate
 only clears: ticking the last box after the merge removes the warning label, but a merge
@@ -20,7 +20,7 @@ Why it fails the run
 --------------------
 An issue comment alone is easy to miss in a busy notification inbox. A failed Actions
 run also sends the "run failed" mail, which is the closest thing GitHub offers to an
-alert at the moment the card moves. The failure is the notification channel, not a
+alert at the moment the label moves. The failure is the notification channel, not a
 broken build - nothing downstream depends on this job.
 """
 

@@ -30,7 +30,7 @@
 | `after-merge.md` | מה קורה אחרי מיזוג: ההצעה לסשן הבא, והפרסום מחדש של עמוד Artifact. |
 | `parallel.md` | עבודה במקביל: סוכן לכל חלק של התוכנית, והחיבור שלהם. |
 | `setup.md` | מה ש-`dev-setup` מתקין ולמה, שרק הוא קורא. |
-| `board.md` | לוח ה-Project בהתקנה: יצירה, קישור ותצוגות. |
+| `board.md` | הורדת הלוח מריפו שהותקן עם לוח, בשלב 4 של ההתקנה. |
 | `repo-files.md` | הקבצים שההתקנה מוסיפה לריפו: lint, Netlify ומדריך הקבצים. |
 | `orchestrate.md` | המתזמר והסשנים-הבנים, והחוזה שעובר לכל בן מילה במילה. |
 | `orchestrate-spec.md` | בן אפיון במתזמר: הצעה ששויכה לספרינט מקבלת אפיון לפני כל בן אחר. |
@@ -72,10 +72,8 @@
 | `spec_changes.py` | משווה את האפיון בין שני refs, ואומר מה קורה ל-issue של כל חלק שהשתנה. |
 | `size_check.py` | מזהיר על קובץ קוד, סקיל או מסמך צינור שה-PR העביר את הסף שלו (כ-300 שורות, ובמסמך צינור כ-150), עם השאלות של הסוג שלו, ולא מכשיל. |
 | `md_diff.py` | מדפיס בלוק `diff` לכל קובץ MD שה-PR שינה, עד 150 שורות, להודעה בצ'אט לפני אישור. |
-| `board_views.py` | יוצר את שתי התצוגות של הלוח בהתקנה. |
 | `port_check.py` | בודק אם פורט תפוס ובוחר פורט פנוי, ב-IPv4 וב-IPv6. |
 | `lint_check.py` | מדווח על הגדרות lint, או עותק של בדיקת המדריך, שחסרים או שסטו מהתבנית. |
-| `conftest.py` | מוסיף את `actions/project-sync/` לנתיב, כדי שהבדיקות ייבאו את המודולים בשמם. |
 
 ### `actions/`: ה-actions שכל ריפו קורא להם
 | קובץ | מה הוא |
@@ -83,20 +81,13 @@
 | `open-questions-gate/` | שער השאלות הפתוחות: `action.yml` מריץ את `check_open_questions.py`. |
 | `spec-check/` | בדיקת האפיונים מ-`tests.yml`: `action.yml` מריץ את `scripts/spec_check.py`. |
 | `size-check/` | אזהרת הגודל ב-PR מ-`tests.yml`: `action.yml` מריץ את `scripts/size_check.py`. |
-| `project-sync/action.yml` | הסנכרון מהתוויות ללוח, בכיוון אחד, שכל ריפו עם לוח קורא לו. |
-| `project-sync/sync_project.py` | נקודת הכניסה של הסנכרון: ההגדרות, הלולאה על ה-issues ומה מודפס. |
-| `project-sync/sync_rules.py` | הכללים של הסנכרון, בלי קריאות ל-GitHub, כדי שאפשר לבדוק אותם לבד. |
-| `project-sync/closing.py` | מה issue סגור מקבל: גמור, או כרטיס שעובר לארכיון. |
-| `project-sync/board.py` | קריאה וכתיבה של הלוח מצד ה-issue. |
-| `project-sync/sprint_rule.py` | עותק של `scripts/sprint_rule.py`, כי הסנכרון מורד כתיקייה שטוחה. |
-| `project-sync/sprint_view.py` | מזיז את התצוגה "ספרינט נוכחי" לספרינט הנוכחי. |
-| `project-sync/gh_api.py` | הקריאות ל-`gh`, עם ניסיון חוזר על שגיאה זמנית. |
-| `project-sync/sweep_all.py` | הסקר המתוזמן של כל הלוחות, שרץ מהריפו הציבורי `dolev2/.github`. |
+| `close-out/` | הסגירה כהושלם: `action.yml` מריץ את `close_out.py`, שנותן `status:done` ל-issue שנסגר כהושלם. |
+| `project-sync/action.yml` | שכבת תאימות לריפו שעוד מחזיק `sync-project.yml`: מריץ את `close-out`, ולא נוגע בלוח. נמחק כשאף ריפו כבר לא קורא לו. |
 
 ### `templates/`: מה שמועתק לכל ריפו
 | קובץ | מה הוא |
 |---|---|
-| `.github/workflows/` | ה-workflows שמועתקים בהתקנה: `open-questions-gate.yml`, `sync-project.yml`, ושלד של `tests.yml`. |
+| `.github/workflows/` | ה-workflows שמועתקים בהתקנה: `open-questions-gate.yml`, `close-out.yml`, ושלד של `tests.yml`. |
 | `README.md` | שלד של README עם מבנה התיקיות ומדריך קבצים, לריפו שאין לו. |
 | `file_guide_check.py` | הבדיקה שכל קובץ מתואר ב-README הקרוב אליו, שכל ריפו מעתיק ל-`.github/`. |
 | `ruff.toml` | הגדרות ruff לכל ריפו עם Python. |

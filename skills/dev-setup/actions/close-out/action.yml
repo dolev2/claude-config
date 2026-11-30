@@ -1,0 +1,29 @@
+name: Close out
+description: >
+  Gives a pipeline issue closed as completed the status:done label, so its label never
+  says "in review" after the merge (S-1.60). The rules are in close_out.py next to this file.
+
+# One copy for every repo with the pipeline: each repo's close-out.yml calls
+# dolev2/claude-config/skills/dev-setup/actions/close-out@main, like the open-questions gate.
+# Composite: the script talks only to `gh`, so the calling repo needs no checkout.
+
+inputs:
+  issue:
+    description: The closed issue's number; empty does nothing
+    required: false
+    default: ""
+  token:
+    description: Token with issues:write on the calling repo
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Close out
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        ISSUE_NUMBER: ${{ inputs.issue }}
+      run: python3 "${{ github.action_path }}/close_out.py"

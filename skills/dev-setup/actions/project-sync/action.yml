@@ -1,46 +1,45 @@
-name: Project board sync
+name: Project board sync (retired)
 description: >
-  One-way sync from issue labels (status:*, area:*) to the fields of the repo's
-  Project v2 board. The rules are in sync_rules.py next to this file.
+  Retired with the board (S-1.60, claude-config #401). Kept only so that a repo whose
+  sync-project.yml still calls it does not fail: it runs the close-out action and never
+  touches a board.
 
-# One copy for every repo with the pipeline: each repo's sync-project.yml calls
-# dolev2/claude-config/skills/dev-setup/actions/project-sync@main, so a fix merged here reaches
-# every board at once (claude-config #3; the copies had drifted).
-#
-# Composite, like open-questions-gate: the script talks only to `gh`, so the calling repo
-# needs no checkout; ubuntu-latest ships python3 and gh.
+# Delete this folder once no repo has sync-project.yml any more: dev-setup's step 4
+# replaces it with close-out.yml in each repo installed with a board.
+# Every input the old workflows pass is still declared, so they raise no warning.
 
 inputs:
   token:
-    description: PAT with project + repo (the PROJECT_TOKEN secret). GITHUB_TOKEN cannot touch Projects v2 on a user account.
-    required: true
+    description: Any token with issues:write (old workflows pass PROJECT_TOKEN)
+    required: false
+    default: ${{ github.token }}
   project-number:
-    description: The board's number (the PROJECT_NUMBER variable)
-    required: true
-  # Ignored since claude-config #111, which dropped the hidden marker. Kept so the
-  # workflows of repos installed before it, which still pass it, raise no warning.
+    description: Ignored since the board was retired
+    required: false
+    default: ""
   sync-marker:
     description: Ignored since claude-config #111
     required: false
     default: ""
   project-owner:
-    description: The account that owns the board
+    description: Ignored since the board was retired
     required: false
-    default: ${{ github.repository_owner }}
+    default: ""
   issue:
-    description: Sync only this issue; empty sweeps every issue
+    description: The issue of the event; empty does nothing
     required: false
     default: ""
 
 runs:
   using: composite
   steps:
-    - name: Sync
+    - name: Close out
+      # Old workflows also run on opened and labeled. Only a close has work, and reading
+      # the issue on every event would fail them all once PROJECT_TOKEN expires.
+      if: github.event.action == 'closed'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
         GITHUB_REPOSITORY: ${{ github.repository }}
-        PROJECT_OWNER: ${{ inputs.project-owner }}
-        PROJECT_NUMBER: ${{ inputs.project-number }}
         ISSUE_NUMBER: ${{ inputs.issue }}
-      run: python3 "${{ github.action_path }}/sync_project.py"
+      run: python3 "${{ github.action_path }}/../close-out/close_out.py"
