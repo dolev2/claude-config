@@ -174,14 +174,69 @@ def test_report_with_an_unreachable_remote(monkeypatch, setup, tmp_path, capsys)
     assert capsys.readouterr().out == "not refreshed: fetch failed\n"
 
 
-def test_report_outside_a_cloud_session(monkeypatch, setup, capsys):
+def test_report_on_the_desktop_pulls_main(monkeypatch, setup, capsys):
     home, work = setup
     commit(work, "v2\n")
+    new_main = git(work, "rev-parse", "HEAD").strip()
+
+    assert run_main(monkeypatch, home, remote=None, argv=["--report"]) == 0
+
+    assert capsys.readouterr().out == f"refreshed {new_main}\n"
+    assert claude_md(home) == "v2\n"
+
+
+def test_report_on_the_desktop_keeps_uncommitted_changes(monkeypatch, setup, capsys):
+    home, work = setup
+    commit(work, "v2\n")
+    (home / ".claude" / "CLAUDE.md").write_text("edited\n", encoding="utf-8")
 
     assert run_main(monkeypatch, home, remote=None, argv=["--report"]) == 1
 
-    assert capsys.readouterr().out == "not refreshed: not a cloud session\n"
+    assert capsys.readouterr().out == "not refreshed: uncommitted changes\n"
+    assert claude_md(home) == "edited\n"
+
+
+def test_report_on_the_desktop_off_main(monkeypatch, setup, capsys):
+    home, work = setup
+    commit(work, "v2\n")
+    git(home / ".claude", "checkout", "-q", "-b", "claude/issue-1-x")
+
+    assert run_main(monkeypatch, home, remote=None, argv=["--report"]) == 1
+
+    assert capsys.readouterr().out == "not refreshed: not on main\n"
     assert claude_md(home) == "v1\n"
+    assert git(home / ".claude", "branch", "--show-current").strip() == "claude/issue-1-x"
+
+
+def test_report_on_the_desktop_with_a_diverged_main(monkeypatch, setup, capsys):
+    home, work = setup
+    commit(work, "v2\n")
+    (home / ".claude" / "local.md").write_text("local\n", encoding="utf-8")
+    git(home / ".claude", "add", "-A")
+    git(home / ".claude", "commit", "-q", "-m", "local")
+
+    assert run_main(monkeypatch, home, remote=None, argv=["--report"]) == 1
+
+    assert capsys.readouterr().out == "not refreshed: pull failed\n"
+    assert claude_md(home) == "v1\n"
+
+
+def test_report_on_the_desktop_from_the_command_line(setup):
+    home, work = setup
+    commit(work, "v2\n")
+    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+    env.pop("CLAUDE_CODE_REMOTE", None)
+
+    run = subprocess.run(
+        [sys.executable, str(SCRIPT), "--report"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert run.returncode == 0
+    assert run.stdout.startswith("refreshed ")
+    assert claude_md(home) == "v2\n"
 
 
 def test_report_from_the_command_line(setup, tmp_path):

@@ -1,16 +1,18 @@
 ---
 name: dev-orchestrate
-description: Runs the whole current sprint from one cloud session — opens a child session per issue that is no longer blocked (up to 3 at a time), writes the specs of the backlog proposals Dolev put in the sprint first (one spec child at a time), plans and codes through dev-plan and dev-code in those children, follows them on GitHub through a background watch of their issues, PR events and a fallback check, brings every question to Dolev in one question window, and after it runs one merge per check, whose permission window is the merge question (S-2.18). Use only in a cloud session (CLAUDE_CODE_REMOTE=true) in one of Dolev's repos, when he says "תריץ את הספרינט", "run the sprint", "תתזמר את הספרינט", or asks to orchestrate the sprint. It never merges without his decision for that specific issue: a typed request, or his approval in that permission window. Not for a single issue: that is dev-next, dev-plan or dev-code.
+description: Runs the whole current sprint from one session, in the cloud or on the desktop — opens a child session per issue that is no longer blocked (up to 3 at a time), writes the specs of the backlog proposals Dolev put in the sprint first (one spec child at a time), plans and codes through dev-plan and dev-code in those children, follows them on GitHub through a background watch of their issues, PR events and a fallback check, brings every question to Dolev in one question window, and after it runs one merge per check, whose permission window is the merge question (S-2.18). Use only in a cloud session (CLAUDE_CODE_REMOTE=true), or a desktop session in the Claude app that can open sessions beside it (S-2.19), in one of Dolev's repos, when he says "תריץ את הספרינט", "run the sprint", "תתזמר את הספרינט", or asks to orchestrate the sprint. It never merges without his decision for that specific issue: a typed request, or his approval in that permission window. Not for a single issue: that is dev-next, dev-plan or dev-code.
 ---
 
 # The sprint orchestrator
 
-One cloud session runs the sprint end to end. The children do the work through the normal
+One session runs the sprint end to end. The children do the work through the normal
 pipeline; this session decides what runs, checks what they did on GitHub, and is the only one
 that talks to Dolev and the only one that merges.
 
-**Cloud only.** `CLAUDE_CODE_REMOTE` is not `true`: say the orchestrator runs only in a cloud
-session, and stop.
+**Where it runs** (S-2.19), checked before anything else: a cloud session
+(`CLAUDE_CODE_REMOTE=true`) runs as below. Otherwise, the app's session tools decide, as
+`reference/orchestrate-local.md` says ("איפה המתזמר רץ"): with them, local mode, where that file
+says what differs; without them (a plain terminal), its fixed line, and stop.
 
 ## Read first
 
@@ -18,7 +20,7 @@ In **`$HOME/.claude/skills/dev-setup/reference/`**: `pipeline.md`, `orchestrate.
 contract, the tags, what wakes a check and what to check after a change; below, `orchestrate.md` always means
 `reference/orchestrate.md`), `chat-decisions.md`, `cloud.md` (the `gh`
 table and "חלונות אישור בסשן-בן"), `orchestrate-spec.md` (the spec child, S-2.14), `dependencies.md`, `git-flow.md`, `specs.md` (the spec
-gaps, and which proposal is approved for a spec child), and `process-tasks.md` (step 5). Then the repo's
+gaps, and which proposal is approved for a spec child), and `process-tasks.md` (step 5), and in local mode `orchestrate-local.md`. Then the repo's
 `CLAUDE.md`. They are read again whenever `pipeline_sha` moves (step 2).
 
 ## Start
@@ -40,6 +42,8 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    לתכנון" (an open spec part already names it, `parts`: it is that part's task, #334).
    While `sprint_state.py` gives a `billing_flag`, its `notice` is the picture's first line,
    as it is (S-1.53, `reference/git-flow.md`, "דגל החיוב").
+   In local mode, the desktop line of `reference/orchestrate-local.md` ("שורת הפתיחה") comes
+   right after the billing notice and the hand-off line (when there are any).
    A PR in `merge_queue` with CI `billing`, in any check: `billing_flag.py check --sha <head_sha>`
    once, then one line in the check's message that the flag is on and which run showed it. A
    second line `not-written`: the line says the flag was not written, and how Dolev turns it
@@ -142,8 +146,12 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
          no second try and no second window.
       A block from `guard_stale_orchestrator.py` (opening a child, a merge, or the end of the
       turn) is the same state: the rules this session loaded are stale. Do the same hand-off.
-   3. `pipeline_sha` moved: `python "$HOME/.claude/hooks/cloud_refresh.py" --report`. Exit 1:
-      the same hand-off, with `--reason` and the reason in plain words. Exit 0: read this
+      In local mode, this hand-off and the guard's block both take the local hand-off of
+      `reference/orchestrate-local.md` instead of items 1–6: no `create_session` and no
+      archive (S-2.19).
+   3. `pipeline_sha` moved: `python "$HOME/.claude/hooks/cloud_refresh.py" --report` (on the
+      desktop it pulls `main` too, `reference/orchestrate-local.md`). Exit 1:
+      the same hand-off (local mode: the local one), with `--reason` and the reason in plain words. Exit 0: read this
       skill and the "Read first" files again before going on.
    4. The first check (no previous line, or a hand-off's line: Start, item 5): only note both.
    The check never leans on an old read.
@@ -155,7 +163,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    python "$HOME/.claude/skills/dev-setup/scripts/watch_children.py" \
      --expect <N>=<status>,... --since <previous since> --interval 1 --timeout 1
    ```
-   `--expect` holds the status the previous check saw, from its summary line. Each issue it
+   `--expect` holds the status the previous check saw, from its summary line. In local mode,
+   a check that starts after a gap (the previous line's `closed`) says so, and which children
+   stopped midway (`reference/orchestrate-local.md`, "פער"). Each issue it
    names, or whose status moved since the last check, is checked on GitHub, never taken on a child's word (`orchestrate.md`, "איך המתזמר יודע שבן
    התקדם"). An issue now in `status:in-review` with an open PR, or a proposal with an open spec PR
    (`proposals`) whose child handed off (a comment on the issue with the green PR's link, or, with the billing flag on, a
@@ -295,7 +305,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       typed "תמזג את #N" merges it anyway (S-3.11).
 7. **Close the check.** One summary line, always, ending with
    `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>`: the next check compares against it,
-   and step 3 reads `since` and `expect` from it. The `spec_gaps` lines of step 2 come right
+   and step 3 reads `since` and `expect` from it. In local mode it ends with
+   `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
+   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `spec_gaps` lines of step 2 come right
    above it, one per gap, and so do its `follow_up_gaps`, "#N: <message>",
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
