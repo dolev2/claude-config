@@ -109,7 +109,7 @@ def refresh(root: Path) -> str | None:
 
 
 def refresh_desktop(root: Path) -> str | None:
-    """Fast-forward main on the desktop; the reason when ~/.claude was left as it was."""
+    """Fast-forward main on the desktop; why ~/.claude was left as it was, if it was."""
     problem = checkout_problem(root)
     if problem:
         return problem

@@ -205,7 +205,8 @@ def test_report_on_the_desktop_off_main(monkeypatch, setup, capsys):
 
     assert capsys.readouterr().out == "not refreshed: not on main\n"
     assert claude_md(home) == "v1\n"
-    assert git(home / ".claude", "branch", "--show-current").strip() == "claude/issue-1-x"
+    branch = git(home / ".claude", "branch", "--show-current").strip()
+    assert branch == "claude/issue-1-x"
 
 
 def test_report_on_the_desktop_with_a_diverged_main(monkeypatch, setup, capsys):
