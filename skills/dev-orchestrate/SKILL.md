@@ -146,9 +146,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
          no second try and no second window.
       A block from `guard_stale_orchestrator.py` (opening a child, a merge, or the end of the
       turn) is the same state: the rules this session loaded are stale. Do the same hand-off.
-      In local mode, this hand-off and the guard's block both take the local hand-off of
-      `reference/orchestrate-local.md` instead of items 1–6: no `create_session` and no
-      archive (S-2.19).
+      In local mode, this hand-off takes the local hand-off of
+      `reference/orchestrate-local.md` instead of items 1–6: a refresh first, no
+      `create_session` and no archive (S-2.19). The guard acts only in the cloud.
    3. `pipeline_sha` moved: `python "$HOME/.claude/hooks/cloud_refresh.py" --report` (on the
       desktop it pulls `main` too, `reference/orchestrate-local.md`). Exit 1:
       the same hand-off (local mode: the local one), with `--reason` and the reason in plain words. Exit 0: read this
