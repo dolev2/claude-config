@@ -15,8 +15,12 @@ happened (claude-config#192). Then it prints one line and exits with a code:
     refreshed <sha>              exit 0
     not refreshed: <reason>      exit 1
 
-The reasons: not a cloud session, not a claude-config checkout, uncommitted changes,
-fetch failed, checkout failed, git timed out, git failed.
+The reasons: not a claude-config checkout, uncommitted changes, fetch failed, checkout
+failed, not on main, pull failed, git timed out, git failed.
+
+On the desktop, --report refreshes too, in the way of dev-ship for the main folder: only
+on main with nothing uncommitted, by `git pull --ff-only`, never a forced checkout, so
+the folder Dolev works in is never rewritten (claude-config#585, S-2.19).
 
 As the hook, after the refresh it also writes the session's baseline marker: the HEAD of
 ~/.claude, which is what the session loaded its CLAUDE.md, rules and settings from
@@ -104,18 +108,28 @@ def refresh(root: Path) -> str | None:
     return None if checkout.returncode == 0 else "checkout failed"
 
 
+def refresh_desktop(root: Path) -> str | None:
+    """Fast-forward main on the desktop; why ~/.claude was left as it was, if it was."""
+    problem = checkout_problem(root)
+    if problem:
+        return problem
+    branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
+    if branch.returncode != 0 or branch.stdout.strip() != "main":
+        return "not on main"
+    pull = git(root, "pull", "-q", "--ff-only", "origin", "main")
+    return None if pull.returncode == 0 else "pull failed"
+
+
 def report(root: Path) -> int:
     """--report: refresh, print the outcome in one line, return the exit code."""
-    if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
-        problem = "not a cloud session"
-    else:
-        try:
-            problem = refresh(root)
-            head = "" if problem else git(root, "rev-parse", "HEAD").stdout.strip()
-        except subprocess.TimeoutExpired:
-            problem = "git timed out"
-        except (OSError, subprocess.SubprocessError):
-            problem = "git failed"
+    is_cloud = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+    try:
+        problem = refresh(root) if is_cloud else refresh_desktop(root)
+        head = "" if problem else git(root, "rev-parse", "HEAD").stdout.strip()
+    except subprocess.TimeoutExpired:
+        problem = "git timed out"
+    except (OSError, subprocess.SubprocessError):
+        problem = "git failed"
     if problem:
         print(f"not refreshed: {problem}")
         return 1
