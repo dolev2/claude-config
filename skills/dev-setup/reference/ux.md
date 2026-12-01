@@ -76,8 +76,15 @@
       אין צילום טלפון, כי Edge לא קובע viewport (הכלל בראש "הבדיקה בקידוד").
       רוחב הטלפון כבר נבדק בדפדפן המובנה.
 3. **הפקודה, לפי הסביבה:**
-   1. במחשב (Windows): Edge headless, בנתיב המלא שלו ובנתיבים מלאים לקבצים (`rules/env-windows.md`), רק עם `--window-size=1280,800`:
-      `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --force-device-scale-factor=2 --user-data-dir=<תיקייה זמנית> --window-size=1280,800 --screenshot=<out>.png <url>`.
+   1. במחשב (Windows): Edge headless, בנתיב המלא שלו ובנתיבים מלאים לקבצים (`rules/env-windows.md`), רק עם `--window-size=1280,800`.\
+      **פקודה אחת, מכל מעטפת (Git Bash ו-PowerShell): Edge רץ דרך `powershell Start-Process -Wait`, כדי שהמעטפת תחכה שיסיים, ועם `--virtual-time-budget=10000`, כדי שהעמוד יטען את הנתונים לפני הצילום.**\
+      מ-Git Bash, הרצה ישירה של Edge חזרה מיד בלי תמונה (משימת תהליך מ-dolev2/dolev-hub#27, PR dolev2/dolev-hub#29, 26.11.2026).\
+      הפקודה:
+      `powershell -NoProfile -Command "Start-Process -Wait -FilePath 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' -ArgumentList '--headless','--disable-gpu','--force-device-scale-factor=2','--user-data-dir=<תיקייה זמנית>','--window-size=1280,800','--virtual-time-budget=10000','--screenshot=<out>.png','<url>'"`.\
+      הנתיבים בפקודה (התיקייה הזמנית וקובץ הפלט) בלי רווחים: `-ArgumentList` מחבר את הארגומנטים ברווחים, בלי מירכאות.\
+      אחרי הפקודה בודקים שקובץ ה-PNG קיים. לא קיים: "לא צולם: <למה>" (סעיף 5).\
+      קיים: פותחים את ה-PNG ומסתכלים עליו.\
+      הצילום יצא במצב טעינה: ההמתנה קצרה מדי, ואומרים את זה במסירה, בשורת "חוויית משתמש".
    2. בסשן ענן (Linux): Playwright עם `viewport` בכל אחד מהגדלים, ו-`deviceScaleFactor: 2` (צילום שאדם יראה).
 4. **נשלחים במסירה** (`dev-code`, שלב 11), ב-`SendUserFile` עם כיתוב בעברית.
 5. **אין ממשק במשימה:** אין צילומים, ואין עליהם שורה.
