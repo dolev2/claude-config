@@ -21,7 +21,8 @@ def run_git(cwd: Path, *args: str) -> None:
 @pytest.fixture
 def repo(tmp_path: Path) -> tuple[Path, Path]:
     """A main folder with ignored `.env` and `backend/.env`, and a fresh worktree."""
-    main = tmp_path / "main"
+    # A space in every path: git gets paths as arguments, never through a shell.
+    main = tmp_path / "my repo" / "main"
     (main / "backend").mkdir(parents=True)
     run_git(main, "init", "-q", "-b", "main")
     run_git(main, "config", "user.email", "test@example.com")
@@ -35,7 +36,7 @@ def repo(tmp_path: Path) -> tuple[Path, Path]:
     (main / "backend" / ".env").write_text(BACKEND_SECRET)
     (main / "node_modules" / "pkg").mkdir(parents=True)
     (main / "node_modules" / "pkg" / ".env").write_text("VENDOR=1\n")
-    worktree = tmp_path / "worktree"
+    worktree = tmp_path / "my repo" / "work tree"
     run_git(main, "worktree", "add", "-q", "-b", "claude/issue-1-x", str(worktree))
     return main, worktree
 
@@ -109,6 +110,13 @@ def test_remove_refuses_paths_outside_the_family_or_worktree(
         review_env.remove_secrets(worktree, [path])
     assert (main / ".env").exists()
     assert (worktree / ".gitignore").exists()
+
+
+def test_remove_on_a_deleted_worktree_does_nothing(tmp_path: Path) -> None:
+    # A stale registry can outlive its worktree; stopping it must still succeed.
+    result = run_script("remove", str(tmp_path / "gone"), ".env")
+    assert result.returncode == 0
+    assert json.loads(result.stdout) == {"removed": []}
 
 
 def run_script(*args: str) -> subprocess.CompletedProcess:

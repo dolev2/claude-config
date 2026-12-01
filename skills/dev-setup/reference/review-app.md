@@ -61,7 +61,7 @@
 בלעדיהם האפליקציה מציגה מסך אחר מזה שה-PR בנה, למשל "עוד אין מפתח" במקום הנתונים.
 1. **בהרמה, רגע לפני שהפקודה רצה** (שלבים 2 ו-5 בסדר):
    ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/review_env.py" copy <worktree>
+   python "$HOME/.claude/skills/dev-setup/scripts/review_env.py" copy "<worktree>"
    ```
    הוא מעתיק כל קובץ `.env` או `.env.*` שבתיקייה הראשית ומחוץ ל-git, לאותו נתיב יחסי, רק כש-git מאשר שהוא מחוץ ל-git גם ב-worktree, ובלי לדרוס קובץ שכבר שם.
    `copied` נרשם בקובץ הרישום כ-`env_files`.
@@ -109,10 +109,11 @@ lsof -nP -iTCP:<port> -sTCP:LISTEN
 לפי ה-PIDs בקובץ הרישום, עם כל העץ שלהם: `taskkill /PID <pid> /T /F` ב-Windows, `kill <pid>`
 במקום אחר. אחר כך בודקים שהפורטים פנויים, מוחקים את הסודות שההרמה העתיקה, ומוחקים את הקובץ:
 ```bash
-python "$HOME/.claude/skills/dev-setup/scripts/review_env.py" remove <worktree> <env_files...>
+python "$HOME/.claude/skills/dev-setup/scripts/review_env.py" remove "<worktree>" <env_files...>
 ```
 קובץ סודות שהיה ב-worktree לפני ההרמה לא ב-`env_files`, ולכן נשאר. ב-merge כל זה קורה **לפני** מחיקת
 ה-worktree: ב-Windows אי אפשר למחוק תיקייה שתהליך רץ ממנה.
 
 האפליקציה חיה כל עוד הסשן שהרים אותה פתוח. סשן שנסגר עוצר אותה, והקובץ נשאר: פורט פנוי עם
 רישום פירושו רישום ישן, ומוחקים אותו, יחד עם ה-`env_files` שבו.
+worktree שכבר נמחק: `remove` לא מוחק כלום ויוצא ב-0.

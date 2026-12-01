@@ -3,8 +3,8 @@
 Run with any Python 3 (stdlib only), on Windows, Linux or macOS:
 
     S="$HOME/.claude/skills/dev-setup/scripts"
-    python "$S/review_env.py" copy <worktree>            # before the review app starts
-    python "$S/review_env.py" remove <worktree> <path>...  # when the app stops
+    python "$S/review_env.py" copy "<worktree>"          # before the review app starts
+    python "$S/review_env.py" remove "<worktree>" <path>...  # when the app stops
 
 A new worktree has no `.env` files: they are outside git. Without them the review
 app shows another screen than the PR built (dolev2/dolev-hub#27). `copy` prints JSON:
@@ -12,7 +12,8 @@ app shows another screen than the PR built (dolev2/dolev-hub#27). `copy` prints 
 The registry keeps `copied` as `env_files`, and `remove` gets exactly those back.
 Neither command ever prints what a file holds.
 
-Exit codes: 0 done, 2 bad input (not a git checkout, a path outside the worktree).
+Exit codes: 0 done (also `remove` on a worktree that no longer exists),
+2 bad input (not a git checkout, a path outside the worktree).
 """
 
 import json
@@ -99,6 +100,9 @@ def copy_secrets(worktree: Path) -> dict:
 
 def remove_secrets(worktree: Path, relatives: list[str]) -> list[str]:
     """Deletes the given secret files from the worktree; returns those it deleted."""
+    if not worktree.exists():
+        # A stale registry can name a deleted worktree: nothing is left to remove.
+        return []
     worktree = worktree_root(worktree)
     targets = []
     for relative in relatives:
