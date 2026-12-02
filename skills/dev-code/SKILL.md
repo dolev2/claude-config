@@ -329,8 +329,8 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
     answers stays right. **"Dolev is in the chat" is the one test of
     `reference/chat-decisions.md` (S-1.70)**; an orchestrator's child never passes it. When it
     fails, or a call to the window is refused, the merge never runs (item 4).
-    1. **Each follow-up task, one per question window** (`AskUserQuestion`), with the options
-       of `reference/follow-ups.md`; each proposal opens with `dev-issue`. After the last one,
+    1. **Each follow-up task, one per question window** (`AskUserQuestion`), after the checks
+       of `reference/follow-ups.md`, "לפני השאלה", with its options, the recommended one first; each proposal opens with `dev-issue`. After the last one,
        one comment on the issue: each task's kind, what was chosen, and the proposal's link and
        repo. After each choice, one line in the chat on what changed. The test fails, or the
        call to the window is refused: each task opens as a backlog proposal with no sprint

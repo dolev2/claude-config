@@ -240,12 +240,15 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       follow-up of the PR step 6 would merge next (the first ready entry, step 6.1) goes
       first, since its merge waits for it (S-3.13). The question: the kind, what is wanted, why it was not in
       the Plan (`מוצר`) or what happened (`תהליך`), the issue and `pr`, and for `תהליך`
-      the repo it opens in; the options of `reference/follow-ups.md`, "לבקלוג, בלי ספרינט"
+      the repo it opens in; the checks of `reference/follow-ups.md`, "לפני השאלה" (a similar
+      issue, the sprint by goal, `sprint_growth.py`), then its options, the recommended one
       first. After the choice, a comment on the issue, with the marker and on a line of its
       own `<!-- follow-up: <key> -->`, then the kind, the choice and the proposal's link, so
       it is not asked again. A proposal opens through `dev-issue`, in the repo of its kind
-      (`reference/process-tasks.md` for `תהליך`); "בספרינט הנוכחי" in the sprint's repo puts it
-      in `proposals`, and it gets a spec child next check (S-2.14), with no extra step. One
+      (`reference/process-tasks.md` for `תהליך`); a proposal in the current sprint's milestone,
+      in the sprint's repo, joins `proposals` and gets a spec child next check (S-2.14), with
+      no extra step; one in another sprint waits until that sprint is current. "להוסיף ל-#N"
+      opens nothing: the choice comment links #N, and the task is a comment there. One
       line in step 7's summary: the proposal opened, with its link, or rejected. A process task of
       a `dev-ship` this session ran is asked the same way, its five fields with the same
       options (`reference/process-tasks.md`), and counts toward the same one per window. Every follow-up not yet asked
