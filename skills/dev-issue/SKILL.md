@@ -185,14 +185,15 @@ an issue never opens without a milestone.
 1. Read the open milestones: `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/milestones?state=open" --field number --field title`.
    Pick the one whose title is the topic of the parts (the spec chapter, or the proposal's
    name).
-2. None fits: open one named for the topic, in English, since milestone titles are
-   (`reference/pipeline.md`, "ספרינטים"):
+2. None fits: open one named for the topic, in Hebrew, like every milestone title
+   (`reference/pipeline.md`, "ספרינטים", S-6.5):
    `gh api -X POST repos/{owner}/{repo}/milestones -f title="<topic>" -f description="<goals>"`,
-   the description a numbered list of the sprint's goals, from the parts or the proposal
-   (`reference/pipeline.md`, "מטרות הספרינט"). The new issues' `מטרה בספרינט:` lines point
-   at them.
+   the description a numbered list of the sprint's goals, from the parts or the proposal,
+   and nothing after the list, no signature either (`reference/pipeline.md`, "מטרות
+   הספרינט"). The new issues' `מטרה בספרינט:` lines point at them.
 3. The report of step 5 says which milestone each issue went into, and that a milestone was
-   opened. Then `pipeline_info.py` again: when its `current_sprint` is now the chosen milestone
+   opened. In a cloud session it adds that the service signed the new description, and
+   that Dolev removes the signature from the desktop (`reference/cloud.md`, item 4). Then `pipeline_info.py` again: when its `current_sprint` is now the chosen milestone
    (it is numbered below the old one, or no lower milestone still has an open issue), the
    report says it became the current sprint.
 In a list that agrees first (step 1, item 2), a missing milestone is part of the question. If the repo numbers its tasks in titles, sub-issues continue the

@@ -38,7 +38,7 @@ Show Dolev, in chat, one list, and wait for his yes:
 |---|---|---|
 | repo | from `gh repo view` | — |
 | `area:*` labels | `backend`, `frontend`, `both`, `infra` | fit this project? |
-| milestones (sprints) | none | the names, in order; titles in English |
+| milestones (sprints) | none | the names, in order; titles in Hebrew (`reference/pipeline.md`, "ספרינטים") |
 | CI tests workflow | only if the repo has none | which commands |
 | lint | ruff for Python, eslint for React (JavaScript), by the files in the repo | — |
 | "Automatically delete head branches" | on (why: `reference/git-flow.md`) | — |
@@ -141,8 +141,8 @@ A board he does not approve stays, disconnected, and is not offered again until 
 gh api repos/{owner}/{repo}/milestones -f title="<name>" -f description="<goals>"
 gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true   -f squash_merge_commit_title=PR_TITLE   -f squash_merge_commit_message=COMMIT_MESSAGES
 ```
-The description is the sprint's goals, a numbered list in Hebrew (`reference/pipeline.md`,
-"מטרות הספרינט").
+The title is in Hebrew. The description is the sprint's goals, a numbered list in Hebrew,
+with nothing after it, no signature either (`reference/pipeline.md`, "מטרות הספרינט").
 
 The default title setting (`COMMIT_OR_PR_TITLE`) gives a one-commit PR its commit's title, not
 the PR title; `PR_TITLE` makes `gh pr merge --squash` without `--subject` always use the PR
