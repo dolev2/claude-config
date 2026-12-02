@@ -21,8 +21,10 @@ so you know what each piece is for. `reference/board.md` (step 4) and
 python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ```
 
-`ready: True`, `missing_files: []`, `lint: []` and `netlify: []` means it is installed: only
-step 8 (the spec-first order) may be left. Check it there, and otherwise say so and stop.
+`ready: True`, `missing_files: []`, `lint: []`, `netlify: []` and `drift: []` means it is
+installed and up to date: say so and stop. `ready: True` with a non-empty `drift` is a repo
+installed in an older version (S-1.87): fix what copies fix as `reference/drift.md` says, and
+take its `report` lines (the spec-first order, forms not checked) to step 8 and step 3.
 Otherwise note what is missing; only that gets added. A repo that has the pipeline but a
 non-empty `lint` goes through the lint parts of steps 1, 3 and 6 only. Never overwrite an existing workflow, script or
 issue form: show the diff against the template and ask.
@@ -55,28 +57,17 @@ Exact names; the skills and scripts read them. List what exists first:
 python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/labels" --field name --field description
 ```
 
+The pipeline's labels, their colours and descriptions live in `scripts/drift_check.py`
+(`LABELS`); `--create-labels` creates the missing ones. Then the `area:*` labels by hand.
 Create only the labels that are missing, without `--force`: it would silently overwrite the
 description and colour of a label that already exists (a new repo already has GitHub's default
 `bug`, "Something isn't working"). An existing label with the right name is kept as is; if its
-description differs from the one below, show both to Dolev and change it only on his yes
+description differs from the one in `LABELS`, show both to Dolev and change it only on his yes
 (`gh label edit <name> --description ...`).
 
 ```bash
+python "$HOME/.claude/skills/dev-setup/scripts/drift_check.py" --create-labels
 L() { gh label create "$1" --color "$2" --description "$3" || echo "FAILED $1"; }
-L "status:explore"          c5def5 "Claude חוקר וכותב תוכנית"
-L "status:plan-questions"   f9d0c4 "שאלה פתוחה על התוכנית"
-L "status:ready-to-execute" 0e8a16 "מוכן לביצוע ע\"י Claude"
-L "status:needs-repair"     d93f0b "חזר ל-Claude לתיקון"
-L "status:in-review"        bfd4f2 "Claude סיים, בבדיקת דולב עד בקשת מיזוג"
-L "status:done"             5319e7 "מוזג"
-L "status:backlog"          ededed "רעיון/backlog, לא בצינור"
-L "task"                    0052cc "משימה"
-L "bug"                     d73a4a "באג"
-L "process"                 c2e0c6 "ניהול עבודה, נהלים ויישור קו עם claude-config"
-L "costs-money"             fbca04 "דורש הוצאה כספית; מושהה עד שדולב מאשר"
-L "paused"                  cfd3d7 "מושהה בהחלטת דולב; הסיבה בתגובה 'סיבת השהיה:'"
-L "priority:high"           b60205 "עדיפות גבוהה: עולה לראש הסדר בספרינט, אחרי תיקון ובאג"
-L "has-open-questions"      d93f0b "עבר לסקירה עם שאלה שלא נסגרה"
 L "area:backend"            1d76db "צד שרת"
 L "area:frontend"           b60205 "צד לקוח"
 L "area:both"               5319e7 "גם וגם"
