@@ -1,9 +1,10 @@
 """Reads the sections of a pipeline issue body: the one line, the goal, the context,
-the Plan's files.
+the sprint goal, the Plan's files.
 
 The headings are the ones of the task form (dolev2/.github, task.yml), at ## or ###, the
 level the repo's issues use. Used by audit_sprint.py, sprint_state.py and spec_check.py,
-and by dolev-hub, which shows the one line of each issue (S-1.84).
+and by dolev-hub, which shows the one line and the sprint goal of each issue (S-1.84,
+S-1.85).
 """
 
 import re
@@ -24,6 +25,14 @@ SPEC_LINE = re.compile(
 SPEC_PATH = re.compile(r"[^\s`\[\]()<>]+\.md\b")
 SPECS_DIR = "docs/specs/"
 SPEC_ID = re.compile(r"\bS-\d+\.\d+\b")
+# "מטרה בספרינט: <sprint> · <n>. <goal>", or "... · לא מתאימה למטרות הספרינט" (S-1.85).
+SPRINT_GOAL_LINE = re.compile(
+    r"^\s*(?:[-*]\s+)?(?:\*\*)?(מטרה בספרינט|sprint goal)\s*:(?:\*\*)?(.*)$",
+    re.IGNORECASE,
+)
+GOAL_SEPARATOR = re.compile(r"\s*·\s*")
+NOT_FITTING = "לא מתאימה למטרות הספרינט"
+NUMBERED = re.compile(r"^(\d+)\.\s+(.*\S)\s*$")
 BRANCH_LINE = re.compile(r"^\s*\*\*Branch:\*\*\s*`([^`]+)`", re.MULTILINE)
 
 
@@ -86,6 +95,42 @@ def spec_line(context: str) -> tuple[str, list[str]] | None:
             ids = list(dict.fromkeys(SPEC_ID.findall(rest)))
             return (repo_path(path.group(0)) if path else "", ids)
     return None
+
+
+def sprint_goal(body: str | None, sprint: str) -> int | None:
+    """The goal of `sprint` the issue serves, from its "מטרה בספרינט" line (S-1.85).
+
+    The goal's number; 0 when the line says the issue fits none of the sprint's goals;
+    None without such a line, or when the line names another sprint or no number.
+    """
+    context = section(sections(body or ""), CONTEXT_HEADINGS)
+    for line in context.splitlines():
+        match = SPRINT_GOAL_LINE.match(line.strip())
+        if not match:
+            continue
+        name, goal = (*GOAL_SEPARATOR.split(match.group(2), maxsplit=1), "")[:2]
+        if name.strip() != sprint:
+            return None
+        goal = goal.strip()
+        if goal.startswith(NOT_FITTING):
+            return 0
+        number = NUMBERED.match(goal)
+        return int(number.group(1)) if number else None
+    return None
+
+
+def milestone_goals(description: str | None) -> dict[int, str]:
+    """The numbered goals of a milestone's description (S-1.85): number to goal.
+
+    Any line before the list (an opening sentence) is skipped; an empty description
+    gives {}.
+    """
+    goals: dict[int, str] = {}
+    for line in (description or "").splitlines():
+        match = NUMBERED.match(line)
+        if match:
+            goals.setdefault(int(match.group(1)), match.group(2))
+    return goals
 
 
 def repo_path(path: str) -> str:

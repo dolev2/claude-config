@@ -268,7 +268,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `אפיון: <the spec file> <its parts>` there (without it, the planning gate sends the issue
    back to the backlog again). Then `status:backlog` → `status:explore`, a comment naming its
    parts, and a planning child next check, like any `explore` issue. Off the sprint: its
-   milestone is removed (his choice in the window), so it is no longer a proposal and is not
+   milestone is removed (his choice in the window), with its `מטרה בספרינט:` line
+   (`reference/pipeline.md`, "מטרות הספרינט"), so it is no longer a proposal and is not
    asked again. A fix:
    `needs-repair`, a comment, and a coding child. Open past the WIP gate: that coding child
    opens right after his answer, in this check, as step 4 says but without counting the gate

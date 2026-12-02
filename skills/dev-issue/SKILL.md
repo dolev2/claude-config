@@ -89,6 +89,7 @@ heading. Use the heading level the repo's existing issues use: issue-form bodies
 <parent and source, with a link to the repo's source of truth from CLAUDE.md>
 תלוי ב: #A, #B.
 אפיון: docs/specs/<repo>.md S-<n>.<m>
+מטרה בספרינט: <milestone> · <n>. <goal>
 
 ---
 ### Plan
@@ -115,6 +116,16 @@ follow-up task (a backlog proposal, below), an umbrella and a decision are not t
 2. **No open part fits, or the task changes a part that is already Done:** it opens as a
    backlog idea instead (`status:backlog`, no milestone, no `אפיון:` line), and the report of
    step 5 offers "תכתוב אפיון ל-#N". A change to a Done part is first a change to the spec.
+
+**The `מטרה בספרינט:` line** (S-1.85): every issue that opens with a milestone, a bug, a
+breakdown and a split included, says which goal of that sprint it serves. Read the
+milestone's description (`repos/{owner}/{repo}/milestones/<number>`) and pick the one goal
+the issue's "מה רוצים" advances most directly: `מטרה בספרינט: <milestone> · <n>. <goal>`,
+the goal's words as the description has them. None fits, or the description has no numbered
+list: `מטרה בספרינט: <milestone> · לא מתאימה למטרות הספרינט`, and the report of step 5 says so
+(and that the sprint has no numbered goals, when that is why). No milestone: no line. Moving
+an issue to another sprint rewrites the line for it; taking it out of a sprint deletes the
+line. The rule: `reference/pipeline.md`, "מטרות הספרינט".
 
 The list of step 1, or the report of step 5, shows which of the two each item is: "משימה (S-x.y)", or "הצעה בבקלוג: אין חלק".
 `dev-plan` sends a task without an open part back to the backlog, so a task opened without
@@ -173,7 +184,10 @@ an issue never opens without a milestone.
    name).
 2. None fits: open one named for the topic, in English, since milestone titles are
    (`reference/pipeline.md`, "ספרינטים"):
-   `gh api -X POST repos/{owner}/{repo}/milestones -f title="<topic>"`.
+   `gh api -X POST repos/{owner}/{repo}/milestones -f title="<topic>" -f description="<goals>"`,
+   the description a numbered list of the sprint's goals, from the parts or the proposal
+   (`reference/pipeline.md`, "מטרות הספרינט"). The new issues' `מטרה בספרינט:` lines point
+   at them.
 3. The report of step 5 says which milestone each issue went into, and that a milestone was
    opened. Then `pipeline_info.py` again: when its `current_sprint` is now the chosen milestone
    (it is numbered below the old one, or no lower milestone still has an open issue), the
