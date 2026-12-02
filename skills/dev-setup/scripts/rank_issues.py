@@ -33,9 +33,13 @@ the ranking and are listed apart, unless --include-costs-money is given. Issues 
 on their own line. Both still add weight to what they wait on, and what waits on a
 paused issue shows `(paused)` next to its number.
 
-Open issues in the pipeline (past backlog, short of done) that have no milestone are
-listed last, apart from the sprint: no scan reaches them, so nothing else would show
-them (claude-config #55). They are listed, never ranked.
+Open issues with no milestone are listed last, apart from the sprint: no scan reaches
+them, so nothing else would show them (claude-config #55). They are listed, never
+ranked: every open issue belongs in a milestone, and `triage.py` moves them into the
+Triage milestone (S-1.86).
+
+Triage is never the sprint (sprint_rule.py): with no current sprint, the message says
+how many issues wait there, and `--milestone Triage` is refused.
 """
 
 import argparse
@@ -45,12 +49,11 @@ from collections.abc import Iterable, Sequence, Set
 from dataclasses import dataclass, field
 
 from gh_rest import current_repo, open_issue_nodes
-from sprint_rule import current_sprint
+from sprint_rule import TRIAGE, current_sprint, no_sprint_message, refuse_triage
 
 # An issue with both labels is a bug: the bug-first rule wins (#202).
 FIRST_KINDS = ["bug", "process"]
 REPAIR = "needs-repair"
-NOT_ACTIVE = (None, "backlog", "done")
 ON_HOLD_LABEL = "costs-money"
 PAUSED_LABEL = "paused"
 # Dolev's "this one first": right after a repair and a bug (S-1.62, #451).
@@ -281,13 +284,10 @@ def split_on_hold(
     )
 
 
-def active_without_sprint(nodes: list[dict]) -> list[Issue]:
-    """Open pipeline issues (not backlog, not done) with no milestone, by number."""
+def without_milestone(nodes: list[dict]) -> list[Issue]:
+    """Open issues with no milestone at all, by number: each belongs in Triage."""
     issues = [parse_issue(n) for n in nodes if not n["milestone"]]
-    return sorted(
-        (issue for issue in issues if issue.status not in NOT_ACTIVE),
-        key=lambda issue: issue.number,
-    )
+    return sorted(issues, key=lambda issue: issue.number)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -309,10 +309,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
+    refuse_triage(args.milestone)
     nodes = open_issue_nodes(args.repo or current_repo())
     sprint = args.milestone or current_sprint(nodes)
+    no_sprint = without_milestone(nodes)
     if sprint is None:
-        sys.exit("No open milestone has open issues.")
+        # The issues with no milestone still print: they are what moves into Triage.
+        print_no_milestone(no_sprint)
+        sys.exit(no_sprint_message(nodes))
     issues = [
         parse_issue(n)
         for n in nodes
@@ -320,7 +324,6 @@ def main(argv: list[str] | None = None) -> None:
     ]
     ranked = rank(with_started_umbrellas(issues, nodes), args.status)
     ranked, on_hold, paused = split_on_hold(ranked, args.include_costs_money)
-    no_sprint = active_without_sprint(nodes)
     paused_numbers = {i.number for i in map(parse_issue, nodes) if i.paused}
 
     if args.json:
@@ -396,9 +399,16 @@ def print_ranking(
     if paused:
         held = ", ".join(f"#{i.number} {i.title}" for i in paused)
         print(f"Paused by Dolev: {held}")
+    print_no_milestone(no_sprint)
+
+
+def print_no_milestone(no_sprint: list[Issue]) -> None:
+    """The last line: open issues with no milestone, which triage.py moves (S-1.86)."""
     if no_sprint:
-        listed = ", ".join(f"#{i.number} {i.title} ({i.status})" for i in no_sprint)
-        print(f"Active, no sprint: {listed}")
+        listed = ", ".join(
+            f"#{i.number} {i.title} ({i.status or '-'})" for i in no_sprint
+        )
+        print(f"No milestone, move to {TRIAGE} (triage.py): {listed}")
 
 
 if __name__ == "__main__":

@@ -109,6 +109,7 @@ from rank_issues import (
 from spec_check import gaps, git, parse_spec, spec_files_at
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_proposals import proposals, spec_merge_queue, spec_split
+from sprint_rule import no_sprint_message, refuse_triage
 
 DISPATCH_ORDER = ["needs-repair", "ready-to-execute", "explore"]
 DOLEV_TURN = ["plan-questions", "in-review"]
@@ -459,11 +460,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.wait is not None and args.may_code is None:
         parser.error("--wait needs --may-code")
 
+    refuse_triage(args.milestone)
     repo = args.repo or current_repo()
     nodes = open_issue_nodes(repo, with_body=True)
     sprint = args.milestone or current_sprint(nodes)
     if sprint is None:
-        sys.exit("No open milestone has open issues.")
+        sys.exit(no_sprint_message(nodes))
     base = api(f"repos/{repo}")["default_branch"]
     if args.may_code is not None:
         print_may_code(repo, base, sprint, args.may_code, args.wait or 0, nodes)

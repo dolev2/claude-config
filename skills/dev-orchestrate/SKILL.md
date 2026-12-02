@@ -349,8 +349,8 @@ the sprint; a `blocked` entry with `paused_blockers` reads "מחכה למשימ�
 - "Blocked by" links on GitHub are the only source of what may start. A child never edits
   them; the orchestrator does, as `orchestrate.md` says.
 - A spec child only for an approved proposal, a backlog issue Dolev put in the sprint's
-  milestone (S-2.14), first in `dispatch` and one at a time. A proposal with no milestone is
-  never touched; a bug and a small task get no spec.
+  milestone (S-2.14), first in `dispatch` and one at a time. A proposal in `Triage`, or with no milestone, is
+  never touched (`Triage` is never the sprint, S-1.86); a bug and a small task get no spec.
 - Never open a child for an issue that is claimed, blocked, an umbrella (a sub-issue still
   open), `costs-money` or `paused` (`reference/pipeline.md`): `sprint_state.py` already leaves those out of `dispatch`, and the
   check never adds them back. Umbrellas are listed apart in `umbrellas`, with their open

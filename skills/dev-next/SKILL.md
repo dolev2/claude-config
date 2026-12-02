@@ -49,9 +49,10 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    Dolev names labelled `costs-money` works as usual, and its label stays. One labelled `paused`: before anything else, ask the question of
    `reference/chat-decisions.md` ("משימה מושהית שדולב ביקש במספר"; the reason:
    `pause_reason.py <N>`), then route it in step 3 with his choice. "לא להתחיל", or no window:
-   stop (rules 4 and 6 there). A line `Active, no sprint: …` lists open
-   issues in the pipeline (past backlog, short of done) that have no milestone at all: no
-   scan reaches them, so step 6 reports them.
+   stop (rules 4 and 6 there). A line `No milestone, move to Triage …` lists open
+   issues that have no milestone at all: no scan reaches them, so step 6 moves them.
+   No current sprint while issues wait in `Triage`: say so with their count, and that
+   placing them in a sprint is Dolev's; `Triage` is never the sprint (`reference/pipeline.md`).
 
    Then check the links behind that ranking:
    ```bash
@@ -117,11 +118,12 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    pick, mention it: a repair is work Dolev already reviewed, and `dev-code` on its own would
    take it first.
 
-6. If the ranking ends with `Active, no sprint: …`, report each of those issues in the same
-   message: a link with its title, and what it waits for (the table in step 3). They fell out
-   of every sprint, often on the way into the pipeline (WayOut #42 and #117 came from Trello
-   like that, claude-config #55). Which sprint they belong to is Dolev's call: never assign
-   one, and never pick one of them as the next issue.
+6. If the ranking ends with `No milestone, move to Triage …`, run
+   `python "$HOME/.claude/skills/dev-setup/scripts/triage.py"`: it moves each of them into
+   `Triage`, with a comment (S-1.86). Report each in the same message: a link with its
+   title, and that it now waits in `Triage`. They fell out of every sprint, often on the way
+   into the pipeline (claude-config #55). Which real sprint they belong to is Dolev's call:
+   never move one out of `Triage`, and never pick one of them as the next issue.
 
 ## Review of the sprint order
 
@@ -151,7 +153,8 @@ On Dolev's request only, instead of the steps above. It picks no issue.
 ## Golden rules
 
 - One issue per run of this skill, handed to one phase (`reference/git-flow.md`).
-- Never pick a blocked issue (not for planning either), an issue outside the current sprint, or one without a milestone.
+- Never pick a blocked issue (not for planning either), an issue outside the current sprint, one in `Triage`, or one without a milestone. An issue
+  Dolev names is the exception, as always (`reference/pipeline.md`).
 - Never take Dolev's step for him because it is the bottleneck. Report it, or ask him in the
   question window and do only what he chose there.
 - The ranking lives in `rank_issues.py`. Do not re-derive it by hand.

@@ -84,8 +84,9 @@ keeps them: edit it in the headings it already has.
    that milestone (`reference/specs.md`, "issue בלי אפיון", item 2):
    - **the current sprint's milestone** (`current_sprint` of step 0): it is now an approved
      proposal, so the orchestrator writes its spec in its next check (S-2.14); whoever does not
-     want that removes the milestone;
-   - **no milestone, or another one:** "תכתוב אפיון ל-#N", as before.
+     want that moves it to `Triage`;
+   - **`Triage`, or another milestone:** "תכתוב אפיון ל-#N", as before;
+   - **no milestone:** it goes into `Triage` first (`triage.py`, S-1.86), and then as `Triage`.
    It
    does not count toward the three issues of the run, and it is none of the two hand-off
    paths of step 7: the summary gives it a line of its own (step 8).

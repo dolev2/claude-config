@@ -64,7 +64,7 @@ How to split a task, when that is the request:
 - **Shared infrastructure goes into the issue that needs it first**, not into an issue of its
   own built ahead of any user. If an existing issue already owns that ground, extend its body
   instead of opening a new one.
-- **Ideas outside the current scope** go to the backlog: no milestone.
+- **Ideas outside the current scope** go to the backlog: the `Triage` milestone (`reference/pipeline.md`, "ספרינטים").
 
 ## Step 2: Write the body
 
@@ -114,7 +114,7 @@ and find the part. This holds for every task, a manual task included; a bug, a b
 follow-up task (a backlog proposal, below), an umbrella and a decision are not tasks here.
 1. **An open part fits:** the line names it, and the task opens as in step 3.
 2. **No open part fits, or the task changes a part that is already Done:** it opens as a
-   backlog idea instead (`status:backlog`, no milestone, no `אפיון:` line), and the report of
+   backlog idea instead (`status:backlog`, the `Triage` milestone, no `אפיון:` line), and the report of
    step 5 offers "תכתוב אפיון ל-#N". A change to a Done part is first a change to the spec.
 
 **The `מטרה בספרינט:` line** (S-1.85): every issue that opens with a milestone, a bug, a
@@ -123,7 +123,7 @@ milestone's description (`repos/{owner}/{repo}/milestones/<number>`) and pick th
 the issue's "מה רוצים" advances most directly: `מטרה בספרינט: <milestone> · <n>. <goal>`,
 the goal's words as the description has them. None fits, or the description has no numbered
 list: `מטרה בספרינט: <milestone> · לא מתאימה למטרות הספרינט`, and the report of step 5 says so
-(and that the sprint has no numbered goals, when that is why). No milestone: no line. Moving
+(and that the sprint has no numbered goals, when that is why). In `Triage`: no line. Moving
 an issue to another sprint rewrites the line for it; taking it out of a sprint deletes the
 line. The rule: `reference/pipeline.md`, "מטרות הספרינט".
 
@@ -155,8 +155,8 @@ question in the body, not a "Blocked by" link to some other issue.
 | bug | `bug`, `area:*`, `status:ready-to-execute` | always `current_sprint` |
 | process (work management, rules, aligning with claude-config) | `process` added to the task's labels | always `current_sprint` |
 | manual task (only Dolev can do it: Claude has no access) | `task`, `area:*`, `status:plan-questions`, with what he must check or answer as unticked boxes in the open-questions section (`reference/pipeline.md`, the `status:plan-questions` row) | the sprint it belongs to |
-| backlog idea, and a task with no open part to point at (step 2) | `task`, `area:*`, `status:backlog` | none |
-| follow-up task of a hand-off (`reference/follow-ups.md`), product or process: the body's "בשורה אחת" is its field "מה רוצים, במשפט אחד", "מה רוצים" holds its fields (a process task: its five fields, `reference/process-tasks.md`), "הקשר / קישורים" the issue it came from | `task`, `area:*`, `status:backlog`, plus `process` for a process task; a product task in the repo being worked on, a process task in dolev2/claude-config, unless its rule lives only in a file of the repo being worked on (`reference/process-tasks.md`, "באיזה ריפו") | the sprint Dolev chose in the question window ("לבקלוג, בספרינט <שם>" or "לבקלוג, בספרינט הנוכחי", `reference/follow-ups.md`; that choice is the agreement of step 1); otherwise none |
+| backlog idea, and a task with no open part to point at (step 2) | `task`, `area:*`, `status:backlog` | `Triage`: `triage.py --ensure-milestone` first, which opens it when the repo has none |
+| follow-up task of a hand-off (`reference/follow-ups.md`), product or process: the body's "בשורה אחת" is its field "מה רוצים, במשפט אחד", "מה רוצים" holds its fields (a process task: its five fields, `reference/process-tasks.md`), "הקשר / קישורים" the issue it came from | `task`, `area:*`, `status:backlog`, plus `process` for a process task; a product task in the repo being worked on, a process task in dolev2/claude-config, unless its rule lives only in a file of the repo being worked on (`reference/process-tasks.md`, "באיזה ריפו") | the sprint Dolev chose in the question window ("לבקלוג, בספרינט <שם>" or "לבקלוג, בספרינט הנוכחי", `reference/follow-ups.md`; that choice is the agreement of step 1); otherwise `Triage` |
 | umbrella (parent split into sub-issues) | keeps `task`, `area:*`; becomes `status:backlog` | unchanged |
 | decision (only if the repo has a `decision` label) | `decision`, no `status:*` (Dolev's turn by its kind) | the sprint that waits on it |
 
@@ -326,5 +326,6 @@ Only after Dolev approved the list in `dev-ship` step 8, and only on that list. 
 - In a breakdown, a link comes only from a dependency written in the spec; never guess one.
 - A task opens only with an `אפיון:` line to an open part; without one, it is a backlog idea.
 - Never assign a milestone on your own judgement, except `current_sprint` for a bug or a
-  `process` issue, the proposal's milestone in a breakdown, and a
-  milestone with no source in a list that opens with no question (step 3).
+  `process` issue, the proposal's milestone in a breakdown, a
+  milestone with no source in a list that opens with no question (step 3), and `Triage`
+  for what has no real sprint (S-1.86). Never move an issue out of `Triage`: that is Dolev's.
