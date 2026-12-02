@@ -38,5 +38,6 @@
 | `paused`: מה היא עושה, ושהיא מושמת ומוסרת רק בהחלטה של דולב, והסיבה בתגובה `סיבת השהיה:` | `pipeline.md`, אוצר המילים | `dependencies.md` (רק ההשפעה על הדירוג), `dev-next`, `dev-orchestrate`, `dev-setup` |
 | קוד ווב לפי Modern Web Guidance: מתי חל, הפקודות בגרסה הנעוצה, נתוני השימוש כבויים, סתירה לנוהל היא שאלה, הסריקה במסירה בלבד, ושורת `מדריכי ווב:` (S-4.16) | `web-guidance.md` | `dev-code` שלבים 5 ו-11, `settings.json` (`DISABLE_TELEMETRY` וכלל ההרשאה; הגרסה נבדקת ב-`test_web_guidance_pin.py`, והכלל עובר את `hooks/test_settings_permissions.py` כפקודה נעוצה), `~/.claude/rules/code-react.md` |
 | איפה המתזמר רץ (ענן, אפליקציה במחשב, ולא בטרמינל), ומה שונה במחשב: שורת הפתיחה, הפער, ההחלפה המקומית, וצעד שהכלי שלו רק בענן (S-2.19) | `orchestrate-local.md` | `dev-orchestrate` (Start, צעדים 2, 3 ו-7), `orchestrate.md`, `hooks/cloud_refresh.py` (`--report` במחשב), התרשים ושני העמודים |
+| שינוי ב-dolev2/.github לא נעשה מסשן ענן: התוכנית כותבת אותו מראש כצעד של דולב עם קישורים, והמסירה לא חוזרת עליו (S-4.20) | `cloud.md`, "שינוי ב-dolev2/.github" | `issue-body.md` ("פירוט טכני") |
 
 **עותק מכוון** מסומן בטבלה, ונשמר בבדיקה ולא ביד (`skills/dev-setup/scripts/test_doc_drift.py`, שבודקת גם ששני העמודים "חייו של issue" באותו מבנה, ושכל קובץ `.md` וכל סקיל שהמפה מונה קיימים). היום יש אחד: פקודות הבדיקה ב-`README.md`.
