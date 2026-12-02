@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import sys
 
 import child_copies
 import pytest
@@ -34,7 +35,9 @@ def states(monkeypatch):
     by_number = {}
 
     def fake_api(path):
-        return {"state": by_number[int(path.rsplit("/", 1)[1])]}
+        state = by_number[int(path.rsplit("/", 1)[1])]
+        reason = {"closed": "completed", "not_planned": "not_planned"}.get(state)
+        return {"state": "closed" if reason else state, "state_reason": reason}
 
     monkeypatch.setattr(child_copies, "api", fake_api)
     return by_number
@@ -115,6 +118,22 @@ def test_a_branch_still_on_the_remote_stays(repo, states, capsys):
     assert copy["removed"] and not copy["branch_deleted"]
 
 
+def test_a_not_planned_issue_keeps_its_unpushed_branch(repo, states, capsys):
+    states[3] = "not_planned"
+    path = add_copy(repo, "proj-issue-3", branch="claude/issue-3-dropped")
+    git("commit", "--allow-empty", "-m", "unpushed", cwd=path)
+    copy = listed(capsys, "--remove")[3]
+    assert copy["removed"] and not copy["branch_deleted"]
+    kept = subprocess.run(
+        ["git", "branch", "--list", "claude/issue-3-dropped"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert kept.strip()
+
+
 def test_a_dirty_copy_is_not_removed(repo, states, capsys):
     states[3] = "closed"
     path = add_copy(repo, "proj-issue-3")
@@ -147,7 +166,7 @@ def test_outside_a_git_repo_exits_2(tmp_path, monkeypatch, capsys):
 def test_runs_as_a_script(repo, states):
     script = child_copies.__file__
     done = subprocess.run(
-        ["python", script, "--repo", "dolev2/proj"],
+        [sys.executable, script, "--repo", "dolev2/proj"],
         cwd=repo,
         capture_output=True,
         text=True,

@@ -11,19 +11,26 @@ On the desktop every child works in a git worktree of its own
 `git worktree list --porcelain`, after `git worktree prune` (a copy the app already
 deleted drops out), and prints them as JSON, one object per copy: `path`, `issue`,
 `kind` (`issue` or `spec`), `branch` (null when detached), `state` of the issue
-(`open` or `closed`), and `dirty` (uncommitted changes).
+(`open` or `closed`), `state_reason` (`completed`, `not_planned`, ...), and `dirty`
+(uncommitted changes).
 
 A child's copy is the folder `<name>-issue-<N>` or `<name>-spec-<N>` (`<name>` is the
-repo name without the owner), or a copy on the branch `claude/issue-<N>-...`. Any other
-copy (Dolev's, a parallel agent's) is never listed or touched. The main folder neither.
+repo name without the owner), or a copy on the branch `claude/issue-<N>-...`. A desktop
+`dev-code` worktree follows the same convention (../reference/git-flow.md), so it is
+listed too: once its issue closed it is a leftover like a child's. Any other copy (a
+parallel agent's, a branch of Dolev's own) is never listed or touched. The main folder
+neither.
 
 `--remove`: a copy whose issue is closed and that has no changes is removed with
-`git worktree remove` (never `--force`), and then its local branch with `git branch -D`,
-only when the branch is no longer on `origin`. A task's issue closes when its PR merges
-(`Closes`), and a proposal closes at its breakdown after its spec merged, so "closed"
-covers "merged". Each object then also has `removed` and `branch_deleted`.
+`git worktree remove` (never `--force`; the commits stay on the branch). Then its
+local branch goes with `git branch -D`, only when the issue closed as `completed` and
+the branch is no longer on `origin`: a task's issue closes as completed when its PR
+merges (`Closes`), and a proposal at its breakdown after its spec merged. An issue
+closed as not planned may hold commits that were never pushed, so its branch stays.
+Each object then also has `removed` and `branch_deleted`.
 
-Exit 0, or 2 outside a git repo or on invalid arguments.
+Exit 0, 2 outside a git repo or on invalid arguments, and 1 when GitHub cannot be read
+(gh_rest's message on stderr, no JSON).
 """
 
 import argparse
@@ -100,7 +107,7 @@ def remove(copy: dict) -> dict:
         return copy
     copy["removed"] = True
     branch = copy["branch"]
-    if branch and not on_remote(branch):
+    if branch and copy["state_reason"] == "completed" and not on_remote(branch):
         copy["branch_deleted"] = git("branch", "-D", branch).returncode == 0
     return copy
 
@@ -123,6 +130,7 @@ def child_copies(name: str, repo: str) -> list[dict]:
                 "kind": kind,
                 "branch": entry["branch"],
                 "state": issue.get("state"),
+                "state_reason": issue.get("state_reason"),
                 "dirty": is_dirty(entry["path"]),
             }
         )

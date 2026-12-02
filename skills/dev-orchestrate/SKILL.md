@@ -208,7 +208,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `reference/orchestrate-spec.md` says: its own branch name and the spec version of the
    contract's items 1 and 5. It is exempt from the WIP gate. In local mode a child opens in a
    working copy of its own, with the app's `start_session` (`reference/orchestrate-local.md`, "פתיחת בן במחשב"). Any earlier child of the same issue that is not archived gets
-   `archive_session` first: one child per issue.
+   `archive_session` first (in local mode the app's archive tool): one child per issue.
    **The WIP gate is checked here, not in the child** (the gate: `reference/git-flow.md`; `orchestrate.md`, "פתיחת בן"): before
    a coding child for a new issue (`ready-to-execute`; `needs-repair` is exempt, and a child
    that plans checks the gate itself after its plan, `sprint_state.py --may-code`, S-2.17), count the repo's open issues in `status:in-review`, the whole repo as in
