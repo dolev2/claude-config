@@ -20,6 +20,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 - In a cloud session (`CLAUDE_CODE_REMOTE=true`), run every `gh` command below through the table in `reference/cloud.md`.
 - `ready` tells whether step 6 applies. Without the pipeline labels, this is a plain ship
   and step 6 is skipped. Do not offer `dev-setup` here; shipping does not need it.
+- `drift` (or `lint`) not empty, with `ready` true? Fix it as `reference/drift.md` says,
+  after the merge and the cleanup, never in the branch being shipped (S-1.87).
 
 Read in `$HOME/.claude/skills/dev-setup/reference/`: `tests.md`, `git-flow.md` and `review-app.md`
 (step 7 stops the branch's review app, if one runs). If the pipeline is installed, also

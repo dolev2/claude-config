@@ -18,6 +18,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 - `repo_skills` lists a repo-specific skill for opening issues? Use it
   instead and stop here.
 - `ready` is `False`? The pipeline is not installed in this repo. Offer `dev-setup` and stop.
+- `drift` (or `lint`) not empty? Fix it as `reference/drift.md` says, then go on (S-1.87).
 - In a cloud session (`CLAUDE_CODE_REMOTE=true`), run every `gh` command below through the table in `reference/cloud.md`.
 - Note `area_labels`, `current_sprint`, and `issue_forms`.
 

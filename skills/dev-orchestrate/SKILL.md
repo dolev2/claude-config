@@ -27,6 +27,8 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
 
 1. `python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"`. `ready` is `False`: offer
    `dev-setup` and stop.
+   `drift` (or `lint`) not empty, in the first check: fix it as `reference/drift.md` says
+   (S-1.87). The children do not: they open no alignment PR.
 2. Not already inside `/loop`: invoke the `loop` skill with `/dev-orchestrate` and no interval,
    so each check paces itself. Inside it, every check below is one iteration.
 3. In the first check only, name this session `<name>: מתזמר הספרינט`, where `<name>` is the repo

@@ -16,6 +16,7 @@
 | `specs.md` | שלב האפיון: מתי `dev-spec` רץ, ה-PR שלו, הפירוק ל-issues וה-PR של שורות "פתוח", סימון Done, באג (ומתי הוא חוזר לתכנון מלא), השער של issue בלי אפיון, וההעברה בריפו ישן |
 | `after-merge.md` | ההצעה לסשן של המשימה הבאה, ופרסום מחדש של עמוד Artifact |
 | `setup.md` | מה ש-`dev-setup` מתקין ולמה: האוטומציות (הסגירה כהושלם והשער), למה אין לוח, הטפסים, Netlify, lint |
+| `drift.md` | ריפו מותקן שחסר לו משהו מהצינור של היום (`drift`): מה כל שלב מתקן בצעד 0, ומה רק מדווח (S-1.87) |
 | `board.md` | הורדת הלוח מריפו שהותקן עם לוח (`dev-setup` שלב 4): מתי, מה מציעים, ומה קורה כשמשהו לא הולך |
 | `repo-files.md` | הקבצים ש-`dev-setup` מוסיף לריפו: lint, Netlify, מדריך הקבצים והבדיקה שלו |
 | `parallel.md` | עבודה במקביל ב-`dev-code`: קובץ החלקים, סוכן לכל חלק, החיבור והניקוי |
@@ -48,7 +49,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 `pipeline_info.py` מדפיס את מה שנקרא מה-repo עצמו: `repo`, `default_branch` (בהמשך: `<default>`),
 `current_sprint` (סעיף "ספרינטים" למטה), `area_labels`,
 `issue_forms` (מאיפה נקראים הטפסים), `repo_skills`, ומה שחסר או שונה מהתבניות: `lint` (הגדרות
-ה-lint ובדיקת מדריך הקבצים), `netlify` (כלל הדילוג; `setup.md`).
+ה-lint ובדיקת מדריך הקבצים), `netlify` (כלל הדילוג; `setup.md`), ו-`drift` (מה שחסר מהצינור של היום; `drift.md`).
 
 מ-`CLAUDE.md` של ה-repo:
 

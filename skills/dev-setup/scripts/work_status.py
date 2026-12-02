@@ -33,6 +33,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import billing_flag
+import drift_check
 from gh_rest import (
     api_list,
     gh_api,
@@ -51,6 +52,10 @@ from status_page import page
 from status_sessions import ACTIVE_MARK, Sessions, read_sessions
 
 TITLE_LIMIT = 50
+DRIFT = (
+    "**הצינור בריפו לא מעודכן:** {count} פערים מול claude-config ({gaps}).\\\n"
+    "השלב הבא בצינור משלים את מה שאפשר, ו-`dev-setup` מציע את השאר (S-1.87).\n"
+)
 HEADER = "| משימה | תיאור | סטטוס | אפיון |\n|---|---|---|---|"
 NO_PART = "—"
 RAW = "Accept: application/vnd.github.raw"
@@ -288,6 +293,18 @@ def missing_labels(repo: str) -> list[str]:
     return [name for name in REQUIRED_LABELS if name not in names]
 
 
+def drift_note(repo: str, local: bool) -> str | None:
+    """One line when the repo lacks something of today's pipeline (S-1.87); else None.
+
+    The files are checked only in a checkout of that repo; the labels always.
+    """
+    root = drift_check.repo_root() if local else None
+    gaps = drift_check.gaps(root, drift_check.label_names(repo))
+    if not gaps:
+        return None
+    return DRIFT.format(count=len(gaps), gaps="; ".join(f"`{gap}`" for gap in gaps))
+
+
 def read(repo: str) -> tuple[list[str], list[dict], list[dict]]:
     """(missing labels, open issues, last merged), or exits 1 with what failed.
 
@@ -355,6 +372,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.page:
         write_page(args.page, repo, nodes, sessions)
     anchors = read_anchors(repo, nodes + done)
+    note = drift_note(repo, folder == repo)
+    if note:
+        print(note)
     print(render(repo, nodes, done, anchors, billing_flag.current(), sessions))
 
 

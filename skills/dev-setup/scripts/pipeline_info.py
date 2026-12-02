@@ -26,7 +26,10 @@ same skills work in every repo that carries the pipeline:
 - the Netlify deploy rule      - a netlify.toml without build.ignore deploys, and pays
                                  credits, on every merge (claude-config#50)
 
-`ready` is true when every pipeline label exists. When it is false, run dev-setup.
+- drift                        - drift_check.py: what an installed repo lacks of the
+                                 pipeline as it is today (S-1.87); `ready` stays true
+
+`ready` is true when every core pipeline label exists. When it is false, run dev-setup.
 """
 
 import argparse
@@ -37,23 +40,14 @@ import tomllib
 from pathlib import Path
 
 import sprint_rule
+from drift_check import CORE_LABELS
+from drift_check import gaps as drift_gaps
 from gh_rest import api_list, current_repo
 from gh_rest import run as gh_run
 from lint_check import all_gaps, tracked_files
 
-REQUIRED_LABELS = [
-    "status:explore",
-    "status:plan-questions",
-    "status:ready-to-execute",
-    "status:needs-repair",
-    "status:in-review",
-    "status:done",
-    "status:backlog",
-    "task",
-    "bug",
-    "process",
-    "costs-money",
-]
+# A repo with these labels has the pipeline; the label table lives in drift_check.py.
+REQUIRED_LABELS = CORE_LABELS
 FORM_FILES = [
     ".github/ISSUE_TEMPLATE/task.yml",
     ".github/ISSUE_TEMPLATE/bug.yml",
@@ -157,6 +151,20 @@ def current_sprint(repo: str) -> str | None:
     return None if issues is None else sprint_rule.current_sprint(issues)
 
 
+def drift(root: Path | None, labels: set[str] | None, forms: str | None) -> list[str]:
+    """The drift lines (drift_check.py), and the checks this session cannot answer.
+
+    A check that cannot answer is never "fine" (S-1.87): forms read as FORMS_UNKNOWN
+    say "not checked", and the step reads them another way (dev-issue, "Read first").
+    """
+    lines = drift_gaps(root, labels)
+    if labels is None:
+        lines.append("report labels not checked")
+    if forms == FORMS_UNKNOWN:
+        lines.append("report issue forms not checked (no access from this session)")
+    return lines
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -173,7 +181,8 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"gh api repos/{repo} failed:\n{err}")
 
     root = repo_root() if not args.repo else None
-    labels = {label["name"] for label in read_list(f"repos/{repo}/labels") or []}
+    label_list = read_list(f"repos/{repo}/labels")
+    labels = {label["name"] for label in label_list or []}
     missing = [name for name in REQUIRED_LABELS if name not in labels]
     forms = issue_forms(root, repo)
     missing_files = (
@@ -198,6 +207,7 @@ def main(argv: list[str] | None = None) -> None:
         "missing_files": missing_files if root or not forms else None,
         "lint": all_gaps(root, tracked_files(root)) if root else None,
         "netlify": netlify_gaps(root) if root else None,
+        "drift": drift(root, labels if label_list is not None else None, forms),
         "claude_md": bool(root and (root / "CLAUDE.md").exists()),
         "repo_skills": sorted(
             p.parent.name for p in (root / ".claude/skills").glob("*/SKILL.md")
