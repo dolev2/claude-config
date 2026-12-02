@@ -43,6 +43,16 @@ def test_no_sprint(issues):
     assert current_sprint(issues) is None
 
 
+def test_triage_is_never_the_sprint():
+    # Triage holds what Dolev has not placed yet, even with the lowest number (S-1.86).
+    assert current_sprint([item(1, title="Triage"), item(3)]) == "M3"
+    assert current_sprint([item(1, title="Triage")]) is None
+
+
+def test_only_the_exact_name_is_triage():
+    assert current_sprint([item(1, title="Triage 2"), item(3)]) == "Triage 2"
+
+
 def test_graphql_shaped_nodes_count_too():
     # gh_rest.py nodes: no `state` of their own, the milestone state in capitals.
     node = {"milestone": {"number": 4, "title": "W4", "state": "OPEN"}}

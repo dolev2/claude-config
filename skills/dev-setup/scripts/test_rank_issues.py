@@ -216,22 +216,39 @@ def test_closed_milestones_are_not_the_sprint():
     assert rank_issues.current_sprint([closed, node(2, milestone=(2, "W1"))]) == "W1"
 
 
-def test_active_issues_without_a_sprint_are_listed_apart():
+def test_every_issue_without_a_milestone_is_listed_apart():
+    # A backlog proposal too: every open issue belongs in a milestone (S-1.86).
     nodes = [
         node(42, status="plan-questions", milestone=None),
         node(7, status="explore", milestone=None),
-        node(8, status="backlog", milestone=None),  # on purpose
-        node(9, status="done", milestone=None),
+        node(8, status="backlog", milestone=None),
         node(3, status="explore"),  # in a sprint
     ]
-    assert numbers(rank_issues.active_without_sprint(nodes)) == [7, 42]
+    assert numbers(rank_issues.without_milestone(nodes)) == [7, 8, 42]
 
 
 def test_the_text_output_names_them_last(capsys):
     no_sprint = issues(node(42, status="plan-questions", milestone=None))
     rank_issues.print_ranking("W1", [], [], no_sprint)
     last = capsys.readouterr().out.splitlines()[-1]
-    assert last == "Active, no sprint: #42 issue 42 (plan-questions)"
+    assert last == (
+        "No milestone, move to Triage (triage.py): #42 issue 42 (plan-questions)"
+    )
+
+
+def test_no_sprint_says_how_many_wait_in_triage():
+    nodes = [node(1, milestone=(1, "Triage")), node(2, milestone=(1, "Triage"))]
+    assert rank_issues.no_sprint_message(nodes) == (
+        "No current sprint: 2 open issues wait in Triage "
+        "for Dolev to place them in a sprint."
+    )
+    assert rank_issues.no_sprint_message([]) == "No open milestone has open issues."
+
+
+def test_triage_is_refused_as_a_milestone_to_rank(monkeypatch):
+    monkeypatch.setattr(rank_issues, "open_issue_nodes", lambda repo: [])
+    with pytest.raises(SystemExit, match="never a sprint"):
+        rank_issues.main(["--repo", "acme/widgets", "--milestone", "Triage"])
 
 
 # Links to another repo's issues (claude-config #164).
