@@ -135,7 +135,7 @@ the line only waits there.
 A backlog idea gets no line: it is a proposal, and gets its spec when Dolev asks for one (`dev-spec`).
 
 For a bug, follow `bug.yml` instead (with the standard template: בשורה אחת / משימה קשורה /
-מה קורה / מה היה אמור לקרות / Plan / שאלות פתוחות).
+מה קורה / מה היה אמור לקרות / "הקשר / קישורים" / Plan / שאלות פתוחות).
 
 The area is a label only (`area:*`, below), not a section of the body. Older issues may still
 carry an `אזור` section; leave it as it is.
