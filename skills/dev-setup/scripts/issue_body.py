@@ -45,17 +45,19 @@ def section(parts: dict[str, str], headings: tuple[str, ...]) -> str:
     return next((parts[h] for h in headings if h in parts), "")
 
 
-# Markdown marks at the ends of the one line (bold, italics, code, a list bullet).
-EDGE_MARKS = "*_`-> "
+# Markdown marks the one line drops: bold and code anywhere in it, and at its ends also
+# italics, a list bullet and a quote.
+INLINE_MARKS = re.compile(r"\*\*|__|`")
+EDGE_MARKS = "*_-> "
 
 
 def one_line(body: str | None) -> str:
     """The issue's "בשורה אחת" section (S-1.84): its first non-empty line, without
-    Markdown marks at its ends; "" when the body has no such section, or it is empty.
+    Markdown marks; "" when the body has no such section, or it is empty.
     A form left blank writes "_No response_", which reads as empty too."""
     text = section(sections(body or ""), ONE_LINE_HEADINGS)
     for line in text.splitlines():
-        line = line.strip().strip(EDGE_MARKS).strip()
+        line = INLINE_MARKS.sub("", line).strip().strip(EDGE_MARKS).strip()
         if line and line.lower() != "no response":
             return line
     return ""
