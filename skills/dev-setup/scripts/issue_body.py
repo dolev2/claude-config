@@ -33,6 +33,7 @@ SPRINT_GOAL_LINE = re.compile(
 GOAL_SEPARATOR = re.compile(r"\s*·\s*")
 NOT_FITTING = "לא מתאימה למטרות הספרינט"
 NUMBERED = re.compile(r"^(\d+)\.\s+(.*\S)\s*$")
+SPRINT_NUMBER = re.compile(r"\d+")
 BRANCH_LINE = re.compile(r"^\s*\*\*Branch:\*\*\s*`([^`]+)`", re.MULTILINE)
 
 
@@ -102,6 +103,8 @@ def sprint_goal(body: str | None, sprint: str) -> int | None:
 
     The goal's number; 0 when the line says the issue fits none of the sprint's goals;
     None without such a line, or when the line names another sprint or no number.
+    The line's sprint is `sprint` when the names match, or when both carry the same
+    first number: renaming a milestone ("Sprint 1 - x" to "ספרינט 1 - y") keeps it.
     """
     context = section(sections(body or ""), CONTEXT_HEADINGS)
     for line in context.splitlines():
@@ -109,7 +112,7 @@ def sprint_goal(body: str | None, sprint: str) -> int | None:
         if not match:
             continue
         name, goal = (*GOAL_SEPARATOR.split(match.group(2), maxsplit=1), "")[:2]
-        if name.strip() != sprint:
+        if not same_sprint(name.strip(), sprint):
             return None
         goal = goal.strip()
         if goal.startswith(NOT_FITTING):
@@ -117,6 +120,18 @@ def sprint_goal(body: str | None, sprint: str) -> int | None:
         number = NUMBERED.match(goal)
         return int(number.group(1)) if number else None
     return None
+
+
+def same_sprint(line_name: str, sprint: str) -> bool:
+    """Whether a goal line's sprint name is `sprint`: the same name, or the same first
+    number when both names have one (a renamed milestone keeps its number)."""
+    if line_name == sprint:
+        return True
+    line_number, sprint_number = (
+        SPRINT_NUMBER.search(line_name),
+        SPRINT_NUMBER.search(sprint),
+    )
+    return bool(line_number and sprint_number) and line_number[0] == sprint_number[0]
 
 
 def milestone_goals(description: str | None) -> dict[int, str]:

@@ -109,6 +109,27 @@ def test_sprint_goal(line, expected):
     assert sprint_goal(goal_body(line), "Sprint 3") == expected
 
 
+@pytest.mark.parametrize(
+    ("line", "sprint", "expected"),
+    [
+        ("מטרה בספרינט: Sprint 1 - OCPP server · 6. מסך", "ספרינט 1 - שרת OCPP", 6),
+        ("מטרה בספרינט: Sprint 1 - OCPP server · 6. מסך", "ספרינט 2 - עומסים", None),
+        ("מטרה בספרינט: Triage · 1. x", "Triage", 1),
+        ("מטרה בספרינט: Triage · 1. x", "ספרינט 1", None),
+        ("מטרה בספרינט: ספרינט 1 · 2. x", "Backlog", None),
+    ],
+    ids=[
+        "renamed-milestone",
+        "another-number",
+        "same-name-no-number",
+        "name-without-number",
+        "sprint-without-number",
+    ],
+)
+def test_sprint_goal_survives_a_rename(line, sprint, expected):
+    assert sprint_goal(goal_body(line), sprint) == expected
+
+
 def test_sprint_goal_reads_only_the_context():
     body = "### מה רוצים\n\nמטרה בספרינט: Sprint 3 · 1. x\n\n### הקשר / קישורים\n\n-\n"
     assert sprint_goal(body, "Sprint 3") is None
