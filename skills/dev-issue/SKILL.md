@@ -75,6 +75,10 @@ heading. Use the heading level the repo's existing issues use: issue-form bodies
 (`Depends on:`). With the standard Hebrew template:
 
 ```markdown
+### בשורה אחת
+
+<one sentence, in the user's words: what can be done once this is finished>
+
 ### מה רוצים
 
 <what should happen and why; for a sub-issue, which part of the parent it covers>
@@ -96,6 +100,12 @@ _טרם נכתבה תוכנית._
 _אין שאלות פתוחות._
 ```
 
+**The "בשורה אחת" section** (S-1.84) is one plain sentence a reader outside the code
+understands: what can be done once the task is finished (a bug: what it breaks). No file or
+function names. dolev-hub shows it in the sprint's progress, and `issue_body.one_line` reads
+it. In a breakdown it comes from the part's first sentence. It is a section a person may edit,
+so later rewrites keep it as it is (`reference/issue-body.md`).
+
 **The `אפיון:` line** names the part the task implements (the format:
 `$HOME/.claude/docs/specs/README.md`). **A task opens only with this line, to an open part**
 (`reference/specs.md`, "מתי נכתב אפיון"): read the spec in `docs/specs/` on `origin/<default>`
@@ -111,8 +121,8 @@ The list of step 1, or the report of step 5, shows which of the two each item is
 the line only waits there.
 A backlog idea gets no line: it is a proposal, and gets its spec when Dolev asks for one (`dev-spec`).
 
-For a bug, follow `bug.yml` instead (with the standard template: משימה קשורה / מה קורה / מה
-היה אמור לקרות / Plan / שאלות פתוחות).
+For a bug, follow `bug.yml` instead (with the standard template: בשורה אחת / משימה קשורה /
+מה קורה / מה היה אמור לקרות / Plan / שאלות פתוחות).
 
 The area is a label only (`area:*`, below), not a section of the body. Older issues may still
 carry an `אזור` section; leave it as it is.
@@ -135,7 +145,7 @@ question in the body, not a "Blocked by" link to some other issue.
 | process (work management, rules, aligning with claude-config) | `process` added to the task's labels | always `current_sprint` |
 | manual task (only Dolev can do it: Claude has no access) | `task`, `area:*`, `status:plan-questions`, with what he must check or answer as unticked boxes in the open-questions section (`reference/pipeline.md`, the `status:plan-questions` row) | the sprint it belongs to |
 | backlog idea, and a task with no open part to point at (step 2) | `task`, `area:*`, `status:backlog` | none |
-| follow-up task of a hand-off (`reference/follow-ups.md`), product or process: the body's "מה רוצים" holds its fields (a process task: its five fields, `reference/process-tasks.md`), "הקשר / קישורים" the issue it came from | `task`, `area:*`, `status:backlog`, plus `process` for a process task; a product task in the repo being worked on, a process task in dolev2/claude-config, unless its rule lives only in a file of the repo being worked on (`reference/process-tasks.md`, "באיזה ריפו") | the current sprint when Dolev chose "לבקלוג, בספרינט הנוכחי" in the question window (that choice is the agreement of step 1); otherwise none |
+| follow-up task of a hand-off (`reference/follow-ups.md`), product or process: the body's "בשורה אחת" is its field "מה רוצים, במשפט אחד", "מה רוצים" holds its fields (a process task: its five fields, `reference/process-tasks.md`), "הקשר / קישורים" the issue it came from | `task`, `area:*`, `status:backlog`, plus `process` for a process task; a product task in the repo being worked on, a process task in dolev2/claude-config, unless its rule lives only in a file of the repo being worked on (`reference/process-tasks.md`, "באיזה ריפו") | the current sprint when Dolev chose "לבקלוג, בספרינט הנוכחי" in the question window (that choice is the agreement of step 1); otherwise none |
 | umbrella (parent split into sub-issues) | keeps `task`, `area:*`; becomes `status:backlog` | unchanged |
 | decision (only if the repo has a `decision` label) | `decision`, no `status:*` (Dolev's turn by its kind) | the sprint that waits on it |
 
@@ -187,6 +197,14 @@ parent's numbering (`13א.`, `13ב.`), so lists read in order.
    checklist of the sub-issues (`- [ ] #29 ...`) and what stayed out of scope. Then relabel
    it as an umbrella (labels only). Each sub-issue carries the parent's `אפיון:` line in its
    own "הקשר / קישורים".
+4. **Who waits for it** (S-1.84): read the open issues of the same milestone (their goal and
+   Plan) and find any that cannot finish before the new one. Such a dependency is never a
+   guessed link: it is a question in the question window, one per issue found, when Dolev is
+   in the chat (the one test of `reference/chat-decisions.md`, S-1.70), as a missing
+   dependency of a breakdown is (S-1.66). "כן" makes the link (`reference/dependencies.md`)
+   and adds the `#N` to that issue's `תלוי ב:` line; in a breakdown it first updates the spec
+   (`dev-spec`), and the link waits for that merge. The test fails, or the call is refused:
+   no link, and the dependency is a line in the report.
 
 ## Step 4b: The PR of the "פתוח" lines
 
@@ -218,7 +236,8 @@ gh issue view <N> --json labels,milestone --jq '[.labels[].name], .milestone.tit
 ```
 
 Report each new issue to Dolev, in Hebrew, one line each: a link with its title, its part
-(`S-x.y`), its milestone and its blockers; then a line for each milestone this run opened
+(`S-x.y`), its milestone, its blockers, and who waits for it (step 4, item 4; none: "אף אחד
+לא מחכה לו"); then a line for each milestone this run opened
 (step 3).
 A task that opened as a backlog idea for lack of an open part gets the offer "תכתוב אפיון ל-#N"
 (step 2), and the PR of the "פתוח" lines, when step 4b opened one, gets its link.
@@ -245,8 +264,8 @@ into issues. It opens with no question (step 1, item 1). The rules: `reference/s
    updates the spec first (`dev-spec`), and the link is made only after that merge. The test
    fails, or the call is refused: the question is text in the report (`reference/chat-decisions.md`, rule 7), and the
    issues are already open.
-3. **Each body** follows step 2: "מה רוצים" says in a line or two which part it implements and
-   how Dolev will know it works, without copying the part; "הקשר / קישורים" links the proposal
+3. **Each body** follows step 2: "בשורה אחת" from the part's first sentence, and "מה רוצים"
+   says in a line or two which part it implements and how Dolev will know it works, without copying the part; "הקשר / קישורים" links the proposal
    and holds the `תלוי ב:` and `אפיון:` lines. Labels and milestone as step 3 (a task); links
    as step 4.
 4. **Close the proposal** once every issue exists and is linked: a comment that points at the
@@ -257,7 +276,8 @@ into issues. It opens with no question (step 1, item 1). The rules: `reference/s
    ```
    A spec written for a task (like claude-config #230) has no proposal: nothing to close.
 5. **The PR of the "פתוח" lines**, as step 4b.
-6. Report as in step 5: a line per new issue (link, title, part, milestone, blockers), a line
+6. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
+   waits for it), a line
    per milestone opened, the link to that PR, and the questions left, in the window.
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)
