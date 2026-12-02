@@ -45,7 +45,8 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    While `sprint_state.py` gives a `billing_flag`, its `notice` is the picture's first line,
    as it is (S-1.53, `reference/git-flow.md`, "דגל החיוב").
    In local mode, the desktop line of `reference/orchestrate-local.md` ("שורת הפתיחה") comes
-   right after the billing notice and the hand-off line (when there are any).
+   right after the billing notice and the hand-off line (when there are any), and each child
+   gets "· במחשב" beside it (`reference/orchestrate-local.md`, "פתיחת בן במחשב").
    A PR in `merge_queue` with CI `billing`, in any check: `billing_flag.py check --sha <head_sha>`
    once, then one line in the check's message that the flag is on and which run showed it. A
    second line `not-written`: the line says the flag was not written, and how Dolev turns it
@@ -98,6 +99,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `session_status` decides. Only that pair: a failed child (`status_bucket` `failed`) is idle
    too, and stays failed: not active, and a question in step 5's window (item 4).
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
+   In local mode the children are found by session name instead of tags, with the app's
+   `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
 2. **The sprint.**
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --spec --claimed <N,...>
@@ -184,7 +187,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    issue to `status:backlog` with the gate's comment; or a spec child with a green PR (with the billing flag on: one
    whose hand-off says CI did not run, S-1.54) from `claude/spec-*` that says `Refs #N` and a comment on the issue) gets `archive_session` in this check,
    in step 4's message, or in a message of its own when step 4 opens nobody: it never works again, since an answer, a send-back or a fix opens a new
-   child (`orchestrate.md`, "בן שסיים").
+   child (`orchestrate.md`, "בן שסיים"). In local mode, the app's archive tool instead
+   (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 5).
    A child that plans also codes in the same turn (S-2.17): its issue moving to
    `status:ready-to-execute` with no such comment is the middle of its turn: its code, or its
    background `sprint_state.py --may-code --wait` (it may show `SESSION_STATUS_IDLE` while it
@@ -202,7 +206,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says. `held_by_overlap` waits; say
    on which issue. A spec child (`status: "spec"`, always first, one at a time) opens as
    `reference/orchestrate-spec.md` says: its own branch name and the spec version of the
-   contract's items 1 and 5. It is exempt from the WIP gate. Any earlier child of the same issue that is not archived gets
+   contract's items 1 and 5. It is exempt from the WIP gate. In local mode a child opens in a
+   working copy of its own, with the app's `start_session` (`reference/orchestrate-local.md`, "פתיחת בן במחשב"). Any earlier child of the same issue that is not archived gets
    `archive_session` first: one child per issue.
    **The WIP gate is checked here, not in the child** (the gate: `reference/git-flow.md`; `orchestrate.md`, "פתיחת בן"): before
    a coding child for a new issue (`ready-to-execute`; `needs-repair` is exempt, and a child
@@ -298,7 +303,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       the fixed line "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה".
    3. **The run:** `dev-ship` on that issue here (`orchestrate.md`, "מיזוג"). The window holds
       the turn, and so this check, until Dolev answers.
-   4. **Approved:** what follows every merge: `orchestrate.md`, "מיזוג", and one line that this
+   4. **Approved:** what follows every merge: `orchestrate.md`, "מיזוג" (in local mode also
+      `child_copies.py --remove`, `reference/orchestrate-local.md`, "פתיחת בן במחשב", item 6), and one line that this
       is a good moment for `/compact`, with the full command in a code block as the global
       `CLAUDE.md` says ("מה פתוח": `/compact` and the summary that must survive;
       `hooks/compact_after_merge.py` blocks the turn's end once without it). After a spec
@@ -337,7 +343,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
 active: first, `archive_session` for every child of this repo that is not archived yet (one
 message, the number of prompts said before it), the backup for any child step 3 missed; then a summary of what merged and what is still open and why (blocked, costs-money, paused, outside
 the sprint; a `blocked` entry with `paused_blockers` reads "מחכה למשימה מושהית #N"), and the stray branches of closed issues for Dolev to delete by hand (`orchestrate.md`,
-"branches יתומים"; deleting a branch is blocked in the cloud), then `ScheduleWakeup` with `stop`.
+"branches יתומים"; deleting a branch is blocked in the cloud), in local mode the children's copies
+that are left (`child_copies.py`, `reference/orchestrate-local.md`, "פתיחת בן במחשב", item 6), then `ScheduleWakeup` with `stop`.
 
 ## Golden rules
 
