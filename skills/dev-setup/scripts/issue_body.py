@@ -3,11 +3,11 @@ the sprint goal, the Plan's files.
 
 The headings are the ones of the task form (dolev2/.github, task.yml), at ## or ###, the
 level the repo's issues use. Used by audit_sprint.py, sprint_state.py and spec_check.py,
-and by dolev-hub, which shows the one line and the sprint goal of each issue (S-1.84,
-S-1.85).
+by goal_line.py, and by dolev-hub, which shows the one line of each issue (S-1.84).
 """
 
 import re
+from typing import NamedTuple
 
 ONE_LINE_HEADINGS = ("בשורה אחת", "in one line")
 GOAL_HEADINGS = ("מה רוצים", "goal")
@@ -25,15 +25,13 @@ SPEC_LINE = re.compile(
 SPEC_PATH = re.compile(r"[^\s`\[\]()<>]+\.md\b")
 SPECS_DIR = "docs/specs/"
 SPEC_ID = re.compile(r"\bS-\d+\.\d+\b")
-# "מטרה בספרינט: <sprint> · <n>. <goal>", or "... · לא מתאימה למטרות הספרינט" (S-1.85).
+# "מטרה בספרינט: <sprint> · <n>. <goal>" (S-1.85).
 SPRINT_GOAL_LINE = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\*\*)?(מטרה בספרינט|sprint goal)\s*:(?:\*\*)?(.*)$",
     re.IGNORECASE,
 )
 GOAL_SEPARATOR = re.compile(r"\s*·\s*")
-NOT_FITTING = "לא מתאימה למטרות הספרינט"
 NUMBERED = re.compile(r"^(\d+)\.\s+(.*\S)\s*$")
-SPRINT_NUMBER = re.compile(r"\d+")
 BRANCH_LINE = re.compile(r"^\s*\*\*Branch:\*\*\s*`([^`]+)`", re.MULTILINE)
 
 
@@ -98,40 +96,34 @@ def spec_line(context: str) -> tuple[str, list[str]] | None:
     return None
 
 
-def sprint_goal(body: str | None, sprint: str) -> int | None:
-    """The goal of `sprint` the issue serves, from its "מטרה בספרינט" line (S-1.85).
+class GoalLine(NamedTuple):
+    """One "מטרה בספרינט" line: the sprint name, the goal's number, and its wording.
+    number is None when the line names no numbered goal."""
 
-    The goal's number; 0 when the line says the issue fits none of the sprint's goals;
-    None without such a line, or when the line names another sprint or no number.
-    The line's sprint is `sprint` when the names match, or when both carry the same
-    first number: renaming a milestone ("Sprint 1 - x" to "ספרינט 1 - y") keeps it.
+    sprint: str
+    number: int | None
+    wording: str
+
+
+def goal_lines(body: str | None) -> list[GoalLine]:
+    """Every "מטרה בספרינט" line in the issue's context section (S-1.85), as written.
+
+    Reading only: whether a line is valid is goal_line.check's (S-6.1).
     """
+    found = []
     context = section(sections(body or ""), CONTEXT_HEADINGS)
     for line in context.splitlines():
         match = SPRINT_GOAL_LINE.match(line.strip())
         if not match:
             continue
         name, goal = (*GOAL_SEPARATOR.split(match.group(2), maxsplit=1), "")[:2]
-        if not same_sprint(name.strip(), sprint):
-            return None
         goal = goal.strip()
-        if goal.startswith(NOT_FITTING):
-            return 0
         number = NUMBERED.match(goal)
-        return int(number.group(1)) if number else None
-    return None
-
-
-def same_sprint(line_name: str, sprint: str) -> bool:
-    """Whether a goal line's sprint name is `sprint`: the same name, or the same first
-    number when both names have one (a renamed milestone keeps its number)."""
-    if line_name == sprint:
-        return True
-    line_number, sprint_number = (
-        SPRINT_NUMBER.search(line_name),
-        SPRINT_NUMBER.search(sprint),
-    )
-    return bool(line_number and sprint_number) and line_number[0] == sprint_number[0]
+        if number:
+            found.append(GoalLine(name.strip(), int(number[1]), number[2]))
+        else:
+            found.append(GoalLine(name.strip(), None, goal))
+    return found
 
 
 def milestone_goals(description: str | None) -> dict[int, str]:
