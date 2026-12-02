@@ -6,7 +6,6 @@ from issue_body import (
     GoalLine,
     dependency_line,
     goal_lines,
-    milestone_goals,
     one_line,
     spec_line,
 )
@@ -121,18 +120,3 @@ def test_goal_lines_reads_only_the_context():
     body = "### מה רוצים\n\nמטרה בספרינט: Sprint 3 · 1. x\n\n### הקשר / קישורים\n\n-\n"
     assert goal_lines(body) == []
     assert goal_lines(None) == []
-
-
-@pytest.mark.parametrize(
-    ("description", "expected"),
-    [
-        ("הספרינט הזה:\n1. לוח מהיר\n2. בלי באגים\n", {1: "לוח מהיר", 2: "בלי באגים"}),
-        ("", {}),
-        (None, {}),
-        ("רק משפט, בלי רשימה.", {}),
-        ("1. ראשונה\n2. שנייה\n   1. תת-סעיף\n   3. עוד\n", {1: "ראשונה", 2: "שנייה"}),
-    ],
-    ids=["opening-and-list", "empty", "none", "no-list", "nested-items-skipped"],
-)
-def test_milestone_goals(description, expected):
-    assert milestone_goals(description) == expected

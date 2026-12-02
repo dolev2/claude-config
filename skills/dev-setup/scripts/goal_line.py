@@ -5,8 +5,8 @@
     python "$S/goal_line.py" 657 658 --repo owner/name
 
 Prints one JSON object per issue, a list: {number, valid, reason, label}. reason is one
-of REASONS' keys, or null when the line is valid. A closed issue exits 2: the spec
-checks open issues only.
+of REASONS' keys, or null when the line is valid. A closed issue is left out of the
+list, and the command exits 2: the spec checks open issues only.
 
 check() is the rule itself, with no network: the guards of S-6.2 and S-6.3, the skills,
 `status` and dolev-hub all read the line through it, and none keeps a rule of its own.
@@ -139,17 +139,13 @@ def main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     repo = args.repo or current_repo()
-    results = []
-    for number in args.numbers:
-        issue = api(f"repos/{repo}/issues/{number}")
-        if issue.get("state") != "open":
-            print(
-                f"#{number} is not open: S-6.1 checks open issues only.",
-                file=sys.stderr,
-            )
-            return 2
-        results.append(report(issue))
+    issues = [api(f"repos/{repo}/issues/{number}") for number in args.numbers]
+    results = [report(i) for i in issues if i.get("state") == "open"]
     print(json.dumps(results, ensure_ascii=False, indent=2))
+    closed = [f"#{i['number']}" for i in issues if i.get("state") != "open"]
+    if closed:
+        print(f"Not open, not checked (S-6.1): {', '.join(closed)}", file=sys.stderr)
+        return 2
     return 0
 
 

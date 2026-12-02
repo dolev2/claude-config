@@ -126,20 +126,6 @@ def goal_lines(body: str | None) -> list[GoalLine]:
     return found
 
 
-def milestone_goals(description: str | None) -> dict[int, str]:
-    """The numbered goals of a milestone's description (S-1.85): number to goal.
-
-    Any line before the list (an opening sentence) is skipped; an empty description
-    gives {}.
-    """
-    goals: dict[int, str] = {}
-    for line in (description or "").splitlines():
-        match = NUMBERED.match(line)
-        if match:
-            goals.setdefault(int(match.group(1)), match.group(2))
-    return goals
-
-
 def repo_path(path: str) -> str:
     """A spec path from the repo root: a link to the file on GitHub becomes its path."""
     return path[path.index(SPECS_DIR) :] if SPECS_DIR in path else path

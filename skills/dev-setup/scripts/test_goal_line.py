@@ -1,11 +1,15 @@
 """goal_line.py: the one check of the sprint-goal line (S-6.1), and its command."""
 
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import goal_line
 import pytest
 from goal_line import REASONS, check, main, report, sprint_goals
 
+SCRIPT = Path(__file__).with_name("goal_line.py")
 GOALS = "1. לוח מהיר.\n2. פחות טעינה."
 SPRINT = {"title": "ייצוב", "state": "open", "description": GOALS}
 
@@ -145,11 +149,28 @@ def test_main_prints_each_issue(monkeypatch, capsys):
     ]
 
 
-def test_main_refuses_a_closed_issue(monkeypatch, capsys):
-    issues = {3: {"number": 3, "state": "closed", "body": "", "milestone": None}}
+def test_main_leaves_out_a_closed_issue(monkeypatch, capsys):
+    issues = {
+        1: {"number": 1, "state": "open", "body": body(), "milestone": None},
+        3: {"number": 3, "state": "closed", "body": "", "milestone": None},
+    }
     monkeypatch.setattr(goal_line, "api", issues_api(issues))
-    assert main(["3", "--repo", "o/r"]) == 2
-    assert "not open" in capsys.readouterr().err
+    assert main(["1", "3", "--repo", "o/r"]) == 2
+    out, err = capsys.readouterr()
+    assert [i["number"] for i in json.loads(out)] == [1]
+    assert "#3" in err
+
+
+def test_the_script_runs_from_another_folder(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "abc", "--repo", "o/r"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "invalid issue_number value" in result.stderr
 
 
 @pytest.mark.parametrize("arg", ["abc", "0"])
