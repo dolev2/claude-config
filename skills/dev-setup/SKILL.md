@@ -158,6 +158,9 @@ the PR title; `PR_TITLE` makes `gh pr merge --squash` without `--subject` always
 title (#87).
 
 Create milestones in sprint order: the lowest number is the current sprint.
+Create the `Triage` milestone too, with the title exactly so and the description
+`1. כל משימה כאן משובצת בספרינט אמיתי.`: what has not been placed in a real sprint waits
+there, and it is never the current sprint (S-1.86, `reference/pipeline.md`, "ספרינטים").
 
 **Protect the default branch** (`reference/setup.md`): a PR for every change, no force push,
 no deletion, squash only. Visibility first:
