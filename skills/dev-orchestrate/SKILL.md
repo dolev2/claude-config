@@ -240,7 +240,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       follow-up of the PR step 6 would merge next (the first ready entry, step 6.1) goes
       first, since its merge waits for it (S-3.13). The question: the kind, what is wanted, why it was not in
       the Plan (`מוצר`) or what happened (`תהליך`), the issue and `pr`, and for `תהליך`
-      the repo it opens in; the options of `reference/follow-ups.md`, "לבקלוג, בלי ספרינט"
+      the repo it opens in; the checks of `reference/follow-ups.md`, "לפני השאלה" (a similar
+      issue, the sprint by goal, `sprint_growth.py`), then its options, the recommended one
       first. After the choice, a comment on the issue, with the marker and on a line of its
       own `<!-- follow-up: <key> -->`, then the kind, the choice and the proposal's link, so
       it is not asked again. A proposal opens through `dev-issue`, in the repo of its kind
