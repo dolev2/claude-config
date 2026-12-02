@@ -12,11 +12,13 @@ after it started). With no `--milestone`, the current sprint (sprint_rule.py); w
 current sprint, a line on stderr and exit 1.
 
 A sprint becomes current when no lower open milestone has an open issue (S-1.2), so it
-starts when the last issue of the milestones below it closed, or, with none, when it
-was created. An issue entered the sprint at its last `milestoned` event to this title,
-or at its opening when no such event exists. One that entered by `started_at` is part of
-the plan. The functions take REST answers as they are, so dolev-hub's progress (S-1.17
-there) loads them and counts the same thing as the follow-up question.
+starts when the last issue of the milestones below it closed, open or closed milestones
+alike, and never before it was created. An empty milestone is not current under S-1.2;
+its creation stands in for the arrival of its first issue. An issue entered the sprint
+at its last `milestoned` event to this title, or at its opening when no such event
+exists. One that entered by `started_at` is part of the plan. The functions take REST
+answers as they are, so dolev-hub's progress (S-1.17 there) loads them and counts the
+same thing as the follow-up question.
 """
 
 import argparse
@@ -35,15 +37,19 @@ def is_issue(item: dict) -> bool:
 def sprint_start(milestone: dict, earlier: list[dict]) -> str | None:
     """When `milestone` became the current sprint, as GitHub's ISO time, or None.
 
-    `earlier` are the issues, open and closed, of the open milestones numbered below it.
-    One of them still open: the sprint has not started. Otherwise the newest closing
-    among them; none at all: the milestone's `created_at`.
+    `earlier` are the issues, open and closed, of every milestone numbered below it.
+    An open one in an open milestone: the sprint has not started. Otherwise the newest
+    closing among them, or the milestone's `created_at` when that is later.
     """
     issues = [item for item in earlier if is_issue(item)]
-    if any(item.get("state") == "open" for item in issues):
+    if any(
+        item.get("state") == "open"
+        and (item.get("milestone") or {}).get("state", "open") == "open"
+        for item in issues
+    ):
         return None
     closings = [item["closed_at"] for item in issues if item.get("closed_at")]
-    return max(closings) if closings else milestone["created_at"]
+    return max([milestone["created_at"], *closings])
 
 
 def added_at(issue: dict, events: list[dict]) -> str:
@@ -121,7 +127,7 @@ def main(argv: list[str]) -> int:
     earlier = [
         item
         for m in milestones
-        if m["number"] < milestone["number"] and m["state"] == "open"
+        if m["number"] < milestone["number"]
         for item in milestone_issues(repo, m["number"])
     ]
     issues = milestone_issues(repo, milestone["number"])

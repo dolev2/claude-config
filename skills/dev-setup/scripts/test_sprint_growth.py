@@ -36,8 +36,20 @@ def milestoned(at, title="Sprint 3"):
             "2026-11-09T00:00:00Z",
         ),
         ([{**issue(1, "open"), "pull_request": {}}], "2026-11-01T00:00:00Z"),
+        ([issue(1, closed_at="2026-10-20T00:00:00Z")], "2026-11-01T00:00:00Z"),
+        (
+            [{**issue(1, "open"), "milestone": {"title": "Old", "state": "closed"}}],
+            "2026-11-01T00:00:00Z",
+        ),
     ],
-    ids=["first-sprint", "an-earlier-issue-open", "latest-closing", "a-pr-not-counted"],
+    ids=[
+        "first-sprint",
+        "an-earlier-issue-open",
+        "latest-closing",
+        "a-pr-not-counted",
+        "closed-before-it-was-created",
+        "open-issue-of-a-closed-milestone",
+    ],
 )
 def test_sprint_start(earlier, expected):
     assert sprint_start(MILESTONE, earlier) == expected
@@ -101,7 +113,7 @@ def fake_lists(monkeypatch, answers):
 
 def test_cli_prints_the_current_sprint(monkeypatch, capsys):
     current = {**MILESTONE, "state": "open"}
-    earlier = {"number": 2, "title": "Sprint 2", "state": "open"}
+    earlier = {"number": 2, "title": "Sprint 2", "state": "closed"}
     fake_lists(
         monkeypatch,
         {
