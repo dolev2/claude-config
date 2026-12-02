@@ -32,7 +32,7 @@ def run(*argv):
 
 
 def test_an_issue_without_a_milestone_moves_with_a_comment(github, capsys):
-    github["milestones"] = [{"number": 4, "title": "Triage"}]
+    github["milestones"] = [{"number": 4, "title": "Triage", "state": "open"}]
     github["issues"] = [issue(7), issue(3, milestone={"number": 2, "title": "W1"})]
     assert run() == 0
     assert github["writes"] == [
@@ -53,7 +53,7 @@ def test_a_pull_request_is_left_alone(github, capsys):
 
 
 def test_a_missing_triage_milestone_is_opened_with_its_description(github):
-    github["milestones"] = [{"number": 1, "title": "Triage sprint"}]
+    github["milestones"] = [{"number": 1, "title": "Triage sprint", "state": "open"}]
     github["issues"] = [issue(7)]
     run()
     path, flags = github["writes"][0]
@@ -61,6 +61,25 @@ def test_a_missing_triage_milestone_is_opened_with_its_description(github):
     assert "title=Triage" in flags
     assert f"description={triage.TRIAGE_DESCRIPTION}" in flags
     assert github["writes"][1][1][-1] == "milestone=9"
+
+
+def test_a_closed_triage_milestone_is_reopened(github):
+    github["milestones"] = [{"number": 4, "title": "Triage", "state": "closed"}]
+    github["issues"] = [issue(7)]
+    run()
+    assert github["writes"][0] == (
+        "repos/acme/widgets/milestones/4",
+        ("-X", "PATCH", "-f", "state=open"),
+    )
+    assert github["writes"][1][1][-1] == "milestone=4"
+
+
+def test_ensure_milestone_only_prints_its_number(github, capsys):
+    github["milestones"] = [{"number": 4, "title": "Triage", "state": "open"}]
+    github["issues"] = [issue(7)]
+    assert run("--ensure-milestone") == 0
+    assert github["writes"] == []
+    assert capsys.readouterr().out == "4\n"
 
 
 def test_dry_run_writes_nothing(github, capsys):

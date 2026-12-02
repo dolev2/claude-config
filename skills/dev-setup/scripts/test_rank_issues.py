@@ -245,6 +245,16 @@ def test_no_sprint_says_how_many_wait_in_triage():
     assert rank_issues.no_sprint_message([]) == "No open milestone has open issues."
 
 
+def test_with_no_sprint_the_issues_without_a_milestone_still_print(monkeypatch, capsys):
+    nodes = [node(7, status="backlog", milestone=None)]
+    monkeypatch.setattr(rank_issues, "open_issue_nodes", lambda repo: nodes)
+    with pytest.raises(SystemExit, match="No open milestone"):
+        rank_issues.main(["--repo", "acme/widgets"])
+    assert capsys.readouterr().out == (
+        "No milestone, move to Triage (triage.py): #7 issue 7 (backlog)\n"
+    )
+
+
 def test_triage_is_refused_as_a_milestone_to_rank(monkeypatch):
     monkeypatch.setattr(rank_issues, "open_issue_nodes", lambda repo: [])
     with pytest.raises(SystemExit, match="never a sprint"):

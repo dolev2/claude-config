@@ -333,7 +333,7 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
        of `reference/follow-ups.md`, "לפני השאלה", with its options, the recommended one first; each proposal opens with `dev-issue`. After the last one,
        one comment on the issue: each task's kind, what was chosen, and the proposal's link and
        repo. After each choice, one line in the chat on what changed. The test fails, or the
-       call to the window is refused: each task opens as a backlog proposal with no sprint
+       call to the window is refused: each task opens as a backlog proposal in `Triage`
        (`reference/follow-ups.md`), followed by the same one comment, with the proposals that
        opened. An orchestrator's child opens none: they stay in the comment, for the
        orchestrator's window.

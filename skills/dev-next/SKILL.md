@@ -153,7 +153,8 @@ On Dolev's request only, instead of the steps above. It picks no issue.
 ## Golden rules
 
 - One issue per run of this skill, handed to one phase (`reference/git-flow.md`).
-- Never pick a blocked issue (not for planning either), an issue outside the current sprint, one in `Triage`, or one without a milestone.
+- Never pick a blocked issue (not for planning either), an issue outside the current sprint, one in `Triage`, or one without a milestone. An issue
+  Dolev names is the exception, as always (`reference/pipeline.md`).
 - Never take Dolev's step for him because it is the bottleneck. Report it, or ask him in the
   question window and do only what he chose there.
 - The ranking lives in `rank_issues.py`. Do not re-derive it by hand.

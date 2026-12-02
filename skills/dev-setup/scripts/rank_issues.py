@@ -49,7 +49,7 @@ from collections.abc import Iterable, Sequence, Set
 from dataclasses import dataclass, field
 
 from gh_rest import current_repo, open_issue_nodes
-from sprint_rule import TRIAGE, current_sprint
+from sprint_rule import TRIAGE, current_sprint, no_sprint_message, refuse_triage
 
 # An issue with both labels is a bug: the bug-first rule wins (#202).
 FIRST_KINDS = ["bug", "process"]
@@ -290,19 +290,6 @@ def without_milestone(nodes: list[dict]) -> list[Issue]:
     return sorted(issues, key=lambda issue: issue.number)
 
 
-def no_sprint_message(nodes: list[dict]) -> str:
-    """Why there is no current sprint: nothing open, or only Triage left (S-1.86)."""
-    waiting = sum(
-        1 for n in nodes if n["milestone"] and n["milestone"]["title"] == TRIAGE
-    )
-    if waiting:
-        return (
-            f"No current sprint: {waiting} open issues wait in {TRIAGE} "
-            "for Dolev to place them in a sprint."
-        )
-    return "No open milestone has open issues."
-
-
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -322,11 +309,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.milestone == TRIAGE:
-        sys.exit(f"{TRIAGE} is never a sprint to work on (S-1.86).")
+    refuse_triage(args.milestone)
     nodes = open_issue_nodes(args.repo or current_repo())
     sprint = args.milestone or current_sprint(nodes)
+    no_sprint = without_milestone(nodes)
     if sprint is None:
+        # The issues with no milestone still print: they are what moves into Triage.
+        print_no_milestone(no_sprint)
         sys.exit(no_sprint_message(nodes))
     issues = [
         parse_issue(n)
@@ -335,7 +324,6 @@ def main(argv: list[str] | None = None) -> None:
     ]
     ranked = rank(with_started_umbrellas(issues, nodes), args.status)
     ranked, on_hold, paused = split_on_hold(ranked, args.include_costs_money)
-    no_sprint = without_milestone(nodes)
     paused_numbers = {i.number for i in map(parse_issue, nodes) if i.paused}
 
     if args.json:
@@ -411,6 +399,11 @@ def print_ranking(
     if paused:
         held = ", ".join(f"#{i.number} {i.title}" for i in paused)
         print(f"Paused by Dolev: {held}")
+    print_no_milestone(no_sprint)
+
+
+def print_no_milestone(no_sprint: list[Issue]) -> None:
+    """The last line: open issues with no milestone, which triage.py moves (S-1.86)."""
     if no_sprint:
         listed = ", ".join(
             f"#{i.number} {i.title} ({i.status or '-'})" for i in no_sprint

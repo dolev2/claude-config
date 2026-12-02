@@ -509,6 +509,12 @@ def test_main_reads_a_declined_merge_from_the_comments_it_already_has(
     assert [(q["number"], q["declined"]) for q in queue] == [(1, True), (2, False)]
 
 
+def test_main_is_refused_on_triage(monkeypatch):
+    fake_github(monkeypatch, [])
+    with pytest.raises(SystemExit, match="never a sprint"):
+        sprint_state.main(["--milestone", "Triage"])
+
+
 def test_main_without_an_open_milestone_exits(monkeypatch):
     fake_github(monkeypatch, [])
     with pytest.raises(SystemExit, match="No open milestone"):

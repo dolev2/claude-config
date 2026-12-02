@@ -32,3 +32,26 @@ def current_sprint(issues: list[dict]) -> str | None:
         and m["title"] != TRIAGE
     }
     return milestones[min(milestones)] if milestones else None
+
+
+def no_sprint_message(issues: list[dict]) -> str:
+    """Why there is no current sprint: nothing open, or only Triage left (S-1.86)."""
+    waiting = sum(
+        1
+        for item in issues
+        if "pull_request" not in item
+        and (m := item.get("milestone"))
+        and m["title"] == TRIAGE
+    )
+    if waiting:
+        return (
+            f"No current sprint: {waiting} open issues wait in {TRIAGE} "
+            "for Dolev to place them in a sprint."
+        )
+    return "No open milestone has open issues."
+
+
+def refuse_triage(milestone: str | None) -> None:
+    """Exit when a scan is pointed at Triage: no step works on it (S-1.86)."""
+    if milestone == TRIAGE:
+        raise SystemExit(f"{TRIAGE} is never a sprint to work on (S-1.86).")

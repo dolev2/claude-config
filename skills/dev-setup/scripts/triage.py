@@ -7,10 +7,14 @@ that sees an open issue with no milestone runs this, and reports what it moved:
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/triage.py"                    # the repo of the current directory
     python "$S/triage.py" --repo owner/name --dry-run
+    python "$S/triage.py" --ensure-milestone   # only print Triage's number
 
-It opens the Triage milestone when the repo has none, with its fixed description, and
-leaves a comment on each issue it moves. Pull requests are left alone. It prints one
-line per issue moved (`#N title`), and nothing when there is nothing to move.
+It opens the Triage milestone when the repo has none, with its fixed description (and
+reopens it when it was closed: a milestone title is unique in every state), and leaves a
+comment on each issue it moves. `--ensure-milestone` does only that, and prints the
+milestone's number, for dev-issue before it opens an issue in Triage. Pull requests
+are left alone. It prints one line per issue moved (`#N title`), and nothing when there
+is nothing to move.
 """
 
 import argparse
@@ -34,9 +38,17 @@ def unplaced(issues: list[dict]) -> list[dict]:
 
 
 def triage_number(repo: str) -> int:
-    """The number of the open Triage milestone, opened first when the repo has none."""
-    for milestone in api_list(f"repos/{repo}/milestones?state=open"):
+    """The number of the Triage milestone, opened (or reopened) first when needed."""
+    for milestone in api_list(f"repos/{repo}/milestones?state=all"):
         if milestone["title"] == TRIAGE:
+            if milestone["state"] != "open":
+                gh_api(
+                    f"repos/{repo}/milestones/{milestone['number']}",
+                    "-X",
+                    "PATCH",
+                    "-f",
+                    "state=open",
+                )
             return milestone["number"]
     out = gh_api(
         f"repos/{repo}/milestones",
@@ -71,9 +83,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="print what would move, write nothing"
     )
+    parser.add_argument(
+        "--ensure-milestone",
+        action="store_true",
+        help="only make sure Triage exists and is open, and print its number",
+    )
     args = parser.parse_args(argv)
 
     repo = args.repo or current_repo()
+    if args.ensure_milestone:
+        print(triage_number(repo))
+        return 0
     issues = unplaced(api_list(f"repos/{repo}/issues?state=open"))
     if not issues:
         return 0
