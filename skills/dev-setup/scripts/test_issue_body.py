@@ -1,4 +1,5 @@
-"""issue_body.py: the "אפיון:" line (claude-config #226, #238)."""
+"""issue_body.py: the "אפיון:" line (#226, #238), the one line (S-1.84), and the sprint
+goal (S-1.85)."""
 
 import pytest
 from issue_body import (
@@ -89,9 +90,20 @@ def goal_body(line):
         ("- **מטרה בספרינט:** Sprint 3 · 1. משהו", 1),
         ("מטרה בספרינט: Sprint 9 · 2. לוח מהיר", None),
         ("מטרה בספרינט: Sprint 3 · משהו בלי מספר", None),
+        ("מטרה בספרינט: Sprint 3·3. בלי רווחים", 3),
+        ("מטרה בספרינט: Sprint 3", None),
         ("", None),
     ],
-    ids=["a-goal", "not-fitting", "bold-bullet", "another-sprint", "no-number", "none"],
+    ids=[
+        "a-goal",
+        "not-fitting",
+        "bold-bullet",
+        "another-sprint",
+        "no-number",
+        "no-spaces-around-the-dot",
+        "no-goal-part",
+        "none",
+    ],
 )
 def test_sprint_goal(line, expected):
     assert sprint_goal(goal_body(line), "Sprint 3") == expected
@@ -110,8 +122,9 @@ def test_sprint_goal_reads_only_the_context():
         ("", {}),
         (None, {}),
         ("רק משפט, בלי רשימה.", {}),
+        ("1. ראשונה\n2. שנייה\n   1. תת-סעיף\n   3. עוד\n", {1: "ראשונה", 2: "שנייה"}),
     ],
-    ids=["opening-and-list", "empty", "none", "no-list"],
+    ids=["opening-and-list", "empty", "none", "no-list", "nested-items-skipped"],
 )
 def test_milestone_goals(description, expected):
     assert milestone_goals(description) == expected

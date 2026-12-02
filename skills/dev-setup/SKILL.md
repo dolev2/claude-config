@@ -147,9 +147,11 @@ A board he does not approve stays, disconnected, and is not offered again until 
 ## Step 5: Milestones and repo settings
 
 ```bash
-gh api repos/{owner}/{repo}/milestones -f title="<name>" -f description="<נושא בעברית>"
+gh api repos/{owner}/{repo}/milestones -f title="<name>" -f description="<goals>"
 gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true   -f squash_merge_commit_title=PR_TITLE   -f squash_merge_commit_message=COMMIT_MESSAGES
 ```
+The description is the sprint's goals, a numbered list in Hebrew (`reference/pipeline.md`,
+"מטרות הספרינט").
 
 The default title setting (`COMMIT_OR_PR_TITLE`) gives a one-commit PR its commit's title, not
 the PR title; `PR_TITLE` makes `gh pr merge --squash` without `--subject` always use the PR

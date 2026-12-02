@@ -30,9 +30,9 @@ SPRINT_GOAL_LINE = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\*\*)?(מטרה בספרינט|sprint goal)\s*:(?:\*\*)?(.*)$",
     re.IGNORECASE,
 )
-GOAL_SEPARATOR = " · "
+GOAL_SEPARATOR = re.compile(r"\s*·\s*")
 NOT_FITTING = "לא מתאימה למטרות הספרינט"
-NUMBERED = re.compile(r"^\s*(\d+)\.\s+(.*\S)\s*$")
+NUMBERED = re.compile(r"^(\d+)\.\s+(.*\S)\s*$")
 BRANCH_LINE = re.compile(r"^\s*\*\*Branch:\*\*\s*`([^`]+)`", re.MULTILINE)
 
 
@@ -105,10 +105,10 @@ def sprint_goal(body: str | None, sprint: str) -> int | None:
     """
     context = section(sections(body or ""), CONTEXT_HEADINGS)
     for line in context.splitlines():
-        match = SPRINT_GOAL_LINE.match(line)
+        match = SPRINT_GOAL_LINE.match(line.strip())
         if not match:
             continue
-        name, _, goal = match.group(2).partition(GOAL_SEPARATOR)
+        name, goal = (*GOAL_SEPARATOR.split(match.group(2), maxsplit=1), "")[:2]
         if name.strip() != sprint:
             return None
         goal = goal.strip()
