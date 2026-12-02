@@ -453,7 +453,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       </div>
       <div class="lane-cell"><span class="eyebrow">סקיל</span>
         <p><b class="mono">dev-issue</b>, או טופס <code>task.yml</code> / <code>bug.yml</code> מ-<code>dolev2/.github</code>.</p>
-        <ul><li>milestone הוא הספרינט.</li><li>באג ומשימת <code>process</code> נכנסים תמיד לספרינט הנוכחי.</li><li>תלויות נרשמות כקישורי Blocked by.</li><li>משימה נפתחת רק עם שורת "אפיון:" לחלק פתוח. אין חלק כזה: היא נפתחת כהצעה בבקלוג.</li><li>הצעה מחכה בבקלוג עד שדולב מבקש לה אפיון.</li></ul>
+        <ul><li>milestone הוא הספרינט.</li><li>באג ומשימת <code>process</code> נכנסים תמיד לספרינט הנוכחי.</li><li>תלויות נרשמות כקישורי Blocked by. בפתיחה נבדק גם מי מחכה ל-issue החדש: תלות כזו היא שאלה בחלון.</li><li>כל issue נפתח עם סעיף "בשורה אחת": משפט פשוט על מה שהוא נותן.</li><li>משימה נפתחת רק עם שורת "אפיון:" לחלק פתוח. אין חלק כזה: היא נפתחת כהצעה בבקלוג.</li><li>הצעה מחכה בבקלוג עד שדולב מבקש לה אפיון.</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <p>עוד אין branch.</p>
@@ -477,7 +477,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>
         <ul><li>כותב את <code>docs/specs/&lt;repo&gt;.md</code>: מה כל חלק עושה, ומה המשתמש רואה.</li><li>מריץ <code>spec_check.py --no-issues</code>, ופותח PR.</li><li>דולב סוקר ומאשר את חלון ההרשאה של המיזוג (<code>dev-ship</code>). המיזוג הוא האישור של ה"מה".</li></ul>
         <p><b class="mono">dev-issue</b>: מיד אחרי המיזוג, <code>dev-ship</code> מריץ את הפירוק, בלי שאלת אישור, ואחריו מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
-        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי הפתיחה.</li><li>אחרי הפתיחה, דוח: כל issue, החלק, ה-milestone והחוסמים. issue שדולב לא רוצה, הוא סוגר.</li><li>אחר כך PR קטן כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, עם מספר ה-issue שלו. דולב מבקש מיזוג, כמו בכל PR.</li></ul>
+        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי הפתיחה.</li><li>אחרי הפתיחה, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li>אחר כך PR קטן כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, עם מספר ה-issue שלו. דולב מבקש מיזוג, כמו בכל PR.</li></ul>
         <p>ריפו שהותקן לפני הסדר הזה עובר אליו בריצה הבאה של <code>dev-setup</code>, בצעד העברה חדש.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>

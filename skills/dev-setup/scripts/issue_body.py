@@ -1,11 +1,14 @@
-"""Reads the sections of a pipeline issue body: the goal, the context, the Plan's files.
+"""Reads the sections of a pipeline issue body: the one line, the goal, the context,
+the Plan's files.
 
 The headings are the ones of the task form (dolev2/.github, task.yml), at ## or ###, the
-level the repo's issues use. Used by audit_sprint.py, sprint_state.py and spec_check.py.
+level the repo's issues use. Used by audit_sprint.py, sprint_state.py and spec_check.py,
+and by dolev-hub, which shows the one line of each issue (S-1.84).
 """
 
 import re
 
+ONE_LINE_HEADINGS = ("בשורה אחת", "in one line")
 GOAL_HEADINGS = ("מה רוצים", "goal")
 CONTEXT_HEADINGS = ("הקשר / קישורים", "context")
 FILES_HEADING = re.compile(r"^#{4,6}\s+(קבצים שצפויים להשתנות|files)", re.IGNORECASE)
@@ -40,6 +43,22 @@ def sections(body: str) -> dict[str, str]:
 
 def section(parts: dict[str, str], headings: tuple[str, ...]) -> str:
     return next((parts[h] for h in headings if h in parts), "")
+
+
+# Markdown marks at the ends of the one line (bold, italics, code, a list bullet).
+EDGE_MARKS = "*_`-> "
+
+
+def one_line(body: str | None) -> str:
+    """The issue's "בשורה אחת" section (S-1.84): its first non-empty line, without
+    Markdown marks at its ends; "" when the body has no such section, or it is empty.
+    A form left blank writes "_No response_", which reads as empty too."""
+    text = section(sections(body or ""), ONE_LINE_HEADINGS)
+    for line in text.splitlines():
+        line = line.strip().strip(EDGE_MARKS).strip()
+        if line and line.lower() != "no response":
+            return line
+    return ""
 
 
 def dependency_line(context: str) -> list[int] | None:

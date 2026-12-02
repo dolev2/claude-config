@@ -5,6 +5,8 @@
 **מקור האמת לתלות הוא קישור "Blocked by" המובנה של GitHub**, לא טקסט. השורה `תלוי ב: #A, #B.`
 בגוף נשארת לקריאה, ומי שמשנה תלות מעדכן את שניהם יחד.
 
+**בפתיחה נבדקים שני הכיוונים:** על מי ה-issue החדש מחכה, ומי מחכה לו. הבדיקה של "מי מחכה לו", והשאלה שהיא מעלה: `dev-issue`, צעד 4 (S-1.84).
+
 ```bash
 # מה חוסם את <N>
 python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by" \
