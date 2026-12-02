@@ -123,7 +123,9 @@ milestone's description (`repos/{owner}/{repo}/milestones/<number>`) and pick th
 the issue's "מה רוצים" advances most directly: `מטרה בספרינט: <milestone> · <n>. <goal>`,
 the goal's words as the description has them. None fits, or the description has no numbered
 list: `מטרה בספרינט: <milestone> · לא מתאימה למטרות הספרינט`, and the report of step 5 says so
-(and that the sprint has no numbered goals, when that is why). In `Triage`: no line. Moving
+(and that the sprint has no numbered goals, when that is why). A bug copies the line of the
+task in its "משימה קשורה" field, with the bug's sprint name; no related task, one in another
+sprint, or one with no line: "לא מתאימה". It goes in the bug's "הקשר / קישורים" section. In `Triage`: no line. Moving
 an issue to another sprint rewrites the line for it; taking it out of a sprint deletes the
 line. The rule: `reference/pipeline.md`, "מטרות הספרינט".
 
@@ -133,7 +135,7 @@ the line only waits there.
 A backlog idea gets no line: it is a proposal, and gets its spec when Dolev asks for one (`dev-spec`).
 
 For a bug, follow `bug.yml` instead (with the standard template: בשורה אחת / משימה קשורה /
-מה קורה / מה היה אמור לקרות / Plan / שאלות פתוחות).
+מה קורה / מה היה אמור לקרות / "הקשר / קישורים" / Plan / שאלות פתוחות).
 
 The area is a label only (`area:*`, below), not a section of the body. Older issues may still
 carry an `אזור` section; leave it as it is.
