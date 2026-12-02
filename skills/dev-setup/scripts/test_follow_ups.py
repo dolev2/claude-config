@@ -118,11 +118,14 @@ def test_main_with_a_milestone_that_does_not_exist_exits(monkeypatch):
         follow_ups.main(["--repo", "acme/widgets", "--milestone", "Sprint 9"])
 
 
-def test_main_prints_both_keys(monkeypatch, capsys):
+@pytest.mark.parametrize("title", ["Sprint 1", "ייצוב: שלב 2 (א')"])
+def test_main_prints_both_keys(title, monkeypatch, capsys):
+    # S-6.5: a sprint name in Hebrew, with spaces and punctuation, works the same.
     sent = []
-    milestone = {"title": "Sprint 1", "number": 3, "created_at": "2026-11-01T00:00:00Z"}
+    milestone = {"title": title, "number": 3, "created_at": "2026-11-01T00:00:00Z"}
+    near = {"title": "ייצוב", "number": 4, "created_at": "2026-11-01T00:00:00Z"}
     lists = {
-        "milestones": [milestone],
+        "milestones": [near, milestone],
         "issues?milestone=3": [issue(1, created="2026-10-20T00:00:00Z")],
         "comments": [comment(1, hand_off(PRODUCT))],
     }
@@ -133,7 +136,7 @@ def test_main_prints_both_keys(monkeypatch, capsys):
 
     monkeypatch.setattr(follow_ups, "api_list", fake_list)
     monkeypatch.setattr(follow_ups, "api", lambda path: [])
-    follow_ups.main(["--repo", "acme/widgets", "--milestone", "Sprint 1"])
+    follow_ups.main(["--repo", "acme/widgets", "--milestone", title])
     result = json.loads(capsys.readouterr().out)
     assert [t["issue"] for t in result["follow_ups"]] == [1]
     assert result["follow_up_gaps"] == []

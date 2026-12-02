@@ -733,3 +733,17 @@ def test_a_scan_for_ready_picks_the_old_approval_label(monkeypatch, capsys):
     out = run_main(monkeypatch, capsys, nodes, "--status", "ready-to-execute", "--json")
     rows = json.loads(out)["issues"]
     assert [(row["number"], row["status"]) for row in rows] == [(1, "ready-to-execute")]
+
+
+# A sprint name in Hebrew, with spaces and punctuation (S-6.5).
+
+HEBREW_SPRINT = "ייצוב: שלב 2 (א')"
+
+
+def test_a_hebrew_sprint_name_picks_only_its_issues(monkeypatch, capsys):
+    nodes = [node(1, milestone=(4, HEBREW_SPRINT)), node(2, milestone=(5, "ייצוב"))]
+    monkeypatch.setattr(rank_issues, "open_issue_nodes", lambda repo: nodes)
+    rank_issues.main(["--repo", "acme/widgets", "--milestone", HEBREW_SPRINT, "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["sprint"] == HEBREW_SPRINT
+    assert [row["number"] for row in payload["issues"]] == [1]

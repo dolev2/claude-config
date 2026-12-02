@@ -509,6 +509,18 @@ def test_main_reads_a_declined_merge_from_the_comments_it_already_has(
     assert [(q["number"], q["declined"]) for q in queue] == [(1, True), (2, False)]
 
 
+def test_a_hebrew_sprint_name_reads_only_its_issues(tmp_path, monkeypatch, capsys):
+    # S-6.5: a sprint name in Hebrew, with spaces and punctuation.
+    sprint = "ייצוב: שלב 2 (א')"
+    monkeypatch.setattr(pipeline_shas, "PIPELINE_URL", str(tmp_path / "missing"))
+    monkeypatch.setattr(sprint_state, "CACHE", tmp_path / "cache.git")
+    fake_github(monkeypatch, [node(1, milestone=sprint), node(2, milestone="ייצוב")])
+    sprint_state.main(["--milestone", sprint])
+    result = json.loads(capsys.readouterr().out)
+    assert result["sprint"] == sprint
+    assert numbers(result["dispatch"]) == [1]
+
+
 def test_main_is_refused_on_triage(monkeypatch):
     fake_github(monkeypatch, [])
     with pytest.raises(SystemExit, match="never a sprint"):

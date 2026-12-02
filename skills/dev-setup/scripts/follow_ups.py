@@ -5,7 +5,7 @@ Run from anywhere inside the repo, with any Python 3.11+ (stdlib only) and a log
 
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/follow_ups.py"                       # the current sprint
-    python "$S/follow_ups.py" --milestone "Sprint 4"
+    python "$S/follow_ups.py" --milestone "ייצוב"
 
 A child never asks Dolev: its follow-up tasks stay under the fixed heading
 `#### משימות המשך` of its hand-off comment (follow-ups.md, S-1.47), and the orchestrator

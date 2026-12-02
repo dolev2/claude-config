@@ -185,3 +185,16 @@ def test_a_blocker_of_another_repo_makes_no_cycle():
 def test_a_blocker_of_another_repo_is_not_a_line_link():
     found = lines(with_foreign_blocker(1) | {"body": body(context="תלוי ב: אין.")})
     assert not [f for f in found if f.startswith("LINE-MISMATCH")]
+
+
+def test_a_hebrew_sprint_name_audits_only_its_issues(monkeypatch, capsys):
+    # S-6.5: a sprint name in Hebrew, with spaces and punctuation.
+    sprint = "ייצוב: שלב 2 (א')"
+    mine, other = node(1), node(2, text=body(context="תלוי ב: #9"))
+    mine["milestone"] = {"number": 4, "title": sprint, "state": "OPEN"}
+    other["milestone"] = {"number": 5, "title": "ייצוב", "state": "OPEN"}
+    monkeypatch.setattr(
+        audit_sprint, "open_issue_nodes", lambda repo, with_body: [mine, other]
+    )
+    audit_sprint.main(["--repo", "acme/widgets", "--milestone", sprint])
+    assert capsys.readouterr().out == f"Sprint: {sprint}\n(no findings)\n"

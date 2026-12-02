@@ -3,7 +3,7 @@
 Usage:
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/sprint_growth.py"
-    python "$S/sprint_growth.py" --milestone "Sprint 6" --repo owner/name
+    python "$S/sprint_growth.py" --milestone "חיסכון בטוקנים" --repo owner/name
 
 Prints one JSON object: `sprint` (the milestone's title), `started_at` (when it became
 the current sprint, or null when it has not yet), `total` (its issues, open and closed,
@@ -141,4 +141,6 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))
