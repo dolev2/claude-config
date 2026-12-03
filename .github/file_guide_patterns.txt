@@ -1,0 +1,11 @@
+# Files the file guides cover by a sentence, not by name: tests, eval cases, skills.
+# Read by skills/dev-setup/scripts/file_guide_check.py, one glob pattern per line.
+hooks/test_*.py
+evals/test_*.py
+skills/dev-setup/scripts/test_*.py
+evals/cases/*
+evals/holdout/*
+evals/fixture/*
+skills/*/SKILL.md
+# The README skeleton of new repos: its guide section is a template, not a guide.
+skills/dev-setup/templates/README.md

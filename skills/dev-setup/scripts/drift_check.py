@@ -15,6 +15,10 @@ moves on (S-1.87). Each gap line starts with what happens to it:
                         from its template above the "--- local ---" line; --fix
                         writes it from the template and keeps the local part, so the
                         change goes into one alignment PR
+- `file .github/file_guide_check.py old copy (S-4.21)` - the repo still runs its own
+                        copy of the file guide check; --fix moves it to the shared one:
+                        its exceptions to .github/file_guide_patterns.txt, its step in
+                        tests.yml and its command in CLAUDE.md to the shared check
 - `report <what>`     - a gap no copy fixes (the spec-first order): said, not fixed
 
 This file owns the pipeline's label table. dev-setup creates them with --create-labels,
@@ -22,6 +26,8 @@ and pipeline_info.py reads CORE_LABELS: the labels whose absence means "not inst
 """
 
 import argparse
+import ast
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -60,15 +66,24 @@ WORKFLOW_COPIES = {
         ".github/workflows/open-questions-gate.yml"
     ),
 }
-LINT_COPIES = {
-    "ruff.toml": "ruff.toml",
-    ".github/file_guide_check.py": "file_guide_check.py",
-}
+LINT_COPIES = {"ruff.toml": "ruff.toml"}
 HOME_OF_TEMPLATES = "skills/dev-setup/templates"
 GITATTRIBUTES = ".gitattributes"
 UNION_LINE = "README.md merge=union"
 TESTS_WORKFLOW = ".github/workflows/tests.yml"
 SPECS = "docs/specs"
+# The file guide check is shared since S-4.21; a repo's own copy is moved to it.
+OLD_GUIDE_COPY = ".github/file_guide_check.py"
+GUIDE_PATTERNS = ".github/file_guide_patterns.txt"
+GUIDE_ACTION = "dolev2/claude-config/skills/dev-setup/actions/file-guide-check@main"
+GUIDE_COMMAND = 'python "$HOME/.claude/skills/dev-setup/scripts/file_guide_check.py"'
+OLD_GUIDE_COMMAND = "python .github/file_guide_check.py"
+# Where a repo writes its test commands (.claude/CLAUDE.md as in claude-config).
+GUIDE_COMMAND_DOCS = ("CLAUDE.md", ".claude/CLAUDE.md", "README.md")
+OLD_GUIDE_STEP = re.compile(
+    r"^(?P<indent>[ \t]*)- run: python \.github/file_guide_check\.py[ \t]*$",
+    re.MULTILINE,
+)
 
 
 def missing_labels(names: set[str]) -> list[str]:
@@ -121,6 +136,8 @@ def file_gaps(root: Path) -> list[str]:
         state = copy_state(root, path, template)
         if state:
             gaps.append(f"file {path} {state}")
+    if (root / OLD_GUIDE_COPY).exists():
+        gaps.append(f"file {OLD_GUIDE_COPY} old copy (S-4.21)")
     attributes = root / GITATTRIBUTES
     lines = read_text(attributes).split("\n") if attributes.exists() else []
     if UNION_LINE not in (line.strip() for line in lines):
@@ -186,6 +203,91 @@ def fix_files(root: Path) -> list[str]:
     return written
 
 
+def old_guide_patterns(text: str) -> list[str] | None:
+    """COVERED_BY_PATTERN below an old copy's local marker; None when not readable."""
+    lines = text.split("\n")
+    marker = next(
+        (i for i, line in enumerate(lines) if line.strip() in LOCAL_MARKERS), None
+    )
+    if marker is None:
+        return None
+    try:
+        tree = ast.parse("\n".join(lines[marker:]))
+    except SyntaxError:
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        else:
+            continue
+        if any(getattr(t, "id", None) == "COVERED_BY_PATTERN" for t in targets):
+            try:
+                value = ast.literal_eval(node.value)
+            except (ValueError, TypeError, SyntaxError, RecursionError):
+                return None
+            is_list = isinstance(value, list)
+            return value if is_list and all(isinstance(v, str) for v in value) else None
+    return None
+
+
+def move_old_guide_copy(root: Path) -> list[str]:
+    """Moves a repo's own file guide check to the shared one (S-4.21).
+
+    Returns the lines to print: what was written or removed, or a `report` line when
+    the copy's exceptions cannot be read or its CI step has a shape this cannot
+    rewrite; then nothing is touched, so no exception is lost and CI never runs a
+    deleted file.
+    """
+    copy = root / OLD_GUIDE_COPY
+    if not copy.exists():
+        return []
+    patterns = old_guide_patterns(read_text(copy))
+    if patterns is None:
+        return [f"report {OLD_GUIDE_COPY}: exceptions not read"]
+    workflow = root / TESTS_WORKFLOW
+    old_step = read_text(workflow) if workflow.exists() else ""
+    new_step = OLD_GUIDE_STEP.sub(rf"\g<indent>- uses: {GUIDE_ACTION}", old_step)
+    if "file_guide_check.py" in new_step:
+        return [f"report {TESTS_WORKFLOW}: file guide step not moved, copy kept"]
+    lines = []
+    if patterns:
+        lines.append(write_guide_patterns(root, patterns))
+    copy.unlink()
+    lines.append(f"removed {OLD_GUIDE_COPY}")
+    if new_step != old_step:
+        workflow.write_text(new_step, encoding="utf-8", newline="\n")
+        lines.append(f"wrote {TESTS_WORKFLOW}")
+    for doc in GUIDE_COMMAND_DOCS:
+        path = root / doc
+        if path.exists() and OLD_GUIDE_COMMAND in read_text(path):
+            text = read_text(path).replace(OLD_GUIDE_COMMAND, GUIDE_COMMAND)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            lines.append(f"wrote {doc}")
+    return lines
+
+
+def write_guide_patterns(root: Path, patterns: list[str]) -> str:
+    """Writes the patterns file, keeping a file already there and adding to it."""
+    path = root / GUIDE_PATTERNS
+    text = (
+        read_text(path)
+        if path.exists()
+        else (
+            "# Files the file guides cover by a sentence, not by name.\n"
+            "# Read by the shared file guide check, one glob pattern per line.\n"
+        )
+    )
+    if text and not text.endswith("\n"):
+        text += "\n"
+    have = {line.strip() for line in text.split("\n")}
+    text += "".join(f"{pattern}\n" for pattern in patterns if pattern not in have)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return f"wrote {GUIDE_PATTERNS}"
+
+
 def create_labels(repo: str, names: list[str]) -> list[str]:
     """Creates each label from the table; returns the lines of those that failed."""
     failed = []
@@ -246,6 +348,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.fix and root:
             for path in fix_files(root):
                 print(f"wrote {path}")
+            for line in move_old_guide_copy(root):
+                print(line)
         if args.create_labels:
             return 0
         names = label_names(repo)

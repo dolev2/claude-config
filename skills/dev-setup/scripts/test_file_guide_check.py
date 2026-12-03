@@ -1,10 +1,10 @@
-"""templates/file_guide_check.py: what the guide misses, and what it names in vain."""
+"""scripts/file_guide_check.py: what the guide misses, and what it names in vain."""
 
 import importlib.util
 import subprocess
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "templates" / "file_guide_check.py"
+SCRIPT = Path(__file__).resolve().parent / "file_guide_check.py"
 spec = importlib.util.spec_from_file_location("file_guide_check", SCRIPT)
 file_guide_check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(file_guide_check)
@@ -164,7 +164,7 @@ def test_main_runs_in_a_repo_with_a_hebrew_path(tmp_path, monkeypatch):
     readme = guide("### השורש\n" + TABLE + "| `README.md` | x | y |")
     (root / "README.md").write_text(readme, encoding="utf-8")
     monkeypatch.chdir(root)
-    assert file_guide_check.main([]) == 0
+    assert file_guide_check.main() == 0
 
 
 def test_a_path_in_two_rows_is_listed_twice():
@@ -296,9 +296,49 @@ def test_main_fails_on_a_file_its_folder_readme_misses(tmp_path, monkeypatch, ca
     (tmp_path / "hooks" / "README.md").write_text(hooks, encoding="utf-8")
     (tmp_path / "hooks" / "guard.py").write_text("", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert file_guide_check.main([]) == 0
+    assert file_guide_check.main() == 0
     (tmp_path / "hooks" / "new.py").write_text("", encoding="utf-8")
-    assert file_guide_check.main([]) == 1
+    assert file_guide_check.main() == 1
     out = capsys.readouterr().out
     assert "not in the guide: hooks/new.py (belongs in hooks/README.md)" in out
     assert "file guide in hooks/README.md" in out
+
+
+def test_no_patterns_file_is_no_patterns(tmp_path):
+    assert file_guide_check.read_patterns(tmp_path) == []
+
+
+def test_patterns_skip_comments_and_empty_lines(tmp_path):
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github" / "file_guide_patterns.txt").write_text(
+        "# tests\n\ntests/test_*.py\n  docs/*.png  \n", encoding="utf-8"
+    )
+    assert file_guide_check.read_patterns(tmp_path) == ["tests/test_*.py", "docs/*.png"]
+
+
+def test_main_reads_the_patterns_of_the_repo_it_runs_in(tmp_path, monkeypatch, capsys):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    readme = guide("### השורש\n" + TABLE + "| `README.md` | x | y |")
+    (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_a.py").write_text("", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert file_guide_check.main() == 1
+    assert "not in the guide: tests/test_a.py" in capsys.readouterr().out
+    (tmp_path / ".github").mkdir()
+    patterns = "# tests are covered by a sentence\ntests/test_*.py\n"
+    (tmp_path / ".github" / "file_guide_patterns.txt").write_text(
+        patterns, encoding="utf-8"
+    )
+    # The patterns file itself needs a row, like any file.
+    assert file_guide_check.main() == 1
+    assert (
+        "not in the guide: .github/file_guide_patterns.txt" in capsys.readouterr().out
+    )
+    readme = guide(
+        "### השורש\n"
+        + TABLE
+        + "| `README.md` | x | y |\n| `.github/file_guide_patterns.txt` | x | y |"
+    )
+    (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+    assert file_guide_check.main() == 0

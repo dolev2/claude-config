@@ -213,9 +213,9 @@ Also make sure it has a tests section with the exact commands, the lint commands
 
 **The file guide and its check** (`~/.claude/rules/code-general.md`), when `missing_files`
 names `README.md (file guide)` or `lint` names the check: follow `reference/repo-files.md`.
-Fill the guide from the files actually in the repo, never guess a file's purpose, install the
-copy of `file_guide_check.py` with the `files` job, and add `README.md merge=union` to
-`.gitattributes`. Then add the guide's pointer line to `CLAUDE.md`.
+Fill the guide from the files actually in the repo, never guess a file's purpose, add the
+`files` job with the shared `file-guide-check` action (the repo's exceptions in
+`.github/file_guide_patterns.txt`), and add `README.md merge=union` to `.gitattributes`. Then add the guide's pointer line to `CLAUDE.md`.
 
 ## Step 7: Verify and hand over
 
