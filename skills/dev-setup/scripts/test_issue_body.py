@@ -1,13 +1,13 @@
 """issue_body.py: the "אפיון:" line (#226, #238), the one line (S-1.84), and the sprint
-goal (S-1.85)."""
+goal lines (S-1.85)."""
 
 import pytest
 from issue_body import (
+    GoalLine,
     dependency_line,
-    milestone_goals,
+    goal_lines,
     one_line,
     spec_line,
-    sprint_goal,
 )
 
 
@@ -85,67 +85,38 @@ def goal_body(line):
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        ("מטרה בספרינט: Sprint 3 · 2. לוח מהיר", 2),
-        ("מטרה בספרינט: Sprint 3 · לא מתאימה למטרות הספרינט", 0),
-        ("- **מטרה בספרינט:** Sprint 3 · 1. משהו", 1),
-        ("מטרה בספרינט: Sprint 9 · 2. לוח מהיר", None),
-        ("מטרה בספרינט: Sprint 3 · משהו בלי מספר", None),
-        ("מטרה בספרינט: Sprint 3·3. בלי רווחים", 3),
-        ("מטרה בספרינט: Sprint 3", None),
-        ("", None),
+        ("מטרה בספרינט: Sprint 3 · 2. לוח מהיר", [GoalLine("Sprint 3", 2, "לוח מהיר")]),
+        ("- **מטרה בספרינט:** Sprint 3 · 1. משהו", [GoalLine("Sprint 3", 1, "משהו")]),
+        (
+            "מטרה בספרינט: Sprint 3·3. בלי רווחים",
+            [GoalLine("Sprint 3", 3, "בלי רווחים")],
+        ),
+        (
+            "מטרה בספרינט: Sprint 3 · לא מתאימה למטרות הספרינט",
+            [GoalLine("Sprint 3", None, "לא מתאימה למטרות הספרינט")],
+        ),
+        ("מטרה בספרינט: Sprint 3", [GoalLine("Sprint 3", None, "")]),
+        (
+            "מטרה בספרינט: א · 1. x\nמטרה בספרינט: ב · 2. y",
+            [GoalLine("א", 1, "x"), GoalLine("ב", 2, "y")],
+        ),
+        ("", []),
     ],
     ids=[
         "a-goal",
-        "not-fitting",
         "bold-bullet",
-        "another-sprint",
+        "no-spaces",
         "no-number",
-        "no-spaces-around-the-dot",
         "no-goal-part",
+        "two",
         "none",
     ],
 )
-def test_sprint_goal(line, expected):
-    assert sprint_goal(goal_body(line), "Sprint 3") == expected
+def test_goal_lines(line, expected):
+    assert goal_lines(goal_body(line)) == expected
 
 
-@pytest.mark.parametrize(
-    ("line", "sprint", "expected"),
-    [
-        ("מטרה בספרינט: Sprint 1 - OCPP server · 6. מסך", "ספרינט 1 - שרת OCPP", 6),
-        ("מטרה בספרינט: Sprint 1 - OCPP server · 6. מסך", "ספרינט 2 - עומסים", None),
-        ("מטרה בספרינט: Triage · 1. x", "Triage", 1),
-        ("מטרה בספרינט: Triage · 1. x", "ספרינט 1", None),
-        ("מטרה בספרינט: ספרינט 1 · 2. x", "Backlog", None),
-    ],
-    ids=[
-        "renamed-milestone",
-        "another-number",
-        "same-name-no-number",
-        "name-without-number",
-        "sprint-without-number",
-    ],
-)
-def test_sprint_goal_survives_a_rename(line, sprint, expected):
-    assert sprint_goal(goal_body(line), sprint) == expected
-
-
-def test_sprint_goal_reads_only_the_context():
+def test_goal_lines_reads_only_the_context():
     body = "### מה רוצים\n\nמטרה בספרינט: Sprint 3 · 1. x\n\n### הקשר / קישורים\n\n-\n"
-    assert sprint_goal(body, "Sprint 3") is None
-    assert sprint_goal(None, "Sprint 3") is None
-
-
-@pytest.mark.parametrize(
-    ("description", "expected"),
-    [
-        ("הספרינט הזה:\n1. לוח מהיר\n2. בלי באגים\n", {1: "לוח מהיר", 2: "בלי באגים"}),
-        ("", {}),
-        (None, {}),
-        ("רק משפט, בלי רשימה.", {}),
-        ("1. ראשונה\n2. שנייה\n   1. תת-סעיף\n   3. עוד\n", {1: "ראשונה", 2: "שנייה"}),
-    ],
-    ids=["opening-and-list", "empty", "none", "no-list", "nested-items-skipped"],
-)
-def test_milestone_goals(description, expected):
-    assert milestone_goals(description) == expected
+    assert goal_lines(body) == []
+    assert goal_lines(None) == []
