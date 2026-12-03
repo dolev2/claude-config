@@ -1,0 +1,38 @@
+name: Sprint goal guard
+
+# Checks the sprint-goal line of an issue on every change to it (S-6.2): it enters a
+# milestone, leaves one, its body is edited, or it is opened or reopened. The rule is
+# shared: dolev2/claude-config, skills/dev-setup/actions/sprint-goal-guard.
+#
+# The guard's own writes (a deleted line, a label) are made with GITHUB_TOKEN, and an
+# event made with GITHUB_TOKEN starts no workflow, so the guard never runs on itself.
+
+on:
+  issues:
+    types: [opened, milestoned, demilestoned, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to check
+        required: true
+
+permissions:
+  # Like close-out.yml: the action lives in this repo, and a job downloads an action
+  # from its own repo with GITHUB_TOKEN, which needs read access to the code.
+  contents: read
+  issues: write
+
+# One run per issue at a time: many issues moved at once each run on their own, and a
+# newer event on the same issue replaces the older run, which would read the same issue.
+concurrency:
+  group: sprint-goal-guard-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      # @main on purpose: a fix to the rule reaches every repo without touching it.
+      - uses: dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main
+        with:
+          issue: ${{ github.event.issue.number || inputs.issue }}

@@ -1,0 +1,45 @@
+name: Sprint goal guard
+description: >
+  Checks an issue's sprint-goal line on every change to the issue (S-6.2): a valid line
+  takes needs:sprint-goal off, a superfluous one is deleted, and any other reason gets the
+  label and one Hebrew comment. The rules are in skills/dev-setup/scripts/sprint_goal_guard.py.
+
+# One copy for every repo with sprints: each repo's sprint-goal-guard.yml calls
+# dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main, like close-out,
+# so a fix to the rule reaches all of them at once (S-6.6).
+#
+# `uses:` downloads this whole repo, so the script is read from its home in scripts/,
+# next to goal_line.py, the one check it acts on. Composite: the script talks only to
+# `gh`, so the calling repo needs no checkout.
+
+inputs:
+  issue:
+    description: The issue's number, or several separated by spaces; empty does nothing
+    required: false
+    default: ""
+  token:
+    description: Token with issues:write on the calling repo
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Guard the sprint-goal line
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REPO: ${{ github.repository }}
+        ISSUES: ${{ inputs.issue }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/sprint_goal_guard.py
+      run: |
+        if [ -z "$ISSUES" ]; then
+          echo "No issue given, nothing to check."
+          exit 0
+        fi
+        if [ ! -f "$SCRIPT" ]; then
+          echo "::error::sprint_goal_guard.py not found next to the action ($SCRIPT)"
+          exit 1
+        fi
+        # $ISSUES unquoted on purpose: several numbers are several arguments.
+        python3 "$SCRIPT" --repo "$REPO" $ISSUES

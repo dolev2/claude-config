@@ -23,6 +23,8 @@ flowchart TD
     START(["דולב פותח משימה חדשה<br/>task.yml / bug.yml / dev-issue"]):::human
     START --> L0["התבנית מדביקה תוויות אוטומטית<br/>task → status:explore<br/>bug → status:ready-to-execute"]:::auto
 
+    START -.-> GUARD["sprint-goal-guard.yml<br/>shared action in claude-config<br/>כל כניסה לספרינט, יציאה, עריכה או פתיחה מחדש<br/>שורת המטרה לא תקינה: needs:sprint-goal ותגובה<br/>תקינה: התווית יורדת<br/>שורה מיותרת: נמחקת"]:::auto
+
     L0 -- "task" --> PLAN
     L0 -- "bug" --> RDY
 
