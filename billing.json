@@ -1,1 +1,1 @@
-{"blocked": false, "since": null, "source": null, "run": null}
+{"blocked": true, "since": "2026-12-03T10:10:51+00:00", "source": "auto", "run": "https://github.com/dolev2/ChargingManagement/actions/runs/47081879063/job/144167637637"}
