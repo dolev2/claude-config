@@ -59,6 +59,9 @@ def tool_call(command: str, tool: str = "Bash") -> str:
         "gh pr merge 5 --body -R --subject x",
         "gh pr merge 5 -b -R -t x",
         "gh pr merge 5 -sb -R --subject x",
+        "gh pr merge -sR a/b 5 -t x",
+        "gh pr merge 5 -st",
+        "gh pr merge 5 --subject",
     ],
 )
 def test_merge_subject_is_blocked(monkeypatch, command):
@@ -75,6 +78,8 @@ def test_merge_subject_is_blocked(monkeypatch, command):
         "gh pr merge 116 -sd",
         'gh pr merge 116 --squash --body "-t is not a flag here"',
         'gh pr merge 116 --squash -b "--subject"',
+        "gh pr merge 116 --squash -b -t",
+        "gh pr merge -sR a/b 116",
         "gh pr merge 116 --squash -R dolev2/test-repo",
         "gh -R a/b pr merge 5 --squash",
         "gh -R a/b pr edit 5 --title x",

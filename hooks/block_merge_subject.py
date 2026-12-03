@@ -12,17 +12,18 @@ the reason Claude sees.
 A merge commit's title lands on the default branch for good. Without `--subject`, GitHub
 takes it from the PR title (the repo's `squash_merge_commit_title` is `PR_TITLE`, set by
 dev-setup), so a wrong title is fixed on the PR with `gh pr edit --title`. A deny rule
-cannot do this: `*--subject*` misses `-t` and grouped flags like `-st`. This is a guard
-against mistakes, not a security boundary. `-R`/`--repo` anywhere after `gh`, and
-`sh -c` or `bash -c` wrappers, are read; `--input`, a gh alias and GraphQL are not.
+cannot do this: `*--subject*` misses `-t` and grouped flags like `-st`. The flags are
+read as every guard reads them (gh_command.py, S-3.14). This is a guard against
+mistakes, not a security boundary. `-R`/`--repo` anywhere after `gh`, and `sh -c` or
+`bash -c` wrappers, are read; `--input`, a gh alias and GraphQL are not.
 """
 
 import sys
 
+from gh_command import FIELD_OPTIONS, pr_merge, split_options
 from shell_commands import (
     MERGE_ENDPOINT,
     gh_api_arguments,
-    gh_subcommand,
     is_mcp_merge,
     read_event,
     shell_command,
@@ -40,49 +41,6 @@ REASON_API = (
     " (claude-config#87, #135).\n"
 )
 
-API_FIELD_FLAGS = ("-f", "-F", "--raw-field", "--field")
-
-# Shorthand flags of `gh pr merge` that take a value; letters after them are the value.
-SHORT_FLAGS_WITH_VALUE = set("AbFRt")
-LONG_FLAGS_WITH_VALUE = {
-    "--author-email",
-    "--body",
-    "--body-file",
-    "--match-head-commit",
-    "--repo",
-}
-
-
-def merge_arguments(words: list[str]) -> list[str] | None:
-    """The arguments after `gh pr merge`; None when the command is not a PR merge."""
-    subcommand = gh_subcommand(words)
-    if subcommand is None or subcommand[:2] != ["pr", "merge"]:
-        return None
-    return subcommand[2:]
-
-
-def sets_subject(arguments: list[str]) -> bool:
-    """True when the merge arguments set the commit subject."""
-    skip_value = False
-    for argument in arguments:
-        if skip_value:
-            skip_value = False
-        elif argument == "--":
-            return False
-        elif argument.startswith("--"):
-            name = argument.split("=")[0]
-            if name == "--subject":
-                return True
-            skip_value = name in LONG_FLAGS_WITH_VALUE and "=" not in argument
-        elif argument.startswith("-") and argument != "-":
-            for index, letter in enumerate(argument[1:]):
-                if letter == "t":
-                    return True
-                if letter in SHORT_FLAGS_WITH_VALUE:
-                    skip_value = index == len(argument) - 2
-                    break
-    return False
-
 
 def mcp_sets_title(event: dict) -> bool:
     """True for an MCP merge tool called with a commit title."""
@@ -97,17 +55,8 @@ def api_sets_title(words: list[str]) -> bool:
     arguments = gh_api_arguments(words) or []
     if not any(MERGE_ENDPOINT.search(argument) for argument in arguments):
         return False
-    for index, argument in enumerate(arguments):
-        field = None
-        if argument in API_FIELD_FLAGS and index + 1 < len(arguments):
-            field = arguments[index + 1]
-        elif argument.startswith(("-f", "-F")) and len(argument) > 2:
-            field = argument[2:]
-        elif argument.startswith(("--raw-field=", "--field=")):
-            field = argument.split("=", 1)[1]
-        if field is not None and field.split("=")[0] == "commit_title":
-            return True
-    return False
+    fields = split_options(arguments).values(*FIELD_OPTIONS)
+    return any(field.split("=")[0] == "commit_title" for field in fields)
 
 
 def blocked_reason(event: dict) -> str | None:
@@ -118,8 +67,8 @@ def blocked_reason(event: dict) -> str | None:
     if command is None or "merge" not in command:
         return None
     for words in split_subcommands(command):
-        arguments = merge_arguments(words)
-        if arguments is not None and sets_subject(arguments):
+        merge = pr_merge(words)
+        if merge is not None and merge.sets_subject:
             return REASON
         if api_sets_title(words):
             return REASON_API
