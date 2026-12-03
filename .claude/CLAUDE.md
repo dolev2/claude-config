@@ -71,7 +71,7 @@
 ```
 python -m ruff check .
 python -m ruff format --check .
-python .github/file_guide_check.py
+python skills/dev-setup/scripts/file_guide_check.py
 python -m pytest skills/dev-setup/scripts hooks evals
 python .github/holdout_check.py
 ```
@@ -84,7 +84,7 @@ python .github/holdout_check.py
 היא מריצה את הסקילים מול GitHub מדומה, ורצה בענן וב-Linux בלבד (`bubblewrap`, `socat`). מתי ואיך: `skills/dev-setup/reference/tests.md`.
 את `evals/holdout/` לא משנים באותו PR עם סקיל: `holdout_check.py` נכשל על זה.
 ההגדרות ב-`ruff.toml` שבשורש: עותק של `skills/dev-setup/templates/ruff.toml`, כמו בכל ריפו. שינוי בכללים נכנס לתבנית, ואז לעותק.
-אותו דבר ב-`.github/file_guide_check.py`, עותק של `templates/file_guide_check.py`. החריגים של הריפו מתחת לשורת `--- local ---`.
+בדיקת מדריך הקבצים לא מועתקת: היא רצה מהעץ (`skills/dev-setup/scripts/file_guide_check.py`), כדי שהגרסה של ה-branch היא שנבדקת. החריגים של הריפו ב-`.github/file_guide_patterns.txt`.
 
 ב-CI: `.github/workflows/tests.yml` מריץ את אותן פקודות על כל PR ועל כל push ל-`main`.
 

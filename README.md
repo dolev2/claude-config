@@ -11,7 +11,7 @@
 ה-README הזה מראה את מבנה התיקיות, ומתאר רק את הקבצים שבשורש, ב-`.github/`, ב-`.claude/` וב-`rules/`.
 לכל תיקייה אחרת יש README משלה, שמסביר את הקבצים שבה ואת תתי-התיקיות שלה, משפט לכל קובץ.
 מי שמוסיף קובץ, או משנה את התפקיד של קובץ קיים, מעדכן את ה-README הקרוב אליו באותו שינוי.
-הבדיקה `.github/file_guide_check.py` נכשלת על קובץ שה-README הקרוב אליו לא מתאר.
+הבדיקה `skills/dev-setup/scripts/file_guide_check.py` נכשלת על קובץ שה-README הקרוב אליו לא מתאר.
 
 ### מבנה התיקיות
 | תיקייה | מה היא | פרק באפיון |
@@ -36,7 +36,7 @@
 | `.claude/CLAUDE.md` | ההנחיות לעבודה על הריפו הזה, שנטענות רק בסשן שעובד בתוכו. |
 | `.github/workflows/tests.yml` | ה-CI: ה-lint והבדיקות על כל PR ועל כל push ל-`main`. |
 | `.github/workflows/open-questions-gate.yml`, `close-out.yml` | שער השאלות והסגירה כהושלם, כי המשימות של הריפו עוברות באותו צינור כמו כל פרויקט. |
-| `.github/file_guide_check.py` | בודק שכל קובץ מתואר ב-README הקרוב אליו: עותק של התבנית, עם החריגים של הריפו מתחת ל-`--- local ---`. |
+| `.github/file_guide_patterns.txt` | החריגים של הריפו לבדיקת מדריך הקבצים המשותפת: הקבוצות שהמדריכים מכסים במשפט ולא בשם. |
 | `.github/holdout_check.py` | נכשל כש-PR משנה גם סקיל וגם את `evals/holdout/`, כדי שהסט השמור יישאר מדד אמיתי. |
 
 ### `rules/`: כללים לכל הפרויקטים
@@ -79,7 +79,7 @@ git checkout -- .
 ```bash
 python -m ruff check .
 python -m ruff format --check .
-python .github/file_guide_check.py
+python skills/dev-setup/scripts/file_guide_check.py
 python -m pytest skills/dev-setup/scripts hooks evals
 python .github/holdout_check.py
 ```

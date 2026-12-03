@@ -70,6 +70,7 @@
 | `gh_rest.py` | קורא issues מ-GitHub ב-REST בלבד, כי GraphQL חסום בענן, והוא הדרך היחידה לקרוא רשימה: עמוד אחרי עמוד לפי `page=`, כי `--paginate` נחסם בענן. |
 | `gh_list.py` | פקודת הרשימה שהסקילים ומסמכי הצינור מורים להריץ: מדפיסה את כל הפריטים דרך `gh_rest.py`, באותה צורה בענן ובמחשב. |
 | `issue_body.py` | קורא את הסעיפים של גוף issue: המטרה, התלות, האפיון והתוכנית. |
+| `file_guide_check.py` | בודק שכל קובץ מתואר ב-README הקרוב אליו, בכל ריפו: עותק אחד שה-CI מפעיל דרך `actions/file-guide-check` וההרצה המקומית מריצה מ-`~/.claude`. |
 | `spec_check.py` | בודק את קבצי האפיון: שגיאה בקובץ מכשילה, ופער מול ה-issues מזהיר. |
 | `spec_parse.py` | קורא קובץ אפיון אחד: החלקים ושורת המצב של כל אחד. |
 | `spec_repo_line.py` | בודק שכל פרק באפיון נפתח בשורת "בריפו:", ושהתיקיות בה קיימות. |
@@ -80,12 +81,13 @@
 | `port_check.py` | בודק אם פורט תפוס ובוחר פורט פנוי, ב-IPv4 וב-IPv6. |
 | `review_env.py` | מעתיק את קובצי `.env` של התיקייה הראשית ל-worktree של אפליקציית הסקירה, ומוחק אותם בעצירה. |
 | `drift_check.py` | מוצא מה שריפו מותקן חסר מהצינור של היום ומתקן את מה שאפשר, ומחזיק את טבלת התוויות. |
-| `lint_check.py` | מדווח על הגדרות lint, או עותק של בדיקת המדריך, שחסרים או שסטו מהתבנית. |
+| `lint_check.py` | מדווח על הגדרות lint שחסרות או שסטו מהתבנית, ועל workflow בלי בדיקת המדריך. |
 
 ### `actions/`: ה-actions שכל ריפו קורא להם
 | קובץ | מה הוא |
 |---|---|
 | `open-questions-gate/` | שער השאלות הפתוחות: `action.yml` מריץ את `check_open_questions.py`. |
+| `file-guide-check/` | בדיקת מדריך הקבצים מ-`tests.yml`: `action.yml` מריץ את `scripts/file_guide_check.py`. |
 | `spec-check/` | בדיקת האפיונים מ-`tests.yml`: `action.yml` מריץ את `scripts/spec_check.py`. |
 | `size-check/` | אזהרת הגודל ב-PR מ-`tests.yml`: `action.yml` מריץ את `scripts/size_check.py`. |
 | `close-out/` | הסגירה כהושלם: `action.yml` מריץ את `close_out.py`, שנותן `status:done` ל-issue שנסגר כהושלם. |
@@ -96,7 +98,6 @@
 |---|---|
 | `.github/workflows/` | ה-workflows שמועתקים בהתקנה: `open-questions-gate.yml`, `close-out.yml`, ושלד של `tests.yml`. |
 | `README.md` | שלד של README עם מבנה התיקיות ומדריך קבצים, לריפו שאין לו. |
-| `file_guide_check.py` | הבדיקה שכל קובץ מתואר ב-README הקרוב אליו, שכל ריפו מעתיק ל-`.github/`. |
 | `ruff.toml` | הגדרות ruff לכל ריפו עם Python. |
 | `eslint.config.js` | הגדרות eslint לכל ריפו עם React. |
 | `netlify.toml` | כלל הדילוג של Netlify, כדי שלא כל מיזוג יהיה deploy. |

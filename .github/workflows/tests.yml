@@ -36,9 +36,8 @@ jobs:
 
       - run: python -m ruff check .
       - run: python -m ruff format --check .
-      - run: python .github/file_guide_check.py
-
-      # The local path: this repo is the action's home, so a change to it runs here first.
+      # The local paths: this repo is the actions' home, so a change to one runs here first.
+      - uses: ./skills/dev-setup/actions/file-guide-check
       - uses: ./skills/dev-setup/actions/spec-check
 
       # A code, skill or pipeline file the PR moved past its line limit: a warning that never fails.

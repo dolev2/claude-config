@@ -1,0 +1,27 @@
+name: File guide check
+description: >
+  Checks the file guides of the calling repo: a file missing from the README nearest to
+  it, a row for a file that is gone, or a file described twice or in another guide,
+  fails. The rules are in skills/dev-setup/scripts/file_guide_check.py.
+
+# One copy for every repo with the pipeline (S-4.21, claude-config #668): each repo's
+# tests.yml calls dolev2/claude-config/skills/dev-setup/actions/file-guide-check@main,
+# so a fix merged here reaches all of them at once, like spec-check.
+#
+# `uses:` downloads this whole repo, so the script is read from its home in scripts/,
+# with no copy next to this file. The calling job must check out its own repo first:
+# the guides, and the repo's .github/file_guide_patterns.txt, are read from its tree.
+
+runs:
+  using: composite
+  steps:
+    - name: Check the file guides
+      shell: bash
+      env:
+        SCRIPT: ${{ github.action_path }}/../../scripts/file_guide_check.py
+      run: |
+        if [ ! -f "$SCRIPT" ]; then
+          echo "::error::file_guide_check.py not found next to the action ($SCRIPT)"
+          exit 1
+        fi
+        python3 "$SCRIPT"

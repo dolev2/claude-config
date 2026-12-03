@@ -16,8 +16,9 @@ What is checked, by the files git tracks:
                        the copy of file_guide_check.py does not count (#91)
 - a .jsx file       -> eslint.config.js next to the nearest package.json, and `run lint`
 
-file_guide_gaps checks every repo, code or not, the same way: the copy of
-file_guide_check.py in .github/, and a step in the tests workflow that runs it (#89).
+file_guide_gaps checks every repo, code or not, the same way: a step in the tests
+workflow that runs the shared file guide check (S-4.21), or a repo's old copy of it
+(.github/file_guide_check.py) that drift_check.py has not moved yet.
 """
 
 import subprocess
@@ -29,6 +30,8 @@ TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 LOCAL_MARKERS = ("# --- local ---", "// --- local ---")
 WORKFLOW = ".github/workflows/tests.yml"
 FILE_GUIDE_CHECK = ".github/file_guide_check.py"
+# The shared action (S-4.21), or the old copy's run line, not yet moved.
+FILE_GUIDE_STEPS = ("actions/file-guide-check", "file_guide_check.py")
 
 
 def shared_part(text: str) -> str | None:
@@ -84,7 +87,7 @@ def workflow_gaps(root: Path, has_python: bool, has_react: bool) -> list[str]:
 
 def lint_gaps(root: Path, files: list[str]) -> list[str]:
     """Every gap in the repo's lint setup, given the files git tracks; empty if none."""
-    # The copy is linted at its source, the template: alone it is not the repo's Python.
+    # An old copy of the file guide check (S-4.21) is not the repo's own Python.
     has_python = any(f.endswith(".py") and f != FILE_GUIDE_CHECK for f in files)
     folders = react_folders(files)
     gaps = [config_gap(root, "ruff.toml", "ruff.toml")] if has_python else []
@@ -97,16 +100,18 @@ def lint_gaps(root: Path, files: list[str]) -> list[str]:
 
 
 def file_guide_gaps(root: Path) -> list[str]:
-    """What the repo lacks of the file guide check: the copy, or its step in CI."""
-    gaps = [config_gap(root, FILE_GUIDE_CHECK, "file_guide_check.py")]
+    """What the repo lacks of the file guide check: its step in the tests workflow.
+
+    The shared action's step, or the run line of an old copy: drift_check.py reports
+    and moves the copy (S-4.21), so it is not a second gap here.
+    """
     workflow = root / WORKFLOW
     if not workflow.exists():
-        gaps.append(f"missing {WORKFLOW}")
-    elif "file_guide_check.py" not in workflow.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        gaps.append(f"no file guide step in {WORKFLOW}")
-    return [gap for gap in gaps if gap]
+        return [f"missing {WORKFLOW}"]
+    text = workflow.read_text(encoding="utf-8", errors="replace")
+    if not any(step in text for step in FILE_GUIDE_STEPS):
+        return [f"no file guide step in {WORKFLOW}"]
+    return []
 
 
 def all_gaps(root: Path, files: list[str]) -> list[str]:

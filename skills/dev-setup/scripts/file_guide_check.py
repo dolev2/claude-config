@@ -1,12 +1,13 @@
 """Fails when the file guides miss a file, or name one gone, twice or in another guide.
 
-From the dev-setup template (dolev2/claude-config#89). Each repo keeps a copy at
-.github/file_guide_check.py and runs it in CI and before every PR:
+One copy for every repo (S-4.21, claude-config #668). CI runs it through the action
+skills/dev-setup/actions/file-guide-check, and before a PR it runs from ~/.claude:
 
-    python .github/file_guide_check.py
+    python "$HOME/.claude/skills/dev-setup/scripts/file_guide_check.py"
 
-Above the "# --- local ---" line the copy is identical to the template (lint_check.py
-compares that part); below it, the files this repo's guides cover by a sentence.
+It checks the repo it runs in. The files that repo's guides cover by a sentence (tests,
+generated files, images) are glob patterns in its .github/file_guide_patterns.txt, one
+per line; an empty line or a "#" line is no pattern, and no file means no patterns.
 
 Which READMEs are guides, and which files each one covers:
 - a guide is the README.md at the root, and any other README.md with a "מדריך קבצים" /
@@ -36,6 +37,8 @@ from pathlib import Path, PurePosixPath
 GUIDE_HEADINGS = ("מדריך קבצים", "file guide")
 HEADING = re.compile(r"^(#+)\s+(.*)$")
 CODE = re.compile(r"`([^`]+)`")
+# Relative to the root of the repo being checked.
+PATTERNS_FILE = ".github/file_guide_patterns.txt"
 
 
 def outside_fences(text: str) -> list[str]:
@@ -236,7 +239,20 @@ def repo_files(root: Path) -> list[str]:
     return [path for path in paths if (root / path).is_file()]
 
 
-def main(covered_by_pattern: list[str]) -> int:
+def read_patterns(root: Path) -> list[str]:
+    """The repo's patterns from PATTERNS_FILE; none when the file does not exist."""
+    path = root / PATTERNS_FILE
+    if not path.is_file():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [
+        line.strip()
+        for line in lines
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+def main() -> int:
     """Print what the guides miss and what they name in vain; 1 if anything, else 0."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -249,6 +265,7 @@ def main(covered_by_pattern: list[str]) -> int:
         check=True,
     )
     root = Path(top.stdout.strip())
+    covered_by_pattern = read_patterns(root)
     files = repo_files(root)
     readmes = [file for file in files if PurePosixPath(file).name == "README.md"]
     texts = {file: (root / file).read_text(encoding="utf-8") for file in readmes}
@@ -268,9 +285,5 @@ def main(covered_by_pattern: list[str]) -> int:
     return 0
 
 
-# --- local ---
-# Files the guide covers by a sentence, not by name: tests, generated files, images.
-COVERED_BY_PATTERN: list[str] = []
-
 if __name__ == "__main__":
-    sys.exit(main(COVERED_BY_PATTERN))
+    sys.exit(main())

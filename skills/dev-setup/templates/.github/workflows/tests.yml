@@ -5,8 +5,8 @@ name: Tests
 #
 # Fill in before committing: the default branch, the folders, and each `# <...>` line.
 # Delete the job of a side the repo does not have. The `files` job stays in every repo,
-# a static site too: it checks that the file guide in README.md is complete (#89), and
-# the spec files in docs/specs/ (claude-config #226).
+# a static site too: it checks that the file guides are complete (claude-config #668),
+# and the spec files in docs/specs/ (claude-config #226).
 #
 # Lint runs before the tests in the same job: it is fast and fails first, and the job's
 # install step already serves both.
@@ -39,7 +39,9 @@ jobs:
         with:
           python-version: "3.13"
 
-      - run: python .github/file_guide_check.py
+      # Every file in the README nearest to it. The files a guide covers by a sentence
+      # are patterns in .github/file_guide_patterns.txt (claude-config #668).
+      - uses: dolev2/claude-config/skills/dev-setup/actions/file-guide-check@main
 
       # The specs in docs/specs/: an error in a file fails, a gap against the issues
       # only warns. A repo with no spec yet only warns (claude-config #226).

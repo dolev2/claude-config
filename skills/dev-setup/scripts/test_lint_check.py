@@ -40,6 +40,13 @@ def test_python_without_settings(tmp_path):
     ]
 
 
+def old_copy(root: Path) -> str:
+    """A repo's old copy of the file guide check, from before S-4.21."""
+    return make_repo(root, {lint_check.FILE_GUIDE_CHECK: "COVERED_BY_PATTERN = []\n"})[
+        0
+    ]
+
+
 def test_file_guide_copy_alone_needs_no_ruff(tmp_path):
     files = make_repo(
         tmp_path,
@@ -47,14 +54,14 @@ def test_file_guide_copy_alone_needs_no_ruff(tmp_path):
             "index.html": "<p></p>",
             WORKFLOW: "      - run: python .github/file_guide_check.py\n",
         },
-    ) + [copy_template(tmp_path, "file_guide_check.py", lint_check.FILE_GUIDE_CHECK)]
+    ) + [old_copy(tmp_path)]
     assert lint_check.lint_gaps(tmp_path, files) == []
     assert lint_check.all_gaps(tmp_path, files) == []
 
 
 def test_file_guide_copy_with_other_python_needs_ruff(tmp_path):
     files = make_repo(tmp_path, {"app/main.py": "", WORKFLOW: "jobs: {}\n"}) + [
-        copy_template(tmp_path, "file_guide_check.py", lint_check.FILE_GUIDE_CHECK)
+        old_copy(tmp_path)
     ]
     assert lint_check.lint_gaps(tmp_path, files) == [
         "missing ruff.toml",
@@ -141,46 +148,33 @@ def test_jsx_without_a_package_json_looks_at_the_root(tmp_path):
     assert lint_check.lint_gaps(tmp_path, files) == ["missing eslint.config.js"]
 
 
-GUIDE_STEP = "      - run: python .github/file_guide_check.py\n"
+ACTION = "dolev2/claude-config/skills/dev-setup/actions/file-guide-check@main"
+SHARED_STEP = f"      - uses: {ACTION}\n"
+OLD_STEP = "      - run: python .github/file_guide_check.py\n"
 
 
-def test_file_guide_check_missing_everywhere(tmp_path):
-    assert lint_check.file_guide_gaps(tmp_path) == [
-        f"missing {lint_check.FILE_GUIDE_CHECK}",
-        f"missing {WORKFLOW}",
-    ]
+def test_file_guide_check_without_a_workflow(tmp_path):
+    assert lint_check.file_guide_gaps(tmp_path) == [f"missing {WORKFLOW}"]
 
 
-def test_file_guide_check_with_its_own_exceptions_and_step(tmp_path):
-    make_repo(tmp_path, {WORKFLOW: GUIDE_STEP})
-    copy_template(tmp_path, "file_guide_check.py", lint_check.FILE_GUIDE_CHECK)
-    copy = tmp_path / lint_check.FILE_GUIDE_CHECK
-    text = copy.read_text(encoding="utf-8")
-    copy.write_text(
-        text.replace(
-            "COVERED_BY_PATTERN: list[str] = []", 'COVERED_BY_PATTERN = ["*"]'
-        ),
-        encoding="utf-8",
-    )
+def test_the_shared_step_needs_no_copy(tmp_path):
+    make_repo(tmp_path, {WORKFLOW: SHARED_STEP})
     assert lint_check.file_guide_gaps(tmp_path) == []
 
 
-def test_file_guide_check_that_strays_and_has_no_step(tmp_path):
+def test_an_old_copy_step_is_no_gap_here(tmp_path):
+    make_repo(tmp_path, {WORKFLOW: OLD_STEP})
+    old_copy(tmp_path)
+    assert lint_check.file_guide_gaps(tmp_path) == []
+
+
+def test_no_file_guide_step(tmp_path):
     make_repo(tmp_path, {WORKFLOW: LINT_STEPS})
-    copy_template(tmp_path, "file_guide_check.py", lint_check.FILE_GUIDE_CHECK)
-    copy = tmp_path / lint_check.FILE_GUIDE_CHECK
-    copy.write_text("x = 1\n" + copy.read_text(encoding="utf-8"), encoding="utf-8")
-    assert lint_check.file_guide_gaps(tmp_path) == [
-        f"differs {lint_check.FILE_GUIDE_CHECK}",
-        f"no file guide step in {WORKFLOW}",
-    ]
+    assert lint_check.file_guide_gaps(tmp_path) == [f"no file guide step in {WORKFLOW}"]
 
 
 def test_all_gaps_names_a_missing_workflow_once(tmp_path):
     files = make_repo(tmp_path, {"app/main.py": ""}) + [
         copy_template(tmp_path, "ruff.toml", "ruff.toml")
     ]
-    assert lint_check.all_gaps(tmp_path, files) == [
-        f"missing {WORKFLOW}",
-        f"missing {lint_check.FILE_GUIDE_CHECK}",
-    ]
+    assert lint_check.all_gaps(tmp_path, files) == [f"missing {WORKFLOW}"]
