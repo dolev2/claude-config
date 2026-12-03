@@ -37,6 +37,7 @@
 | `.github/workflows/tests.yml` | ה-CI: ה-lint והבדיקות על כל PR ועל כל push ל-`main`. |
 | `.github/workflows/open-questions-gate.yml`, `close-out.yml` | שער השאלות והסגירה כהושלם, כי המשימות של הריפו עוברות באותו צינור כמו כל פרויקט. |
 | `.github/file_guide_patterns.txt` | החריגים של הריפו לבדיקת מדריך הקבצים המשותפת: הקבוצות שהמדריכים מכסים במשפט ולא בשם. |
+| `.github/workflows/sprint-goal-guard.yml` | השמירה על שורת המטרה בספרינט, בכל שינוי ב-issue של הריפו. |
 | `.github/holdout_check.py` | נכשל כש-PR משנה גם סקיל וגם את `evals/holdout/`, כדי שהסט השמור יישאר מדד אמיתי. |
 
 ### `rules/`: כללים לכל הפרויקטים

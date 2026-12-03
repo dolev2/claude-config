@@ -126,6 +126,21 @@ def goal_lines(body: str | None) -> list[GoalLine]:
     return found
 
 
+def without_goal_lines(body: str) -> str:
+    """The body without the "מטרה בספרינט" lines of its context section, every other
+    character as it was: the guard deletes a superfluous line this way (S-6.2)."""
+    kept = []
+    current = ""
+    for line in body.splitlines(keepends=True):
+        match = SECTION.match(line.rstrip("\r\n"))
+        if match:
+            current = match.group(1).lower()
+        elif current in CONTEXT_HEADINGS and SPRINT_GOAL_LINE.match(line.strip()):
+            continue
+        kept.append(line)
+    return "".join(kept)
+
+
 def repo_path(path: str) -> str:
     """A spec path from the repo root: a link to the file on GitHub becomes its path."""
     return path[path.index(SPECS_DIR) :] if SPECS_DIR in path else path

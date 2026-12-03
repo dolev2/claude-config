@@ -8,6 +8,7 @@ from issue_body import (
     goal_lines,
     one_line,
     spec_line,
+    without_goal_lines,
 )
 
 
@@ -120,3 +121,32 @@ def test_goal_lines_reads_only_the_context():
     body = "### מה רוצים\n\nמטרה בספרינט: Sprint 3 · 1. x\n\n### הקשר / קישורים\n\n-\n"
     assert goal_lines(body) == []
     assert goal_lines(None) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "מטרה בספרינט: Sprint 3 · 2. לוח מהיר",
+        "- **מטרה בספרינט:** Sprint 3 · 1. משהו",
+        "מטרה בספרינט: א · 1. x\nמטרה בספרינט: ב · 2. y",
+    ],
+    ids=["one", "bold-bullet", "two"],
+)
+def test_without_goal_lines_deletes_only_them(line):
+    expected = "### מה רוצים\n\nמשהו.\n\n### הקשר / קישורים\n\nאפיון: x.md S-1.1\n"
+    assert without_goal_lines(goal_body(line)) == expected
+
+
+def test_without_goal_lines_keeps_the_rest_as_it_was():
+    body = (
+        "### מה רוצים\r\n\r\nמטרה בספרינט: S · 1. נשאר\r\n\r\n"
+        "### הקשר / קישורים\r\n\r\nתלוי ב: #1.\r\nמטרה בספרינט: S · 1. x\r\n"
+        "\r\n---\r\n### Plan\r\n"
+    )
+    assert without_goal_lines(body) == body.replace("מטרה בספרינט: S · 1. x\r\n", "")
+
+
+def test_without_goal_lines_leaves_a_body_without_a_line_alone():
+    body = goal_body("תלוי ב: #3.")
+    assert without_goal_lines(body) == body
+    assert without_goal_lines("") == ""
