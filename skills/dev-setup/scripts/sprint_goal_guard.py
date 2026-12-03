@@ -10,7 +10,8 @@ is goal_line.check (S-6.1); this script only acts on its answer:
 1. valid: the needs:sprint-goal label comes off, if it was there;
 2. superfluous: the goal lines are deleted from the body, with no label and no comment;
 3. any other reason: the label goes on, with one Hebrew comment on what to do. The same
-   reason again adds no comment; another reason does.
+   reason again, while the issue is still marked, adds no comment; another reason does,
+   and so does a new marking after the line was valid in between.
 
 It never picks a goal, writes a line, or changes a milestone. A closed issue is left as
 it is. One issue that fails does not stop the others; the exit code is then 1, and the
@@ -68,22 +69,32 @@ def call(method: str, path: str, data: dict | None = None) -> object:
     args = ["gh", "api", "-X", method, path]
     if data is not None:
         args += ["--input", "-"]
-    p = subprocess.run(
-        args,
-        input=json.dumps(data, ensure_ascii=False) if data is not None else None,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
+    try:
+        p = subprocess.run(
+            args,
+            input=json.dumps(data, ensure_ascii=False) if data is not None else None,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except OSError as error:  # gh is not installed
+        raise GitHubError(f"gh api -X {method} {path}: {error}") from error
     if p.returncode != 0:
         raise GitHubError(f"gh api -X {method} {path}: {p.stderr.strip()}")
-    return json.loads(p.stdout) if p.stdout.strip() else None
+    try:
+        return json.loads(p.stdout) if p.stdout.strip() else None
+    except json.JSONDecodeError as error:
+        raise GitHubError(f"gh api -X {method} {path}: not JSON ({error})") from error
 
 
 def last_reason(repo: str, number: int) -> str | None:
-    """The reason of the newest comment the guard wrote on the issue, or None."""
+    """The reason of the newest comment the guard wrote on the issue, or None.
+
+    Only a bot's comment counts: a person who quotes the guard's comment, marker and
+    all, must not silence its next one.
+    """
     reason = None
     for page in range(1, 1000):
         comments = call(
@@ -91,6 +102,8 @@ def last_reason(repo: str, number: int) -> str | None:
             f"repos/{repo}/issues/{number}/comments?per_page={PAGE_SIZE}&page={page}",
         )
         for comment in comments:
+            if (comment.get("user") or {}).get("type") != "Bot":
+                continue
             found = MARKER_FIND.findall(comment.get("body") or "")
             if found:
                 reason = found[-1]
@@ -132,11 +145,21 @@ def comment_text(reason: str, issue: dict) -> str:
     return "\n\n".join(parts)
 
 
+def has_label(issue: dict) -> bool:
+    """Whether the issue carries needs:sprint-goal."""
+    return LABEL in [label["name"] for label in issue.get("labels", [])]
+
+
 def remove_label(repo: str, issue: dict) -> bool:
     """Take the label off when the issue has it; whether it was there."""
-    if LABEL not in [label["name"] for label in issue.get("labels", [])]:
+    if not has_label(issue):
         return False
-    call("DELETE", f"repos/{repo}/issues/{issue['number']}/labels/{quote(LABEL)}")
+    try:
+        call("DELETE", f"repos/{repo}/issues/{issue['number']}/labels/{quote(LABEL)}")
+    except GitHubError as error:
+        # Someone took it off between the read and the write: the goal is reached.
+        if "HTTP 404" not in str(error):
+            raise
     return True
 
 
@@ -150,16 +173,24 @@ def guard(repo: str, number: int) -> str:
         removed = remove_label(repo, issue)
         return f"#{number}: valid" + (f", {LABEL} removed" if removed else "")
     if result.reason == "superfluous":
-        # Read the body again right before the write: a person may have edited it since.
+        # Read again right before the write: a person may have edited the body, or put
+        # the issue in a sprint, since. The line is deleted only if it is still out of
+        # place in that fresh copy.
         fresh = call("GET", f"repos/{repo}/issues/{number}")
         body = fresh.get("body") or ""
+        if check(body, fresh.get("milestone")).reason != "superfluous":
+            return f"#{number}: changed meanwhile, left for its own run"
         call(
             "PATCH", f"repos/{repo}/issues/{number}", {"body": without_goal_lines(body)}
         )
         remove_label(repo, fresh)
         return f"#{number}: superfluous line deleted"
-    call("POST", f"repos/{repo}/issues/{number}/labels", {"labels": [LABEL]})
-    if last_reason(repo, number) == result.reason:
+    # A comment is new when the issue was not marked (it was valid in between, or never
+    # checked), or when the reason changed; the same reason on a marked issue is quiet.
+    was_marked = has_label(issue)
+    if not was_marked:
+        call("POST", f"repos/{repo}/issues/{number}/labels", {"labels": [LABEL]})
+    if was_marked and last_reason(repo, number) == result.reason:
         return f"#{number}: {result.reason}, labelled (same reason, no new comment)"
     call(
         "POST",

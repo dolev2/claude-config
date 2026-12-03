@@ -30,6 +30,8 @@ concurrency:
 
 jobs:
   guard:
+    # S-6.2 checks an edit of the body; a title-only edit is not one.
+    if: github.event.action != 'edited' || github.event.changes.body
     runs-on: ubuntu-latest
     steps:
       # @main on purpose: a fix to the rule reaches every repo without touching it.
