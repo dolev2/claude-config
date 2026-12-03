@@ -80,7 +80,13 @@ def test_page_shape_catches_a_missing_item_and_a_changed_id():
 
 
 # Single-line run: steps only; a "run: |" block would read as the command "|".
-RUN_LINE = re.compile(r"^\s*(?:-\s+)?run:\s*(\S.*)$", re.MULTILINE)
+# A local action that the docs run as a command reads as that command (S-4.21).
+STEP_LINE = re.compile(r"^\s*(?:-\s+)?(run|uses):\s*(\S.*)$", re.MULTILINE)
+ACTION_COMMANDS = {
+    "./skills/dev-setup/actions/file-guide-check": (
+        "python skills/dev-setup/scripts/file_guide_check.py"
+    ),
+}
 # An argument only CI passes, from a workflow expression: --base origin/${{ ... }}.
 CI_ONLY_ARGUMENT = re.compile(r"\s+--[\w-]+[ =]\S*\$\{\{.*?\}\}\S*")
 TESTS_HEADING = re.compile(r"^## בדיקות\s*$", re.MULTILINE)
@@ -89,8 +95,12 @@ INSTALL_LINE = re.compile(r"בסביבה נקייה: קודם `([^`]+)`")
 
 
 def workflow_commands(workflow: str) -> tuple[str, list[str]]:
-    """The pip install line of tests.yml, and its other run: lines in order."""
-    runs = [CI_ONLY_ARGUMENT.sub("", run).strip() for run in RUN_LINE.findall(workflow)]
+    """The pip install line of tests.yml, and its other commands in order."""
+    steps = [
+        value if kind == "run" else ACTION_COMMANDS.get(value.strip(), "")
+        for kind, value in STEP_LINE.findall(workflow)
+    ]
+    runs = [CI_ONLY_ARGUMENT.sub("", run).strip() for run in steps if run]
     installs = [run for run in runs if run.startswith("pip install")]
     install = installs[0] if installs else ""
     return install, [run for run in runs if run not in installs]
@@ -147,6 +157,7 @@ def test_the_documented_test_commands_match_ci():
 WORKFLOW = """
       - run: pip install pytest ruff==1
       - run: ruff check .
+      - uses: ./skills/dev-setup/actions/file-guide-check
       - uses: ./skills/dev-setup/actions/spec-check
       - if: github.event_name == 'pull_request'
         run: python check.py --base origin/${{ github.base_ref }}
@@ -154,6 +165,7 @@ WORKFLOW = """
 DOC = """## בדיקות
 ```
 ruff check .
+python skills/dev-setup/scripts/file_guide_check.py
 python check.py
 ```
 בסביבה נקייה: קודם `pip install pytest ruff==1`.
@@ -169,16 +181,17 @@ python check.py
             "extra ['python extra.py']",
         ),
         (
-            DOC.replace(
-                "ruff check .\npython check.py", "python check.py\nruff check ."
+            DOC.replace("ruff check .\n", "").replace(
+                "python check.py\n", "python check.py\nruff check .\n"
             ),
             "commands",
         ),
         (DOC.replace("ruff==1", "ruff==2"), "install `pip install pytest ruff==2`"),
         (
-            DOC.replace("## בדיקות", "## אחר"),
-            "missing ['ruff check .', 'python check.py']",
+            DOC.replace("python skills/dev-setup/scripts/file_guide_check.py\n", ""),
+            "missing ['python skills/dev-setup/scripts/file_guide_check.py']",
         ),
+        (DOC.replace("## בדיקות", "## אחר"), "missing ['ruff check .'"),
     ],
 )
 def test_command_gaps_name_the_file_and_the_drift(doc, expected):
