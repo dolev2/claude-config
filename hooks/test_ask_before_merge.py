@@ -209,6 +209,9 @@ def test_script_run_prints_the_decision():
         ("gh pr merge -R a/b --body -R 5", (5, "a/b")),
         ("gh pr merge 5 -b -R", (5, None)),
         ("gh pr merge 5 --auto", None),
+        ("gh pr merge -sR a/b 5", (5, "a/b")),
+        ("gh pr merge 5 --body --auto", (5, None)),
+        ("gh pr merge 5 --squash --body", None),
     ],
 )
 def test_gh_merge_target(command, expected):
@@ -264,6 +267,8 @@ def no_github(monkeypatch):
         shell_call("gh api -X PUT repos/a/b/pulls/12/merge -f merge_method=squash"),
         shell_call("gh pr merge 12 --squash --match-head-commit abc123"),
         shell_call("gh pr merge --body done 12 --squash"),
+        shell_call("gh pr merge -sR a/b 12"),
+        shell_call("gh pr merge 12 --squash --body --auto"),
     ],
 )
 def test_requested_pr_is_allowed(monkeypatch, tmp_path, no_github, raw):
@@ -288,6 +293,8 @@ def test_requested_pr_is_allowed(monkeypatch, tmp_path, no_github, raw):
         ("תמזג את #12", shell_call("cd ../other && gh pr merge 12")),
         ("תמזג את #12", shell_call("gh pr merge https://github.com/a/b/pull/12")),
         ("תמזג את #12", shell_call("gh pr merge claude/issue-12-x")),
+        ("מצוין", shell_call("gh pr merge -sR a/b 12")),
+        ("תמזג את #12", shell_call("gh pr merge 12 --squash --body")),
         (
             "תמזג את #12",
             shell_call("gh api graphql -f query='mutation { mergePullRequest }'"),

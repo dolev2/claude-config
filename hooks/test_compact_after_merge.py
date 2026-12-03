@@ -83,6 +83,8 @@ def stop_event(
         tool_event("mcp__claude_ai_GitHub__merge_pull_request", pullNumber=5),
         shell_event("gh pr merge 5 --squash"),
         shell_event("gh -R a/b pr merge 5 --squash"),
+        shell_event("gh pr merge 5 --squash --body --auto"),
+        shell_event("gh pr merge -sR a/b 5"),
         shell_event("gh api -X PUT repos/a/b/pulls/5/merge -f merge_method=squash"),
         tool_event("PowerShell", command="gh pr merge 5 --squash"),
     ],

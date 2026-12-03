@@ -10,6 +10,7 @@ import os
 import re
 from pathlib import Path, PurePath
 
+from gh_command import gh_words, pr_merge, split_options, takes_next_word
 from shell_split import split_subcommands, strip_prefixes
 
 SHELL_TOOLS = ("Bash", "PowerShell")
@@ -23,21 +24,8 @@ MCP_MERGE_TOOLS = ("__merge_pull_request", "__enable_pr_auto_merge")
 MCP_PR_MERGE_TOOLS = ("__merge_pull_request",)
 # `pulls/5/merge`, `pulls/$PR/merge`, `/repos/a/b/pulls/5/merge`, a URL, with a query.
 MERGE_ENDPOINT = re.compile(r"(^|/)pulls/[^/\s]+/merge/?(\?.*)?$")
-FIELD_FLAGS = ("-f", "-F", "--field", "--raw-field", "--input")
-# `gh api` options whose value is the next word, so it is not the endpoint.
-API_OPTIONS_WITH_VALUE = {
-    "-X", "--method", "-f", "-F", "--field", "--raw-field", "-H", "--header",
-    "--input", "-q", "--jq", "-t", "--template", "--hostname", "--cache", "-p",
-    "--preview",
-}  # fmt: skip
-# Options of `gh pr merge` and `gh api` whose value is the next word, so a `-R` there is
-# that value and not the repo (claude-config#329). gh reads the next word as the value
-# even when it starts with `-`.
-GH_LONG_OPTIONS_WITH_VALUE = API_OPTIONS_WITH_VALUE | {
-    "--body", "--body-file", "--subject", "--author-email", "--match-head-commit",
-}  # fmt: skip
-# Their one-letter forms; in a group like `-sb`, the letters after one are its value.
-GH_SHORT_OPTIONS_WITH_VALUE = set("AbFtXfHqp")
+# `gh api` options that send fields, so the method is POST unless one is set.
+FIELD_OPTIONS = ("-f", "-F", "--field", "--raw-field", "--input")
 
 
 def read_event(raw: str) -> dict | None:
@@ -80,14 +68,8 @@ def is_mcp_merge(event: dict, tools: tuple[str, ...] = MCP_MERGE_TOOLS) -> bool:
 
 def http_method(arguments: list[str]) -> str | None:
     """The method `-X`, `--method`, `-XPUT` or `--method=PUT` sets, or None."""
-    for index, argument in enumerate(arguments):
-        if argument in ("-X", "--method"):
-            return arguments[index + 1].upper() if index + 1 < len(arguments) else None
-        if argument.startswith("--method="):
-            return argument.split("=", 1)[1].upper()
-        if argument.startswith("-X") and len(argument) > 2:
-            return argument[2:].upper()
-    return None
+    methods = split_options(arguments).values("-X", "--method")
+    return methods[-1].upper() if methods else None
 
 
 def effective_method(arguments: list[str]) -> str:
@@ -95,21 +77,14 @@ def effective_method(arguments: list[str]) -> str:
     method = http_method(arguments)
     if method is not None:
         return method
-    has_fields = any(argument.startswith(FIELD_FLAGS) for argument in arguments)
+    has_fields = split_options(arguments).has(*FIELD_OPTIONS)
     return "POST" if has_fields else "GET"
 
 
 def endpoint(arguments: list[str]) -> str | None:
-    """The path `gh api` calls: its first argument that is not an option or a value."""
-    skip_value = False
-    for argument in arguments:
-        if skip_value:
-            skip_value = False
-        elif argument in API_OPTIONS_WITH_VALUE:
-            skip_value = True
-        elif not argument.startswith("-"):
-            return argument
-    return None
+    """The path `gh api` calls: its first word that is not an option or a value."""
+    positional = split_options(arguments).positional
+    return positional[0] if positional else None
 
 
 def is_rest_pr_merge(arguments: list[str]) -> bool:
@@ -119,11 +94,12 @@ def is_rest_pr_merge(arguments: list[str]) -> bool:
 
 
 def is_gh_pr_merge(words: list[str], include_auto: bool = True) -> bool:
-    """True for `gh [-R repo] pr merge`; with include_auto=False, not for `--auto`."""
-    arguments = gh_subcommand(words) or []
-    if arguments[:2] != ["pr", "merge"]:
-        return False
-    return include_auto or "--auto" not in arguments[2:]
+    """True for `gh [-R repo] pr merge`; with include_auto=False, not for `--auto`.
+
+    A body that is the word `--auto` is a body, not an auto-merge (S-3.14).
+    """
+    merge = pr_merge(words)
+    return merge is not None and (include_auto or not merge.is_auto)
 
 
 def is_shell_pr_merge(command: str) -> bool:
@@ -164,14 +140,15 @@ def gh_subcommand(words: list[str]) -> list[str] | None:
     """The words after `gh`, without `-R`/`--repo` and its value; None when not gh.
 
     gh takes `-R` anywhere after the command group: `gh -R a/b pr merge`, `gh pr -R a/b
-    merge`. A `-R` that is the value of another option (`--body -R`) is kept.
+    merge`. A `-R` that is the value of another option (`--body -R`) is kept, and so is
+    a `-R` inside a group (`-sR a/b`), which gh_command.pr_merge reads.
     """
-    words = strip_prefixes(words)
-    if not words or PurePath(words[0]).name.lower() not in ("gh", "gh.exe"):
+    after_gh = gh_words(words)
+    if after_gh is None:
         return None
     kept: list[str] = []
     skip_repo = keep_value = False
-    for word in words[1:]:
+    for word in after_gh:
         if keep_value:
             keep_value = False
             kept.append(word)
@@ -183,21 +160,6 @@ def gh_subcommand(words: list[str]) -> list[str] | None:
             kept.append(word)
             keep_value = takes_next_word(word)
     return kept
-
-
-def takes_next_word(word: str) -> bool:
-    """True when the gh option `word` takes the next word as its value.
-
-    `--body`, `-b` and `-sb` do; `--body=x`, `-bx` and `-sbx` do not.
-    """
-    if word.startswith("--"):
-        return word in GH_LONG_OPTIONS_WITH_VALUE
-    if not word.startswith("-") or word == "-":
-        return False
-    for index, letter in enumerate(word[1:]):
-        if letter in GH_SHORT_OPTIONS_WITH_VALUE:
-            return index == len(word) - 2
-    return False
 
 
 def git_subcommand(words: list[str]) -> tuple[list[str], str, list[str]] | None:

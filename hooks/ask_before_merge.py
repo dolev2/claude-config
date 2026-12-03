@@ -34,6 +34,7 @@ import re
 import subprocess
 import sys
 
+from gh_command import pr_merge
 from merge_request import requested_merges
 from shell_commands import (
     MCP_PR_MERGE_TOOLS,
@@ -46,7 +47,6 @@ from shell_commands import (
     is_rest_pr_merge,
     read_event,
     shell_command,
-    takes_next_word,
 )
 from shell_split import split_subcommands
 
@@ -71,11 +71,6 @@ CLOSING = re.compile(
     r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE
 )
 GH_TIMEOUT_SECONDS = 10
-# `gh pr merge` options whose value is the next word, so it is not the PR.
-PR_MERGE_OPTIONS_WITH_VALUE = {
-    "-b", "--body", "-F", "--body-file", "-t", "--subject", "-A", "--author-email",
-    "--match-head-commit",
-}  # fmt: skip
 
 
 def is_graphql_merge(arguments: list[str]) -> bool:
@@ -142,45 +137,14 @@ def decision(kind: str, reason: str) -> str:
 
 
 def gh_merge_target(words: list[str]) -> tuple[int, str | None] | None:
-    """The PR number and `-R` repo of `gh pr merge <N>`.
+    """The PR number and `-R` repo of `gh pr merge <N>`, read as every guard reads it.
 
-    None for a branch, a URL or `--auto`.
+    None for a branch, a URL, `--auto`, or a command not read to the end (S-3.14).
     """
-    arguments = gh_subcommand(words) or []
-    if arguments[:2] != ["pr", "merge"] or "--auto" in arguments:
+    merge = pr_merge(words)
+    if merge is None or merge.is_auto or not merge.is_complete or merge.number is None:
         return None
-    positional = []
-    skip_value = False
-    for argument in arguments[2:]:
-        if skip_value:
-            skip_value = False
-        elif argument in PR_MERGE_OPTIONS_WITH_VALUE:
-            skip_value = True
-        elif not argument.startswith("-"):
-            positional.append(argument)
-    if len(positional) != 1 or not positional[0].isdigit():
-        return None
-    return int(positional[0]), merge_repo(words)
-
-
-def merge_repo(words: list[str]) -> str | None:
-    """The `-R`/`--repo` value of a gh command, or None.
-
-    A `-R` that is the value of another option (`--body -R`) is not the repo.
-    """
-    repo = None
-    is_value = False
-    for index, word in enumerate(words):
-        if is_value:
-            is_value = False
-        elif word in ("-R", "--repo") and index + 1 < len(words):
-            repo = words[index + 1]
-            is_value = True
-        elif word.startswith("--repo="):
-            repo = word.split("=", 1)[1]
-        else:
-            is_value = takes_next_word(word)
-    return repo
+    return merge.number, merge.repo
 
 
 def api_merge_target(arguments: list[str]) -> tuple[int, str | None] | None:
