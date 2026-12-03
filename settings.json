@@ -3,11 +3,6 @@
     "PYTHONIOENCODING": "utf-8",
     "DISABLE_TELEMETRY": "1"
   },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": 400000
-    }
-  },
   "permissions": {
     "allow": [
       "mcp__github__get_me",
@@ -198,5 +193,19 @@
         ]
       }
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    }
   }
 }
