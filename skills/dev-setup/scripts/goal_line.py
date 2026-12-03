@@ -50,9 +50,12 @@ class GoalCheck(NamedTuple):
 
 
 def sprint_goals(description: str | None) -> dict[int, str] | None:
-    """The numbered goals of a milestone's description, or None when it is not a
-    clean numbered list: empty, more than one opening line, or any text after the
-    list starts that is not a goal (a signature, a task list).
+    """The numbered goals of a milestone's description, or None when it has none:
+    empty, more than one opening line, or a broken goal before the list.
+
+    The list ends at its first line that is not a goal, and nothing after it counts:
+    a cloud session adds its signature to every description it writes (Dolev,
+    3.12.2026: what decides is whether there is a goal and whether the line matches it).
     """
     goals: dict[int, str] = {}
     opening = 0
@@ -63,7 +66,9 @@ def sprint_goals(description: str | None) -> dict[int, str] | None:
         match = NUMBERED.match(line)
         if match:
             goals.setdefault(int(match[1]), match[2].strip())
-        elif goals or NUMBERED_START.match(line):
+        elif goals:
+            break
+        elif NUMBERED_START.match(line):
             return None
         else:
             opening += 1
