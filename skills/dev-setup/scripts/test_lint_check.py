@@ -178,3 +178,8 @@ def test_all_gaps_names_a_missing_workflow_once(tmp_path):
         copy_template(tmp_path, "ruff.toml", "ruff.toml")
     ]
     assert lint_check.all_gaps(tmp_path, files) == [f"missing {WORKFLOW}"]
+
+
+def test_an_old_step_without_its_copy_is_a_gap(tmp_path):
+    make_repo(tmp_path, {WORKFLOW: OLD_STEP})
+    assert lint_check.file_guide_gaps(tmp_path) == [f"no file guide step in {WORKFLOW}"]

@@ -78,6 +78,8 @@ GUIDE_PATTERNS = ".github/file_guide_patterns.txt"
 GUIDE_ACTION = "dolev2/claude-config/skills/dev-setup/actions/file-guide-check@main"
 GUIDE_COMMAND = 'python "$HOME/.claude/skills/dev-setup/scripts/file_guide_check.py"'
 OLD_GUIDE_COMMAND = "python .github/file_guide_check.py"
+# Where a repo writes its test commands (.claude/CLAUDE.md as in claude-config).
+GUIDE_COMMAND_DOCS = ("CLAUDE.md", ".claude/CLAUDE.md", "README.md")
 OLD_GUIDE_STEP = re.compile(
     r"^(?P<indent>[ \t]*)- run: python \.github/file_guide_check\.py[ \t]*$",
     re.MULTILINE,
@@ -223,7 +225,7 @@ def old_guide_patterns(text: str) -> list[str] | None:
         if any(getattr(t, "id", None) == "COVERED_BY_PATTERN" for t in targets):
             try:
                 value = ast.literal_eval(node.value)
-            except ValueError:
+            except (ValueError, TypeError, SyntaxError, RecursionError):
                 return None
             is_list = isinstance(value, list)
             return value if is_list and all(isinstance(v, str) for v in value) else None
@@ -234,7 +236,9 @@ def move_old_guide_copy(root: Path) -> list[str]:
     """Moves a repo's own file guide check to the shared one (S-4.21).
 
     Returns the lines to print: what was written or removed, or a `report` line when
-    the copy's exceptions cannot be read; then nothing is touched, so none is lost.
+    the copy's exceptions cannot be read or its CI step has a shape this cannot
+    rewrite; then nothing is touched, so no exception is lost and CI never runs a
+    deleted file.
     """
     copy = root / OLD_GUIDE_COPY
     if not copy.exists():
@@ -242,35 +246,46 @@ def move_old_guide_copy(root: Path) -> list[str]:
     patterns = old_guide_patterns(read_text(copy))
     if patterns is None:
         return [f"report {OLD_GUIDE_COPY}: exceptions not read"]
+    workflow = root / TESTS_WORKFLOW
+    old_step = read_text(workflow) if workflow.exists() else ""
+    new_step = OLD_GUIDE_STEP.sub(rf"\g<indent>- uses: {GUIDE_ACTION}", old_step)
+    if "file_guide_check.py" in new_step:
+        return [f"report {TESTS_WORKFLOW}: file guide step not moved, copy kept"]
     lines = []
     if patterns:
-        header = (
+        lines.append(write_guide_patterns(root, patterns))
+    copy.unlink()
+    lines.append(f"removed {OLD_GUIDE_COPY}")
+    if new_step != old_step:
+        workflow.write_text(new_step, encoding="utf-8", newline="\n")
+        lines.append(f"wrote {TESTS_WORKFLOW}")
+    for doc in GUIDE_COMMAND_DOCS:
+        path = root / doc
+        if path.exists() and OLD_GUIDE_COMMAND in read_text(path):
+            text = read_text(path).replace(OLD_GUIDE_COMMAND, GUIDE_COMMAND)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            lines.append(f"wrote {doc}")
+    return lines
+
+
+def write_guide_patterns(root: Path, patterns: list[str]) -> str:
+    """Writes the patterns file, keeping a file already there and adding to it."""
+    path = root / GUIDE_PATTERNS
+    text = (
+        read_text(path)
+        if path.exists()
+        else (
             "# Files the file guides cover by a sentence, not by name.\n"
             "# Read by the shared file guide check, one glob pattern per line.\n"
         )
-        (root / GUIDE_PATTERNS).write_text(
-            header + "".join(f"{pattern}\n" for pattern in patterns),
-            encoding="utf-8",
-            newline="\n",
-        )
-        lines.append(f"wrote {GUIDE_PATTERNS}")
-    copy.unlink()
-    lines.append(f"removed {OLD_GUIDE_COPY}")
-    workflow = root / TESTS_WORKFLOW
-    if workflow.exists():
-        text = read_text(workflow)
-        moved = OLD_GUIDE_STEP.sub(rf"\g<indent>- uses: {GUIDE_ACTION}", text)
-        if moved != text:
-            workflow.write_text(moved, encoding="utf-8", newline="\n")
-            lines.append(f"wrote {TESTS_WORKFLOW}")
-        elif GUIDE_ACTION not in text:
-            lines.append(f"report {TESTS_WORKFLOW}: file guide step not moved")
-    claude_md = root / "CLAUDE.md"
-    if claude_md.exists() and OLD_GUIDE_COMMAND in read_text(claude_md):
-        text = read_text(claude_md).replace(OLD_GUIDE_COMMAND, GUIDE_COMMAND)
-        claude_md.write_text(text, encoding="utf-8", newline="\n")
-        lines.append("wrote CLAUDE.md")
-    return lines
+    )
+    if text and not text.endswith("\n"):
+        text += "\n"
+    have = {line.strip() for line in text.split("\n")}
+    text += "".join(f"{pattern}\n" for pattern in patterns if pattern not in have)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return f"wrote {GUIDE_PATTERNS}"
 
 
 def create_labels(repo: str, names: list[str]) -> list[str]:

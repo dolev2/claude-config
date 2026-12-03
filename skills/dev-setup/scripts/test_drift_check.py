@@ -197,6 +197,7 @@ def test_fix_without_exceptions_writes_no_patterns_file(repo):
         "# --- local ---\nCOVERED_BY_PATTERN = make_list()\n",
         "# --- local ---\nCOVERED_BY_PATTERN = [1]\n",
         "# --- local ---\nCOVERED_BY_PATTERN = [\n",
+        "# --- local ---\nCOVERED_BY_PATTERN = [{[1]: 2}]\n",  # TypeError
     ],
 )
 def test_an_unreadable_copy_is_reported_and_kept(repo, local):
@@ -210,3 +211,50 @@ def test_an_unreadable_copy_is_reported_and_kept(repo, local):
 
 def test_no_old_copy_is_nothing_to_move(repo):
     assert drift_check.move_old_guide_copy(repo) == []
+
+
+def test_a_step_of_another_shape_keeps_the_copy(repo):
+    old_copy(repo, "# --- local ---\nCOVERED_BY_PATTERN = ['tests/*']\n")
+    workflow = repo / drift_check.TESTS_WORKFLOW
+    workflow.write_text("      - run: python3 .github/file_guide_check.py\n", "utf-8")
+    assert drift_check.move_old_guide_copy(repo) == [
+        f"report {drift_check.TESTS_WORKFLOW}: file guide step not moved, copy kept"
+    ]
+    assert (repo / OLD_COPY).exists()
+    assert not (repo / drift_check.GUIDE_PATTERNS).exists()
+
+
+def test_the_command_moves_in_every_doc_that_lists_it(repo):
+    old_copy(repo, "# --- local ---\nCOVERED_BY_PATTERN = []\n")
+    (repo / ".claude").mkdir()
+    for doc in (".claude/CLAUDE.md", "README.md"):
+        (repo / doc).write_text("python .github/file_guide_check.py\n", "utf-8")
+    lines = drift_check.move_old_guide_copy(repo)
+    assert lines[-3:] == [
+        "wrote CLAUDE.md",
+        "wrote .claude/CLAUDE.md",
+        "wrote README.md",
+    ]
+    for doc in drift_check.GUIDE_COMMAND_DOCS:
+        assert (repo / doc).read_text("utf-8") == drift_check.GUIDE_COMMAND + "\n"
+
+
+def test_a_patterns_file_already_there_is_kept_and_added_to(repo):
+    old_copy(repo, "# --- local ---\nCOVERED_BY_PATTERN = ['a/*', 'b/*']\n")
+    (repo / drift_check.GUIDE_PATTERNS).write_text("# mine\na/*", "utf-8")
+    drift_check.move_old_guide_copy(repo)
+    text = (repo / drift_check.GUIDE_PATTERNS).read_text("utf-8")
+    assert text == "# mine\na/*\nb/*\n"
+
+
+def test_fix_prints_the_move(repo, monkeypatch, capsys):
+    old_copy(repo, "# --- local ---\nCOVERED_BY_PATTERN = []\n")
+    monkeypatch.setattr(drift_check, "current_repo", lambda: "acme/widgets")
+    monkeypatch.setattr(
+        drift_check, "label_names", lambda repo: set(drift_check.LABELS)
+    )
+    monkeypatch.setattr(drift_check, "repo_root", lambda: repo)
+    assert drift_check.main(["--fix"]) == 0
+    out = capsys.readouterr().out
+    assert f"removed {OLD_COPY}" in out
+    assert "old copy" not in out

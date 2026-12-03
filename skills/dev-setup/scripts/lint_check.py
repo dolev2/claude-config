@@ -30,8 +30,8 @@ TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 LOCAL_MARKERS = ("# --- local ---", "// --- local ---")
 WORKFLOW = ".github/workflows/tests.yml"
 FILE_GUIDE_CHECK = ".github/file_guide_check.py"
-# The shared action (S-4.21), or the old copy's run line, not yet moved.
-FILE_GUIDE_STEPS = ("actions/file-guide-check", "file_guide_check.py")
+# The shared action's step in the tests workflow (S-4.21).
+FILE_GUIDE_ACTION = "actions/file-guide-check"
 
 
 def shared_part(text: str) -> str | None:
@@ -109,9 +109,12 @@ def file_guide_gaps(root: Path) -> list[str]:
     if not workflow.exists():
         return [f"missing {WORKFLOW}"]
     text = workflow.read_text(encoding="utf-8", errors="replace")
-    if not any(step in text for step in FILE_GUIDE_STEPS):
-        return [f"no file guide step in {WORKFLOW}"]
-    return []
+    if FILE_GUIDE_ACTION in text:
+        return []
+    # The old run line counts only while its copy exists: without it, CI runs nothing.
+    if "file_guide_check.py" in text and (root / FILE_GUIDE_CHECK).exists():
+        return []
+    return [f"no file guide step in {WORKFLOW}"]
 
 
 def all_gaps(root: Path, files: list[str]) -> list[str]:
