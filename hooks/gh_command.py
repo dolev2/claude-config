@@ -1,9 +1,10 @@
 """Reading a `gh` command the same way in every guard (S-3.14, claude-config#672).
 
-The one list of gh options that take a value lives here, and every guard that reads a
-`gh pr merge` or a `gh api` call reads it through this module: ask_before_merge.py,
-block_merge_subject.py and compact_after_merge.py (through shell_commands.py). A new gh
-option is added here once, and holds for all of them.
+The one list of gh options that take a value lives here. The merge guards read the
+options of `gh pr merge` and of a REST `gh api` call through this module:
+ask_before_merge.py, block_merge_subject.py and compact_after_merge.py (through
+shell_commands.py). A new gh option is added here once, and holds for all of them.
+GraphQL is out of scope (S-3.14): ask_before_merge.py asks about it anyway.
 
 The rules, as gh reads its options:
 1. The value of an option is always a value, even when it looks like another option:
@@ -11,8 +12,8 @@ The rules, as gh reads its options:
 2. In a group of one-letter options (`-sR a/b`, `-sbx`), the letter that takes a value
    takes the rest of the group, or the next word when it is the last letter.
 3. `--name=value` carries its value; `--` ends the options.
-An option that takes a value but has none (the last word) leaves the command not read
-to the end, and the guards then take the safe side.
+An option that takes a value but has none (the last word) is kept with no value, and
+leaves the command not read to the end, so the guards take the safe side.
 """
 
 from dataclasses import dataclass
@@ -29,6 +30,10 @@ LONG_OPTIONS_WITH_VALUE = frozenset({
     "--repo", "--method", "--field", "--raw-field", "--header", "--input", "--jq",
     "--template", "--hostname", "--cache", "--preview",
 })  # fmt: skip
+# `gh api` options that send a field, so the method is POST unless one is set.
+FIELD_OPTIONS = ("-f", "-F", "--field", "--raw-field")
+# What a bool option like `--auto=false` turns off with, as gh's flag library reads it.
+FALSE_VALUES = frozenset({"0", "f", "F", "false", "FALSE", "False"})
 
 
 @dataclass(frozen=True)
@@ -97,6 +102,7 @@ def split_options(words: list[str]) -> Arguments:
                 options.append((name, value))
             elif name in LONG_OPTIONS_WITH_VALUE:
                 if index >= len(words):
+                    options.append((name, None))
                     return Arguments(tuple(options), tuple(positional), False)
                 options.append((name, words[index]))
                 index += 1
@@ -113,6 +119,7 @@ def split_options(words: list[str]) -> Arguments:
                     options.append((f"-{letter}", words[index]))
                     index += 1
                 else:
+                    options.append((f"-{letter}", None))
                     return Arguments(tuple(options), tuple(positional), False)
         else:
             positional.append(word)
@@ -131,7 +138,8 @@ def pr_merge(words: list[str]) -> PrMerge | None:
     """How every guard reads `gh [-R repo] pr merge ...`; None when it is not one.
 
     The number is set only for one free word that is a number (not a branch or URL).
-    `--auto` counts only as an option, never as the value of `--body`.
+    `--auto` counts only as an option, never as the value of `--body`, and
+    `--auto=false` is a merge now.
     """
     after_gh = gh_words(words)
     if after_gh is None:
@@ -145,7 +153,10 @@ def pr_merge(words: list[str]) -> PrMerge | None:
     return PrMerge(
         number=number,
         repo=repos[-1] if repos else None,
-        is_auto=arguments.has("--auto"),
+        is_auto=any(
+            name == "--auto" and value not in FALSE_VALUES
+            for name, value in arguments.options
+        ),
         sets_subject=arguments.has("-t", "--subject"),
         is_complete=arguments.is_complete,
     )

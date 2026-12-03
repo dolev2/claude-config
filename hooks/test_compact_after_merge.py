@@ -85,6 +85,7 @@ def stop_event(
         shell_event("gh -R a/b pr merge 5 --squash"),
         shell_event("gh pr merge 5 --squash --body --auto"),
         shell_event("gh pr merge -sR a/b 5"),
+        shell_event("gh pr merge 5 --auto=false"),
         shell_event("gh api -X PUT repos/a/b/pulls/5/merge -f merge_method=squash"),
         tool_event("PowerShell", command="gh pr merge 5 --squash"),
     ],

@@ -10,7 +10,13 @@ import os
 import re
 from pathlib import Path, PurePath
 
-from gh_command import gh_words, pr_merge, split_options, takes_next_word
+from gh_command import (
+    FIELD_OPTIONS,
+    gh_words,
+    pr_merge,
+    split_options,
+    takes_next_word,
+)
 from shell_split import split_subcommands, strip_prefixes
 
 SHELL_TOOLS = ("Bash", "PowerShell")
@@ -24,8 +30,6 @@ MCP_MERGE_TOOLS = ("__merge_pull_request", "__enable_pr_auto_merge")
 MCP_PR_MERGE_TOOLS = ("__merge_pull_request",)
 # `pulls/5/merge`, `pulls/$PR/merge`, `/repos/a/b/pulls/5/merge`, a URL, with a query.
 MERGE_ENDPOINT = re.compile(r"(^|/)pulls/[^/\s]+/merge/?(\?.*)?$")
-# `gh api` options that send fields, so the method is POST unless one is set.
-FIELD_OPTIONS = ("-f", "-F", "--field", "--raw-field", "--input")
 
 
 def read_event(raw: str) -> dict | None:
@@ -77,7 +81,7 @@ def effective_method(arguments: list[str]) -> str:
     method = http_method(arguments)
     if method is not None:
         return method
-    has_fields = split_options(arguments).has(*FIELD_OPTIONS)
+    has_fields = split_options(arguments).has(*FIELD_OPTIONS, "--input")
     return "POST" if has_fields else "GET"
 
 

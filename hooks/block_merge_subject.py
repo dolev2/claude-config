@@ -20,7 +20,7 @@ mistakes, not a security boundary. `-R`/`--repo` anywhere after `gh`, and `sh -c
 
 import sys
 
-from gh_command import pr_merge, split_options
+from gh_command import FIELD_OPTIONS, pr_merge, split_options
 from shell_commands import (
     MERGE_ENDPOINT,
     gh_api_arguments,
@@ -41,8 +41,6 @@ REASON_API = (
     " (claude-config#87, #135).\n"
 )
 
-API_FIELD_OPTIONS = ("-f", "-F", "--raw-field", "--field")
-
 
 def mcp_sets_title(event: dict) -> bool:
     """True for an MCP merge tool called with a commit title."""
@@ -57,7 +55,7 @@ def api_sets_title(words: list[str]) -> bool:
     arguments = gh_api_arguments(words) or []
     if not any(MERGE_ENDPOINT.search(argument) for argument in arguments):
         return False
-    fields = split_options(arguments).values(*API_FIELD_OPTIONS)
+    fields = split_options(arguments).values(*FIELD_OPTIONS)
     return any(field.split("=")[0] == "commit_title" for field in fields)
 
 

@@ -60,6 +60,8 @@ def tool_call(command: str, tool: str = "Bash") -> str:
         "gh pr merge 5 -b -R -t x",
         "gh pr merge 5 -sb -R --subject x",
         "gh pr merge -sR a/b 5 -t x",
+        "gh pr merge 5 -st",
+        "gh pr merge 5 --subject",
     ],
 )
 def test_merge_subject_is_blocked(monkeypatch, command):
