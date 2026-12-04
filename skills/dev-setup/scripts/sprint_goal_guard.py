@@ -1,17 +1,21 @@
-"""The guard of an issue's sprint-goal line (S-6.2): check, mark, or clean it up.
+"""The guard of an issue's sprint-goal line (S-6.2, S-6.3): check, mark, or clean up.
 
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/sprint_goal_guard.py" 658 --repo owner/name
     python "$S/sprint_goal_guard.py" 658 659 660      # each issue on its own
+    python "$S/sprint_goal_guard.py" --milestone 12   # every open issue of a sprint
 
-Runs from the shared action actions/sprint-goal-guard on every change to an issue: it
-enters a milestone, leaves one, its body is edited, or it is reopened. The rule itself
+Runs from the shared action actions/sprint-goal-guard on every change to an issue (it
+enters a milestone, leaves one, its body is edited, or it is reopened, S-6.2), and on
+every change to a sprint (its title or description is edited, it is closed or reopened,
+S-6.3): then each open issue of the milestone is guarded the same way. The rule itself
 is goal_line.check (S-6.1); this script only acts on its answer:
 1. valid: the needs:sprint-goal label comes off, if it was there;
 2. superfluous: the goal lines are deleted from the body, with no label and no comment;
 3. any other reason: the label goes on, with one Hebrew comment on what to do. The same
-   reason again, while the issue is still marked, adds no comment; another reason does,
-   and so does a new marking after the line was valid in between.
+   reason with the same instruction, while the issue is still marked, adds no comment;
+   another reason or another instruction (a sprint renamed again) does, and so does a
+   new marking after the line was valid in between.
 
 It never picks a goal, writes a line, or changes a milestone. A closed issue is left as
 it is. One issue that fails does not stop the others; the exit code is then 1, and the
@@ -19,6 +23,7 @@ run is red in the Actions tab.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -30,10 +35,13 @@ from goal_line import REASONS, check, issue_number, sprint_goals
 from issue_body import goal_lines, without_goal_lines
 
 LABEL = "needs:sprint-goal"
-# A hidden marker in each comment of the guard, with the reason it was written for: the
-# next run reads it to tell the same reason from a new one.
-MARKER = "<!-- sprint-goal-guard: {} -->"
-MARKER_FIND = re.compile(r"<!-- sprint-goal-guard: (\w+) -->")
+# A hidden marker in each comment of the guard, with the reason it was written for and a
+# short fingerprint of its text: the next run reads it to tell the same reason and
+# instruction from a new one. A comment written before the fingerprint has the reason
+# alone, and is then compared by its reason only.
+MARKER = "<!-- sprint-goal-guard: {} {} -->"
+MARKER_FIND = re.compile(r"<!-- sprint-goal-guard: (\w+)(?: (\w+))? -->")
+FINGERPRINT_LENGTH = 8
 PAGE_SIZE = 100
 
 # What to do, per reason; {line} is the line as it should read, when the goal is known.
@@ -89,13 +97,14 @@ def call(method: str, path: str, data: dict | None = None) -> object:
         raise GitHubError(f"gh api -X {method} {path}: not JSON ({error})") from error
 
 
-def last_reason(repo: str, number: int) -> str | None:
-    """The reason of the newest comment the guard wrote on the issue, or None.
+def last_marker(repo: str, number: int) -> tuple[str, str] | None:
+    """The reason and fingerprint of the newest comment the guard wrote on the issue,
+    or None; the fingerprint is "" in a comment written before it existed.
 
     Only a bot's comment counts: a person who quotes the guard's comment, marker and
     all, must not silence its next one.
     """
-    reason = None
+    marker = None
     for page in range(1, 1000):
         comments = call(
             "GET",
@@ -106,10 +115,25 @@ def last_reason(repo: str, number: int) -> str | None:
                 continue
             found = MARKER_FIND.findall(comment.get("body") or "")
             if found:
-                reason = found[-1]
+                marker = found[-1]
         if len(comments) < PAGE_SIZE:
-            return reason
-    return reason
+            return marker
+    return marker
+
+
+def milestone_issues(repo: str, milestone: int) -> list[int]:
+    """The numbers of the open issues of a milestone, open or closed, without PRs."""
+    numbers = []
+    for page in range(1, 1000):
+        issues = call(
+            "GET",
+            f"repos/{repo}/issues?milestone={milestone}&state=open"
+            f"&per_page={PAGE_SIZE}&page={page}",
+        )
+        numbers += [i["number"] for i in issues if "pull_request" not in i]
+        if len(issues) < PAGE_SIZE:
+            break
+    return numbers
 
 
 def goal_line_text(title: str, number: int, wording: str) -> str:
@@ -117,8 +141,13 @@ def goal_line_text(title: str, number: int, wording: str) -> str:
     return f"מטרה בספרינט: {title} · {number}. {wording}"
 
 
+def fingerprint(text: str) -> str:
+    """A short fingerprint of a comment's text, to tell one instruction from another."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:FINGERPRINT_LENGTH]
+
+
 def comment_text(reason: str, issue: dict) -> str:
-    """The Hebrew comment for an invalid line: the reason, and what to do."""
+    """The Hebrew comment for an invalid line: the reason, and what to do; no marker."""
     milestone = issue.get("milestone") or {}
     title = milestone.get("title", "")
     goals = sprint_goals(milestone.get("description")) or {}
@@ -141,7 +170,6 @@ def comment_text(reason: str, issue: dict) -> str:
     parts.append(
         f"התווית `{LABEL}` יורדת לבד כשהשורה תקינה (השמירה על מטרות הספרינט, S-6.2)."
     )
-    parts.append(MARKER.format(reason))
     return "\n\n".join(parts)
 
 
@@ -186,31 +214,53 @@ def guard(repo: str, number: int) -> str:
         remove_label(repo, fresh)
         return f"#{number}: superfluous line deleted"
     # A comment is new when the issue was not marked (it was valid in between, or never
-    # checked), or when the reason changed; the same reason on a marked issue is quiet.
+    # checked), or when the reason or its instruction changed (a sprint renamed again);
+    # the same reason with the same instruction on a marked issue is quiet.
+    text = comment_text(result.reason, issue)
+    printed = fingerprint(text)
     was_marked = has_label(issue)
     if not was_marked:
         call("POST", f"repos/{repo}/issues/{number}/labels", {"labels": [LABEL]})
-    if was_marked and last_reason(repo, number) == result.reason:
-        return f"#{number}: {result.reason}, labelled (same reason, no new comment)"
+    if was_marked:
+        last = last_marker(repo, number)
+        if last and last[0] == result.reason and last[1] in ("", printed):
+            return f"#{number}: {result.reason}, labelled (same reason, no new comment)"
     call(
         "POST",
         f"repos/{repo}/issues/{number}/comments",
-        {"body": comment_text(result.reason, issue)},
+        {"body": text + "\n\n" + MARKER.format(result.reason, printed)},
     )
     return f"#{number}: {result.reason}, labelled and commented"
 
 
 def main(argv: list[str]) -> int:
-    """Guards each issue named in argv; returns 1 when any of them failed."""
+    """Guards each issue named in argv, or each open issue of --milestone; returns 1
+    when any of them failed, or the milestone's issues could not be read."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("numbers", type=issue_number, nargs="+", help="issue numbers")
+    parser.add_argument("numbers", type=issue_number, nargs="*", help="issue numbers")
+    parser.add_argument(
+        "--milestone",
+        type=issue_number,
+        help="a milestone's number: guard every open issue of it (S-6.3)",
+    )
     parser.add_argument(
         "--repo", help="owner/name; defaults to the repo of the current directory"
     )
     args = parser.parse_args(argv)
+    if bool(args.numbers) == (args.milestone is not None):
+        parser.error("give issue numbers or --milestone, one of the two")
     repo = args.repo or current_repo()
+    numbers = args.numbers
+    if args.milestone is not None:
+        try:
+            numbers = milestone_issues(repo, args.milestone)
+        except GitHubError as error:
+            print(f"::error::milestone {args.milestone}: {error}", file=sys.stderr)
+            return 1
+        if not numbers:
+            print(f"milestone {args.milestone}: no open issues, nothing to check")
     failed = False
-    for number in args.numbers:
+    for number in numbers:
         try:
             print(guard(repo, number))
         except GitHubError as error:

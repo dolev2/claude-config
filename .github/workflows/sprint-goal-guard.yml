@@ -1,8 +1,10 @@
 name: Sprint goal guard
 
 # Checks the sprint-goal line of an issue on every change to it (S-6.2): it enters a
-# milestone, leaves one, its body is edited, or it is opened or reopened. The rule is
-# shared: dolev2/claude-config, skills/dev-setup/actions/sprint-goal-guard.
+# milestone, leaves one, its body is edited, or it is opened or reopened. And the line of
+# every open issue of a sprint on every change to the sprint (S-6.3): its title or
+# description is edited, it is closed, or it is reopened. The rule is shared:
+# dolev2/claude-config, skills/dev-setup/actions/sprint-goal-guard.
 #
 # The guard's own writes (a deleted line, a label) are made with GITHUB_TOKEN, and an
 # event made with GITHUB_TOKEN starts no workflow, so the guard never runs on itself.
@@ -10,11 +12,17 @@ name: Sprint goal guard
 on:
   issues:
     types: [opened, milestoned, demilestoned, edited, reopened]
+  # "opened" is a reopened milestone, and also a new one, which has no issues yet.
+  milestone:
+    types: [edited, closed, opened]
   workflow_dispatch:
     inputs:
       issue:
         description: Issue number to check
-        required: true
+        required: false
+      milestone:
+        description: Milestone number, to check every open issue of it
+        required: false
 
 permissions:
   # Like close-out.yml: the action lives in this repo, and a job downloads an action
@@ -22,19 +30,40 @@ permissions:
   contents: read
   issues: write
 
-# One run per issue at a time: many issues moved at once each run on their own, and a
-# newer event on the same issue replaces the older run, which would read the same issue.
-concurrency:
-  group: sprint-goal-guard-${{ github.event.issue.number || inputs.issue }}
-  cancel-in-progress: true
-
 jobs:
-  guard:
+  guard-issue:
     # S-6.2 checks an edit of the body; a title-only edit is not one.
-    if: github.event.action != 'edited' || github.event.changes.body
+    if: >-
+      (github.event_name == 'issues'
+        && (github.event.action != 'edited' || github.event.changes.body))
+      || (github.event_name == 'workflow_dispatch' && inputs.issue != '')
     runs-on: ubuntu-latest
+    # One run per issue at a time: many issues moved at once each run on their own, and
+    # a newer event on the same issue replaces the older run, which would read the same
+    # issue.
+    concurrency:
+      group: sprint-goal-guard-${{ github.event.issue.number || inputs.issue }}
+      cancel-in-progress: true
     steps:
       # @main on purpose: a fix to the rule reaches every repo without touching it.
       - uses: dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main
         with:
           issue: ${{ github.event.issue.number || inputs.issue }}
+
+  guard-sprint:
+    # S-6.3 checks an edit of the title or the description; a due date is neither.
+    if: >-
+      (github.event_name == 'milestone'
+        && (github.event.action != 'edited'
+          || github.event.changes.title || github.event.changes.description))
+      || (github.event_name == 'workflow_dispatch' && inputs.milestone != '')
+    runs-on: ubuntu-latest
+    # One run per sprint at a time: a newer change replaces the older run, which would
+    # read the same issues.
+    concurrency:
+      group: sprint-goal-guard-milestone-${{ github.event.milestone.number || inputs.milestone }}
+      cancel-in-progress: true
+    steps:
+      - uses: dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main
+        with:
+          milestone: ${{ github.event.milestone.number || inputs.milestone }}

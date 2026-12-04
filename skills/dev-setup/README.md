@@ -68,7 +68,7 @@
 | `status_page.py` | בונה את העמוד הלחיץ של גרף החסימות: קישור למשימה, ל-PR ולסשן בכל צומת. |
 | `status_sessions.py` | קובע לאיזו משימה שייך כל סשן לא בארכיון, לפי התגיות או לפי השם, בשביל הסימן "פעיל" וקישורי הסשן של `/status`. |
 | `goal_line.py` | הבדיקה האחת של שורת "מטרה בספרינט" ב-issue: תקינה, או אחת משמונה הסיבות, וכל קורא של השורה עובר דרכה. |
-| `sprint_goal_guard.py` | השמירה על שורת המטרה: פועלת לפי התשובה של `goal_line.py`, מורידה או מוסיפה את התווית `needs:sprint-goal`, מגיבה, ומוחקת שורה מיותרת. |
+| `sprint_goal_guard.py` | השמירה על שורת המטרה: פועלת לפי התשובה של `goal_line.py` על issue אחד או על כל ה-issues הפתוחים של ספרינט, מורידה או מוסיפה את התווית `needs:sprint-goal`, מגיבה, ומוחקת שורה מיותרת. |
 | `gh_rest.py` | קורא issues מ-GitHub ב-REST בלבד, כי GraphQL חסום בענן, והוא הדרך היחידה לקרוא רשימה: עמוד אחרי עמוד לפי `page=`, כי `--paginate` נחסם בענן. |
 | `gh_list.py` | פקודת הרשימה שהסקילים ומסמכי הצינור מורים להריץ: מדפיסה את כל הפריטים דרך `gh_rest.py`, באותה צורה בענן ובמחשב. |
 | `issue_body.py` | קורא את הסעיפים של גוף issue: המטרה, התלות, האפיון והתוכנית. |
@@ -93,7 +93,7 @@
 | `spec-check/` | בדיקת האפיונים מ-`tests.yml`: `action.yml` מריץ את `scripts/spec_check.py`. |
 | `size-check/` | אזהרת הגודל ב-PR מ-`tests.yml`: `action.yml` מריץ את `scripts/size_check.py`. |
 | `close-out/` | הסגירה כהושלם: `action.yml` מריץ את `close_out.py`, שנותן `status:done` ל-issue שנסגר כהושלם. |
-| `sprint-goal-guard/` | השמירה על מטרות הספרינט בכל שינוי ב-issue: `action.yml` מריץ את `scripts/sprint_goal_guard.py`. |
+| `sprint-goal-guard/` | השמירה על מטרות הספרינט בכל שינוי ב-issue או בספרינט: `action.yml` מריץ את `scripts/sprint_goal_guard.py`. |
 | `project-sync/action.yml` | שכבת תאימות לריפו שעוד מחזיק `sync-project.yml`: מריץ את `close-out`, ולא נוגע בלוח. נמחק כשאף ריפו כבר לא קורא לו. |
 
 ### `templates/`: מה שמועתק לכל ריפו
