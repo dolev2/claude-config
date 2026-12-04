@@ -72,10 +72,11 @@ def failures(case: dict, plugin: Path) -> list[str]:
 def trace_events(run: dict) -> list[dict]:
     """The events of a run's trace; none when it is missing. A cut line is skipped."""
     path = Path(run.get("tracePath") or "")
-    if not run.get("tracePath") or not path.is_file():
+    if not path.is_file():
         return []
     events = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    # errors="replace": a trace cut mid-character must not stop the report.
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
@@ -96,23 +97,40 @@ def model_of(case: dict) -> str | None:
 
 
 UNKNOWN = "לא ידוע"
-# The usage keys of a trace's closing "result" event, in the order the line prints them.
+# The keys of one model's entry in "modelUsage", in the order the line prints them.
 TOKEN_KINDS = (
-    ("cache_read_input_tokens", "מהמטמון"),
-    ("cache_creation_input_tokens", "למטמון"),
-    ("input_tokens", "קלט חדש"),
-    ("output_tokens", "פלט"),
+    ("cacheReadInputTokens", "מהמטמון"),
+    ("cacheCreationInputTokens", "למטמון"),
+    ("inputTokens", "קלט חדש"),
+    ("outputTokens", "פלט"),
 )
 
 
+def is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def run_tokens(run: dict) -> dict | None:
-    """A run's token counts by kind, from its trace's last "result" event."""
+    """A run's token counts by kind, over every model that served it.
+
+    Read from "modelUsage" of the trace's last "result" event: it adds up the whole
+    run, subagents and earlier results included, as the run's cost does. The event's
+    "usage" holds the main session's last result only.
+    """
     for event in reversed(trace_events(run)):
-        usage = event.get("usage")
-        if event.get("type") == "result" and isinstance(usage, dict):
-            if all(isinstance(usage.get(key), int) for key, _ in TOKEN_KINDS):
-                return {key: usage[key] for key, _ in TOKEN_KINDS}
+        if event.get("type") != "result":
+            continue
+        models = event.get("modelUsage")
+        if not isinstance(models, dict) or not models:
             return None
+        entries = list(models.values())
+        if not all(
+            isinstance(entry, dict) and is_number(entry.get(key))
+            for entry in entries
+            for key, _ in TOKEN_KINDS
+        ):
+            return None
+        return {key: sum(entry[key] for entry in entries) for key, _ in TOKEN_KINDS}
     return None
 
 
@@ -126,17 +144,17 @@ def case_tokens(case: dict) -> dict | None:
 
 def short_count(count: int) -> str:
     """A token count in a short form: 950, 80K, 1.2M."""
-    if count >= 1_000_000:
+    if count >= 999_500:
         return f"{count / 1_000_000:.1f}M"
     if count >= 1000:
-        return f"{count / 1000:.0f}K"
+        return f"{(count + 500) // 1000}K"
     return str(count)
 
 
 def known_cost(case: dict) -> float | None:
     """The case's cost, or None when a run of it has no cost in the result."""
     costs = [run.get("costUsd") for run in runs_of(case)]
-    if not costs or any(not isinstance(cost, (int, float)) for cost in costs):
+    if not costs or not all(is_number(cost) for cost in costs):
         return None
     return sum(costs)
 
@@ -146,11 +164,10 @@ def case_line(case: dict) -> str:
     runs = runs_of(case)
     cost = known_cost(case)
     costs = ", ".join(
-        f"{r['costUsd']:.2f}" if isinstance(r.get("costUsd"), (int, float)) else UNKNOWN
-        for r in runs
+        f"{r['costUsd']:.2f}" if is_number(r.get("costUsd")) else UNKNOWN for r in runs
     )
     turns = ", ".join(
-        str(r["turns"]) if isinstance(r.get("turns"), int) else UNKNOWN for r in runs
+        str(r["turns"]) if is_number(r.get("turns")) else UNKNOWN for r in runs
     )
     tokens = case_tokens(case)
     count = "ריצה אחת" if len(runs) == 1 else f"{len(runs)} ריצות"
@@ -241,7 +258,8 @@ def summarize(
         f"{result.get('durationSeconds', 0):.0f} שניות, "
         f"מודל: {', '.join(sorted(models)) or 'לא ידוע'}"
     )
-    costly = max(all_ran, key=case_cost, default=None)
+    priced = [c for c in all_ran if known_cost(c) is not None]
+    costly = max(priced, key=case_cost, default=None)
     if costly:
         lines.append(
             f"התרחיש היקר ביותר: {costly['name']}, {case_cost(costly):.2f} דולר"

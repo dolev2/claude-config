@@ -180,20 +180,22 @@ def test_summary_one_line_per_skill():
 
 
 def trace(folder, name, usage=None, model="claude-test-1"):
-    """A run's trace file: an assistant message, and a closing result with usage."""
+    """A run's trace: an assistant message, and a closing result with modelUsage."""
     events = [{"type": "assistant", "message": {"model": model}}]
     if usage is not None:
-        events.append({"type": "result", "usage": usage})
+        events.append({"type": "result", "modelUsage": usage})
     path = folder / f"{name}.jsonl"
     path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
     return str(path)
 
 
 USAGE = {
-    "cache_read_input_tokens": 600_000,
-    "cache_creation_input_tokens": 40_000,
-    "input_tokens": 12,
-    "output_tokens": 1500,
+    "claude-test-1": {
+        "cacheReadInputTokens": 600_000,
+        "cacheCreationInputTokens": 40_000,
+        "inputTokens": 12,
+        "outputTokens": 1500,
+    }
 }
 
 
@@ -233,12 +235,12 @@ def test_summary_one_line_per_case_under_its_skill_costliest_first(tmp_path):
     ]
 
 
-@pytest.mark.parametrize("usage", [None, {}, {"input_tokens": 5}, "cut"])
+@pytest.mark.parametrize("usage", [None, {}, {"m": {"inputTokens": 5}}, "cut"])
 def test_summary_result_without_token_figures_says_unknown(tmp_path, usage):
     """No trace, a trace with no usage, a partial usage, and a trace cut mid-line."""
     if usage == "cut":
         path = tmp_path / "cut.jsonl"
-        path.write_text('{"type": "result", "usa', encoding="utf-8")
+        path.write_bytes('{"type": "result", "x": "ש'.encode()[:-1])
         fields = {"tracePath": str(path)}
     elif usage is None:
         fields = {"tracePath": str(tmp_path / "missing.jsonl")}
@@ -257,6 +259,38 @@ def test_summary_run_without_turns_model_or_cost_says_unknown_not_zero():
         "  תרחיש dev-ship-a: עלות לא ידוע, מודל לא ידוע, "
         "ריצה אחת (עלות כל ריצה בדולר: לא ידוע; תורות: לא ידוע), טוקנים: לא ידוע"
     )
+
+
+def test_summary_tokens_add_up_every_model_and_every_result_of_the_run(tmp_path):
+    """The last result's modelUsage is the whole run: subagents, earlier results."""
+    small = {"cacheReadInputTokens": 1, "cacheCreationInputTokens": 1} | {
+        "inputTokens": 1,
+        "outputTokens": 1,
+    }
+    whole = {
+        "main": USAGE["claude-test-1"],
+        "helper": {**USAGE["claude-test-1"], "cacheReadInputTokens": 399_500},
+    }
+    events = [
+        {"type": "result", "modelUsage": {"main": small}, "usage": {"input_tokens": 9}},
+        {"type": "result", "modelUsage": whole, "usage": {"input_tokens": 9}},
+    ]
+    path = tmp_path / "two.jsonl"
+    path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+    lines, _, _ = summarize(
+        {"cases": [case("dev-ship-a", 1, tracePath=str(path))]}, run.SKILLS
+    )
+    assert lines[1].endswith("טוקנים: מהמטמון 1.0M, למטמון 80K, קלט חדש 24, פלט 3K")
+
+
+def test_summary_case_with_an_unknown_cost_is_not_the_costliest():
+    """One run of two without a cost: the case's cost is unknown, never a part."""
+    half = case("dev-ship-a", 1, cost=5)
+    half["arms"]["with"].append({"score": 1, "graders": []})
+    lines, _, _ = summarize({"cases": [half, case("dev-plan-x", 1)]}, run.SKILLS)
+    assert lines[1].startswith("  תרחיש dev-ship-a: עלות לא ידוע, ")
+    assert "(עלות כל ריצה בדולר: 5.00, לא ידוע;" in lines[1]
+    assert lines[-1] == "התרחיש היקר ביותר: dev-plan-x, 0.50 דולר"
 
 
 def test_summary_one_unknown_run_makes_the_case_tokens_unknown(tmp_path):
