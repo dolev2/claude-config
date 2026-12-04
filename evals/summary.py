@@ -3,15 +3,24 @@
 One line per skill ("dev-ship: 2 מתוך 2 עברו, עלות 1.20 דולר"; with ", 1 לא רצו" when a
 chosen case did not run), and under it one line per case that ran, the costliest first:
 its cost, model, runs, turns and tokens. Then each failed case with the rule its
-failing grader stands for: the first line of the grader file's body. A run that did not
-run every chosen case ends with a stop line that names them. The report ends with the
-total and the costliest case. A figure the result does not hold is "לא ידוע", not zero.
+failing grader stands for: the first line of the grader file's body. Under the rule of
+a failing `tool_used` grader come the tool calls that failed it, read from the run's
+trace, so the report says which command it was without a second run (S-1.88). A run
+that did not run every chosen case ends with a stop line that names them. The report
+ends with the total and the costliest case. A figure the result does not hold is
+"לא ידוע", not zero.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+MAX_CALLS = 3
+BEFORE_MATCH = 60
+AFTER_MATCH = 100
+FRONT_MATTER_LINE = re.compile(r"^(\w+):\s*(.*?)\s*$")
 
 
 def skill_of(case: str, skills: tuple[str, ...]) -> str:
@@ -29,6 +38,64 @@ def rule_text(case_dir: Path, grader: str) -> str | None:
     body = text.split("---", 2)[2] if text.startswith("---") else text
     lines = [line.strip() for line in body.splitlines() if line.strip()]
     return lines[0] if lines else None
+
+
+def tool_grader(case_dir: Path, grader: str) -> tuple[str, str] | None:
+    """The tool and the input pattern of a `tool_used` grader; None for any other."""
+    path = case_dir / "graders" / f"{grader}.md"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        return None
+    fields = {}
+    for line in text.split("---", 2)[1].splitlines():
+        found = FRONT_MATTER_LINE.match(line)
+        if found:
+            fields[found.group(1)] = found.group(2)
+    pattern = fields.get("input_match", "")
+    if len(pattern) > 1 and pattern[0] == pattern[-1] and pattern[0] in "'\"":
+        quote = pattern[0]
+        pattern = pattern[1:-1]
+        pattern = pattern.replace("''", "'") if quote == "'" else pattern
+    if fields.get("type") != "tool_used" or not fields.get("tool") or not pattern:
+        return None
+    return fields["tool"], pattern
+
+
+def around(text: str, start: int, end: int) -> str:
+    """The match on one line, with a little of what is before and after it."""
+    first = max(0, start - BEFORE_MATCH)
+    last = min(len(text), end + AFTER_MATCH)
+    shown = " ".join(text[first:last].split())
+    return f"{'…' if first else ''}{shown}{'…' if last < len(text) else ''}"
+
+
+def failing_calls(run: dict, tool: str, pattern: str) -> list[str]:
+    """The calls of tool in a run's trace whose input matches pattern, shortened.
+
+    Empty when the trace cannot be read, or when Python cannot read the pattern: the
+    engine matches in JavaScript, and the report then stays as it was.
+    """
+    try:
+        matcher = re.compile(pattern)
+    except re.error:
+        return []
+    calls = []
+    for event in trace_events(run):
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            if block.get("name") != tool:
+                continue
+            for value in (block.get("input") or {}).values():
+                found = matcher.search(value) if isinstance(value, str) else None
+                if found:
+                    calls.append(around(value, found.start(), found.end()))
+                    break
+    return calls
 
 
 def runs_of(case: dict) -> list[dict]:
@@ -52,7 +119,8 @@ def ceiling_skipped(grader: dict) -> bool:
 def failures(case: dict, plugin: Path) -> list[str]:
     """Why a case failed: each failing grader's rule, and each run error, once.
 
-    The result's `dir` is relative to the plugin folder.
+    Under the rule of a `tool_used` grader: up to MAX_CALLS of the calls that failed
+    it. The result's `dir` is relative to the plugin folder.
     """
     case_dir = plugin / case.get("dir", "")
     reasons: list[str] = []
@@ -66,6 +134,10 @@ def failures(case: dict, plugin: Path) -> list[str]:
                 continue
             rule = rule_text(case_dir, grader["name"])
             reasons.append(rule or f"{grader['name']}: {grader.get('explanation', '')}")
+            tool = tool_grader(case_dir, grader["name"])
+            if tool:
+                calls = failing_calls(run, *tool)
+                reasons += [f"  הפקודה: {call}" for call in calls[:MAX_CALLS]]
     return list(dict.fromkeys(reasons))
 
 
