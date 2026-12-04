@@ -1,9 +1,11 @@
 """The lines run.py prints from a `claude plugin eval --json` result.
 
 One line per skill ("dev-ship: 2 מתוך 2 עברו, עלות 1.20 דולר"; with ", 1 לא רצו" when a
-chosen case did not run), then each failed case with the rule its failing grader stands
-for: the first line of the grader file's body. A run that did not run every chosen case
-ends with a stop line that names them.
+chosen case did not run), and under it one line per case that ran, the costliest first:
+its cost, model, runs, turns and tokens. Then each failed case with the rule its
+failing grader stands for: the first line of the grader file's body. A run that did not
+run every chosen case ends with a stop line that names them. The report ends with the
+total and the costliest case. A figure the result does not hold is "לא ידוע", not zero.
 """
 
 from __future__ import annotations
@@ -35,9 +37,8 @@ def runs_of(case: dict) -> list[dict]:
 
 
 def case_cost(case: dict) -> float:
-    return sum(
-        (r.get("costUsd") or 0) + (r.get("judgeCostUsd") or 0) for r in runs_of(case)
-    )
+    """What the case's runs cost; a run's costUsd already holds its paid graders."""
+    return sum(r.get("costUsd") or 0 for r in runs_of(case))
 
 
 CEILING_SKIP = "skipped: cost ceiling"
@@ -68,17 +69,103 @@ def failures(case: dict, plugin: Path) -> list[str]:
     return list(dict.fromkeys(reasons))
 
 
+def trace_events(run: dict) -> list[dict]:
+    """The events of a run's trace; none when it is missing. A cut line is skipped."""
+    path = Path(run.get("tracePath") or "")
+    if not run.get("tracePath") or not path.is_file():
+        return []
+    events = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict):
+            events.append(event)
+    return events
+
+
 def model_of(case: dict) -> str | None:
     """The model that served the case's first run, read from its trace."""
     for run in runs_of(case):
-        path = Path(run.get("tracePath") or "")
-        if not path.is_file():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            message = json.loads(line).get("message")
+        for event in trace_events(run):
+            message = event.get("message")
             if isinstance(message, dict) and message.get("model"):
                 return message["model"]
     return None
+
+
+UNKNOWN = "לא ידוע"
+# The usage keys of a trace's closing "result" event, in the order the line prints them.
+TOKEN_KINDS = (
+    ("cache_read_input_tokens", "מהמטמון"),
+    ("cache_creation_input_tokens", "למטמון"),
+    ("input_tokens", "קלט חדש"),
+    ("output_tokens", "פלט"),
+)
+
+
+def run_tokens(run: dict) -> dict | None:
+    """A run's token counts by kind, from its trace's last "result" event."""
+    for event in reversed(trace_events(run)):
+        usage = event.get("usage")
+        if event.get("type") == "result" and isinstance(usage, dict):
+            if all(isinstance(usage.get(key), int) for key, _ in TOKEN_KINDS):
+                return {key: usage[key] for key, _ in TOKEN_KINDS}
+            return None
+    return None
+
+
+def case_tokens(case: dict) -> dict | None:
+    """The case's tokens over all its runs; unknown when one run's are."""
+    per_run = [run_tokens(run) for run in runs_of(case)]
+    if not per_run or any(tokens is None for tokens in per_run):
+        return None
+    return {key: sum(tokens[key] for tokens in per_run) for key, _ in TOKEN_KINDS}
+
+
+def short_count(count: int) -> str:
+    """A token count in a short form: 950, 80K, 1.2M."""
+    if count >= 1_000_000:
+        return f"{count / 1_000_000:.1f}M"
+    if count >= 1000:
+        return f"{count / 1000:.0f}K"
+    return str(count)
+
+
+def known_cost(case: dict) -> float | None:
+    """The case's cost, or None when a run of it has no cost in the result."""
+    costs = [run.get("costUsd") for run in runs_of(case)]
+    if not costs or any(not isinstance(cost, (int, float)) for cost in costs):
+        return None
+    return sum(costs)
+
+
+def case_line(case: dict) -> str:
+    """The line of a case that ran: cost, model, runs, turns and tokens."""
+    runs = runs_of(case)
+    cost = known_cost(case)
+    costs = ", ".join(
+        f"{r['costUsd']:.2f}" if isinstance(r.get("costUsd"), (int, float)) else UNKNOWN
+        for r in runs
+    )
+    turns = ", ".join(
+        str(r["turns"]) if isinstance(r.get("turns"), int) else UNKNOWN for r in runs
+    )
+    tokens = case_tokens(case)
+    count = "ריצה אחת" if len(runs) == 1 else f"{len(runs)} ריצות"
+    split = (
+        ", ".join(f"{label} {short_count(tokens[key])}" for key, label in TOKEN_KINDS)
+        if tokens
+        else UNKNOWN
+    )
+    return (
+        f"  תרחיש {case['name']}: "
+        f"עלות {f'{cost:.2f} דולר' if cost is not None else UNKNOWN}, "
+        f"מודל {model_of(case) or UNKNOWN}, "
+        f"{count} (עלות כל ריצה בדולר: {costs}; תורות: {turns}), "
+        f"טוקנים: {split}"
+    )
 
 
 def skipped_at_ceiling(case: dict) -> bool:
@@ -117,7 +204,7 @@ def summarize(
     by_skill: dict[str, list[dict]] = {}
     for case in cases:
         by_skill.setdefault(skill_of(case["name"], skills), []).append(case)
-    lines, failed_lines, not_run = [], [], []
+    lines, failed_lines, not_run, all_ran = [], [], [], []
     for skill, skill_cases in by_skill.items():
         passed, failed, unfinished = [], [], []
         for case in skill_cases:
@@ -135,6 +222,9 @@ def summarize(
         lines.append(
             f"{skill}: {len(passed)} מתוך {ran} עברו{missing}, עלות {cost:.2f} דולר"
         )
+        ran_cases = sorted(passed + failed, key=case_cost, reverse=True)
+        lines += [case_line(c) for c in ran_cases]
+        all_ran += ran_cases
         not_run += [c["name"] for c in unfinished]
         for case in failed:
             failed_lines.append(f"נכשל: {case['name']}")
@@ -151,4 +241,9 @@ def summarize(
         f"{result.get('durationSeconds', 0):.0f} שניות, "
         f"מודל: {', '.join(sorted(models)) or 'לא ידוע'}"
     )
+    costly = max(all_ran, key=case_cost, default=None)
+    if costly:
+        lines.append(
+            f"התרחיש היקר ביותר: {costly['name']}, {case_cost(costly):.2f} דולר"
+        )
     return lines, bool(failed_lines), bool(not_run)

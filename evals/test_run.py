@@ -142,8 +142,17 @@ def test_build_plugin_holdout(tmp_path):
     assert "dev-ship-ready-question" in names
 
 
-def case(name, score, graders=(), case_dir="", cost=0.5, error=None):
-    runs = [{"score": score, "costUsd": cost, "error": error, "graders": list(graders)}]
+def case(name, score, graders=(), case_dir="", cost=0.5, error=None, **run_fields):
+    """A case with one run; run_fields are extra fields of that run."""
+    runs = [
+        {
+            "score": score,
+            "costUsd": cost,
+            "error": error,
+            "graders": list(graders),
+            **run_fields,
+        }
+    ]
     return {
         "name": name,
         "dir": case_dir,
@@ -163,11 +172,140 @@ def test_summary_one_line_per_skill():
         ],
     }
     lines, failed, _ = summarize(result, run.SKILLS)
-    assert lines[:2] == [
+    assert [line for line in lines if not line.startswith("  ")][:2] == [
         "dev-ship: 2 מתוך 2 עברו, עלות 1.00 דולר",
         "dev-plan: 1 מתוך 1 עברו, עלות 0.50 דולר",
     ]
     assert not failed
+
+
+def trace(folder, name, usage=None, model="claude-test-1"):
+    """A run's trace file: an assistant message, and a closing result with usage."""
+    events = [{"type": "assistant", "message": {"model": model}}]
+    if usage is not None:
+        events.append({"type": "result", "usage": usage})
+    path = folder / f"{name}.jsonl"
+    path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+    return str(path)
+
+
+USAGE = {
+    "cache_read_input_tokens": 600_000,
+    "cache_creation_input_tokens": 40_000,
+    "input_tokens": 12,
+    "output_tokens": 1500,
+}
+
+
+def test_summary_one_line_per_case_under_its_skill_costliest_first(tmp_path):
+    """Two runs of a case: the cost and turns of each, and the tokens of both."""
+    twice = case(
+        "dev-ship-b", 1, cost=0.5, turns=14, tracePath=trace(tmp_path, "b1", USAGE)
+    )
+    twice["arms"]["with"].append(
+        {
+            "score": 1,
+            "costUsd": 0.75,
+            "turns": 18,
+            "graders": [],
+            "tracePath": trace(tmp_path, "b2", USAGE),
+        }
+    )
+    cheap = case(
+        "dev-ship-a", 1, cost=0.25, turns=3, tracePath=trace(tmp_path, "a", USAGE)
+    )
+    other = case(
+        "dev-plan-x", 1, cost=2, turns=5, tracePath=trace(tmp_path, "x", USAGE)
+    )
+    lines, _, _ = summarize({"cases": [cheap, twice, other]}, run.SKILLS)
+    assert lines[:5] == [
+        "dev-ship: 2 מתוך 2 עברו, עלות 1.50 דולר",
+        "  תרחיש dev-ship-b: עלות 1.25 דולר, מודל claude-test-1, "
+        "2 ריצות (עלות כל ריצה בדולר: 0.50, 0.75; תורות: 14, 18), "
+        "טוקנים: מהמטמון 1.2M, למטמון 80K, קלט חדש 24, פלט 3K",
+        "  תרחיש dev-ship-a: עלות 0.25 דולר, מודל claude-test-1, "
+        "ריצה אחת (עלות כל ריצה בדולר: 0.25; תורות: 3), "
+        "טוקנים: מהמטמון 600K, למטמון 40K, קלט חדש 12, פלט 2K",
+        "dev-plan: 1 מתוך 1 עברו, עלות 2.00 דולר",
+        "  תרחיש dev-plan-x: עלות 2.00 דולר, מודל claude-test-1, "
+        "ריצה אחת (עלות כל ריצה בדולר: 2.00; תורות: 5), "
+        "טוקנים: מהמטמון 600K, למטמון 40K, קלט חדש 12, פלט 2K",
+    ]
+
+
+@pytest.mark.parametrize("usage", [None, {}, {"input_tokens": 5}, "cut"])
+def test_summary_result_without_token_figures_says_unknown(tmp_path, usage):
+    """No trace, a trace with no usage, a partial usage, and a trace cut mid-line."""
+    if usage == "cut":
+        path = tmp_path / "cut.jsonl"
+        path.write_text('{"type": "result", "usa', encoding="utf-8")
+        fields = {"tracePath": str(path)}
+    elif usage is None:
+        fields = {"tracePath": str(tmp_path / "missing.jsonl")}
+    else:
+        fields = {"tracePath": trace(tmp_path, "t", usage)}
+    lines, failed, _ = summarize(
+        {"cases": [case("dev-ship-a", 1, **fields)]}, run.SKILLS
+    )
+    assert not failed
+    assert lines[1].endswith("טוקנים: לא ידוע")
+
+
+def test_summary_run_without_turns_model_or_cost_says_unknown_not_zero():
+    lines, _, _ = summarize({"cases": [case("dev-ship-a", 1, cost=None)]}, run.SKILLS)
+    assert lines[1] == (
+        "  תרחיש dev-ship-a: עלות לא ידוע, מודל לא ידוע, "
+        "ריצה אחת (עלות כל ריצה בדולר: לא ידוע; תורות: לא ידוע), טוקנים: לא ידוע"
+    )
+
+
+def test_summary_one_unknown_run_makes_the_case_tokens_unknown(tmp_path):
+    """A sum over the known runs only would read as the whole case."""
+    both = case("dev-ship-a", 1, tracePath=trace(tmp_path, "one", USAGE))
+    both["arms"]["with"].append({"score": 1, "costUsd": 0.5, "graders": []})
+    lines, _, _ = summarize({"cases": [both]}, run.SKILLS)
+    assert lines[1].endswith("טוקנים: לא ידוע")
+
+
+def test_summary_case_that_did_not_run_has_no_cost_line():
+    skipped = {"name": "paid", "passed": False, "explanation": "skipped: cost ceiling"}
+    result = {
+        "cases": [
+            case("dev-plan-a", 1),
+            case("dev-plan-b", 0.5, [skipped]),
+            {"name": "dev-plan-c", "arms": {"with": []}},
+        ]
+    }
+    lines, _, _ = summarize(result, run.SKILLS, selected=["dev-plan-d"])
+    assert [line.split(":")[0] for line in lines if line.startswith("  ")] == [
+        "  תרחיש dev-plan-a"
+    ]
+    assert (
+        "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-plan-b, dev-plan-c, dev-plan-d." in lines
+    )
+
+
+def test_summary_ends_with_the_total_and_the_costliest_case():
+    result = {
+        "costUsd": 2.75,
+        "cases": [case("dev-ship-a", 1, cost=0.75), case("dev-plan-x", 1, cost=2)],
+    }
+    lines, _, _ = summarize(result, run.SKILLS)
+    assert lines[-2].startswith("סך הכל: 2.75 דולר")
+    assert lines[-1] == "התרחיש היקר ביותר: dev-plan-x, 2.00 דולר"
+
+
+def test_summary_with_no_case_that_ran_has_no_costliest_line():
+    result = {"cases": [{"name": "dev-plan-c", "arms": {"with": []}}]}
+    lines, _, _ = summarize(result, run.SKILLS)
+    assert lines[-1].startswith("סך הכל:")
+
+
+def test_summary_paid_graders_are_counted_once():
+    """A run's costUsd already holds its judgeCostUsd: adding it counts it twice."""
+    result = {"cases": [case("dev-plan-a", 1, cost=0.5, judgeCostUsd=0.25)]}
+    lines, _, _ = summarize(result, run.SKILLS)
+    assert lines[0] == "dev-plan: 1 מתוך 1 עברו, עלות 0.50 דולר"
 
 
 def test_summary_failure_names_the_rule(tmp_path):
