@@ -1,4 +1,4 @@
-"""sprint_goal_guard.py: the guard of S-6.2, its shared action and the workflow."""
+"""sprint_goal_guard.py: the guards of S-6.2 and S-6.3, their action and workflow."""
 
 import subprocess
 import sys
@@ -14,7 +14,7 @@ ACTION = SCRIPTS.parent / "actions" / "sprint-goal-guard" / "action.yml"
 WORKFLOW = SCRIPTS.parents[2] / ".github" / "workflows" / "sprint-goal-guard.yml"
 REPO = "o/r"
 GOALS = "1. לוח מהיר.\n2. פחות טעינה."
-SPRINT = {"title": "ייצוב", "state": "open", "description": GOALS}
+SPRINT = {"number": 12, "title": "ייצוב", "state": "open", "description": GOALS}
 VALID = "מטרה בספרינט: ייצוב · 2. פחות טעינה."
 
 
@@ -33,8 +33,26 @@ class FakeGitHub:
         self.failing = set()
         self.reads = {}  # number -> changes applied on the second read of the issue
         self.missing_label = False
+        self.listed = []  # the paths of the milestone listings read
+
+    def list_milestone(self, path):
+        """GET issues?milestone=N&state=open: its open issues, PRs too."""
+        self.listed.append(path)
+        if "milestone" in self.failing:
+            raise GitHubError("HTTP 502 on the listing")
+        milestone = int(path.split("milestone=")[1].split("&")[0])
+        page = int(path.rsplit("page=", 1)[1])
+        found = [
+            {**i, "labels": [{"name": n} for n in i["labels"]]}
+            for i in self.issues.values()
+            if i["state"] == "open"
+            and (i["milestone"] or {}).get("number") == milestone
+        ]
+        return found[(page - 1) * 100 : page * 100]
 
     def __call__(self, method, path, data=None):
+        if "/issues?milestone=" in path:
+            return self.list_milestone(path)
         number = int(path.split("/issues/")[1].split("/")[0].split("?")[0])
         if number in self.failing:
             raise GitHubError(f"HTTP 502 on #{number}")
@@ -129,7 +147,7 @@ def test_any_other_reason_labels_and_comments(github, text, milestone, reason):
     assert fake.issues[7]["labels"] == [LABEL]
     [comment] = fake.comments[7]
     assert guard_module.REASONS[reason] in comment["body"]
-    assert f"<!-- sprint-goal-guard: {reason} -->" in comment["body"]
+    assert f"<!-- sprint-goal-guard: {reason} " in comment["body"]
 
 
 def test_an_old_wording_comment_gives_the_line_to_copy(github):
@@ -258,3 +276,128 @@ def test_the_newest_guard_comment_is_found_past_the_first_page(github):
 def test_the_workflow_skips_a_title_only_edit():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.action != 'edited' || github.event.changes.body" in text
+
+
+def rename(fake, title):
+    """The sprint renamed, as every issue of it now reads its milestone."""
+    for i in fake.issues.values():
+        if i["milestone"]:
+            i["milestone"] = {**i["milestone"], "title": title}
+
+
+def test_a_renamed_sprint_marks_all_its_open_issues(github):
+    fake = github(issue(7), issue(8), issue(9, state="closed"))
+    rename(fake, "ייצוב 2")
+    assert main(["--milestone", "12", "--repo", REPO]) == 0
+    assert fake.issues[7]["labels"] == fake.issues[8]["labels"] == [LABEL]
+    assert "שם ישן" in fake.comments[8][0]["body"]
+    assert fake.comments[9] == []
+
+
+def test_a_reworded_goal_marks_only_its_issues(github):
+    other = "מטרה בספרינט: ייצוב · 1. לוח מהיר."
+    fake = github(issue(7), issue(8, text=body(other)))
+    for i in fake.issues.values():
+        i["milestone"] = {**SPRINT, "description": "1. לוח מהיר.\n2. פחות טעינה בכלל."}
+    main(["--milestone", "12", "--repo", REPO])
+    assert fake.issues[7]["labels"] == [LABEL]
+    assert "נוסח ישן" in fake.comments[7][0]["body"]
+    assert fake.issues[8]["labels"] == []
+
+
+def test_a_closed_sprint_deletes_the_lines_of_its_open_issues(github):
+    fake = github(issue(7), issue(8))
+    for i in fake.issues.values():
+        i["milestone"] = {**SPRINT, "state": "closed"}
+    main(["--milestone", "12", "--repo", REPO])
+    assert fake.issues[7]["body"] == fake.issues[8]["body"] == body()
+    assert fake.comments[7] == fake.comments[8] == []
+
+
+def test_a_sprint_without_open_issues_changes_nothing(github, capsys):
+    fake = github(issue(7, milestone=None))
+    assert main(["--milestone", "12", "--repo", REPO]) == 0
+    assert fake.writes == []
+    assert "no open issues" in capsys.readouterr().out
+
+
+def test_a_pull_request_in_the_sprint_is_skipped(github):
+    fake = github({**issue(7, text=body()), "pull_request": {}})
+    main(["--milestone", "12", "--repo", REPO])
+    assert fake.writes == []
+
+
+def test_the_sprint_listing_reads_every_page(github):
+    fake = github(*[issue(n) for n in range(1, 102)])
+    rename(fake, "ייצוב 2")
+    main(["--milestone", "12", "--repo", REPO])
+    assert len(fake.listed) == 2
+    assert fake.issues[101]["labels"] == [LABEL]
+
+
+def test_one_failing_issue_of_a_sprint_does_not_stop_the_others(github):
+    fake = github(issue(7), issue(8))
+    rename(fake, "ייצוב 2")
+    fake.failing.add(7)
+    assert main(["--milestone", "12", "--repo", REPO]) == 1
+    assert fake.issues[8]["labels"] == [LABEL]
+
+
+def test_a_failed_sprint_listing_exits_1(github, capsys):
+    fake = github(issue(7))
+    fake.failing.add("milestone")
+    assert main(["--milestone", "12", "--repo", REPO]) == 1
+    assert "milestone 12" in capsys.readouterr().err
+    assert fake.writes == []
+
+
+@pytest.mark.parametrize("args", [[], ["7", "--milestone", "12"], ["--milestone", "x"]])
+def test_the_script_wants_numbers_or_a_milestone(args):
+    run = subprocess.run(
+        [sys.executable, str(SCRIPT), "--repo", REPO, *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 2
+
+
+def test_a_sprint_renamed_again_comments_again(github):
+    fake = github(issue(7))
+    rename(fake, "ייצוב 2")
+    guard(REPO, 7)
+    rename(fake, "ייצוב 3")
+    guard(REPO, 7)
+    first, second = fake.comments[7]
+    assert "ייצוב 2" in first["body"]
+    assert "ייצוב 3" in second["body"]
+
+
+def test_the_same_reason_and_instruction_stays_quiet(github):
+    fake = github(issue(7))
+    rename(fake, "ייצוב 2")
+    guard(REPO, 7)
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 1
+
+
+def test_an_old_marker_without_a_fingerprint_stays_quiet(github):
+    fake = github(issue(7, labels=[LABEL]))
+    rename(fake, "ייצוב 2")
+    marker = "<!-- sprint-goal-guard: old_name -->"
+    fake.comments[7].append({"body": marker, "user": {"type": "Bot"}})
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 1
+
+
+def test_the_workflow_listens_to_every_change_of_a_sprint():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "types: [edited, closed, opened]" in text
+    assert "github.event.changes.title || github.event.changes.description" in text
+    assert "milestone: ${{ github.event.milestone.number || inputs.milestone }}" in text
+
+
+def test_the_action_passes_the_milestone_on():
+    text = ACTION.read_text(encoding="utf-8")
+    assert "MILESTONE: ${{ inputs.milestone }}" in text
+    assert '--milestone "$MILESTONE"' in text
