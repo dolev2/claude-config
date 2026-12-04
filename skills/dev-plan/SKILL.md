@@ -7,7 +7,8 @@ description: Runs the Plan phase of Dolev's Claude-assisted GitHub pipeline in t
 
 Part 1 of 2 of Dolev's GitHub × Claude Code pipeline (the other half is `dev-code`, covering
 Execute, up to a PR in review; `dev-ship` merges). This phase reads issues, researches feasibility, and writes a plan: **no
-feature code, and no branch switching in the working copy**. The plan is not a gate (S-1.64,
+feature code, and no branch switching in the working copy, in any environment, a cloud
+session included**. The plan is not a gate (S-1.64,
 `reference/pipeline.md`): a plan with no open question goes straight to `dev-code`, in this
 session (step 8).
 
@@ -108,12 +109,18 @@ keeps them: edit it in the headings it already has.
      decision next to each). Never delete them. A question he did not address stays unticked.
 
 3. Explore the relevant code against an up-to-date default branch, **without switching branches
-   in the working copy** (`reference/git-flow.md`):
+   in the working copy** (`reference/git-flow.md`). These are the commands, in full:
    ```bash
-   git fetch origin <default>
-   git show origin/<default>:path/to/file
-   git grep <pattern> origin/<default> -- <path>
+   git fetch origin <default>                       # the latest code, into origin/<default>
+   git show origin/<default>:path/to/file           # read a file
+   git grep <pattern> origin/<default> -- <path>    # search the code
+   git ls-tree -r --name-only origin/<default>      # list the files
    ```
+   **With the two commands of step 4, these are all the git commands the plan runs.** None of
+   them is `git checkout` or `git switch`, and the plan needs no worktree (the alignment of step 0
+   has one of its own, `reference/drift.md`). The same holds in a
+   cloud session: its exception in `~/.claude/rules/git.md` (switching branches in its own
+   clone) belongs to the code phase only.
    If the session runs in its own worktree, or the working copy is clean, on `<default>` and
    not behind, reading files directly is fine. Follow the pointers in `CLAUDE.md` to the
    requirements sources for anything that is a requirements question rather than a code one,
@@ -128,10 +135,13 @@ keeps them: edit it in the headings it already has.
    asked to plan it anyway.
 
 4. Create the branch **on the remote**, off `origin/<default>`, without a checkout. If the
-   issue's Plan already names a branch, use that name:
+   issue's Plan already names a branch, use that name. The push creates it on GitHub and
+   leaves the working copy and its branch as they are; the second command shows it is there:
    ```bash
    git push origin origin/<default>:refs/heads/claude/issue-<N>-<slug>
+   git ls-remote --heads origin claude/issue-<N>-<slug>
    ```
+   No local branch is made: `dev-code` checks the branch out, in its worktree, when the code starts.
    Then `/rename <repo>: claude/issue-<N>-<slug>` (`<repo>` without the owner) so the session
    is findable later. In a cloud session `/rename` is unavailable: set the title instead, in the same form (`reference/git-flow.md`).
 
@@ -302,7 +312,8 @@ keeps them: edit it in the headings it already has.
 
 ## Golden rules
 
-- Never write feature code in this phase, and never `git checkout` in the shared working copy.
+- Never write feature code in this phase, and never `git checkout` or
+  `git switch` in the working copy, in any environment, a cloud session included.
 - A dependency the plan relies on is a "Blocked by" link, not only a sentence in the plan.
 - Never plan an issue with an open "Blocked by" link, unless Dolev named it and explicitly asked.
 - A task without a spec part gets no plan: it goes back to the backlog (step 2).

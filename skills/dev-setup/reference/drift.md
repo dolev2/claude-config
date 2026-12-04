@@ -16,13 +16,19 @@
 
 ## מה עושים, בצעד 0 של כל שלב
 1. **תוויות:** `python "$HOME/.claude/skills/dev-setup/scripts/drift_check.py" --create-labels`. בלי שאלה; תווית קיימת לא נדרסת.
-2. **קבצים:** PR אחד של יישור, נפרד מה-PR של המשימה, ובלי להחליף branch בתיקייה המשותפת (`git-flow.md`):
-   1. PR פתוח מ-`claude/pipeline-align`: מעדכנים אותו. אחרת: branch בשם הזה מ-`origin/<default>`.
-   2. על ה-branch: `drift_check.py --fix`, שכותב כל עותק מהתבנית ומשאיר את החלק המקומי, ומעביר עותק ישן של בדיקת המדריך לבדיקה המשותפת (למעלה).
+2. **קבצים:** PR אחד של יישור, נפרד מה-PR של המשימה, ב-worktree משלו. עותק העבודה לא עובר branch, בשום שלב ובשום סביבה, גם בסשן ענן (`git-flow.md`):
+   1. ה-worktree, ליד הריפו. PR פתוח מ-`claude/pipeline-align`: מעדכנים אותו (הפקודה השנייה). אחרת: branch בשם הזה מ-`origin/<default>` (הראשונה).
+      ```bash
+      git fetch origin <default>
+      git worktree add "<parent of repo>/worktrees/<repo>-pipeline-align" -b claude/pipeline-align origin/<default>
+      # ה-branch כבר ב-remote: git fetch origin claude/pipeline-align, ואז
+      git worktree add "<parent of repo>/worktrees/<repo>-pipeline-align" -B claude/pipeline-align origin/claude/pipeline-align
+      ```
+   2. בתוך ה-worktree: `drift_check.py --fix`, שכותב כל עותק מהתבנית ומשאיר את החלק המקומי, ומעביר עותק ישן של בדיקת המדריך לבדיקה המשותפת (למעלה).
    3. הבדיקות של `CLAUDE.md` של הריפו (`tests.md`). אחרי מעבר של עותק בדיקת המדריך, היא נכשלת על השורה של העותק במדריך של הריפו ("no such file"): מחליפים אותה בשורה לקובץ החריגים, או מוחקים אותה כשאין קובץ כזה.\
       ואז PR עם `process` בכותרת המשימה, בלי `Closes`.
       בגוף: טבלה של כל קובץ ומה הוא יישר. המיזוג באישור של דולב, ב-`dev-ship`, כמו כל PR.
-   4. חוזרים ל-branch של המשימה, וממשיכים.
+   4. חוזרים לתיקייה של המשימה, שלא זזה מה-branch שלה, וממשיכים. ה-worktree של היישור נשאר עד המיזוג שלו, כמו כל worktree (`git-flow.md`).
 3. **`report`:** לא נוגעים. שורה בדוח של השלב, עם ההצעה להריץ `dev-setup` (צעד 8 לסדר העבודה).
    `report issue forms not checked`: הטפסים נקראים בדרך של `dev-issue` ("Read first"), ולא נחשבים חסרים.
 

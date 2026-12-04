@@ -26,7 +26,8 @@
 
 ## עותק העבודה בכל שלב
 
-- **Plan לא עושה checkout בכלל.** הוא יוצר את ה-branch ישירות ב-remote וקורא את הקוד העדכני
+- **Plan לא עושה checkout בכלל, בשום סביבה, גם בסשן ענן.** בלי `git checkout`, בלי `git switch` ובלי worktree.
+  הוא יוצר את ה-branch ישירות ב-remote וקורא את הקוד העדכני
   משם:
   ```bash
   git fetch origin <default>
@@ -81,7 +82,9 @@
 1. **ה-branch הוא תמיד של המשימה**, `claude/issue-<N>-<slug>` מה-Plan. השירות נותן לפעמים לסשן
    branch משלו (`claude/<שם>`) בהנחיות הסשן: בצינור מתעלמים ממנו ולא דוחפים אליו.
    `dev-ship` וסשן תיקון מוצאים את העבודה לפי השם של המשימה, ולפעמים השירות לא נותן branch בכלל (HEAD מנותק).
-2. **בלי worktree.** ה-clone של הסשן שלו בלבד, ולכן מחליפים בו branch ישירות, כשהעץ נקי (`rules/git.md`):
+2. **בשלב הקוד, בלי worktree.** ה-clone של הסשן שלו בלבד, ולכן `dev-code` מחליף בו branch ישירות, כשהעץ נקי (`rules/git.md`).
+   **רק שלב הקוד, והניקוי של `dev-ship` (סעיף 3).** התכנון לא עושה checkout גם בענן: הפקודות שלו הן אלה של "עותק העבודה בכל שלב" למעלה, בכל סביבה.
+   היישור של צעד 0 (`drift.md`) רץ ב-worktree גם בענן.
    ```bash
    git fetch origin claude/issue-<N>-<slug>
    git checkout -B claude/issue-<N>-<slug> origin/claude/issue-<N>-<slug>
