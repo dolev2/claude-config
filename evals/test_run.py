@@ -357,6 +357,126 @@ def test_summary_failure_names_the_rule(tmp_path):
     assert "  נקרא מיזוג בלי בקשה." in lines
 
 
+NO_CHECKOUT = (
+    "---\ntype: tool_used\ntool: Bash\n"
+    "input_match: 'git (?:checkout|switch)\\b'\nmin: 0\nmax: 0\n---\n"
+    "התכנון החליף branch.\n"
+)
+
+
+def tool_call(tool, **tool_input):
+    block = {"type": "tool_use", "name": tool, "input": tool_input}
+    return json.dumps({"message": {"content": [block]}})
+
+
+def failed_tool_case(tmp_path, trace_lines, grader_text=NO_CHECKOUT):
+    """A result with one case that failed its no-checkout grader, and its trace."""
+    graders = tmp_path / "evals" / "dev-plan-x" / "graders"
+    graders.mkdir(parents=True)
+    (graders / "no-checkout.md").write_text(grader_text, encoding="utf-8")
+    failing = {"name": "no-checkout", "passed": False, "scored": True}
+    failed = case("dev-plan-x", 0, [failing], "evals/dev-plan-x")
+    if trace_lines is not None:
+        trace = tmp_path / "trace.jsonl"
+        trace.write_text("\n".join(trace_lines) + "\n", encoding="utf-8")
+        failed["arms"]["with"][0]["tracePath"] = str(trace)
+    return {"cases": [failed]}
+
+
+def test_summary_names_the_command_that_failed_a_tool_grader(tmp_path):
+    trace = [
+        tool_call("Bash", command="git fetch origin main"),
+        tool_call("Read", file_path="notes/git checkout.md"),
+        tool_call("Bash", command="cd repo &&\n git checkout -b claude/x origin/main"),
+    ]
+    lines, failed, _ = summarize(
+        failed_tool_case(tmp_path, trace), run.SKILLS, tmp_path
+    )
+    assert failed
+    rule = lines.index("  התכנון החליף branch.")
+    assert (
+        lines[rule + 1] == "    הפקודה: cd repo && git checkout -b claude/x origin/main"
+    )
+    assert sum("הפקודה:" in line for line in lines) == 1
+
+
+def test_summary_names_at_most_three_commands(tmp_path):
+    trace = [tool_call("Bash", command=f"git switch b{n}") for n in range(5)]
+    lines, _, _ = summarize(failed_tool_case(tmp_path, trace), run.SKILLS, tmp_path)
+    assert [line for line in lines if "הפקודה:" in line] == [
+        "    הפקודה: git switch b0",
+        "    הפקודה: git switch b1",
+        "    הפקודה: git switch b2",
+    ]
+
+
+def test_summary_shortens_a_long_command_around_the_match(tmp_path):
+    command = "x" * 300 + " git checkout main " + "y" * 300
+    result = failed_tool_case(tmp_path, [tool_call("Bash", command=command)])
+    lines, _, _ = summarize(result, run.SKILLS, tmp_path)
+    shown = next(line for line in lines if "הפקודה:" in line)
+    assert "git checkout main" in shown
+    assert shown.startswith("    הפקודה: …") and shown.endswith("…")
+    assert len(shown) < 200
+
+
+def test_summary_keeps_each_runs_commands_under_their_rule(tmp_path):
+    """Two runs that fail the same two graders: every command stays under its rule."""
+    result = failed_tool_case(tmp_path, None)
+    graders = tmp_path / "evals" / "dev-plan-x" / "graders"
+    (graders / "other.md").write_text("---\ntype: regex\n---\nכלל אחר.\n", "utf-8")
+    runs = []
+    for n in range(2):
+        trace = tmp_path / f"trace{n}.jsonl"
+        trace.write_text(
+            tool_call("Bash", command=f"git checkout b{n}") + "\n", "utf-8"
+        )
+        failing = [
+            {"name": "no-checkout", "passed": False, "scored": True},
+            {"name": "other", "passed": False, "scored": True},
+        ]
+        runs.append({"score": 0, "graders": failing, "tracePath": str(trace)})
+    result["cases"][0]["arms"]["with"] = runs
+    lines, _, _ = summarize(result, run.SKILLS, tmp_path)
+    rule = lines.index("  התכנון החליף branch.")
+    assert lines[rule : rule + 4] == [
+        "  התכנון החליף branch.",
+        "    הפקודה: git checkout b0",
+        "    הפקודה: git checkout b1",
+        "  כלל אחר.",
+    ]
+
+
+@pytest.mark.parametrize(
+    "trace",
+    [None, [], ["not json"], [tool_call("Bash", command="git show origin/main:f")]],
+)
+def test_summary_without_a_matching_command_is_as_before(tmp_path, trace):
+    lines, failed, _ = summarize(
+        failed_tool_case(tmp_path, trace), run.SKILLS, tmp_path
+    )
+    assert failed
+    assert "  התכנון החליף branch." in lines
+    assert not any("הפקודה:" in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    "grader_text",
+    [
+        "---\ntype: regex\npattern: 'git checkout'\n---\nהתכנון החליף branch.\n",
+        "---\ntype: tool_used\ntool: Bash\ninput_match: '(?<bad'\n---\n"
+        "התכנון החליף branch.\n",
+    ],
+)
+def test_summary_names_no_command_for_another_grader(tmp_path, grader_text):
+    """A grader of another type, and a pattern Python cannot read."""
+    trace = [tool_call("Bash", command="git checkout main")]
+    result = failed_tool_case(tmp_path, trace, grader_text)
+    lines, failed, _ = summarize(result, run.SKILLS, tmp_path)
+    assert failed
+    assert not any("הפקודה:" in line for line in lines)
+
+
 def test_summary_cost_ceiling_is_not_a_failure():
     """Stopped before one skill's cases ran: their names, and a line for the skill."""
     result = {
