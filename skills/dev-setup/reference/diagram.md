@@ -63,7 +63,7 @@ flowchart TD
       IMPL --> RB{"rebase onto the default branch"}:::gate
       RB -- "התנגשות רק בתוכן העניינים של אפיון<br/>toc_rebase.py כותב אותו מחדש<br/>והבדיקה עוברת" --> CODE
       RB -- "התנגשות אחרת" --> RSTOP(["עוצר ומדווח באישיו<br/>no PR is opened"]):::gate
-      RB -- "נקי" --> CODE["מריץ בדיקות על הקוד המשולב<br/>שינוי בסקיל: גם תרחישי הסקיל<br/>opens a PR that closes the issue"]:::routine
+      RB -- "נקי" --> CODE["מריץ בדיקות על הקוד המשולב<br/>שינוי בסקיל: גם תרחישי הסקיל<br/>בתוך ספרינט: לא ב-PR, בסוף הספרינט<br/>opens a PR that closes the issue"]:::routine
       CODE --> WCI["CI checks run<br/>מחכים להם ב-wait_ci.py ברקע<br/>CI אדום: תיקון וחזרה להמתנה<br/>נכשל בגלל החיוב: דגל החיוב נדלק<br/>דגל דולק: מסירה ומיזוג בלי CI<br/>ובאותו זמן<br/>סוכן לקריאה בלבד סוקר את השינויים<br/>אפליקציית הסקירה עולה<br/>אחרי שהיא עולה<br/>בדיקת חוויית משתמש בדפדפן<br/>בשני רוחבים"]:::routine
       WCI --> HAND["מסירה: קישור לשינויים<br/>צילומי מסך בצ'אט<br/>טלפון רק בענן<br/>diff של קובצי MD, עד 150 שורות"]:::routine
     end

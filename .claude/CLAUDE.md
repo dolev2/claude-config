@@ -81,6 +81,7 @@ python .github/holdout_check.py
 הפקודות מריצות את `ruff` דרך `python -m`, ולא דרך הפקודה הקצרה, כי עותק ישן יכול לקדום בנתיב לזה שההתקנה התקינה (S-4.17, #566).
 
 **חבילה מותנית, תרחישי הסקילים:** `python evals/run.py --model <המודל של הסשן>`, כשה-diff נוגע בסקיל מכוסה, ב-`skills/dev-setup/reference/` או ב-`evals/`.
+בתוך ספרינט היא לא רצה ב-PR, אלא פעם אחת בסוף הספרינט, חוץ מהחריגים (`skills/dev-setup/reference/tests.md`, S-1.101).
 היא מריצה את הסקילים מול GitHub מדומה, ורצה בענן וב-Linux בלבד (`bubblewrap`, `socat`). מתי ואיך: `skills/dev-setup/reference/tests.md`.
 את `evals/holdout/` לא משנים באותו PR עם סקיל: `holdout_check.py` נכשל על זה.
 ההגדרות ב-`ruff.toml` שבשורש: עותק של `skills/dev-setup/templates/ruff.toml`, כמו בכל ריפו. שינוי בכללים נכנס לתבנית, ואז לעותק.
