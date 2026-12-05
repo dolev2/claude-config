@@ -43,7 +43,7 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "מחכה לפירוק", `replan` "חוזרת
    לתכנון" (an open spec part already names it, `parts`: it is that part's task, #334).
    The rows come in the order `proposals` gives (S-2.27: a blocker first, then by number);
-   a row with `waits_on` adds "מחכה ל-#X, #Y", and each group in `proposal_cycles` adds a
+   a row with `waits_on` adds "מחכה ל-#X, #Y" (never the members of its own cycle), and each group in `proposal_cycles` adds a
    line saying these proposals block each other in a cycle, so they come by number.
    While `sprint_state.py` gives a `billing_flag`, its `notice` is the picture's first line,
    as it is (S-1.53, `reference/git-flow.md`, "דגל החיוב").

@@ -97,7 +97,8 @@ def proposals(
 
     Each proposal is {number, title, stage, pr, head_sha, parts, waits_on}, with
     `parts` the open spec parts that name it (`open_parts`, by issue) and `waits_on`
-    its open blockers that are approved proposals too. They come in the order of
+    its open blockers that are approved proposals too, outside its own cycle (the
+    cycle is named once, in the cycles). They come in the order of
     S-2.27 (dependency_order.py): a blocker before what waits on it, then by number.
     A blocked proposal only moves down: its spec does not wait for its blockers' code.
     """
@@ -111,6 +112,7 @@ def proposals(
         return [b for b in approved[number].open_blockers if b in approved]
 
     order, cycles = dependency_order(approved, waits_on)
+    cycle_of = {number: set(group) for group in cycles for number in group}
     found = []
     for number in order:
         parts = open_parts.get(number, [])
@@ -123,7 +125,9 @@ def proposals(
                 "pr": pr["number"] if pr else None,
                 "head_sha": pr["headSha"] if pr else None,
                 "parts": parts,
-                "waits_on": waits_on(number),
+                "waits_on": [
+                    b for b in waits_on(number) if b not in cycle_of.get(number, ())
+                ],
             }
         )
     return found, cycles

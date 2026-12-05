@@ -174,9 +174,20 @@ def test_proposals_come_in_dependency_order_with_what_they_wait_on():
 
 
 def test_proposals_in_a_cycle_come_by_number_and_are_named():
-    nodes = [node(4, blocked_by=[2]), node(2, blocked_by=[4])]
+    """A cycle is named once: its members do not wait on each other in the rows."""
+    nodes = [
+        node(4, blocked_by=[2]),
+        node(2, blocked_by=[4, 7]),
+        node(7),
+        node(9, blocked_by=[4]),
+    ]
     found, cycles = sprint_proposals.proposals(nodes, "W1", [], lambda n: [])
-    assert [p["number"] for p in found] == [2, 4]
+    assert [(p["number"], p["waits_on"]) for p in found] == [
+        (7, []),
+        (2, [7]),
+        (4, []),
+        (9, [4]),
+    ]
     assert cycles == [[2, 4]]
 
 
