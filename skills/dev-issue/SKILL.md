@@ -230,7 +230,7 @@ Whenever this run opened a task whose part does not name it yet (a breakdown wit
 about to merge, a split, or one task for an open part), a small PR writes the status lines,
 after step 4. A breakdown before a merge writes them on the spec PR instead (`dev-ship` step
 2b), so it opens none. The rules:
-`reference/specs.md`, "הפירוק ל-issues", item 6.
+`reference/specs.md`, "הפירוק ל-issues", item 7.
 1. `git fetch origin <default>`, and the branch `claude/spec-open-lines-<slug>` from
    `origin/<default>`, never by switching branches in the shared working copy
    (`reference/git-flow.md`; in a cloud session, the session's own clone). `<slug>`: the change,
@@ -244,7 +244,7 @@ after step 4. A breakdown before a merge writes them on the spec PR instead (`de
    line" on these parts).
 4. A PR against `<default>` with no `Closes` (no issue closes in it), and a small table in its
    body: part, issue. The merge is `dev-ship`'s, on Dolev's request, as always.
-The report (step 5, or item 6 of a breakdown) carries the PR's link.
+The report (step 5, or item 7 of a breakdown) carries the PR's link.
 
 ## Step 5: Verify and report
 
@@ -291,7 +291,16 @@ issues. It opens with no question (step 1, item 1). The rules: `reference/specs.
    says in a line or two which part it implements and how Dolev will know it works, without copying the part; "הקשר / קישורים" links the proposal
    and holds the `תלוי ב:` and `אפיון:` lines. Labels and milestone as step 3 (a task); links
    as step 4.
-4. **Close the proposal** once every issue exists and is linked: a comment that points at the
+4. **Move the proposal's blockers onto the new tasks** (S-1.94), once every issue exists and
+   is linked, and before the proposal closes. No question: it is the block that was already
+   there, not a new link (`reference/specs.md`, "הפירוק ל-issues", item 5):
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/move_blockers.py" <proposal> <task>...
+   ```
+   It prints a line per issue the proposal blocked (`#X: #<proposal> -> #A, #B`). With no
+   task opened from the proposal, run it with the proposal alone: it writes nothing and
+   prints each issue as `released`. A spec written for a task has no proposal: skip this.
+5. **Close the proposal** once every issue exists and is linked, and its blockers moved: a comment that points at the
    spec file and lists the new issues, then closed as completed:
    ```bash
    gh issue comment <proposal> --body-file <file>
@@ -299,10 +308,11 @@ issues. It opens with no question (step 1, item 1). The rules: `reference/specs.
    ```
    A spec written for a task (like claude-config #230) has no proposal: nothing to close.
    **Before the merge**, skip this item: `dev-ship` closes the proposal after the merge (step 8).
-5. **The "פתוח" lines:** before the merge, `dev-ship` writes them on the spec PR (step 2b);
+6. **The "פתוח" lines:** before the merge, `dev-ship` writes them on the spec PR (step 2b);
    otherwise the PR of step 4b.
-6. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
-   waits for it), a line
+7. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
+   waits for it), a line per issue whose block moved in item 4 (from which proposal, to
+   which tasks, or released), a line
    per milestone opened, where the "פתוח" lines are (in the spec's merge, or the link to the
    PR of step 4b), and the questions left, in the window. Before the merge, the report and the
    question of a missing dependency come after the merge (`dev-ship` step 8): no window opens
@@ -313,16 +323,20 @@ issues. It opens with no question (step 1, item 1). The rules: `reference/specs.
 Only from `dev-ship`, when a spec PR it broke down did not merge (step 2b; S-1.97). The rules:
 `reference/specs.md`, "כשהמיזוג לא קורה". The tasks are the rows of the `#### משימות האפיון`
 table in the PR body.
-1. **Each task closes as not planned**, with a comment: the spec's merge did not happen, and in
+1. **A blocker the breakdown moved from the proposal to the tasks** (S-1.94) goes back to the
+   proposal first, while the tasks are still open, so the issue is never unblocked:
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/move_blockers.py" --back <proposal> <task>...
+   ```
+2. **Each task closes as not planned**, with a comment: the spec's merge did not happen, and in
    which PR:
    ```bash
    gh issue comment <N> --body-file <file>
    gh api -X PATCH repos/{owner}/{repo}/issues/<N> -f state=closed -f state_reason=not_planned
    ```
-2. **A blocker the breakdown moved from the proposal to the tasks** (S-1.94) goes back to the
-   proposal (`reference/dependencies.md`).
 3. **The proposal stays open** in `status:backlog`; nothing else changes on it.
-4. **Report** a line per closed task, with its link. The commit of the lines stays on the
+4. **Report** a line per closed task, with its link, and a line per issue whose block went
+   back to the proposal (item 1). The commit of the lines stays on the
    branch: a new attempt replaces its numbers.
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)

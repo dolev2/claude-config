@@ -91,6 +91,9 @@ class State:
             )
             Path(f"{base}.body.md").write_text(issue.get("body", ""), encoding="utf-8")
             Path(f"{base}.state").write_text(issue.get("state", "open") + "\n")
+            Path(f"{base}.blocked_by").write_text(
+                "".join(f"{n}\n" for n in sorted(issue.get("blocked_by", [])))
+            )
             Path(f"{base}.milestone").write_text(
                 (issue.get("milestone") or "") + "\n", encoding="utf-8"
             )
@@ -272,6 +275,13 @@ class State:
         linked = self.issue(number).setdefault(key, [])
         if other not in linked:
             linked.append(other)
+
+    def unlink(self, number: int, key: str, other: int) -> None:
+        """Remove other from the issue's sub_issues or blocked_by; 404 without it."""
+        linked = self.issue(number).get(key, [])
+        if other not in linked:
+            raise not_found()
+        linked.remove(other)
 
     def set_milestone(self, number: int, title: str | None) -> None:
         """Set or clear an issue's milestone; an unknown title fails, as on GitHub."""

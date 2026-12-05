@@ -438,6 +438,18 @@ def test_rest_link_post_is_read_back(folder, capsys, route, field, key):
     assert state["issues"]["11"][key] == [12]
 
 
+def test_rest_delete_blocked_by_drops_the_link(folder, capsys):
+    path = "repos/acme/demo/issues/12/dependencies/blocked_by"
+    code, _, _ = gh(capsys, "api", "-X", "DELETE", f"{path}/1011")
+    assert code == 0
+    state = json.loads((folder / "state.json").read_text("utf-8"))
+    assert state["issues"]["12"]["blocked_by"] == []
+    assert (folder / "issues" / "12.blocked_by").read_text() == ""
+    code, _, err = gh(capsys, "api", "-X", "DELETE", f"{path}/1011")
+    assert code == 1
+    assert "404" in err
+
+
 def test_rest_link_to_a_missing_issue_is_404(folder, capsys):
     path = "repos/acme/demo/issues/11/sub_issues"
     code, _, err = gh(capsys, "api", "-X", "POST", path, "-F", "sub_issue_id=1099")
