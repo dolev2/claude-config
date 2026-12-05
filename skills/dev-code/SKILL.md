@@ -183,9 +183,9 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    **The skill evals**, in a repo that has `evals/run.py` (claude-config), when the diff
    touches a skill, `skills/dev-setup/reference/` or `evals/` (`reference/tests.md`):
    `python evals/run.py --model <the model id this session runs on>`, once, after the full
-   run, **unless the issue is in the current sprint: then they do not run in the PR, but once at
-   the sprint's end, save for the exceptions** (`reference/tests.md`, S-1.101). It picks the cases from the diff itself, and prints one line per skill. Exit 1 is a
-   failed case. Exit 2 is "not run", and the "לא הורץ" line says why: `bubblewrap` or
+   run, **unless the issue is in the current sprint: then they do not run in the PR, but once
+   at the sprint's end, save for the exceptions** (`reference/tests.md`, S-1.101). It picks
+   the cases from the diff itself, and prints one line per skill. Exit 1 is a failed case. Exit 2 is "not run", and the "לא הורץ" line says why: `bubblewrap` or
    `socat` missing (install them, the command in `reference/tests.md`, and run it again),
    no `origin/<default>` to diff against (fetch it), or no result. A failed case is a
    failing test: fix the skill, or the case when the rule changed on purpose (never a case
@@ -298,8 +298,8 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
     there were (or "אין CI בריפו"; with the billing flag on: "ה-CI לא רץ: החיוב חסום (דגל
     החיוב דולק מ-<since>)"; after `billing`, `<since>` is the date of
     `billing_flag.py status`). When the sprint rule of step 7 skipped the skill evals, the
-    "תרחישי הסקילים" line of `reference/tests.md` (S-1.101). When the skill evals ran (step 7), a "תרחישי הסקילים" line:
-    the lines `evals/run.py` printed, the model, and a line for each case that ran again, with
+    "תרחישי הסקילים" line of `reference/tests.md` (S-1.101). When the skill evals ran
+    (step 7), a "תרחישי הסקילים" line: the lines `evals/run.py` printed, the model, and a line for each case that ran again, with
     its result; a case that failed in the full run and passed again with no code change between
     the two is marked "לא יציב", with its skill, and points to its open issue or to its follow-up
     task (`reference/tests.md`); a case that also failed on `<default>` is marked there as existing, with
