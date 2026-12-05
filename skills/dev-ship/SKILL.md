@@ -361,13 +361,16 @@ so and run nothing, neither the breakdown nor the update, until they are.
 **A spec PR that merges several spec files into one** (`dev-setup`, step 8, item 5): every
 part reads as deleted from the old file and new in the new one. Run no breakdown and offer no
 update: `dev-setup` moves the `אפיון:` lines itself.
-1. **The proposal and the report:** the proposal of the `Refs #<I>` line closes as completed,
+1. **The proposal and the report:** first the backup below, when it applies, so the proposal's
+   blockers move before it closes (S-1.94). A spec PR that opened no task from the proposal
+   (no `new` part, step 2b): `move_blockers.py <I>` first, and its `released` lines go into the
+   report. Then the proposal of the `Refs #<I>` line closes as completed,
    with a comment that points at the spec file and lists the tasks (`dev-issue`, "פירוק אפיון",
    item 5); then the breakdown's report, with a line that the "פתוח" lines are already in the
    merge, and then the questions the breakdown left for after the merge (a dependency that
    seems missing, and who waits for each task: `dev-issue` step 4, item 4), in the question
-   window by the same test as item 2, before the list of item 2. **A backup:** a new part still with no issue (a merge outside step 2b) is broken down
-   here, at once, with no question (S-1.66), as `dev-issue`'s "פירוק אפיון" mode after a merge,
+   window by the same test as item 2, before the list of item 2. **The backup:** a new part still with no issue (a merge outside step 2b) is broken down
+   here, at once, before the proposal closes, with no question (S-1.66), as `dev-issue`'s "פירוק אפיון" mode after a merge,
    with its PR of the lines.
 2. **Issues to update** (`close` or `explore`), after the breakdown: one question in the
    question window (when Dolev is in the chat, the test of `reference/chat-decisions.md`,

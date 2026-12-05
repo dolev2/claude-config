@@ -20,7 +20,8 @@ A closed issue, and one of another repo, are not touched. With no task, nothing 
 written: each issue the proposal blocks is printed as released.
 
 Prints one line per issue: `#X: #698 -> #712, #713`, with `(no "תלוי ב:" line)` when
-it had none, or `#X: released`; `nothing blocked` when the sources block no issue.
+it had none and a note when its line names none of the sources, or `#X: released`;
+`nothing blocked` when the sources block no issue.
 """
 
 import argparse
@@ -128,16 +129,20 @@ def issue_id(repo: str, number: int) -> int:
 
 def move_one(
     repo: str, number: int, sources: list[int], targets: list[int], dry_run: bool
-) -> bool:
-    """Moves one issue's blockers from `sources` to `targets`; True when it had a line.
+) -> str:
+    """Moves one issue's blockers from `sources` to `targets`; returns a line note.
+
+    The note is "" when the "תלוי ב:" line moved, and says why otherwise: the body has
+    no such line, or the line names none of the sources.
 
     The order is the guarantee of S-1.94: the new links exist before the old ones go.
     With `dry_run`, only reads.
     """
     body = api(f"repos/{repo}/issues/{number}").get("body") or ""
     new_body = moved_body(body, sources, targets)
+    note = line_note(body, new_body, sources)
     if dry_run:
-        return new_body is not None
+        return note
     linked = blocker_numbers(repo, number)
     links = f"repos/{repo}/issues/{number}/dependencies/blocked_by"
     for target in targets:
@@ -148,7 +153,16 @@ def move_one(
         gh_api(f"repos/{repo}/issues/{number}", "-X", "PATCH", "-f", f"body={new_body}")
     for source in sources:
         gh_api(f"{links}/{issue_id(repo, source)}", "-X", "DELETE")
-    return new_body is not None
+    return note
+
+
+def line_note(body: str, new_body: str | None, sources: list[int]) -> str:
+    """What the output adds about the line: "" when it moved."""
+    if new_body is None:
+        return ' (no "תלוי ב:" line)'
+    if new_body == body:
+        return f' ("תלוי ב:" line does not name {refs_text(sources)})'
+    return ""
 
 
 def refs_text(numbers: list[int]) -> str:
@@ -166,9 +180,8 @@ def run(repo: str, sources: list[int], targets: list[int], dry_run: bool) -> lis
         if not targets:
             lines.append(f"#{number}: released")
             continue
-        has_line = move_one(repo, number, own, targets, dry_run)
-        line = f"#{number}: {refs_text(own)} -> {refs_text(targets)}"
-        lines.append(line if has_line else f'{line} (no "תלוי ב:" line)')
+        note = move_one(repo, number, own, targets, dry_run)
+        lines.append(f"#{number}: {refs_text(own)} -> {refs_text(targets)}{note}")
     return lines
 
 

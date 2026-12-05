@@ -151,6 +151,16 @@ def test_an_issue_without_the_line_keeps_its_body(github):
     assert fake.issues[20]["blocked_by"] == [712]
 
 
+def test_a_line_without_the_proposal_is_reported(github):
+    fake = github(
+        {698: {}, 712: {}, 20: {"blocked_by": [698], "body": body("תלוי ב: #5.")}}
+    )
+    lines = move_blockers.run(REPO, [698], [712], dry_run=False)
+    assert lines == ['#20: #698 -> #712 ("תלוי ב:" line does not name #698)']
+    assert fake.issues[20]["body"] == body("תלוי ב: #5.")
+    assert fake.issues[20]["blocked_by"] == [712]
+
+
 def test_no_tasks_only_reports(github):
     fake = github({698: {}, 20: {"blocked_by": [698], "body": body("תלוי ב: #698.")}})
     assert move_blockers.run(REPO, [698], [], dry_run=False) == ["#20: released"]

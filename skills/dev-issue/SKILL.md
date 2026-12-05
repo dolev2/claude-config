@@ -335,7 +335,8 @@ table in the PR body.
    gh api -X PATCH repos/{owner}/{repo}/issues/<N> -f state=closed -f state_reason=not_planned
    ```
 3. **The proposal stays open** in `status:backlog`; nothing else changes on it.
-4. **Report** a line per closed task, with its link. The commit of the lines stays on the
+4. **Report** a line per closed task, with its link, and a line per issue whose block went
+   back to the proposal (item 1). The commit of the lines stays on the
    branch: a new attempt replaces its numbers.
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)
