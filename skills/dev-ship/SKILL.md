@@ -27,7 +27,7 @@ Read in `$HOME/.claude/skills/dev-setup/reference/`: `tests.md`, `git-flow.md` a
 (step 7 stops the branch's review app, if one runs). If the pipeline is installed, also
 `pipeline.md` (the label vocabulary and the exclusivity rule), which step 6 depends on,
 `issue-body.md` (the open-questions section, step 4c), `after-merge.md` (step 8),
-`specs.md` (a spec PR, steps 0b, 4c and 8), and `process-tasks.md` (the process tasks of step 8).
+`specs.md` (a spec PR, steps 0b, 2b, 4c and 8), and `process-tasks.md` (the process tasks of step 8).
 
 ## Relationship to dev-code
 
@@ -110,6 +110,38 @@ back as it was. Never resolve a conflict by taking one side wholesale.
 Then push: `git push -u origin <branch>` for a new branch, or `git push --force-with-lease`
 for one that was already on the remote. Never a plain `--force`.
 
+## Step 2b: The breakdown before the merge (a spec PR only)
+
+A PR from `claude/spec-*` (pipeline repos only) is broken down here, so its merge already
+carries the numbers of its tasks and no PR of "פתוח" lines follows it (S-1.97; the order and
+the rules: `reference/specs.md`, "הפירוק ל-issues"). Any other PR skips this step.
+1. **The open questions first:** step 4c, run now on the PR body, so an unticked box stops
+   before anything opens. It passes again in its own place later.
+2. **New parts:** `python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --changes origin/<default> HEAD`.
+   No `new` line, or a spec PR that merges several spec files into one (step 8): no breakdown;
+   go on to step 3. Exit 1 (the issues were not read): stop here, and say so.
+3. **The breakdown:** `dev-issue` in its "פירוק אפיון" mode, its "לפני המיזוג" form: it reads
+   the file from this branch, opens an issue per part with no issue, links them, and closes
+   nothing.
+4. **The lines:** from the repo root, in claude-config from the tree
+   (`skills/dev-setup/scripts/spec_check.py`):
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --open-lines
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --toc
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --no-issues
+   ```
+   A commit ("אפיון: שורות פתוח ל-<ids>"), `git push --force-with-lease`, and a table in the PR
+   body under `#### משימות האפיון`: part, issue (a retry replaces it):
+   `gh pr edit <N> --body-file <file>`.
+5. From here steps 3–5 run on the new head: the tests and CI run once, on what merges, and
+   the merge's permission window opens after the breakdown.
+
+**The merge does not happen** after this step (step 3, 4b or 5 stops: a failed test or CI, a
+declined window, a failed merge): run `dev-issue` in its "ביטול פירוק" mode on the tasks of the
+PR's table, then stop as that step says. The commit stays on the branch. A new attempt runs this
+step again: the closed tasks no longer count, new ones open, and `--open-lines` replaces the
+numbers (`reference/specs.md`, "ניסיון מיזוג חוזר").
+
 ## Step 3: Run the tests
 
 As `reference/tests.md` says: the commands in the repo's `CLAUDE.md`, plus any
@@ -154,7 +186,7 @@ turned off between the hand-off and the merge brings the wait back:
 gh pr checks <N> --watch --fail-fast
 ```
 
-**If a check fails, stop here.** First run
+**If a check fails, stop here** (after a breakdown of step 2b: cancel it first, as step 2b says). First run
 `python "$HOME/.claude/skills/dev-setup/scripts/billing_flag.py" check --sha <head>`: `billing <link>`
 means GitHub failed it for billing and the billing flag is now on, so there is no test to fix; say
 so in one line, with the run, and go on to the merge with the same CI line. With a second line
@@ -216,7 +248,8 @@ second window (S-3.11). Otherwise the permission window opens, and it is the que
 a request with no number, and the run of S-3.13, are not asked in the question window first;
 run the merge and let the window ask.
 **Declined:** stop, say in one line that the PR waits for review, and leave the issue in
-`status:in-review`; never merge another way. Do not run the same merge again on your own: it
+`status:in-review`; never merge another way. A spec PR that step 2b broke down: cancel the
+breakdown first (step 2b). Do not run the same merge again on your own: it
 comes up again only after a new hand-off of that PR (a repair round), or on his typed request.
 From the orchestrator (S-2.18), the orchestrator writes the decline down with the
 `expectedHeadSha` this step sent (`dev-orchestrate`, step 6), so give it that sha; do not write
@@ -239,7 +272,7 @@ gh api repos/{owner}/{repo}/pulls/<N> --jq .body
 The issues it closes are the numbers of its `Closes #<n>` lines (REST has no list of them, `reference/cloud.md`).
 
 Empty output: the PR closes no issue. Say so and move on. A spec PR of a backlog proposal
-(`Refs`) is that case: the proposal stays `status:backlog` until the breakdown closes it. Otherwise, for each issue, swap the
+(`Refs`) is that case: the proposal stays `status:backlog` until step 8 closes it. Otherwise, for each issue, swap the
 status label in a single command (`status:*` is exclusive):
 
 ```bash
@@ -307,8 +340,9 @@ it, republish it after the cleanup, before step 8, as `reference/after-merge.md`
 
 Only after the merge and the cleanup both succeeded.
 
-**A spec PR** (branch `claude/spec-*`): run the breakdown, then offer the update of the issues,
-instead of the next-issue session (`reference/specs.md`, "אחרי שינוי באפיון"). List what the
+**A spec PR** (branch `claude/spec-*`): close the proposal, then offer the update of the issues,
+instead of the next-issue session (`reference/specs.md`, "אחרי שינוי באפיון"). The breakdown
+already ran before the merge (step 2b). List what the
 merge changed, from the squash commit and its parent (the main folder may not have been
 pulled in step 7):
 ```bash
@@ -324,8 +358,12 @@ so and run nothing, neither the breakdown nor the update, until they are.
 **A spec PR that merges several spec files into one** (`dev-setup`, step 8, item 5): every
 part reads as deleted from the old file and new in the new one. Run no breakdown and offer no
 update: `dev-setup` moves the `אפיון:` lines itself.
-1. **New parts with no issue: the breakdown runs here, at once, with no question** (S-1.66):
-   `dev-issue` in its "פירוק אפיון" mode, which opens the issues and reports them.
+1. **The proposal and the report:** the proposal of the `Refs #<I>` line closes as completed,
+   with a comment that points at the spec file and lists the tasks (`dev-issue`, "פירוק אפיון",
+   item 4); then the breakdown's report, with a line that the "פתוח" lines are already in the
+   merge. **A backup:** a new part still with no issue (a merge outside step 2b) is broken down
+   here, at once, with no question (S-1.66), as `dev-issue`'s "פירוק אפיון" mode after a merge,
+   with its PR of the lines.
 2. **Issues to update** (`close` or `explore`), after the breakdown: one question in the
    question window (when Dolev is in the chat, the test of `reference/chat-decisions.md`,
    S-1.70; otherwise text in the report) with the whole list, and for each issue what will happen to it.

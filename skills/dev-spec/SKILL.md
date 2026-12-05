@@ -201,4 +201,4 @@ every run.
   never marked "מחוץ להיקף".
 - A dependency between parts is written in the spec, never guessed later.
 - A proposal's PR says `Refs #N`, never `Closes`.
-- No issues are opened here: the breakdown is `dev-issue`'s, after the merge.
+- No issues are opened here: the breakdown is `dev-issue`'s, which `dev-ship` runs right before the merge (S-1.97).

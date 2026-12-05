@@ -27,6 +27,8 @@ def parse(args: list[str]) -> tuple[str, str, dict, bool]:
         elif arg in ("-f", "--raw-field", "-F", "--field"):
             key, _, raw = value.partition("=")
             typed = arg in ("-F", "--field")
+            if typed and raw.startswith("@"):
+                raw, typed = Path(raw[1:]).read_text("utf-8"), False
             add_field(fields, key, typed_value(raw) if typed else raw)
         elif arg == "--input":
             text = sys.stdin.read() if value == "-" else Path(value).read_text("utf-8")
@@ -149,6 +151,15 @@ def read_only(method: str, answer: Callable[[], object]) -> object:
     return answer()
 
 
+def pull_update(state: State, number: int, method: str, body: dict) -> dict:
+    """GET or PATCH pulls/N: title and body only."""
+    if method == "PATCH":
+        state.edit_pull(number, body.get("title"), body.get("body"))
+    elif method != "GET":
+        raise GhError(f"fake gh: unsupported: {method} here", unsupported=True)
+    return pull_rest(state, number)
+
+
 def issue_update(state: State, number: int, method: str, body: dict) -> dict:
     """GET or PATCH issues/N: body, title, state, labels."""
     if method != "PATCH":
@@ -266,7 +277,7 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
         (r"/pulls", lambda m, q: read_only(method, lambda: pulls_list(state, q))),
         (
             r"/pulls/(\d+)",
-            lambda m, q: read_only(method, lambda: pull_rest(state, i(m[1]))),
+            lambda m, q: pull_update(state, i(m[1]), method, body),
         ),
         (r"/pulls/(\d+)/merge", lambda m, q: merge_route(state, i(m[1]), method)),
         (r"/commits/([0-9a-f]+)/check-runs", lambda m, q: check_runs(state, m[1])),

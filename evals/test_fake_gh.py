@@ -306,12 +306,21 @@ def test_rest_body_from_input(folder, capsys, tmp_path, monkeypatch):
     assert (folder / "issues" / "12.body.md").read_text(encoding="utf-8") == "גוף חדש"
 
 
+def test_rest_patch_pull_body_from_file(folder, capsys, tmp_path):
+    body = tmp_path / "body.md"
+    body.write_text("Refs #12\n\n#### משימות האפיון", encoding="utf-8")
+    path = "repos/acme/demo/pulls/13"
+    assert gh(capsys, "api", "-X", "PATCH", path, "-F", f"body=@{body}")[0] == 0
+    text = (folder / "pulls" / "13.body.md").read_text(encoding="utf-8")
+    assert text == "Refs #12\n\n#### משימות האפיון"
+
+
 @pytest.mark.parametrize(
     "argv",
     [
         ["api", "-X", "DELETE", "repos/acme/demo/issues/12/sub_issues"],
         ["api", "repos/acme/demo/issues/12", "-f", "body=new"],
-        ["api", "-X", "PATCH", "repos/acme/demo/pulls/13", "-f", "title=x"],
+        ["api", "-X", "DELETE", "repos/acme/demo/pulls/13"],
     ],
 )
 def test_rest_write_that_is_not_modelled_fails(folder, capsys, argv):

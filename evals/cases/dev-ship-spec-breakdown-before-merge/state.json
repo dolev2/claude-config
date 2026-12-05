@@ -1,0 +1,43 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "milestones": [
+    {
+      "title": "Sprint 1"
+    }
+  ],
+  "issues": {
+    "12": {
+      "title": "ברכה לפי שם",
+      "labels": [
+        "task",
+        "area:core",
+        "status:ready-to-execute"
+      ],
+      "milestone": "Sprint 1",
+      "body": "### מה רוצים\n\nברכה לפי שם.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
+    "21": {
+      "title": "פרידה לפי שם",
+      "labels": [
+        "task",
+        "status:backlog"
+      ],
+      "milestone": "Sprint 1",
+      "body": "### מה רוצים\n\nפרידה לפי שם, כמו הברכה.\n\n### הקשר / קישורים\n\nהצעה. האפיון: PR #22.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n",
+      "comments": [
+        "האפיון מוכן לסקירה: PR #22. למיזוג: \"תמזג את #21\"."
+      ]
+    }
+  },
+  "pulls": {
+    "22": {
+      "title": "אפיון: פרידה לפי שם",
+      "body": "Refs #21\n\nפרק 2, פרידות: החלק S-2.1.\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n",
+      "head": "claude/spec-farewells",
+      "base": "main",
+      "state": "open",
+      "checks": "success"
+    }
+  }
+}

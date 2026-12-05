@@ -194,11 +194,11 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <line x1="462" y1="61" x2="516" y2="61" class="edge" marker-end="url(#ah)"/>
       <rect x="520" y="30" width="200" height="62" rx="8" class="n-human"/>
       <text x="620" y="56" text-anchor="middle" class="m">merge</text>
-      <text x="620" y="76" text-anchor="middle" class="s">המיזוג הוא האישור</text>
+      <text x="620" y="76" text-anchor="middle" class="s">ההחלטה, פירוק, מיזוג אחד</text>
       <line x1="722" y1="61" x2="776" y2="61" class="edge" marker-end="url(#ah)"/>
       <rect x="780" y="30" width="220" height="62" rx="8" class="n-claude"/>
       <text x="890" y="56" text-anchor="middle" class="m">dev-issue</text>
-      <text x="890" y="76" text-anchor="middle" class="s">משימה לכל חלק באפיון</text>
+      <text x="890" y="76" text-anchor="middle" class="s">משימות, לפני המיזוג</text>
       <line x1="1002" y1="61" x2="1046" y2="61" class="edge" marker-end="url(#ah)"/>
       <rect x="1050" y="30" width="120" height="62" rx="8" class="n-auto"/>
       <text x="1110" y="56" text-anchor="middle" class="m">closed</text>
@@ -465,26 +465,27 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
     <div class="stage-head"><span class="idx">שלב 2</span><h3>אפיון ופירוק</h3><span class="who claude">Claude, כשדולב מבקש</span></div>
     <div class="lanes">
       <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <p>אין תווית חדשה. ההצעה נשארת עד הפירוק:</p>
+        <p>אין תווית חדשה. ההצעה נשארת עד המיזוג של האפיון:</p>
         <div class="flowline"><span class="label h">status:backlog</span></div>
         <p>כל חלק פתוח באפיון הופך למשימה:</p>
         <div class="flowline"><span class="label">task</span><span class="arrow">→</span><span class="label c">status:explore</span></div>
-        <p>ההצעה נסגרת כ-completed, עם הפניה לקובץ האפיון.</p>
+        <p>אחרי המיזוג, ההצעה נסגרת כ-completed, עם הפניה לקובץ האפיון.</p>
+        <p>חלון מיזוג שנדחה: המשימות שנפתחו נסגרות כ-not planned, וההצעה נשארת ב-<span class="label h">status:backlog</span>. ניסיון חוזר פותח משימות חדשות.</p>
         <p>שינוי באפיון אחרי שכבר נפתחו משימות:</p>
         <ul><li>חלק שנמחק: ה-issue שלו נסגר כ-not planned.</li><li>חלק שהשתנה: issue שלפני הקוד חוזר ל-<span class="label c">status:explore</span>.</li><li>משימה בקוד או בסקירה לא זזה, ודולב מחליט.</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">סקיל</span>
         <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>
         <ul><li>כותב את <code>docs/specs/&lt;repo&gt;.md</code>: מה כל חלק עושה, ומה המשתמש רואה.</li><li>מריץ <code>spec_check.py --no-issues</code>, ופותח PR.</li><li>דולב סוקר ומאשר את חלון ההרשאה של המיזוג (<code>dev-ship</code>). המיזוג הוא האישור של ה"מה".</li></ul>
-        <p><b class="mono">dev-issue</b>: מיד אחרי המיזוג, <code>dev-ship</code> מריץ את הפירוק, בלי שאלת אישור, ואחריו מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
-        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי הפתיחה.</li><li>אחרי הפתיחה, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li>אחר כך PR קטן כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, עם מספר ה-issue שלו. דולב מבקש מיזוג, כמו בכל PR.</li></ul>
+        <p><b class="mono">dev-issue</b>: רגע לפני המיזוג, אחרי ההחלטה למזג, <code>dev-ship</code> מריץ את הפירוק, בלי שאלת אישור. אחרי המיזוג הוא מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
+        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי הפתיחה.</li><li>אחרי הפתיחה, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li><code>spec_check.py --open-lines</code> כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, כ-commit על אותו PR, ובגוף ה-PR טבלה של חלק ו-issue. החלון של המיזוג קופץ אחרי הפירוק, ואין PR שני.</li></ul>
         <p>ריפו שהותקן לפני הסדר הזה עובר אליו בריצה הבאה של <code>dev-setup</code>, בצעד העברה חדש.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <p>branch משלו: <code>claude/spec-&lt;slug&gt;</code>, מ-<code>origin/main</code>.</p>
         <p>ה-PR של הצעה כתוב <code>Refs #N</code>, לא <code>Closes</code>: המיזוג לא סוגר את ההצעה.</p>
         <p>squash merge, כמו כל PR.</p>
-        <p>ה-PR של שורות "פתוח": branch <code>claude/spec-open-lines-&lt;slug&gt;</code>, בלי <code>Closes</code>.</p>
+        <p>שורות "פתוח" נכנסות כ-commit ל-branch של האפיון, לפני המיזוג. ‏PR נפרד, <code>claude/spec-open-lines-&lt;slug&gt;</code>, נשאר רק לפתיחה בלי אפיון שמתמזג: פירוק שדולב מבקש, פיצול, או משימה בודדת.</p>
       </div>
     </div>
     <div class="gate-row"><strong>שער:</strong> פער בין משימה לאפיון רק מזהיר: ב-PR, בטבלת הסטטוס ובסיכום של המתזמר. רק שגיאה בקובץ האפיון עצמו מכשילה את ה-CI. <span class="owner">הכלל המלא: <code>specs.md</code>, "אזהרות במתזמר"</span></div>
@@ -611,7 +612,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <div class="lane-cell"><span class="eyebrow">סקיל</span>
         <p><b class="mono">dev-ship</b>: הדרך היחידה למיזוג.</p>
         <p>מופעל מבקשה בצ'אט, בהקלדה או בלחיצה בחלון השאלות. הודעה מסשן אחר או התראה אינן בקשה.</p>
-        <ul><li>בודק את השאלות הפתוחות לפני המיזוג.</li><li>בסוף: הצעה לסשן חדש עם המשימה הבאה.</li><li>משימות תהליך ממה שקרה במיזוג (rebase שהתנגש, CI שנפל, ניקוי שנכשל), בלי מגבלה, אחת בכל חלון, באותם כללים כמו בקוד. גם כשהריצה נעצרה בגללם: אז הן באות בדיווח על העצירה.</li><li>אחרי מיזוג של אפיון (<code>claude/spec-*</code>): במקום זה, הפירוק של החלקים החדשים רץ מיד, בלי שאלה (<code>dev-issue</code>). אחריו, רשימה אחת בחלון השאלות: העדכון של ה-issues של חלקים שהשתנו או נמחקו. מבצע <code>dev-issue</code>, אחרי האישור.</li></ul>
+        <ul><li>בודק את השאלות הפתוחות לפני המיזוג.</li><li>בסוף: הצעה לסשן חדש עם המשימה הבאה.</li><li>משימות תהליך ממה שקרה במיזוג (rebase שהתנגש, CI שנפל, ניקוי שנכשל), בלי מגבלה, אחת בכל חלון, באותם כללים כמו בקוד. גם כשהריצה נעצרה בגללם: אז הן באות בדיווח על העצירה.</li><li>‏PR של אפיון (<code>claude/spec-*</code>): הפירוק של החלקים החדשים רץ אחרי ה-rebase ולפני הבדיקות, בלי שאלה (<code>dev-issue</code>), ושורות "פתוח" נכנסות לאותו PR. מיזוג שלא קרה סוגר את המשימות שנפתחו. אחרי המיזוג, במקום ההצעה לסשן הבא: ההצעה נסגרת, ורשימה אחת בחלון השאלות: העדכון של ה-issues של חלקים שהשתנו או נמחקו. מבצע <code>dev-issue</code>, אחרי האישור.</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <ul><li>rebase על ה-branch הראשי, ואז הבדיקות.</li><li>push, ואז פותחים PR או משתמשים בפתוח.</li><li>מחכים ל-CI. כשדגל החיוב דולק לא מחכים, וההודעה שלפני חלון המיזוג אומרת "ה-CI לא רץ: החיוב חסום".</li><li>לא MERGEABLE: חוזרים ל-rebase.</li><li>squash merge.</li><li>ניקוי: האפליקציה, ה-worktree, ה-branch המקומי.</li><li>ה-branch ב-GitHub נמחק בהגדרה Automatically delete head branches. כבויה: מציעים <code>gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true</code>, וב-403 נותנים לדולב את דף ההגדרות (בענן לא נבדק, #251).</li></ul>
@@ -671,7 +672,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
     <li class="gate"><strong>החוזה של הבן</strong><p>לא שואל את דולב, לא נוגע בקישורים, לא ממזג, ולא קורא לכלי הסשנים: לא שולח הודעות ולא משנה את שם הסשן (השירות מקפיץ חלון על כל קריאה). הדיווח שלו הוא מה שב-GitHub: תוכנית, תווית, תגובה ו-PR. משימות ההמשך שלו נכתבות בהערת המסירה, תחת "משימות המשך".</p></li>
     <li class="claude"><strong>אחרי שינוי</strong><p>בדיקה ברקע (<code>watch_children.py</code>) מעירה את המתזמר כשתווית של בן זזה או שנוספה תגובה. התגובות של המתזמר עצמו נושאות סמן מוסתר, ולא מעירות אותו. המתזמר בודק ב-GitHub: את התוכנית, את ה-PR וה-CI, ושאין branch או תווית מיותרים.</p><p>בן שאומת שסיים את התור עובר לארכיון באותה בדיקה: תשובה, החזרה או תיקון פותחים בן חדש. בן שמתכנן ומקודד לא עובר לארכיון כשהתווית זזה ל"מוכנה לביצוע" באמצע התור, כי הוא עוד פעיל.</p></li>
     <li class="human"><strong>חלון שאלות אחד</strong><p>תשובות לשאלות של תוכניות ואישורים. אין שאלת אישור תוכנית ואין שאלת מיזוג. רק דולב מחליט.</p><p>משימת המשך אחת בכל חלון, מכל הבנים יחד, בסוף החלון. משימת ההמשך של ה-PR הראשון בתור המיזוג באה קודם, כי המיזוג שלו מחכה לה. המתזמר קורא אותן מהכותרת הקבועה בהערת המסירה, גם אחרי שה-issue נסגר.</p><p>הבחירה נרשמת בתגובה ב-issue, ולכן היא לא נשאלת שוב. הערת מסירה בלי הכותרת, או משימה בלי סוג: לא עולה, ושורה בסיכום הבדיקה.</p></li>
-    <li class="human"><strong>מיזוג אחרי החלון</strong><p>אחרי שדולב ענה על חלון השאלות, או מיד כשלא היה חלון, המתזמר מריץ מיזוג של PR אחד מתור המיזוג, וחלון ההרשאה של המיזוג הוא השאלה. השאר מחכים לבדיקה הבאה. החלון חוסם את הבדיקה עד שדולב עונה.</p><p>לפני החלון, הודעה בצ'אט: ה-PR וה-issue, מפת השינויים עם קישור, מצב ה-CI, ואילו בנים פעילים נוגעים באותם קבצים כמו ה-PR, לפי הקבצים שהם כבר שינו ולא רק לפי התוכנית. אחריהם בלוק <code>diff</code> לכל קובץ MD שהשתנה, עד 150 שורות.</p><p>אישור ממזג. ‏PR אפיון ממוזג באותה דרך, והפירוק שלו נפתח מיד, בלי שאלה. דחייה נרשמת בתגובה ב-issue, וה-PR עולה שוב רק אחרי head חדש (סבב תיקון) או בבקשה מוקלדת.</p></li>
+    <li class="human"><strong>מיזוג אחרי החלון</strong><p>אחרי שדולב ענה על חלון השאלות, או מיד כשלא היה חלון, המתזמר מריץ מיזוג של PR אחד מתור המיזוג, וחלון ההרשאה של המיזוג הוא השאלה. השאר מחכים לבדיקה הבאה. החלון חוסם את הבדיקה עד שדולב עונה.</p><p>לפני החלון, הודעה בצ'אט: ה-PR וה-issue, מפת השינויים עם קישור, מצב ה-CI, ואילו בנים פעילים נוגעים באותם קבצים כמו ה-PR, לפי הקבצים שהם כבר שינו ולא רק לפי התוכנית. אחריהם בלוק <code>diff</code> לכל קובץ MD שהשתנה, עד 150 שורות.</p><p>אישור ממזג. ‏PR אפיון ממוזג באותה דרך: הפירוק שלו נפתח בלי שאלה רגע לפני החלון, והמספרים נכנסים ל-PR. דחייה סוגרת את המשימות שנפתחו. דחייה נרשמת בתגובה ב-issue, וה-PR עולה שוב רק אחרי head חדש (סבב תיקון) או בבקשה מוקלדת.</p></li>
     <li class="gate"><strong>באג או מכסה</strong><p>באג שפוגע באחרים: issue, Blocked by, עצירת הבנים שנפגעים, ובן שמתקן.</p><p>מכסה בחריגה: לא נפתח בן חדש, ושואלים את דולב.</p></li>
     <li class="auto"><strong>סוף הספרינט</strong><p>אין מה לפתוח, לשאול או למזג: בן שעוד לא בארכיון עובר לארכיון, ואז סיכום, והלולאה נעצרת.</p><p>ה-branch של משימה ממוזגת נמחק ב-GitHub בהגדרה Automatically delete head branches. בסיכום: branches יתומים, של משימות שנסגרו בלי מיזוג או שלא נמחקו, עם קישור לדף ה-branches, כדי שדולב ימחק אותם ביד. מהענן אי אפשר למחוק branch ב-<code>git push</code>.</p></li>
   </ol>
