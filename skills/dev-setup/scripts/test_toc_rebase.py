@@ -120,14 +120,14 @@ def repo(tmp_path):
     return tmp_path
 
 
-def rebase(repo: Path) -> subprocess.CompletedProcess:
+def rebase(repo: Path, cwd: Path | None = None) -> subprocess.CompletedProcess:
     """Rebase `branch` onto `main`, which stops on a conflict, then run the script."""
     git(repo, "checkout", "-q", "branch")
     stopped = subprocess.run(["git", "rebase", "main"], cwd=repo, capture_output=True)
     assert stopped.returncode != 0, "the rebase was meant to stop on a conflict"
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--repo", REPO],
-        cwd=repo,
+        cwd=cwd or repo,
         capture_output=True,
         encoding="utf-8",
     )
@@ -154,6 +154,51 @@ def test_a_toc_only_conflict_in_two_commits_finishes(repo):
     text = (repo / SPEC).read_text(encoding="utf-8")
     assert text == spec({1, 2, 3, 4})
     assert "<<<<<<<" not in text
+
+
+def test_a_toc_only_conflict_finishes_when_run_from_a_subfolder(repo):
+    git(repo, "checkout", "-q", "main")
+    commit(repo, {SPEC: spec({1})}, "main")
+    git(repo, "checkout", "-q", "branch")
+    commit(repo, {SPEC: spec({2})}, "branch")
+
+    done = rebase(repo, cwd=repo / "docs")
+
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "1 commit had" in done.stdout
+    assert (repo / SPEC).read_text(encoding="utf-8") == spec({1, 2})
+
+
+def test_a_later_body_conflict_aborts_even_after_a_toc_only_one(repo):
+    git(repo, "checkout", "-q", "main")
+    commit(repo, {SPEC: spec({1}).replace("Body 4.", "Main body.")}, "main")
+    git(repo, "checkout", "-q", "branch")
+    commit(repo, {SPEC: spec({2})}, "branch: TOC only")
+    commit(repo, {SPEC: spec({2}).replace("Body 4.", "Branch body.")}, "branch: body")
+    before = git(repo, "rev-parse", "branch")
+
+    done = rebase(repo)
+
+    assert done.returncode == 1
+    assert not in_rebase(repo)
+    assert git(repo, "rev-parse", "HEAD") == before
+
+
+@pytest.mark.parametrize("path", ["docs/guide.md", "docs/specs/README.md"])
+def test_a_toc_conflict_outside_a_spec_file_aborts(repo, path):
+    toc = "<!-- toc -->\n- {}\n<!-- /toc -->\n"
+    commit(repo, {path: toc.format("base")}, "base guide")
+    git(repo, "branch", "-f", "branch")
+    git(repo, "checkout", "-q", "main")
+    commit(repo, {path: toc.format("main")}, "main")
+    git(repo, "checkout", "-q", "branch")
+    commit(repo, {path: toc.format("branch")}, "branch")
+
+    done = rebase(repo)
+
+    assert done.returncode == 1
+    assert path in done.stdout
+    assert not in_rebase(repo)
 
 
 def test_a_conflict_in_the_body_aborts_the_whole_rebase(repo):

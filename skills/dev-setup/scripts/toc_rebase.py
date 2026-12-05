@@ -167,21 +167,35 @@ def resolve(root: Path, repo: str | None) -> int:
         if written.returncode or checked.returncode:
             output = "\n".join(
                 part.strip()
-                for part in (written.stdout, written.stderr, checked.stdout)
+                for part in (
+                    written.stdout,
+                    written.stderr,
+                    checked.stdout,
+                    checked.stderr,
+                )
                 if part.strip()
             )
             return abort(root, f"spec check failed after the rewrite:\n{output}", 2)
         git(root, "add", "--", *paths)
+        # --toc may rewrite another spec file's TOC too; an unstaged change would stop
+        # `rebase --continue`.
         git(root, "add", "-u", "--", SPECS_DIR)
         resolved += 1
         done = git(root, "rebase", "--continue", check=False)
         if done.returncode and not unmerged(root):
             return abort(root, f"rebase --continue failed:\n{done.stderr.strip()}", 1)
+    commits = "1 commit" if resolved == 1 else f"{resolved} commits"
     print(
-        f"rebase finished: {resolved} commits had a conflict only in a spec's "
+        f"rebase finished: {commits} had a conflict only in a spec's "
         "table of contents, rewritten from the headings"
     )
     return 0
+
+
+def top_level(given: str) -> Path | None:
+    """The root of the repo that holds `given`; git prints paths relative to it."""
+    done = git(Path(given), "rev-parse", "--show-toplevel", check=False)
+    return Path(done.stdout.strip()) if done.returncode == 0 else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -192,11 +206,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    root = Path(args.root)
-    if not in_rebase(root):
+    root = top_level(args.root)
+    if root is None or not in_rebase(root):
         print("no rebase is stopped here")
         return 1
-    return resolve(root, args.repo)
+    try:
+        return resolve(root, args.repo)
+    except (RuntimeError, OSError) as err:
+        # A git step or a missing file (a rename or a delete in the conflict) must not
+        # leave the rebase stopped: exit 1 promises it was aborted.
+        return abort(root, f"conflict not resolved: {err}", 1)
 
 
 if __name__ == "__main__":
