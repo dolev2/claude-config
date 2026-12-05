@@ -525,3 +525,32 @@ def test_ref_reads_the_folders_of_the_ref(chaptered):
     done = run_script(chaptered, "--ref", "HEAD")
     assert done.returncode == 1
     assert "`hooks/` is no folder" in done.stdout
+
+
+def test_open_lines_run_writes_the_file(tmp_path, monkeypatch, capsys):
+    folder = tmp_path / "docs" / "specs"
+    folder.mkdir(parents=True)
+    text = "# P\n\n### S-1.1 · New\nText.\n\n### S-1.2 · Done\n**מצב:** Done (#3)\n"
+    (folder / "pipeline.md").write_text(text, encoding="utf-8")
+    found = [pointing(9, "S-1.1"), pointing(4, "S-1.1"), pointing(8, "S-1.2")]
+    monkeypatch.setattr(spec_check, "fetch_issues", lambda repo: found)
+    args = ["--root", str(tmp_path), "--repo", REPO, "--open-lines"]
+    assert spec_check.main(args) == 0
+    new = (folder / "pipeline.md").read_text(encoding="utf-8")
+    assert "### S-1.1 · New\n**מצב:** פתוח (#4, #9)\nText." in new
+    assert "**מצב:** Done (#3)" in new
+    assert f"open lines written: {SPEC}" in capsys.readouterr().out
+
+
+def test_open_lines_unread_issues_exit_1(tmp_path, monkeypatch, capsys):
+    folder = tmp_path / "docs" / "specs"
+    folder.mkdir(parents=True)
+    (folder / "pipeline.md").write_text("# P\n\n### S-1.1 · New\n", encoding="utf-8")
+
+    def fail(repo):
+        raise SystemExit("gh failed")
+
+    monkeypatch.setattr(spec_check, "fetch_issues", fail)
+    args = ["--root", str(tmp_path), "--repo", REPO, "--open-lines"]
+    assert spec_check.main(args) == 1
+    assert "issues not read: gh failed" in capsys.readouterr().err
