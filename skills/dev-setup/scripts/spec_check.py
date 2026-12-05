@@ -28,6 +28,10 @@ Usage:
     spec_check.py [--root DIR] [--repo owner/name] [--no-issues] [--table] [--ref REF]
     spec_check.py --toc [--root DIR] [--repo owner/name]
     spec_check.py --changes BASE HEAD [--root DIR] [--repo owner/name] [--no-issues]
+    spec_check.py --open-lines [--root DIR] [--repo owner/name]
+
+`--open-lines` writes the "פתוח" line of each open part from the open issues that
+point at it (S-1.97, spec_open_lines.py); exit 1 when the issues were not read.
 """
 
 import argparse
@@ -41,6 +45,7 @@ from typing import NamedTuple
 import gh_rest
 import issue_body
 import spec_changes
+import spec_open_lines
 import spec_repo_line
 import spec_toc
 from spec_parse import Part, parse_spec
@@ -391,6 +396,32 @@ def write_tocs(root: Path, repo: str | None) -> int:
     return 0
 
 
+def write_open_lines(root: Path, repo: str | None) -> int:
+    """`--open-lines`: the open line of each open part, from the open issues.
+
+    1 when the issues were not read: without them no line can be written.
+    """
+    files = spec_files(root)
+    if not files:
+        return 0
+    try:
+        pointed = pointers(fetch_issues(repo))
+    except SystemExit as stop:
+        print(f"issues not read: {stop.code}", file=sys.stderr)
+        return 1
+    for path, text in files.items():
+        numbers = {
+            part_id: [issue["number"] for issue in found]
+            for (spec, part_id), found in pointed.items()
+            if spec == path
+        }
+        new = spec_open_lines.write(text, numbers)
+        if new != text:
+            (root / path).write_text(new, encoding="utf-8")
+            print(f"open lines written: {path}")
+    return 0
+
+
 def print_changes(args: argparse.Namespace) -> int:
     """`--changes`: the parts that differ between two refs, with their open issues.
 
@@ -436,6 +467,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar=("BASE", "HEAD"),
         help="list the parts new, changed or deleted between two refs",
     )
+    parser.add_argument(
+        "--open-lines",
+        action="store_true",
+        help="write the open line of each open part from the open issues",
+    )
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -444,6 +480,8 @@ def main(argv: list[str] | None = None) -> int:
         return write_tocs(Path(args.root), args.repo)
     if args.changes:
         return print_changes(args)
+    if args.open_lines:
+        return write_open_lines(Path(args.root), args.repo)
     specs, errors, warnings = read_specs(Path(args.root), args.ref, args.repo)
 
     issues = None

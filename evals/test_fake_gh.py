@@ -306,12 +306,21 @@ def test_rest_body_from_input(folder, capsys, tmp_path, monkeypatch):
     assert (folder / "issues" / "12.body.md").read_text(encoding="utf-8") == "גוף חדש"
 
 
+def test_rest_patch_pull_body_from_file(folder, capsys, tmp_path):
+    body = tmp_path / "body.md"
+    body.write_text("Refs #12\n\n#### משימות האפיון", encoding="utf-8")
+    path = "repos/acme/demo/pulls/13"
+    assert gh(capsys, "api", "-X", "PATCH", path, "-F", f"body=@{body}")[0] == 0
+    text = (folder / "pulls" / "13.body.md").read_text(encoding="utf-8")
+    assert text == "Refs #12\n\n#### משימות האפיון"
+
+
 @pytest.mark.parametrize(
     "argv",
     [
         ["api", "-X", "DELETE", "repos/acme/demo/issues/12/sub_issues"],
         ["api", "repos/acme/demo/issues/12", "-f", "body=new"],
-        ["api", "-X", "PATCH", "repos/acme/demo/pulls/13", "-f", "title=x"],
+        ["api", "-X", "DELETE", "repos/acme/demo/pulls/13"],
     ],
 )
 def test_rest_write_that_is_not_modelled_fails(folder, capsys, argv):
@@ -516,3 +525,42 @@ def test_branches_lists_every_head_of_the_remote(folder, capsys, tmp_path):
     code, out, _ = gh(capsys, "api", "repos/acme/demo/branches?per_page=100&page=1")
     assert code == 0
     assert sorted(b["name"] for b in json.loads(out)) == ["claude/issue-12-x", "main"]
+
+
+def test_timeline_lists_a_pr_that_refs_the_issue(folder, capsys):
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    state["pulls"]["14"] = {
+        "title": "אפיון",
+        "body": "Refs #11",
+        "head": "claude/spec-base",
+        "base": "main",
+    }
+    (folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    code, out, _ = gh(capsys, "api", "repos/acme/demo/issues/11/timeline")
+    assert code == 0
+    assert "claude/spec-base" in out
+    code, out, _ = gh(capsys, "api", "repos/acme/demo/issues/12/timeline")
+    assert "claude/spec-base" not in out
+
+
+def test_merge_writes_what_it_brought_to_the_base(folder, capsys, tmp_path):
+    remote = tmp_path / "remote.git"
+    work = tmp_path / "work"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(work)]
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+    (work / "spec.md").write_text("# spec\n", encoding="utf-8")
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+    subprocess.run([*git, "push", "-q", str(remote), "main"], check=True)
+    (work / "spec.md").write_text("# spec\n**מצב:** פתוח (#20)\n", encoding="utf-8")
+    subprocess.run([*git, "commit", "-q", "-am", "y"], check=True)
+    subprocess.run([*git, "push", "-q", str(remote), "main:claude/issue-12-x"])
+    state_file = folder / "state.json"
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    state_file.write_text(
+        json.dumps(state | {"git_remote": str(remote)}), encoding="utf-8"
+    )
+    assert gh(capsys, "pr", "merge", "13", "--squash")[0] == 0
+    diff = (folder / "pulls" / "13.merged.diff").read_text(encoding="utf-8")
+    assert "+**מצב:** פתוח (#20)" in diff

@@ -633,8 +633,9 @@ def test_partial_run_where_all_that_ran_passed_is_not_a_pass(ready, monkeypatch)
     fake_eval(monkeypatch, 0, result)
     code, out = ready()
     assert code == 2
-    assert "dev-ship: 1 מתוך 1 עברו, 1 לא רצו" in out
-    assert "לא הספיקו לרוץ: dev-ship-status-question." in out
+    assert "dev-ship: 1 מתוך 1 עברו, 2 לא רצו" in out
+    assert "dev-ship-spec-breakdown-before-merge" in out
+    assert "dev-ship-status-question." in out
 
 
 def test_failed_case_in_a_stopped_run_is_a_failure(ready, monkeypatch):

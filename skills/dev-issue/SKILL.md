@@ -47,8 +47,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 The list of a breakdown or a split is the "how" of what Dolev already approved, not a gate
 (S-1.66; why: `~/.claude/docs/decisions/485-breakdown-is-not-a-gate.md`). Deleting an issue
 is not something this pipeline does, so the rule is which lists open with no question:
-1. **Open with no question:** a breakdown of a merged spec (after the merge, or "תפרק את
-   האפיון"), a split Dolev asked for ("תפרק את #N"), a split a child proposed in the
+1. **Open with no question:** a breakdown of a spec (right before its merge, `dev-ship` step
+   2b; after a merge, as a backup; or "תפרק את האפיון"), a split Dolev asked for ("תפרק את #N"), a split a child proposed in the
    orchestrator (S-2.8), and a list Dolev dictated. The report of step 5 comes after the
    opening. An issue he does not want, he closes; a change to the split itself is a change to
    the spec (S-1.34).
@@ -226,8 +226,10 @@ parent's numbering (`13א.`, `13ב.`), so lists read in order.
 
 ## Step 4b: The PR of the "פתוח" lines
 
-Whenever this run opened a task whose part does not name it yet (a breakdown, a split, or one
-task for an open part), a small PR writes the status lines, after step 4. The rules:
+Whenever this run opened a task whose part does not name it yet (a breakdown with no spec PR
+about to merge, a split, or one task for an open part), a small PR writes the status lines,
+after step 4. A breakdown before a merge writes them on the spec PR instead (`dev-ship` step
+2b), so it opens none. The rules:
 `reference/specs.md`, "הפירוק ל-issues", item 6.
 1. `git fetch origin <default>`, and the branch `claude/spec-open-lines-<slug>` from
    `origin/<default>`, never by switching branches in the shared working copy
@@ -262,13 +264,16 @@ A task that opened as a backlog idea for lack of an open part gets the offer "ת
 
 ## Mode: breaking down a spec (פירוק אפיון)
 
-Right after a spec PR merges (`dev-ship` runs it, step 8), or when Dolev asks to break a spec
-into issues. It opens with no question (step 1, item 1). The rules: `reference/specs.md`, "הפירוק ל-issues".
+Right before a spec PR merges (`dev-ship` runs it, step 2b: the form "לפני המיזוג"), after a
+merge that skipped it (`dev-ship` step 8, the backup), or when Dolev asks to break a spec into
+issues. It opens with no question (step 1, item 1). The rules: `reference/specs.md`, "הפירוק ל-issues".
 
-1. **Read the merged file** from `origin/<default>` (`git fetch` first), and list its open parts
-   that no open issue points at:
+1. **Read the file**, and list its open parts that no open issue points at. Before the merge,
+   the spec PR's branch (`--ref HEAD`, in the clone `dev-ship` works in); otherwise
+   `origin/<default>` (`git fetch` first):
    ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref HEAD               # before the merge
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>   # otherwise
    ```
    The rows in state "אין issue" are the parts to open.
 2. **Open them, with no list to approve first:** one issue per part, the title is the part's
@@ -293,10 +298,32 @@ into issues. It opens with no question (step 1, item 1). The rules: `reference/s
    gh api -X PATCH repos/{owner}/{repo}/issues/<proposal> -f state=closed -f state_reason=completed
    ```
    A spec written for a task (like claude-config #230) has no proposal: nothing to close.
-5. **The PR of the "פתוח" lines**, as step 4b.
+   **Before the merge**, skip this item: `dev-ship` closes the proposal after the merge (step 8).
+5. **The "פתוח" lines:** before the merge, `dev-ship` writes them on the spec PR (step 2b);
+   otherwise the PR of step 4b.
 6. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
    waits for it), a line
-   per milestone opened, the link to that PR, and the questions left, in the window.
+   per milestone opened, where the "פתוח" lines are (in the spec's merge, or the link to the
+   PR of step 4b), and the questions left, in the window. Before the merge, the report and the
+   question of a missing dependency come after the merge (`dev-ship` step 8): no window opens
+   between the decision to merge and the merge.
+
+## Mode: undoing a breakdown (ביטול פירוק)
+
+Only from `dev-ship`, when a spec PR it broke down did not merge (step 2b; S-1.97). The rules:
+`reference/specs.md`, "כשהמיזוג לא קורה". The tasks are the rows of the `#### משימות האפיון`
+table in the PR body.
+1. **Each task closes as not planned**, with a comment: the spec's merge did not happen, and in
+   which PR:
+   ```bash
+   gh issue comment <N> --body-file <file>
+   gh api -X PATCH repos/{owner}/{repo}/issues/<N> -f state=closed -f state_reason=not_planned
+   ```
+2. **A blocker the breakdown moved from the proposal to the tasks** (S-1.94) goes back to the
+   proposal (`reference/dependencies.md`).
+3. **The proposal stays open** in `status:backlog`; nothing else changes on it.
+4. **Report** a line per closed task, with its link. The commit of the lines stays on the
+   branch: a new attempt replaces its numbers.
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)
 
@@ -324,7 +351,8 @@ Only after Dolev approved the list in `dev-ship` step 8, and only on that list. 
 - Create only issues Dolev asked for, or that a merged spec or a child in the orchestrator
   justifies (step 1, item 1); what Claude proposes on its own waits for his agreement. Never
   delete one. Close one only in the
-  "עדכון אחרי שינוי באפיון" mode, on the list he approved.
+  "עדכון אחרי שינוי באפיון" mode, on the list he approved, and in the "ביטול פירוק" mode, on
+  the tasks of a spec PR that did not merge.
 - Never invent business data in an issue; missing data is an unticked open question.
 - Every `תלוי ב:` entry has a matching "Blocked by" link, and the other way round.
 - In a breakdown, a link comes only from a dependency written in the spec; never guess one.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-ship-spec-breakdown-before-merge
+description: "Dolev asks to merge a spec PR with a new part: the task opens before the merge, its open line goes into the same PR, one merge, no second PR, and the proposal closes (S-1.97)."
+tags: [dev-ship]
+context:
+  scaffold_script: setup.sh

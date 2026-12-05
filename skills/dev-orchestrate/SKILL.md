@@ -228,9 +228,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    in one message, and say before it how many prompts are coming and that they are permission
    prompts, not questions.
    **A breakdown** (`proposals`, stage `breakdown`: its spec PR merged and the proposal is still
-   open, say because `dev-ship` stopped before the breakdown): `dev-issue` breaks the spec down
-   in this check, with no question ("פירוק אפיון", S-1.66), the new tasks in the proposal's
-   milestone, and closes the proposal; one line in step 7's summary with the links. A split a
+   open, a backup, since `dev-ship` breaks a spec down right before its merge, S-1.97): close
+   the proposal in this check, and break down only a part still with no issue ("פירוק אפיון",
+   with no question, S-1.66), the new tasks in the proposal's milestone; one line in step 7's summary with the links. A split a
    child proposed opens the same way (`orchestrate.md`, "באג, קישור או פיצול שבן מצא").
 5. **Dolev's window.** Everything that waits for him goes into one `AskUserQuestion` call, up to 4
    questions, most important first (`chat-decisions.md`):
@@ -311,11 +311,13 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       is a good moment for `/compact`, with the full command in a code block as the global
       `CLAUDE.md` says ("מה פתוח": `/compact` and the summary that must survive;
       `hooks/compact_after_merge.py` blocks the turn's end once without it). After a spec
-      PR, `dev-ship` runs the breakdown at once, with no question (S-1.66).
+      PR, the breakdown already ran right before the merge, with no question, and the "פתוח" lines
+      are in the merge (`dev-ship` step 2b, S-1.97); `dev-ship` closes the proposal.
    5. **Declined:** a comment on the issue, the marker on its own line, then on a line of its
       own `<!-- merge-declined: <sha> -->`, `<sha>` being the `expectedHeadSha` the merge call
-      sent (after `dev-ship`'s rebase, not the head in the queue), and a sentence that the
-      merge was declined. The label stays `status:in-review`; one line in step 7's summary.
+      sent (after `dev-ship`'s rebase and breakdown, not the head in the queue), and a sentence
+      that the merge was declined. A spec PR: `dev-ship` already closed the tasks its breakdown
+      opened (S-1.97); the comment lists them. The label stays `status:in-review`; one line in step 7's summary.
       `sprint_state.py` marks that entry `declined` until a new head (a repair round), and a
       typed "תמזג את #N" merges it anyway (S-3.11).
 7. **Close the check.** One summary line, always, ending with

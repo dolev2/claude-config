@@ -13,6 +13,7 @@
 | הכלל | הבעלים | מי מפנה אליו |
 |---|---|---|
 | פירוק ופיצול נפתחים בלי שאלת אישור, ומה נשאר שאלה (S-1.66) | `specs.md`, "הפירוק ל-issues" | `dev-issue` צעד 1 ו"פירוק אפיון", `dev-ship` צעד 8, `dev-orchestrate` צעד 4, `orchestrate.md` ("באג, קישור או פיצול שבן מצא"), `orchestrate-spec.md` סעיף 7 |
+| הפירוק של אפיון רץ רגע לפני המיזוג, שורות "פתוח" נכנסות לאותו PR, ומיזוג שלא קרה סוגר את המשימות שנפתחו (S-1.97) | `specs.md`, "הפירוק ל-issues" | `dev-ship` צעדים 2b ו-8, `dev-issue` ("פירוק אפיון" ו"ביטול פירוק"), `dev-orchestrate` צעדים 4 ו-6, `orchestrate-spec.md` סעיף 7, `spec_open_lines.py`, התרשים ושני העמודים |
 | היקף הספרינט: סריקה לא יוצאת מה-milestone הנוכחי, issue שדולב נקב בשמו מותר, Claude לא משייך milestone (חוץ מבאג ו-`process` בפתיחה, פירוק מהמתזמר, ו-milestone בלי מקור בפירוק או בפיצול שנפתחים בלי שאלה) | `pipeline.md`, "ספרינטים" | `dev-plan`, `dev-code`, `dev-next`, `dev-issue` |
 | הצעה בבקלוג ששויכה ל-milestone של הספרינט היא הצעה מאושרת: בן אפיון ראשון בתור, אחד בכל פעם, והפירוק שלה נכנס לספרינט שלה (S-2.14) | `specs.md`, "מתי נכתב אפיון" | `orchestrate-spec.md`, `pipeline.md` ("ספרינטים"), `dev-orchestrate`, `dev-spec` צעד 1, `dev-issue` ("פירוק אפיון"), `dev-plan` צעד 2 |
 | שער ה-WIP: שלושה ומעלה ב-`status:in-review`, כולל PR שכבר נסקר; תיקון פטור; בן של המתזמר מדלג | `git-flow.md`, "כמה issues בריצה אחת" | `dev-code` שלב 1 (הפקודה), `orchestrate.md` (המתזמר בודק לפני בן קוד) |
