@@ -24,6 +24,7 @@ is tested without a network:
 
 from collections.abc import Callable
 
+from dependency_order import dependency_order
 from open_questions import open_questions
 from rank_issues import parse_issue
 from sprint_github import SPEC_BRANCH
@@ -91,36 +92,54 @@ def proposals(
     claimed: list[int],
     spec_prs_of: Callable[[int], list[dict]],
     open_parts: dict[int, list[str]] | None = None,
-) -> list[dict]:
-    """Every approved proposal of the sprint, by number: {number, title, stage, pr,
-    parts}, with `parts` the open spec parts that name it (`open_parts`, by issue).
+) -> tuple[list[dict], list[list[int]]]:
+    """(every approved proposal of the sprint, the cycles among them).
+
+    Each proposal is {number, title, stage, pr, head_sha, parts, waits_on}, with
+    `parts` the open spec parts that name it (`open_parts`, by issue) and `waits_on`
+    its open blockers that are approved proposals too, outside its own cycle (the
+    cycle is named once, in the cycles). They come in the order of
+    S-2.27 (dependency_order.py): a blocker before what waits on it, then by number.
+    A blocked proposal only moves down: its spec does not wait for its blockers' code.
     """
     open_parts = open_parts or {}
+    approved = {
+        node["number"]: parse_issue(node) for node in nodes if is_proposal(node, sprint)
+    }
+    titles = {node["number"]: node["title"] for node in nodes}
+
+    def waits_on(number: int) -> list[int]:
+        return [b for b in approved[number].open_blockers if b in approved]
+
+    order, cycles = dependency_order(approved, waits_on)
+    cycle_of = {number: set(group) for group in cycles for number in group}
     found = []
-    for node in sorted(nodes, key=lambda n: n["number"]):
-        if not is_proposal(node, sprint):
-            continue
-        parts = open_parts.get(node["number"], [])
-        name, pr = stage(spec_prs_of(node["number"]), node["number"] in claimed, parts)
+    for number in order:
+        parts = open_parts.get(number, [])
+        name, pr = stage(spec_prs_of(number), number in claimed, parts)
         found.append(
             {
-                "number": node["number"],
-                "title": node["title"],
+                "number": number,
+                "title": titles[number],
                 "stage": name,
                 "pr": pr["number"] if pr else None,
                 "head_sha": pr["headSha"] if pr else None,
                 "parts": parts,
+                "waits_on": [
+                    b for b in waits_on(number) if b not in cycle_of.get(number, ())
+                ],
             }
         )
-    return found
+    return found, cycles
 
 
 def spec_split(found: list[dict], spec_file: str) -> tuple[list[dict], list[dict]]:
     """(dispatch, held_by_overlap) of the proposals waiting for a spec child.
 
     One spec at a time: two would write the same file and table of contents and meet
-    in a rebase conflict. While one is in flight (a child writing it, or its PR still
-    open), every waiting one is held.
+    in a rebase conflict. `found` comes in the order of S-2.27, so the first one
+    waiting is the one the others wait on. While one is in flight (a child writing
+    it, or its PR still open), every waiting one is held.
     """
     writing = [p["number"] for p in found if p["stage"] in IN_FLIGHT]
     dispatch, held = [], []

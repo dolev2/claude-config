@@ -16,7 +16,15 @@ GATE_BODY = (
 )
 
 
-def node(number=1, status="backlog", labels=(), milestone="W1", subs=(), body=""):
+def node(
+    number=1,
+    status="backlog",
+    labels=(),
+    milestone="W1",
+    subs=(),
+    body="",
+    blocked_by=(),
+):
     names = [f"status:{status}", *labels] if status else list(labels)
     return {
         "number": number,
@@ -26,7 +34,7 @@ def node(number=1, status="backlog", labels=(), milestone="W1", subs=(), body=""
         "milestone": {"number": 1, "title": milestone, "state": "OPEN"}
         if milestone
         else None,
-        "blockedBy": {"nodes": []},
+        "blockedBy": {"nodes": [{"number": n, "state": "OPEN"} for n in blocked_by]},
         "blocking": {"nodes": []},
         "subIssues": {"nodes": [{"number": n, "state": "OPEN"} for n in subs]},
     }
@@ -125,9 +133,10 @@ def test_a_box_outside_the_questions_section_is_no_question():
 
 def test_proposals_are_by_number_with_their_stage():
     nodes = [node(7), node(3), node(5, status="explore"), node(9, milestone="W2")]
-    found = sprint_proposals.proposals(
+    found, cycles = sprint_proposals.proposals(
         nodes, "W1", [7], lambda n: [pr(40)] if n == 3 else []
     )
+    assert cycles == []
     assert [(p["number"], p["stage"], p["pr"]) for p in found] == [
         (3, "review", 40),
         (7, "writing", None),
@@ -135,13 +144,51 @@ def test_proposals_are_by_number_with_their_stage():
 
 
 def test_proposals_carry_the_open_parts_that_name_them():
-    found = sprint_proposals.proposals(
+    found, _ = sprint_proposals.proposals(
         [node(3), node(6)], "W1", [], lambda n: [], {6: ["S-2.3"]}
     )
     assert [(p["number"], p["stage"], p["parts"]) for p in found] == [
         (3, "waiting", []),
         (6, "replan", ["S-2.3"]),
     ]
+
+
+def test_proposals_come_in_dependency_order_with_what_they_wait_on():
+    """S-2.27 (#707): a blocker first; a blocker that is no proposal changes nothing."""
+    nodes = [
+        node(3, blocked_by=[5, 8]),
+        node(5),
+        node(8, status="ready-to-execute"),
+        node(9, blocked_by=[3]),
+    ]
+    found, cycles = sprint_proposals.proposals(nodes, "W1", [], lambda n: [])
+    assert [(p["number"], p["waits_on"]) for p in found] == [
+        (5, []),
+        (3, [5]),
+        (9, [3]),
+    ]
+    assert cycles == []
+    dispatch, held = sprint_proposals.spec_split(found, "f")
+    assert [row["number"] for row in dispatch] == [5]
+    assert [row["number"] for row in held] == [3, 9]
+
+
+def test_proposals_in_a_cycle_come_by_number_and_are_named():
+    """A cycle is named once: its members do not wait on each other in the rows."""
+    nodes = [
+        node(4, blocked_by=[2]),
+        node(2, blocked_by=[4, 7]),
+        node(7),
+        node(9, blocked_by=[4]),
+    ]
+    found, cycles = sprint_proposals.proposals(nodes, "W1", [], lambda n: [])
+    assert [(p["number"], p["waits_on"]) for p in found] == [
+        (7, []),
+        (2, [7]),
+        (4, []),
+        (9, [4]),
+    ]
+    assert cycles == [[2, 4]]
 
 
 def test_spec_split_sends_one_spec_child():
