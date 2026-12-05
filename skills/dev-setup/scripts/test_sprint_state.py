@@ -479,6 +479,7 @@ def test_main_adds_the_follow_ups_and_keeps_the_other_keys(
         "dispatch",
         "held_by_overlap",
         "proposals",
+        "proposal_cycles",
         "blocked",
         "waiting_dolev",
         "merge_queue",
@@ -699,7 +700,14 @@ def test_a_proposal_gets_a_spec_child_before_a_repair_and_a_bug():
     assert spec["status"] == "spec"
     assert spec["prompt"] == "תכתוב אפיון ל-#3"
     assert result["proposals"] == [
-        {"number": 3, "title": "issue 3", "stage": "waiting", "pr": None, "parts": []}
+        {
+            "number": 3,
+            "title": "issue 3",
+            "stage": "waiting",
+            "pr": None,
+            "parts": [],
+            "waits_on": [],
+        }
     ]
 
 
@@ -707,6 +715,31 @@ def test_a_second_proposal_waits_for_the_spec_child_with_the_spec_file():
     result = run(node(3, "backlog"), node(4, "backlog"))
     assert numbers(result["dispatch"]) == [3]
     assert result["held_by_overlap"] == [{"number": 4, "with": [3], "files": [SPEC]}]
+
+
+def test_a_blocking_proposal_gets_the_spec_child_first():
+    """S-2.27 (#707): a blocker before what waits on it, and the wait is named."""
+    result = run(
+        node(3, "backlog", blocked_by=[(4, "OPEN"), (9, "OPEN")]),
+        node(4, "backlog", blocking=[3]),
+        node(9, "ready-to-execute", blocking=[3]),
+    )
+    assert numbers(result["dispatch"])[0] == 4
+    assert result["held_by_overlap"][0] == {"number": 3, "with": [4], "files": [SPEC]}
+    assert [(p["number"], p["waits_on"]) for p in result["proposals"]] == [
+        (4, []),
+        (3, [4]),
+    ]
+    assert result["proposal_cycles"] == []
+
+
+def test_proposals_that_block_each_other_are_named_as_a_cycle():
+    result = run(
+        node(3, "backlog", blocked_by=[(4, "OPEN")], blocking=[4]),
+        node(4, "backlog", blocked_by=[(3, "OPEN")], blocking=[3]),
+    )
+    assert [p["number"] for p in result["proposals"]] == [3, 4]
+    assert result["proposal_cycles"] == [[3, 4]]
 
 
 def test_a_proposal_a_child_writes_holds_the_next_one():
@@ -779,6 +812,7 @@ def test_a_backlog_issue_an_open_part_points_at_goes_back_to_planning(prs):
             "stage": "replan",
             "pr": None,
             "parts": ["S-2.3"],
+            "waits_on": [],
         }
     ]
     assert result["dispatch"] == [] and result["held_by_overlap"] == []

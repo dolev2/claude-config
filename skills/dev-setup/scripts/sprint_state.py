@@ -33,11 +33,15 @@ The keys:
                      overlap between tasks; a second proposal waits on the spec child
                      that is writing, with the spec file
     proposals        the sprint's approved proposals (backlog, in its milestone,
-                     S-2.14): {number, title, stage, pr, parts}, stage waiting,
-                     writing, questions, review, replan or breakdown
+                     S-2.14): {number, title, stage, pr, parts, waits_on}, stage
+                     waiting, writing, questions, review, replan or breakdown
                      (sprint_proposals.py). parts: the open spec parts on
                      origin/<default> that already name the issue; with any, the
-                     stage is replan, a task to plan again (#334)
+                     stage is replan, a task to plan again (#334). In dependency
+                     order (S-2.27): a blocker first, then by number; waits_on: its
+                     open blockers that are proposals too
+    proposal_cycles  groups of proposals that block each other, each by number; they
+                     come out by number, and the opening picture says so (S-2.27)
     blocked          Claude's turn, waiting on an open blocker; paused_blockers: the
                      blockers Dolev paused, so the wait is his
     umbrellas        would be in dispatch, but a sub-issue is still open: the issue
@@ -272,7 +276,7 @@ def state(
     in_flight = [n for n in claimed if n in audited] + in_review
     files = work_files(in_sprint, audited, in_flight, files_of_branch)
     dispatch, held = dispatch_split(candidates, files, in_flight)
-    found = proposals(nodes, sprint, claimed, spec_prs_of, open_parts)
+    found, proposal_cycles = proposals(nodes, sprint, claimed, spec_prs_of, open_parts)
     # A spec child goes out before any other child (S-2.14).
     spec_dispatch, spec_held = spec_split(found, spec_file)
 
@@ -291,9 +295,13 @@ def state(
         "dispatch": spec_dispatch + dispatch,
         "held_by_overlap": spec_held + held,
         "proposals": [
-            {key: p[key] for key in ("number", "title", "stage", "pr", "parts")}
+            {
+                key: p[key]
+                for key in ("number", "title", "stage", "pr", "parts", "waits_on")
+            }
             for p in found
         ],
+        "proposal_cycles": proposal_cycles,
         "blocked": [
             {
                 "number": i.number,
