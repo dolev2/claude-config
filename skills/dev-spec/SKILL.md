@@ -180,7 +180,9 @@ every run.
    test of `reference/chat-decisions.md`, S-1.70; when it fails, no merge runs), CI is
    green on the last push (or the billing flag is on, or the repo has no CI, and the local
    checks passed), and no unticked box is left in the PR body's open questions: the chat
-   message ends with the PR's number, the CI state (or "ה-CI לא רץ: החיוב חסום") and the fixed
+   message ends with the PR's number, the CI state (or "ה-CI לא רץ: החיוב חסום"), one line on
+   why the PR came to Dolev (the `line` `merge_route.py <N> --spec` prints for the
+   PR's issue; `reference/pipeline.md`, "מה הולך לדולב", S-1.98) and the fixed
    line "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה", then run `dev-ship`
    on the PR at once; its permission window is the question, and declining it leaves the PR
    for review (`dev-ship`, step 5). An unticked box: wait for his answer. The test fails (an

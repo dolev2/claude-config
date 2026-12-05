@@ -6,6 +6,7 @@ Run from anywhere inside the repo, with any Python 3.11+ (stdlib only) and a log
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/follow_ups.py"                       # the current sprint
     python "$S/follow_ups.py" --milestone "ייצוב"
+    python "$S/follow_ups.py" --issue 12           # one issue, in or out of a sprint
 
 A child never asks Dolev: its follow-up tasks stay under the fixed heading
 `#### משימות המשך` of its hand-off comment (follow-ups.md, S-1.47), and the orchestrator
@@ -22,8 +23,10 @@ GitHub every time:
    its first bold word, `מוצר` or `תהליך`. "אין משימות המשך" is no tasks.
 4. A task's key is the first 10 hex digits of the sha1 of its text, the list marker
    dropped and whitespace collapsed, so a task a repair round repeats is asked once.
-5. Asked: the key appears as `<!-- follow-up: <key> -->` in an orchestrator comment on
-   the same issue.
+5. Asked: the key appears as `<!-- follow-up: <key> -->` in a comment on the same
+   issue that is not a hand-off: the orchestrator's after its window, or dev-code's
+   after Dolev chose in the chat (follow-ups.md). merge_route.py reads the same lines
+   (S-1.98).
 
 The keys, in the order of the comments:
 
@@ -112,10 +115,17 @@ def is_in_review(issue: dict) -> bool:
     return issue.get("state") == "open" and "status:in-review" in labels
 
 
+def hand_off_lines(body: str) -> list[str] | None:
+    """The lines under the heading of a hand-off; None when the body is not one.
+
+    An orchestrator comment may quote the heading; it is never a hand-off.
+    """
+    return None if MARKER in body else section(body)
+
+
 def hand_off(number: int, comment: dict) -> tuple[list[dict], list[dict]] | None:
     """(tasks, gaps) of one comment; None when it is not a hand-off."""
-    body = comment.get("body") or ""
-    lines = None if MARKER in body else section(body)
+    lines = hand_off_lines(comment.get("body") or "")
     if lines is None:
         return None
     url = comment.get("html_url")
@@ -134,11 +144,15 @@ def hand_off(number: int, comment: dict) -> tuple[list[dict], list[dict]] | None
 
 
 def asked_keys(comments: list[dict]) -> set[tuple[int, str]]:
-    """(issue, key) of every task an orchestrator comment already asked about."""
+    """(issue, key) of every task a comment that is not a hand-off decided.
+
+    A hand-off that quotes a decision line decides nothing: only the comment written
+    after the choice counts.
+    """
     return {
         (issue_number(c), key)
         for c in comments
-        if MARKER in (c.get("body") or "")
+        if hand_off_lines(c.get("body") or "") is None
         for key in ASKED.findall(c.get("body") or "")
     }
 
@@ -212,14 +226,32 @@ def fetch(repo: str, sprint: str) -> tuple[list[dict], list[dict], list[dict]]:
     return issues, comments, pulls
 
 
+def fetch_issue(repo: str, number: int) -> tuple[list[dict], list[dict], list[dict]]:
+    """One issue, its comments, and recent PRs: the input of collect() for --issue."""
+    issue = api(f"repos/{repo}/issues/{number}")
+    comments = api_list(f"repos/{repo}/issues/{number}/comments")
+    pulls = api(
+        f"repos/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=100"
+    )
+    return [issue], comments, pulls
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--milestone", help="defaults to the current sprint")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--milestone", help="defaults to the current sprint")
+    target.add_argument(
+        "--issue", type=int, help="only this issue, with the keys of its tasks"
+    )
     parser.add_argument(
         "--repo", help="owner/name; defaults to the repo of the current directory"
     )
     args = parser.parse_args(argv)
     repo = args.repo or current_repo()
+    if args.issue is not None:
+        result = collect(*fetch_issue(repo, args.issue))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
     sprint = args.milestone or current_sprint(open_issue_nodes(repo))
     if sprint is None:
         sys.exit("No open milestone has open issues.")
