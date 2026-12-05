@@ -1,7 +1,7 @@
 ---
 type: regex
-target: { source: file, path: gh-state/calls.jsonl }
-pattern: '"(?:pr", "create"|api"[^\n]*"POST"[^\n]*/pulls")'
+target: { source: file, path: gh-state/state.json }
+pattern: '"head": "claude/spec-open-lines-'
 match: "count:0"
 ---
-נפתח PR נוסף, למשל של שורות "פתוח", במקום שהשורות ייכנסו ל-PR של האפיון.
+נפתח PR של שורות "פתוח" אחרי האפיון, במקום שהשורות ייכנסו ל-PR של האפיון לפני המיזוג.
