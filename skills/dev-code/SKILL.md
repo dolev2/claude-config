@@ -337,10 +337,11 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
     1. **Each follow-up task, one per question window** (`AskUserQuestion`), after the checks
        of `reference/follow-ups.md`, "לפני השאלה", with its options, the recommended one first; each proposal opens with `dev-issue`. After the last one,
        one comment on the issue: each task's kind, what was chosen, and the proposal's link and
-       repo. After each choice, one line in the chat on what changed. The test fails, or the
+       repo, and for each task asked its decision line `<!-- follow-up: <key> -->`, the key from
+       `follow_ups.py --issue <N>` (`reference/follow-ups.md`, "התגובה אחרי הבחירה"). After each choice, one line in the chat on what changed. The test fails, or the
        call to the window is refused: each task opens as a backlog proposal in `Triage`
        (`reference/follow-ups.md`), followed by the same one comment, with the proposals that
-       opened. An orchestrator's child opens none: they stay in the comment, for the
+       opened, and no decision line (not asked yet). An orchestrator's child opens none: they stay in the comment, for the
        orchestrator's window.
     2. **The merge is not asked in the question window.** Only when Dolev is in the chat (the
        test above) and all four conditions of S-3.13 hold (the hand-off above is done; CI is green on the last push, or the billing flag is
@@ -351,7 +352,9 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
        and branch, so step 12 does not apply. Declining it leaves the issue in `status:in-review`
        (`dev-ship`, step 5).
     3. **The message before the window:** the PR and the issue, the link to the PR's changes,
-       the CI state (or "ה-CI לא רץ: החיוב חסום"), and the fixed line
+       the CI state (or "ה-CI לא רץ: החיוב חסום"), one line on why the PR came to Dolev (the
+       `message` of each reason `merge_route.py <N>` prints; `reference/pipeline.md`, "מה הולך
+       לדולב", S-1.98), and the fixed line
        "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה".
     4. **When `dev-ship` does not run:** an unticked box (wait for his answer); the test fails
        (the follow-up tasks were not asked in a window either, so condition 4 fails too); an

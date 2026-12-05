@@ -172,3 +172,39 @@ def test_a_closed_issue_and_a_repeated_task_give_no_gap_again():
     comments = [comment(1, kindless), comment(1, kindless, cid=2), comment(2, kindless)]
     result = run([issue(1), issue(2, state="closed")], comments)
     assert [g["issue"] for g in result["follow_up_gaps"]] == [1]
+
+
+def test_a_decision_line_without_the_orchestrator_marker_counts():
+    # dev-code writes the line after Dolev chose in the chat (S-1.98).
+    key = follow_ups.task_key(PRODUCT)
+    chosen = f"<!-- follow-up: {key} -->\nמוצר: לבקלוג, ב-Triage."
+    result = run([issue(1)], [comment(1, hand_off(PRODUCT)), comment(1, chosen, cid=2)])
+    assert result["follow_ups"] == []
+
+
+def test_a_decision_line_inside_a_hand_off_does_not_count():
+    key = follow_ups.task_key(PRODUCT)
+    body = hand_off(PRODUCT) + f"\n<!-- follow-up: {key} -->"
+    assert len(run([issue(1)], [comment(1, body)])["follow_ups"]) == 1
+
+
+def test_main_with_an_issue_reads_only_that_issue(monkeypatch, capsys):
+    sent = []
+
+    def fake_api(path):
+        sent.append(path)
+        return issue(7) if path.endswith("issues/7") else []
+
+    def fake_list(path):
+        sent.append(path)
+        return [comment(7, hand_off(PRODUCT))]
+
+    monkeypatch.setattr(follow_ups, "api", fake_api)
+    monkeypatch.setattr(follow_ups, "api_list", fake_list)
+    follow_ups.main(["--repo", "acme/widgets", "--issue", "7"])
+    result = json.loads(capsys.readouterr().out)
+    assert [(t["issue"], t["key"]) for t in result["follow_ups"]] == [
+        (7, follow_ups.task_key(PRODUCT))
+    ]
+    assert "repos/acme/widgets/issues/7/comments" in sent
+    assert not any("milestone" in path for path in sent)

@@ -38,7 +38,9 @@ request *is* the go-ahead, so no second confirmation is needed (the merge signal
 Never ship an issue Dolev has not asked about. The one exception is the run of S-3.13: `dev-code`
 (step 11) or `dev-spec` (step 9) runs this skill right after a hand-off in the same session,
 with Dolev in the chat (the one test of `reference/chat-decisions.md`, S-1.70), and the
-merge's permission window is the question (step 5). The
+merge's permission window is the question (step 5). The message the caller writes before
+that window says in one line why the PR came to Dolev (`merge_route.py <I>`, the `message` of
+each reason; `reference/pipeline.md`, "מה הולך לדולב", S-1.98). The
 orchestrator's merge of S-2.18 is the same run: one PR per check, after its question window
 (`dev-orchestrate`, step 6). A question like "#12 מוכן?" still runs no merge.
 `status:done` is set here, after the merge, and means "merged", never "approved".
