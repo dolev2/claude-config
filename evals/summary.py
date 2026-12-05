@@ -120,25 +120,31 @@ def failures(case: dict, plugin: Path) -> list[str]:
     """Why a case failed: each failing grader's rule, and each run error, once.
 
     Under the rule of a `tool_used` grader: up to MAX_CALLS of the calls that failed
-    it. The result's `dir` is relative to the plugin folder.
+    it, over all the runs. The result's `dir` is relative to the plugin folder.
     """
     case_dir = plugin / case.get("dir", "")
-    reasons: list[str] = []
+    # Each reason keeps its own calls, so a later run's calls land under their rule.
+    reasons: dict[str, list[str]] = {}
     for run in runs_of(case):
         if run.get("error"):
-            reasons.append(f"הריצה נגמרה בשגיאה: {run['error']}")
+            reasons.setdefault(f"הריצה נגמרה בשגיאה: {run['error']}", [])
         for grader in run.get("graders", []):
             if grader.get("passed") or not grader.get("scored", True):
                 continue
             if ceiling_skipped(grader):
                 continue
             rule = rule_text(case_dir, grader["name"])
-            reasons.append(rule or f"{grader['name']}: {grader.get('explanation', '')}")
+            reason = rule or f"{grader['name']}: {grader.get('explanation', '')}"
+            calls = reasons.setdefault(reason, [])
             tool = tool_grader(case_dir, grader["name"])
             if tool:
-                calls = failing_calls(run, *tool)
-                reasons += [f"  הפקודה: {call}" for call in calls[:MAX_CALLS]]
-    return list(dict.fromkeys(reasons))
+                calls += failing_calls(run, *tool)
+    lines = []
+    for reason, calls in reasons.items():
+        lines.append(reason)
+        shown = list(dict.fromkeys(calls))[:MAX_CALLS]
+        lines += [f"  הפקודה: {call}" for call in shown]
+    return lines
 
 
 def trace_events(run: dict) -> list[dict]:

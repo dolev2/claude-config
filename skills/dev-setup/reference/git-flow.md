@@ -26,7 +26,7 @@
 
 ## עותק העבודה בכל שלב
 
-- **Plan לא עושה checkout בכלל, בשום סביבה, גם בסשן ענן.** בלי `git checkout`, בלי `git switch` ובלי worktree.
+- **Plan לא עושה checkout בכלל, בשום סביבה, גם בסשן ענן.** בלי `git checkout`, בלי `git switch` ובלי worktree (חוץ מהיישור של צעד 0, שרץ ב-worktree משלו, `drift.md`).
   הוא יוצר את ה-branch ישירות ב-remote וקורא את הקוד העדכני
   משם:
   ```bash
@@ -34,6 +34,8 @@
   git push origin origin/<default>:refs/heads/claude/issue-<N>-<slug>   # ה-branch נוצר ב-GitHub
   git show origin/<default>:path/to/file                                 # קריאת קובץ עדכני
   git grep <pattern> origin/<default> -- <path>                          # חיפוש בקוד העדכני
+  git ls-tree -r --name-only origin/<default>                            # רשימת הקבצים
+  git ls-remote --heads origin claude/issue-<N>-<slug>                   # ה-branch קיים ב-GitHub
   ```
   כשהתיקייה עצמה נקייה, על `<default>` ומעודכנת (`git status -sb` מראה שאין פיגור), אפשר לקרוא
   ממנה ישירות.

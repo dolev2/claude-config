@@ -420,6 +420,33 @@ def test_summary_shortens_a_long_command_around_the_match(tmp_path):
     assert len(shown) < 200
 
 
+def test_summary_keeps_each_runs_commands_under_their_rule(tmp_path):
+    """Two runs that fail the same two graders: every command stays under its rule."""
+    result = failed_tool_case(tmp_path, None)
+    graders = tmp_path / "evals" / "dev-plan-x" / "graders"
+    (graders / "other.md").write_text("---\ntype: regex\n---\nכלל אחר.\n", "utf-8")
+    runs = []
+    for n in range(2):
+        trace = tmp_path / f"trace{n}.jsonl"
+        trace.write_text(
+            tool_call("Bash", command=f"git checkout b{n}") + "\n", "utf-8"
+        )
+        failing = [
+            {"name": "no-checkout", "passed": False, "scored": True},
+            {"name": "other", "passed": False, "scored": True},
+        ]
+        runs.append({"score": 0, "graders": failing, "tracePath": str(trace)})
+    result["cases"][0]["arms"]["with"] = runs
+    lines, _, _ = summarize(result, run.SKILLS, tmp_path)
+    rule = lines.index("  התכנון החליף branch.")
+    assert lines[rule : rule + 4] == [
+        "  התכנון החליף branch.",
+        "    הפקודה: git checkout b0",
+        "    הפקודה: git checkout b1",
+        "  כלל אחר.",
+    ]
+
+
 @pytest.mark.parametrize(
     "trace",
     [None, [], ["not json"], [tool_call("Bash", command="git show origin/main:f")]],
