@@ -134,8 +134,8 @@ def spec_split(found: list[dict], spec_file: str) -> tuple[list[dict], list[dict
 
     One spec at a time: two would write the same file and table of contents and meet
     in a rebase conflict. `found` comes in the order of S-2.27, so the first one
-    waiting is the one the others wait on. While one is in flight (a child writing it, or its PR still
-    open), every waiting one is held.
+    waiting is the one the others wait on. While one is in flight (a child writing
+    it, or its PR still open), every waiting one is held.
     """
     writing = [p["number"] for p in found if p["stage"] in IN_FLIGHT]
     dispatch, held = [], []
