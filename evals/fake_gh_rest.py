@@ -215,6 +215,17 @@ def related(
     return [issue_rest(state, n) for n in numbers if str(n) in state.data["issues"]]
 
 
+def unlink_blocker(state: State, number: int, blocker_id: str, method: str) -> dict:
+    """DELETE issues/N/dependencies/blocked_by/ID: drops the link, by the blocker's id.
+
+    An id that is not linked to N is a 404, as on GitHub.
+    """
+    if method != "DELETE":
+        raise GhError(f"fake gh: unsupported: {method} here", unsupported=True)
+    state.unlink(number, "blocked_by", state.issue_by_id(blocker_id))
+    return issue_rest(state, number)
+
+
 def merge_route(state: State, number: int, method: str) -> dict:
     """PUT pulls/N/merge."""
     if method != "PUT":
@@ -268,6 +279,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
         (
             r"/issues/(\d+)/dependencies/blocked_by",
             lambda m, q: related(state, i(m[1]), "blocked_by", method, body),
+        ),
+        (
+            r"/issues/(\d+)/dependencies/blocked_by/(\d+)",
+            lambda m, q: unlink_blocker(state, i(m[1]), m[2], method),
         ),
         (
             r"/issues/(\d+)/dependencies/blocking",

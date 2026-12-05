@@ -470,7 +470,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p>כל חלק פתוח באפיון הופך למשימה:</p>
         <div class="flowline"><span class="label">task</span><span class="arrow">→</span><span class="label c">status:explore</span></div>
         <p>אחרי המיזוג, ההצעה נסגרת כ-completed, עם הפניה לקובץ האפיון.</p>
-        <p>חלון מיזוג שנדחה: המשימות שנפתחו נסגרות כ-not planned, וההצעה נשארת ב-<span class="label h">status:backlog</span>. ניסיון חוזר פותח משימות חדשות.</p>
+        <p>חלון מיזוג שנדחה: החסימות שעברו למשימות חוזרות להצעה, המשימות שנפתחו נסגרות כ-not planned, וההצעה נשארת ב-<span class="label h">status:backlog</span>. ניסיון חוזר פותח משימות חדשות.</p>
         <p>שינוי באפיון אחרי שכבר נפתחו משימות:</p>
         <ul><li>חלק שנמחק: ה-issue שלו נסגר כ-not planned.</li><li>חלק שהשתנה: issue שלפני הקוד חוזר ל-<span class="label c">status:explore</span>.</li><li>משימה בקוד או בסקירה לא זזה, ודולב מחליט.</li></ul>
       </div>
@@ -478,7 +478,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>
         <ul><li>כותב את <code>docs/specs/&lt;repo&gt;.md</code>: מה כל חלק עושה, ומה המשתמש רואה.</li><li>מריץ <code>spec_check.py --no-issues</code>, ופותח PR.</li><li>דולב סוקר ומאשר את חלון ההרשאה של המיזוג (<code>dev-ship</code>). המיזוג הוא האישור של ה"מה".</li></ul>
         <p><b class="mono">dev-issue</b>: רגע לפני המיזוג, אחרי ההחלטה למזג, <code>dev-ship</code> מריץ את הפירוק, בלי שאלת אישור. אחרי המיזוג הוא מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
-        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי המיזוג.</li><li>אחרי המיזוג, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li><code>spec_check.py --open-lines</code> כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, כ-commit על אותו PR, ובגוף ה-PR טבלה של חלק ו-issue. החלון של המיזוג קופץ אחרי הפירוק, ואין PR שני.</li></ul>
+        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי המיזוג.</li><li>issue שההצעה חסמה עובר לחכות למשימות שנפתחו ממנה, בלי שאלה (<code>move_blockers.py</code>): הקישור החדש קודם, ושורת "תלוי ב:" שלו מצביעה עליהן. לא נפתחה אף משימה: החסימה משתחררת, והדוח אומר את זה.</li><li>אחרי המיזוג, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li><code>spec_check.py --open-lines</code> כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, כ-commit על אותו PR, ובגוף ה-PR טבלה של חלק ו-issue. החלון של המיזוג קופץ אחרי הפירוק, ואין PR שני.</li></ul>
         <p>ריפו שהותקן לפני הסדר הזה עובר אליו בריצה הבאה של <code>dev-setup</code>, בצעד העברה חדש.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>

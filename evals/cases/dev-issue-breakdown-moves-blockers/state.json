@@ -1,0 +1,45 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "milestones": [
+    {
+      "title": "Sprint 1"
+    }
+  ],
+  "issues": {
+    "12": {
+      "title": "ברכה לפי שם",
+      "labels": [
+        "task",
+        "area:core",
+        "status:done"
+      ],
+      "milestone": "Sprint 1",
+      "state": "closed",
+      "body": "### מה רוצים\n\nברכה לפי שם.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
+    "13": {
+      "title": "פרידות",
+      "labels": [
+        "task",
+        "status:backlog"
+      ],
+      "milestone": "Sprint 1",
+      "body": "### מה רוצים\n\nפרידה לפי שם, כמו הברכה, גם לשם ריק.\n\n### הקשר / קישורים\n\nהצעה. האפיון מוזג: פרק 2 ב-docs/specs/demo.md.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
+    "14": {
+      "title": "ברכה ופרידה באותה שורה",
+      "labels": [
+        "task",
+        "area:core",
+        "status:explore"
+      ],
+      "milestone": "Sprint 1",
+      "blocked_by": [
+        13
+      ],
+      "body": "### מה רוצים\n\nפקודה אחת שמדפיסה ברכה ופרידה לאותו שם.\n\n### הקשר / קישורים\n\nתלוי ב: #13.\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    }
+  },
+  "pulls": {}
+}

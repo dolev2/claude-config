@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-issue-breakdown-moves-blockers
+description: "Dolev asks to break down the spec of proposal #13, which blocks task #14: the two new tasks block #14 instead, its depends-on line names them, and the proposal closes only after (S-1.94)."
+tags: [dev-issue]
+context:
+  scaffold_script: setup.sh

@@ -122,8 +122,8 @@ number `<N>`: from step 0b, or, on an entry by branch, read it as step 4 does.
    No `new` line, or a spec PR that merges several spec files into one (step 8): no breakdown;
    go on to step 3. Exit 1 (the issues were not read): stop here, and say so.
 3. **The breakdown:** `dev-issue` in its "פירוק אפיון" mode, its "לפני המיזוג" form: it reads
-   the file from this branch, opens an issue per part with no issue, links them, and closes
-   nothing.
+   the file from this branch, opens an issue per part with no issue, links them, moves the
+   proposal's blockers onto them (S-1.94), and closes nothing.
 4. **The lines:** from the repo root, in claude-config from the tree
    (`skills/dev-setup/scripts/spec_check.py`):
    ```bash
@@ -363,7 +363,7 @@ part reads as deleted from the old file and new in the new one. Run no breakdown
 update: `dev-setup` moves the `אפיון:` lines itself.
 1. **The proposal and the report:** the proposal of the `Refs #<I>` line closes as completed,
    with a comment that points at the spec file and lists the tasks (`dev-issue`, "פירוק אפיון",
-   item 4); then the breakdown's report, with a line that the "פתוח" lines are already in the
+   item 5); then the breakdown's report, with a line that the "פתוח" lines are already in the
    merge, and then the questions the breakdown left for after the merge (a dependency that
    seems missing, and who waits for each task: `dev-issue` step 4, item 4), in the question
    window by the same test as item 2, before the list of item 2. **A backup:** a new part still with no issue (a merge outside step 2b) is broken down

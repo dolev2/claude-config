@@ -14,9 +14,9 @@ flowchart TD
     subgraph SG["שלב האפיון — לפני התכנון"]
       SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
       SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>חלון ההרשאה קופץ אחרי הפירוק<br/>המיזוג הוא האישור של המה"]):::human
-      SREV --> SSHIP["dev-ship, לפני המיזוג<br/>dev-issue מפרק<br/>משימה לכל חלק פתוח<br/>בלי שאלת אישור<br/>milestone לכל issue<br/>שורת אפיון בכל משימה<br/>Blocked by<br/>לפי הסדר באפיון<br/>spec_check.py --open-lines<br/>commit על אותו PR"]:::routine
+      SREV --> SSHIP["dev-ship, לפני המיזוג<br/>dev-issue מפרק<br/>משימה לכל חלק פתוח<br/>בלי שאלת אישור<br/>milestone לכל issue<br/>שורת אפיון בכל משימה<br/>Blocked by<br/>לפי הסדר באפיון<br/>החסימות של ההצעה עוברות למשימות<br/>move_blockers.py<br/>spec_check.py --open-lines<br/>commit על אותו PR"]:::routine
       SSHIP --> SPLIT["dev-ship<br/>squash merge אחד<br/>עם שורות פתוח<br/>ההצעה נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
-      SSHIP -. "חלון המיזוג נדחה" .-> SUNDO["dev-issue ביטול פירוק<br/>המשימות נסגרות<br/>not planned<br/>ההצעה נשארת ב-backlog"]:::routine
+      SSHIP -. "חלון המיזוג נדחה" .-> SUNDO["dev-issue ביטול פירוק<br/>החסימות חוזרות להצעה<br/>המשימות נסגרות<br/>not planned<br/>ההצעה נשארת ב-backlog"]:::routine
     end
 
     SPLIT -- "status:explore" --> PLAN
@@ -109,7 +109,7 @@ flowchart TD
 
 **שלב האפיון** (`dev-spec`, `specs.md`) בא לפני התכנון, בלי תווית חדשה: ההצעה נשארת `status:backlog`
 עד המיזוג של האפיון. משימה נפתחת רק מחלק פתוח: משימה בלי חלק, או שמשנה חלק גמור, חוזרת מהתכנון לבקלוג כהצעה
-(`dev-plan`, claude-config #243). הפירוק רץ רגע לפני המיזוג, ושורת "פתוח" עם מספר ה-issue נכנסת לאותו PR: מיזוג אחד לכל אפיון. חלון מיזוג שנדחה סוגר את המשימות שנפתחו (S-1.97).
+(`dev-plan`, claude-config #243). הפירוק רץ רגע לפני המיזוג, ושורת "פתוח" עם מספר ה-issue נכנסת לאותו PR: מיזוג אחד לכל אפיון. חלון מיזוג שנדחה סוגר את המשימות שנפתחו (S-1.97). issue שחיכה להצעה עובר לחכות למשימות שנפתחו ממנה, וחוזר להצעה כשהמיזוג לא קרה (S-1.94).
 שינוי באפיון אחרי שכבר נפתחו משימות: חלק שנמחק סוגר את ה-issue שלו כ-not planned, חלק שהשתנה מחזיר
 issue שלפני הקוד ל-`status:explore`, ו-issue בקוד או בסקירה לא זז, ודולב מחליט (`dev-ship` צעד 8, claude-config #244).
 

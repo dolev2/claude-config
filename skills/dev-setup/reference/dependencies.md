@@ -7,6 +7,8 @@
 
 **בפתיחה נבדקים שני הכיוונים:** על מי ה-issue החדש מחכה, ומי מחכה לו. הבדיקה של "מי מחכה לו", והשאלה שהיא מעלה: `dev-issue`, צעד 4 (S-1.84).
 
+**בפירוק של הצעה, החסימות שלה עוברות למשימות שנפתחו ממנה** (`move_blockers.py`), ובביטול הפירוק הן חוזרות אליה. הכלל: `specs.md`, "הפירוק ל-issues" (S-1.94).
+
 ```bash
 # מה חוסם את <N>
 python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<N>/dependencies/blocked_by" \
