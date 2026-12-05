@@ -135,7 +135,8 @@ every run.
    An error fails it: fix the file and run it again. A new part warns "is open with no status
    line": expected, since it has no issue yet; the breakdown (`dev-issue`) writes its
    `**מצב:** פתוח (#N)` line. Then the repo's lint and file-guide check
-   (`reference/tests.md`). A conflict in the rebase: `git rebase --abort`, and stop and report.
+   (`reference/tests.md`). A conflict in the rebase: first `toc_rebase.py` (`reference/git-flow.md`, S-4.23); exit 0 goes on,
+   with one line in the hand-off; otherwise the rebase is aborted: stop and report.
 
 8. **Open the PR** against `<default>`:
    ```bash

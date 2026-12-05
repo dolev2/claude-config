@@ -165,8 +165,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    git fetch origin <default>
    git rebase origin/<default>
    ```
-   Rebase, never merge. **If the rebase reports a conflict, stop:** `git rebase --abort`,
-   leave the issue's status as it is, comment with the conflicting files, open no PR.
+   Rebase, never merge. **A conflict: first `toc_rebase.py`** (`reference/git-flow.md`,
+   S-4.23). Exit 0: the rebase finished; one line in the hand-off says a conflict in a spec's
+   table of contents was resolved on its own. **Otherwise stop:** the rebase is already
+   aborted; leave the issue's status as it is, comment with the conflicting files, open no PR.
 
 7. Run the repo's checks, as `reference/tests.md` says: the commands from CLAUDE.md,
    plus any conditional suite whose area the diff touches
