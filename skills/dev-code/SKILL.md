@@ -353,7 +353,7 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
        (`dev-ship`, step 5).
     3. **The message before the window:** the PR and the issue, the link to the PR's changes,
        the CI state (or "ה-CI לא רץ: החיוב חסום"), one line on why the PR came to Dolev (the
-       `message` of each reason `merge_route.py <N>` prints; `reference/pipeline.md`, "מה הולך
+       `line` `merge_route.py <N>` prints; `reference/pipeline.md`, "מה הולך
        לדולב", S-1.98), and the fixed line
        "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה".
     4. **When `dev-ship` does not run:** an unticked box (wait for his answer); the test fails

@@ -39,7 +39,8 @@ def codes(result):
 
 def test_no_follow_ups_goes_to_the_reviewer():
     result = merge_route.route(issue(), [comment(NONE)])
-    assert result == {"issue": 1, "route": "reviewer", "reasons": []}
+    assert result["route"] == "reviewer" and result["reasons"] == []
+    assert result["line"] == merge_route.NO_REVIEWER
 
 
 def test_costs_money_goes_to_dolev():
@@ -97,3 +98,26 @@ def test_a_number_that_is_not_one_exits_2():
     with pytest.raises(SystemExit) as stop:
         merge_route.main(["twelve", "--repo", "acme/widgets"])
     assert stop.value.code == 2
+
+
+def test_a_heading_with_no_task_is_a_gap_for_dolev():
+    body = "#### משימות המשך\n\nהשלב הבא: מיזוג."
+    assert codes(merge_route.route(issue(), [comment(body)])) == ["hand-off-gap"]
+
+
+def test_a_task_with_no_kind_is_a_gap_not_an_undecided_task():
+    result = merge_route.route(issue(), [comment(hand_off("המסך בלי עיצוב."))])
+    assert codes(result) == ["hand-off-gap"]
+
+
+def test_a_spec_issue_reads_only_costs_money():
+    assert merge_route.route(issue(), [], spec=True)["route"] == "reviewer"
+    result = merge_route.route(issue(["costs-money"]), [], spec=True)
+    assert codes(result) == ["costs-money"]
+
+
+def test_the_line_joins_the_reasons():
+    result = merge_route.route(issue(["costs-money"]), [comment(hand_off(PRODUCT))])
+    assert (
+        result["line"].startswith("המשימה עולה כסף") and "**מוצר:**" in result["line"]
+    )

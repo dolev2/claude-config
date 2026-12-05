@@ -18,13 +18,22 @@ comments on GitHub:
    with no one in the chat has no such line: it was not asked yet.
 3. `no-hand-off`: no comment has the heading `#### משימות המשך`. Without one there is no
    way to know there are no tasks, so the PR goes to Dolev, as before.
+4. `hand-off-gap`: a hand-off follow_ups.py cannot read (the heading with no task and no
+   "אין משימות המשך", or a task with no kind). It never comes up in a window, so no
+   decision line can be written for it: the PR goes to Dolev, who fixes the hand-off.
+
+`--spec` is a spec PR's issue (dev-spec step 9): a proposal gets no hand-off, so only
+`costs-money` is read.
 
 Items 3-4 of the part (the reviewer passed it on, or did not run) are the reviewer's
 own result (#728); this script does not read them. route() is pure, so the reviewer
 and the guard call it directly instead of copying the rule.
 
-Prints JSON: {issue, route: "dolev" | "reviewer", reasons: [{code, message, ...}]}.
-A follow-up reason also has `key` and `text` (the task's first 80 characters).
+Prints JSON: {issue, route: "dolev" | "reviewer", reasons: [{code, message, ...}],
+line}. A follow-up reason also has `key` and `text` (the task's first 80 characters).
+`line` is the one line of the message before the merge's permission window: the
+reasons, or, with none, that the PR comes to Dolev only because the reviewer is not
+there yet (#728).
 Exit 0 with either route; 2 on bad arguments.
 """
 
@@ -32,62 +41,77 @@ import argparse
 import json
 import sys
 
-from follow_ups import asked_keys, hand_off_lines, items, task_key
+from follow_ups import asked_keys, hand_off
 from gh_rest import api, api_list, current_repo
 
 COSTS_MONEY = "costs-money"
 SNIPPET = 80
+NO_REVIEWER = (
+    "אין סיבה שמחזיקה את ה-PR אצל דולב, והוא מגיע אליו רק כי הסוקר שלפני המיזוג"
+    " עוד לא קיים (#728)."
+)
 
 
 def labels_of(issue: dict) -> set[str]:
+    """The names of the issue's labels."""
     return {label["name"] for label in issue.get("labels") or []}
 
 
-def undecided(number: int, comments: list[dict]) -> tuple[bool, list[dict]]:
-    """(any hand-off, the tasks with no decision), each task once, in order."""
+def follow_up_reasons(number: int, comments: list[dict]) -> list[dict]:
+    """The hand-off reasons: none, gaps, and tasks with no decision, each once.
+
+    The tasks and gaps are follow_ups.py's, so a task this script holds is one the
+    window can ask about.
+    """
     decided = {key for issue, key in asked_keys(comments) if issue == number}
-    found, seen, any_hand_off = [], set(), False
+    reasons, seen, any_hand_off = [], set(), False
     for comment in comments:
-        lines = hand_off_lines(comment.get("body") or "")
-        if lines is None:
+        read = hand_off(number, comment)
+        if read is None:
             continue
         any_hand_off = True
-        for text in items(lines):
-            key = task_key(text)
-            if key in decided or key in seen:
+        tasks, gaps = read
+        for found in gaps:
+            if found["message"] not in seen:
+                seen.add(found["message"])
+                reasons.append({"code": "hand-off-gap", "message": found["message"]})
+        for task in tasks:
+            if task["key"] in decided or task["key"] in seen:
                 continue
-            seen.add(key)
-            found.append({"key": key, "text": text[:SNIPPET]})
-    return any_hand_off, found
+            seen.add(task["key"])
+            text = task["text"][:SNIPPET]
+            message = f"משימת המשך שדולב עוד לא החליט עליה: {text}"
+            reasons.append(
+                {"code": "follow-up-undecided", "message": message}
+                | {"key": task["key"], "text": text}
+            )
+    if not any_hand_off:
+        message = (
+            "אין הערת מסירה עם הכותרת של משימות ההמשך, ולכן אי אפשר לדעת שאין משימות."
+        )
+        reasons.append({"code": "no-hand-off", "message": message})
+    return reasons
 
 
-def route(issue: dict, comments: list[dict]) -> dict:
+def route(issue: dict, comments: list[dict], spec: bool = False) -> dict:
     """The route of the issue's PR and the reasons it goes to Dolev, from REST data.
 
-    `comments` are the issue's own; each needs `issue_url` and `body`.
+    `comments` are the issue's own; each needs `issue_url` and `body`. `spec`: the
+    issue of a spec PR, which has no hand-off to read.
     """
     number = issue["number"]
     reasons = []
     if COSTS_MONEY in labels_of(issue):
-        reasons.append(
-            {"code": COSTS_MONEY, "message": "המשימה עולה כסף (התווית costs-money)."}
-        )
-    any_hand_off, tasks = undecided(number, comments)
-    if not any_hand_off:
-        reasons.append(
-            {
-                "code": "no-hand-off",
-                "message": "אין הערת מסירה עם הכותרת של משימות ההמשך,"
-                " ולכן אי אפשר לדעת שאין משימות.",
-            }
-        )
-    for task in tasks:
-        message = f"משימת המשך שדולב עוד לא החליט עליה: {task['text']}"
-        reasons.append({"code": "follow-up-undecided", "message": message} | task)
+        message = "המשימה עולה כסף (התווית costs-money)."
+        reasons.append({"code": COSTS_MONEY, "message": message})
+    if not spec:
+        reasons += follow_up_reasons(number, comments)
+    line = " ".join(reason["message"] for reason in reasons) or NO_REVIEWER
     return {
         "issue": number,
         "route": "dolev" if reasons else "reviewer",
         "reasons": reasons,
+        "line": line,
     }
 
 
@@ -95,13 +119,19 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("issue", type=int, help="the issue number")
     parser.add_argument(
+        "--spec", action="store_true", help="the issue of a spec PR: no hand-off"
+    )
+    parser.add_argument(
         "--repo", help="owner/name; defaults to the repo of the current directory"
     )
     args = parser.parse_args(argv)
     repo = args.repo or current_repo()
     issue = api(f"repos/{repo}/issues/{args.issue}")
-    comments = api_list(f"repos/{repo}/issues/{args.issue}/comments")
-    print(json.dumps(route(issue, comments), ensure_ascii=False, indent=2))
+    comments = (
+        [] if args.spec else api_list(f"repos/{repo}/issues/{args.issue}/comments")
+    )
+    result = route(issue, comments, spec=args.spec)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

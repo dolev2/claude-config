@@ -303,7 +303,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       the `diff` blocks of its `.md` files (`chat-decisions.md`, "ה-diff של קובצי MD"; S-1.65:
       `git fetch origin <default> <branch>`, then `md_diff.py --base origin/<default> --head
       origin/<branch> --pr-url <the PR's /files link>`, pasted as it prints), one line on
-      why the PR came to Dolev (the `message` of each reason `merge_route.py <N>` prints;
+      why the PR came to Dolev (the `line` `merge_route.py <N>` prints, with `--spec` for a spec PR;
       `reference/pipeline.md`, "מה הולך לדולב", S-1.98), and
       the fixed line "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה".
    3. **The run:** `dev-ship` on that issue here (`orchestrate.md`, "מיזוג"). The window holds
