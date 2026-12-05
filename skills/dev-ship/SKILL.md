@@ -103,9 +103,11 @@ git fetch origin <default>
 git rebase origin/<default>
 ```
 
-Rebase, never merge. **If the rebase reports a conflict, stop here.** No tests, no PR. Report
-which files conflict and ask whether to resolve them; `git rebase --abort` puts the branch
-back as it was. Never resolve a conflict by taking one side wholesale.
+Rebase, never merge. **A conflict: first `toc_rebase.py`** (`reference/git-flow.md`,
+S-4.23). Exit 0: the rebase finished; one line in the merge summary says a conflict in a
+spec's table of contents was resolved on its own. **Otherwise stop here** (the rebase is
+already aborted). No tests, no PR. Report which files conflict and ask whether to resolve
+them. Never resolve a conflict by taking one side wholesale.
 
 Then push: `git push -u origin <branch>` for a new branch, or `git push --force-with-lease`
 for one that was already on the remote. Never a plain `--force`.
