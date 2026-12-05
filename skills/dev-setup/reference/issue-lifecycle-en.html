@@ -173,7 +173,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">State map</h2>
   <p>Each box is a <code>status:*</code> label. The color shows whose turn it is.</p>
   <p>There is no owner label: the status alone says whose turn it is.</p>
-  <p>The top row is the spec, before planning: a proposal in the backlog, a spec as a PR, the merge, and the breakdown into tasks. It has no new label.</p>
+  <p>The top row is the spec, before planning: a proposal in the backlog, a spec as a PR, the decision to merge, the breakdown into tasks right before the merge, and one merge. It has no new label.</p>
   <div class="panel">
     <svg viewBox="0 0 1180 420" role="img" aria-label="Transitions between an issue's status labels">
       <defs>
@@ -182,7 +182,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         </marker>
       </defs>
 
-      <!-- spec row: proposal > spec PR > merge > breakdown, before planning -->
+      <!-- spec row: proposal > spec PR > decision and one merge > breakdown before the merge, before planning -->
       <text x="20" y="20" class="zone-t">Before planning: the spec</text>
       <rect x="20" y="30" width="180" height="62" rx="8" class="n-human"/>
       <text x="110" y="56" text-anchor="middle" class="m">backlog</text>
@@ -458,7 +458,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p><b class="mono">dev-spec</b>: when Dolev writes "write a spec for #N", or when he puts the proposal in the sprint's milestone, and then an orchestrator's child writes it. The request, or the milestone, is the approval of the proposal.</p>
         <ul><li>Writes <code>docs/specs/&lt;repo&gt;.md</code>: what each part does, and what the user sees.</li><li>Runs <code>spec_check.py --no-issues</code>, and opens a PR.</li><li>Dolev reviews and approves the merge's permission prompt (<code>dev-ship</code>). The merge is the approval of the "what".</li></ul>
         <p><b class="mono">dev-issue</b>: right before the merge, after the decision to merge, <code>dev-ship</code> runs the breakdown, with no approval question. After the merge it offers the update of the existing issues, in one list (<code>spec_check.py --changes</code>).</p>
-        <ul><li>An issue per open part. Its context section gets a spec line with the file and the ID: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>A milestone for every issue: the one Dolev named, the proposal's, or one that fits the topic (or a new one named for it).</li><li>Blocked by links follow the order in the spec. A dependency that seems missing: a question after the opening.</li><li>After the opening, a report: each issue, its part, its milestone, its blockers and who waits for it. An issue Dolev does not want, he closes.</li><li><code>spec_check.py --open-lines</code> writes <code>**מצב:** פתוח (#N)</code> (open) under each part, as a commit on the same PR, with a part and issue table in the PR body. The merge's window opens after the breakdown, and there is no second PR.</li></ul>
+        <ul><li>An issue per open part. Its context section gets a spec line with the file and the ID: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>A milestone for every issue: the one Dolev named, the proposal's, or one that fits the topic (or a new one named for it).</li><li>Blocked by links follow the order in the spec. A dependency that seems missing: a question after the merge.</li><li>After the merge, a report: each issue, its part, its milestone, its blockers and who waits for it. An issue Dolev does not want, he closes.</li><li><code>spec_check.py --open-lines</code> writes <code>**מצב:** פתוח (#N)</code> (open) under each part, as a commit on the same PR, with a part and issue table in the PR body. The merge's window opens after the breakdown, and there is no second PR.</li></ul>
         <p>A repo installed before this order moves to it on its next <code>dev-setup</code> run, in a new migration step.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">Git</span>

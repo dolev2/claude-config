@@ -106,10 +106,10 @@ def pull_rest(state: State, number: int) -> dict:
 
 
 def timeline(state: State, number: int) -> list[dict]:
-    """cross-referenced events for the PRs that close the issue."""
+    """cross-referenced events for the PRs that name the issue (Closes or Refs)."""
     state.issue(number)
     events = []
-    for pr in state.closing_pulls(number):
+    for pr in state.mentioning_pulls(number):
         source = pull_rest(state, pr) | {"pull_request": {"url": state.pull_url(pr)}}
         events.append({"event": "cross-referenced", "source": {"issue": source}})
     return events

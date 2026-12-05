@@ -114,7 +114,8 @@ for one that was already on the remote. Never a plain `--force`.
 
 A PR from `claude/spec-*` (pipeline repos only) is broken down here, so its merge already
 carries the numbers of its tasks and no PR of "פתוח" lines follows it (S-1.97; the order and
-the rules: `reference/specs.md`, "הפירוק ל-issues"). Any other PR skips this step.
+the rules: `reference/specs.md`, "הפירוק ל-issues"). Any other PR skips this step. The PR's
+number `<N>`: from step 0b, or, on an entry by branch, read it as step 4 does.
 1. **The open questions first:** step 4c, run now on the PR body, so an unticked box stops
    before anything opens. It passes again in its own place later.
 2. **New parts:** `python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --changes origin/<default> HEAD`.
@@ -130,7 +131,9 @@ the rules: `reference/specs.md`, "הפירוק ל-issues"). Any other PR skips t
    python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --toc
    python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --no-issues
    ```
-   A commit ("אפיון: שורות פתוח ל-<ids>"), `git push --force-with-lease`, and a table in the PR
+   Nothing changed (`git status --porcelain` empty: a run of this step again, after step 5
+   sent it back to step 2): no commit and no body edit. Otherwise a commit
+   ("אפיון: שורות פתוח ל-<ids>"), `git push --force-with-lease`, and a table in the PR
    body under `#### משימות האפיון`: part, issue (a retry replaces it):
    `gh pr edit <N> --body-file <file>`.
 5. From here steps 3–5 run on the new head: the tests and CI run once, on what merges, and
@@ -361,7 +364,9 @@ update: `dev-setup` moves the `אפיון:` lines itself.
 1. **The proposal and the report:** the proposal of the `Refs #<I>` line closes as completed,
    with a comment that points at the spec file and lists the tasks (`dev-issue`, "פירוק אפיון",
    item 4); then the breakdown's report, with a line that the "פתוח" lines are already in the
-   merge. **A backup:** a new part still with no issue (a merge outside step 2b) is broken down
+   merge, and then the questions the breakdown left for after the merge (a dependency that
+   seems missing, and who waits for each task: `dev-issue` step 4, item 4), in the question
+   window by the same test as item 2, before the list of item 2. **A backup:** a new part still with no issue (a merge outside step 2b) is broken down
    here, at once, with no question (S-1.66), as `dev-issue`'s "פירוק אפיון" mode after a merge,
    with its PR of the lines.
 2. **Issues to update** (`close` or `explore`), after the breakdown: one question in the

@@ -272,7 +272,8 @@ issues. It opens with no question (step 1, item 1). The rules: `reference/specs.
    the spec PR's branch (`--ref HEAD`, in the clone `dev-ship` works in); otherwise
    `origin/<default>` (`git fetch` first):
    ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref HEAD               # before the merge
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>   # otherwise
    ```
    The rows in state "אין issue" are the parts to open.
 2. **Open them, with no list to approve first:** one issue per part, the title is the part's

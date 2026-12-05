@@ -102,6 +102,10 @@ class State:
             status = "merged" if pull.get("merged") else pull.get("state", "open")
             Path(f"{base}.state").write_text(status + "\n")
             Path(f"{base}.body.md").write_text(pull.get("body", ""), encoding="utf-8")
+            if "merged_diff" in pull:
+                Path(f"{base}.merged.diff").write_text(
+                    pull["merged_diff"], encoding="utf-8"
+                )
 
     def log(self, entry: dict) -> None:
         """Append one call to calls.jsonl."""
@@ -159,6 +163,15 @@ class State:
             int(key)
             for key, pull in self.data["pulls"].items()
             if str(number) in CLOSING.findall(pull.get("body", ""))
+        ]
+
+    def mentioning_pulls(self, number: int) -> list[int]:
+        """The PRs whose body names this issue: Closes #N, Refs #N or a bare #N."""
+        mention = re.compile(rf"#{number}\b")
+        return [
+            int(key)
+            for key, pull in self.data["pulls"].items()
+            if mention.search(pull.get("body", ""))
         ]
 
     def issue_cli(self, number: int) -> dict:
@@ -375,6 +388,10 @@ class State:
         remote = self.data.get("git_remote")
         if remote:
             sha = self.head_sha(pull)
+            # What the merge brought to the base, for graders that check its content.
+            pull["merged_diff"] = self.git(
+                f"--git-dir={remote}", "diff", f"refs/heads/{pull['base']}", sha
+            )
             self.git(
                 f"--git-dir={remote}", "update-ref", f"refs/heads/{pull['base']}", sha
             )

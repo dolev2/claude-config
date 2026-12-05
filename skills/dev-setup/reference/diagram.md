@@ -13,7 +13,7 @@ flowchart TD
 
     subgraph SG["שלב האפיון — לפני התכנון"]
       SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
-      SPEC --> SREV(["דולב סוקר ומאשר את חלון המיזוג<br/>המיזוג הוא האישור של המה"]):::human
+      SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>חלון ההרשאה קופץ אחרי הפירוק<br/>המיזוג הוא האישור של המה"]):::human
       SREV --> SSHIP["dev-ship, לפני המיזוג<br/>dev-issue מפרק<br/>משימה לכל חלק פתוח<br/>בלי שאלת אישור<br/>milestone לכל issue<br/>שורת אפיון בכל משימה<br/>Blocked by<br/>לפי הסדר באפיון<br/>spec_check.py --open-lines<br/>commit על אותו PR"]:::routine
       SSHIP --> SPLIT["dev-ship<br/>squash merge אחד<br/>עם שורות פתוח<br/>ההצעה נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
       SSHIP -. "חלון המיזוג נדחה" .-> SUNDO["dev-issue ביטול פירוק<br/>המשימות נסגרות<br/>not planned<br/>ההצעה נשארת ב-backlog"]:::routine

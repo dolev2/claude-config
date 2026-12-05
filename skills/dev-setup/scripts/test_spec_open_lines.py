@@ -57,3 +57,21 @@ def test_every_part_at_once_keeps_the_rest():
     new = spec_open_lines.write(SPEC, {"S-1.1": [30], "S-1.2": [31]})
     assert new.count("**מצב:** פתוח") == 2
     assert new.endswith(SPEC.split("### S-1.3", 1)[1])
+
+
+def test_status_line_after_a_code_block():
+    text = "### S-1.1 · X\n```\ncode\n```\n**מצב:** פתוח (#4)\n"
+    new = spec_open_lines.write(text, {"S-1.1": [9]})
+    assert new == "### S-1.1 · X\n```\ncode\n```\n**מצב:** פתוח (#9)\n"
+
+
+def test_line_separator_does_not_move_the_line():
+    text = "# P\u2028x\n\n### S-1.1 · X\nText.\n"
+    new = spec_open_lines.write(text, {"S-1.1": [9]})
+    assert "### S-1.1 · X\n**מצב:** פתוח (#9)\nText." in new
+
+
+def test_heading_on_the_last_line():
+    assert spec_open_lines.write("### S-1.1 · X", {"S-1.1": [9]}) == (
+        "### S-1.1 · X\n**מצב:** פתוח (#9)\n"
+    )

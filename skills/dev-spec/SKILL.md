@@ -38,7 +38,7 @@ every run.
 1. **Check the input: one issue number, and Dolev's request for it.** Two kinds only
    (`reference/specs.md`):
    - **a backlog proposal** (`status:backlog`): his "תכתוב אפיון ל-#N" is the approval of the
-     proposal. No new label: it stays `status:backlog` until the breakdown closes it;
+     proposal. No new label: it stays `status:backlog` until `dev-ship` closes it after the merge;
    - **an approved task whose deliverable is a spec** (like claude-config #230):
      `status:ready-to-execute` or `status:needs-repair`, with a Plan that says so.
    Anything else stops here, with one line on why: a `bug` (it points at the part it breaks,

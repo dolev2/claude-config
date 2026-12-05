@@ -173,7 +173,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">מפת המצבים</h2>
   <p>כל קופסה היא תווית <code>status:*</code>. הצבע אומר של מי התור.</p>
   <p>אין תווית בעלים: הסטטוס לבדו אומר של מי התור.</p>
-  <p>השורה העליונה היא האפיון, לפני התכנון: הצעה בבקלוג, אפיון כ-PR, מיזוג, ופירוק למשימות. אין לה תווית חדשה.</p>
+  <p>השורה העליונה היא האפיון, לפני התכנון: הצעה בבקלוג, אפיון כ-PR, ההחלטה למזג, הפירוק למשימות רגע לפני המיזוג, ומיזוג אחד. אין לה תווית חדשה.</p>
   <div class="panel">
     <svg viewBox="0 0 1180 420" role="img" aria-label="מפת מעברים בין תוויות הסטטוס של issue" style="direction:ltr">
       <defs>
@@ -182,7 +182,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         </marker>
       </defs>
 
-      <!-- spec row: proposal > spec PR > merge > breakdown, before planning -->
+      <!-- spec row: proposal > spec PR > decision and one merge > breakdown before the merge, before planning -->
       <text x="20" y="20" class="zone-t">לפני התכנון: אפיון</text>
       <rect x="20" y="30" width="180" height="62" rx="8" class="n-human"/>
       <text x="110" y="56" text-anchor="middle" class="m">backlog</text>
@@ -478,7 +478,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>
         <ul><li>כותב את <code>docs/specs/&lt;repo&gt;.md</code>: מה כל חלק עושה, ומה המשתמש רואה.</li><li>מריץ <code>spec_check.py --no-issues</code>, ופותח PR.</li><li>דולב סוקר ומאשר את חלון ההרשאה של המיזוג (<code>dev-ship</code>). המיזוג הוא האישור של ה"מה".</li></ul>
         <p><b class="mono">dev-issue</b>: רגע לפני המיזוג, אחרי ההחלטה למזג, <code>dev-ship</code> מריץ את הפירוק, בלי שאלת אישור. אחרי המיזוג הוא מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
-        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי הפתיחה.</li><li>אחרי הפתיחה, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li><code>spec_check.py --open-lines</code> כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, כ-commit על אותו PR, ובגוף ה-PR טבלה של חלק ו-issue. החלון של המיזוג קופץ אחרי הפירוק, ואין PR שני.</li></ul>
+        <ul><li>issue לכל חלק פתוח. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל issue: זה שדולב נקב בו, של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה אחרי המיזוג.</li><li>אחרי המיזוג, דוח: כל issue, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li><code>spec_check.py --open-lines</code> כותב בכל חלק <code>**מצב:** פתוח (#N)</code>, כ-commit על אותו PR, ובגוף ה-PR טבלה של חלק ו-issue. החלון של המיזוג קופץ אחרי הפירוק, ואין PR שני.</li></ul>
         <p>ריפו שהותקן לפני הסדר הזה עובר אליו בריצה הבאה של <code>dev-setup</code>, בצעד העברה חדש.</p>
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
