@@ -18,6 +18,8 @@ from status_graph import (  # noqa: E402
     labels_text,
     layout,
     mermaid_lines,
+    node_id,
+    node_line,
 )
 from test_sprint_state import node  # noqa: E402
 
@@ -364,3 +366,25 @@ def test_a_blocker_outside_the_sprint_is_in_the_group_it_blocks():
 def test_a_later_chain_is_stacked_under_an_earlier_alone_issue():
     nodes = [node(1), node(2), node(3, blocked_by=[(2, "OPEN")])]
     assert "  n1 ~~~ n2" in mermaid(draw(nodes))
+
+
+def test_another_node_writer_gets_each_node_and_writes_its_line():
+    calls = []
+
+    def writer(ref, title, status, extra, labels, title_limit):
+        calls.append((ref, title, status, extra, list(labels), title_limit))
+        return f"  {node_id(ref)}[custom]"
+
+    blocker, waiting = node(1), node(2, blocked_by=[(1, "OPEN")])
+    shape = layout([blocker, waiting], [blocker, waiting], status_he)
+    lines = mermaid_lines(shape, lambda ref: "x", title_limit=None, node=writer)
+    assert lines[1:3] == ["  n1[custom]", "  n2[custom]"]
+    assert "  n1 --> n2" in lines
+    assert calls[0] == ("#1", "issue 1", "מוכן לקוד", "x", ["task"], None)
+
+
+def test_without_a_node_writer_the_lines_are_node_lines():
+    issue = node(1)
+    shape = layout([issue], [issue], status_he)
+    expected = node_line("#1", "issue 1", "מוכן לקוד", "", ["task"])
+    assert mermaid_lines(shape)[1] == expected
