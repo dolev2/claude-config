@@ -94,8 +94,10 @@ def node_line(
 def units(refs: list[str], edges: list[tuple[str, str]]) -> list[list[str]]:
     """The refs in groups to stack one under another, so the graph grows downward.
 
-    A group is a connected chain of blockers, in the order of `refs`. Issues with no
-    arrow at all go two to a group, so they sit in pairs rather than in one long row.
+    A group is a connected chain of blockers. The groups come in the order of `refs`,
+    the order the sprint's issues are picked in: a group sits where its first ref is
+    (S-1.26 in dolev-hub). An issue with no arrow at all is a group of its own, and two
+    such issues in a row share one group, so they sit in pairs rather than in one row.
     """
     group = {ref: ref for ref in refs}
 
@@ -107,12 +109,24 @@ def units(refs: list[str], edges: list[tuple[str, str]]) -> list[list[str]]:
     for a, b in edges:
         group[root(a)] = root(b)
     linked = {ref for edge in edges for ref in edge}
+    groups: list[list[str]] = []
     chains: dict[str, list[str]] = {}
     for ref in refs:
         if ref in linked:
-            chains.setdefault(root(ref), []).append(ref)
-    alone = [ref for ref in refs if ref not in linked]
-    return list(chains.values()) + [alone[i : i + 2] for i in range(0, len(alone), 2)]
+            if root(ref) not in chains:
+                chains[root(ref)] = []
+                groups.append(chains[root(ref)])
+            chains[root(ref)].append(ref)
+        elif groups and len(groups[-1]) == 1 and groups[-1][0] not in linked:
+            groups[-1].append(ref)
+        else:
+            groups.append([ref])
+    return groups
+
+
+def groups(shape: dict) -> list[list[str]]:
+    """The groups of a layout() with no arrow between them, top to bottom (units)."""
+    return units(shape["refs"] + shape["outside"], shape["edges"])
 
 
 def deepest(refs: list[str], edges: list[tuple[str, str]]) -> str:
@@ -296,7 +310,7 @@ def mermaid_lines(
         for ref in refs + outside
     ]
     lines += [f"  {node_id(a)} --> {node_id(b)}" for a, b in edges]
-    lines += stacking(units(refs + outside, edges), edges)
+    lines += stacking(groups(shape), edges)
     if outside:
         lines += [
             f"  {OUTSIDE_STYLE}",

@@ -14,6 +14,7 @@ from status_graph import (  # noqa: E402
     OTHER_REPO,
     TITLE_LIMIT,
     graph,
+    groups,
     labels_text,
     layout,
     mermaid_lines,
@@ -338,3 +339,28 @@ def test_an_open_blocker_in_another_repo_keeps_other_repo():
     ]
     lines = closed_lines([waiting])
     assert f'  nacme_other_7["acme/other#7<br>{OTHER_REPO}"]' in lines
+
+
+def test_groups_follow_the_pick_order_with_the_alone_in_their_place():
+    # Picked in this order: 5 alone, then the chain of 3, then 1 and 2 alone, then 4.
+    nodes = [node(5), node(3), node(4, blocked_by=[(3, "OPEN")]), node(1), node(2)]
+    shape = layout(nodes, nodes, status_he)
+    assert groups(shape) == [["#5"], ["#3", "#4"], ["#1", "#2"]]
+
+
+def test_a_chain_between_two_alone_issues_keeps_them_apart():
+    nodes = [node(1), node(2), node(3, blocked_by=[(2, "OPEN")]), node(4)]
+    shape = layout(nodes, nodes, status_he)
+    assert groups(shape) == [["#1"], ["#2", "#3"], ["#4"]]
+
+
+def test_a_blocker_outside_the_sprint_is_in_the_group_it_blocks():
+    outside = node(9, milestone="W2")
+    nodes = [node(1), node(2, blocked_by=[(9, "OPEN")]), outside]
+    shape = layout(nodes[:2], nodes, status_he)
+    assert groups(shape) == [["#1"], ["#2", "#9"]]
+
+
+def test_a_later_chain_is_stacked_under_an_earlier_alone_issue():
+    nodes = [node(1), node(2), node(3, blocked_by=[(2, "OPEN")])]
+    assert "  n1 ~~~ n2" in mermaid(draw(nodes))
