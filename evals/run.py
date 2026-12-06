@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
-from summary import summarize
+from summary import any_stopped_at_limit, summarize
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
@@ -437,15 +437,16 @@ def main(argv: list[str] | None = None) -> int:
     if not result.exists():
         print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
         return 2
-    lines, failed, incomplete = summarize(
-        json.loads(result.read_text(encoding="utf-8")), SKILLS, plugin, chosen
-    )
+    report = json.loads(result.read_text(encoding="utf-8"))
+    lines, failed, incomplete = summarize(report, SKILLS, plugin, chosen)
     print("\n".join(lines))
     print(f"הדוח המלא: {result}")
     if failed:
         return 1
     if incomplete:
         return 2
+    if any_stopped_at_limit(report):
+        return 0
     return 2 if code == 2 else (1 if code else 0)
 
 

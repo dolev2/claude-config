@@ -120,6 +120,13 @@ def stopped_at_limit(run: dict) -> bool:
     return False
 
 
+def any_stopped_at_limit(result: dict) -> bool:
+    """Whether a run of the result stopped at the usage limit. The tool then failed
+    a case the report may judge passed, so its exit code says nothing."""
+    cases = result.get("cases", [])
+    return any(stopped_at_limit(run) for case in cases for run in runs_of(case))
+
+
 def judged_runs(case: dict) -> list[dict]:
     """The case's runs that did not stop at the usage limit: it is judged by them."""
     return [run for run in runs_of(case) if not stopped_at_limit(run)]

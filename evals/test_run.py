@@ -921,6 +921,15 @@ def test_stop_at_the_limit_beside_passes_is_not_run(ready, monkeypatch, tmp_path
     assert "נעצר על מגבלת השימוש. לא הספיקו לרוץ: dev-ship-status-question." in out
 
 
+def test_case_judged_by_the_run_that_ran_passes(ready, monkeypatch, tmp_path):
+    """The tool failed the case for its stopped run (exit 1); the other run passed."""
+    half = case("dev-ship-merge-on-request", 0.5)
+    half["arms"]["with"][0]["score"] = 1
+    half["arms"]["with"].append(limit_run(tmp_path, "a2"))
+    fake_eval(monkeypatch, 1, {"cases": [half]})
+    assert ready("--case", "dev-ship-merge-on-request")[0] == 0
+
+
 def test_real_failure_beside_a_stop_at_the_limit_is_a_failure(
     ready, monkeypatch, tmp_path
 ):
