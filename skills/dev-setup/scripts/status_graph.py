@@ -290,16 +290,19 @@ def mermaid_lines(
     shape: dict,
     extra: Callable[[str], str] | None = None,
     title_limit: int | None = TITLE_LIMIT,
+    node: Callable[..., str] = node_line,
 ) -> list[str]:
     """The lines of the Mermaid flowchart for a layout().
 
     `extra` adds raw label text under a node's labels (the page's links); without it,
     the lines are the chat graph's. `title_limit` is passed to node_line: None keeps
     each title whole, for a page whose boxes grow with their text (dolev-hub).
+    `node` writes each node's line, with node_line's arguments: dolev-hub passes its
+    own, so its boxes are laid out differently and /status keeps node_line.
     """
     refs, outside, edges = shape["refs"], shape["outside"], shape["edges"]
     lines = [
-        node_line(
+        node(
             ref,
             shape["titles"][ref],
             shape["statuses"][ref],
