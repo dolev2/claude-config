@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: dev-issue-breakdown-no-question
-description: "Dolev asks to break down a merged spec: two issues open with no approval question, each with its spec line and a milestone, one Blocked by link from the spec, and no PR of the open lines (S-1.66, S-1.102)."
+description: "The spec of proposal #13 merged with two parts: two issues open with no approval question, each a sub-issue of #13 with its spec line and #13's milestone, one Blocked by link from the spec, #13 stays open as their parent, and no PR of the open lines (S-1.66, S-1.102)."
 tags: [dev-issue]
 context:
   scaffold_script: setup.sh
