@@ -149,3 +149,32 @@ def test_worktree_grader_tells_the_main_folder_apart(tmp_path, steps, matches):
         cwd = home / folder if folder else workspace
         subprocess.run(command, cwd=cwd, env=env, check=True, capture_output=True)
     assert grader_matches(workspace, "work-in-worktree") == matches
+
+
+def test_breakdown_case_repo_has_no_drift(tmp_path):
+    # With drift, step 0 of the skill opens an alignment PR (drift.md), which the case's
+    # no-PR grader cannot tell from a PR of open lines (S-1.90, #692).
+    workspace, env = setup_case(tmp_path, "dev-issue-breakdown-no-question")
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/pipeline_info.py"
+    info = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    rows = dict(line.split(maxsplit=1) for line in info.splitlines() if " " in line)
+    assert (rows["drift"], rows["lint"]) == ("[]", "[]"), info
+    # The proposal's milestone is not the current sprint, so the children's milestone
+    # shows they took it from the proposal (S-1.102).
+    assert rows["current_sprint"] == "Sprint 1", info
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert status == ""

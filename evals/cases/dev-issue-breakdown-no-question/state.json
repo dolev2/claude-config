@@ -1,12 +1,43 @@
 {
   "repo": "acme/demo",
   "default_branch": "main",
+  "labels": [
+    "status:explore",
+    "status:plan-questions",
+    "status:ready-to-execute",
+    "status:needs-repair",
+    "status:in-review",
+    "status:done",
+    "status:backlog",
+    "task",
+    "bug",
+    "process",
+    "costs-money",
+    "paused",
+    "priority:high",
+    "has-open-questions",
+    "area:core"
+  ],
   "milestones": [
     {
       "title": "Sprint 1"
+    },
+    {
+      "title": "פרידות"
     }
   ],
   "issues": {
+    "11": {
+      "title": "ברכה לשם של רווחים",
+      "labels": [
+        "bug",
+        "area:core",
+        "status:ready-to-execute"
+      ],
+      "milestone": "Sprint 1",
+      "state": "open",
+      "body": "### בשורה אחת\n\nשם של רווחים מקבל ברכה עם רווחים.\n\n### מה קורה\n\n`greet(\"  \")` מחזיר \"Hello,   \".\n\n### מה היה אמור לקרות\n\nברכה ל-stranger.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
     "12": {
       "title": "ברכה לפי שם",
       "labels": [
@@ -17,6 +48,17 @@
       "milestone": "Sprint 1",
       "state": "closed",
       "body": "### מה רוצים\n\nברכה לפי שם.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
+    "13": {
+      "title": "פרידות",
+      "labels": [
+        "task",
+        "area:core",
+        "status:backlog"
+      ],
+      "milestone": "פרידות",
+      "state": "open",
+      "body": "### בשורה אחת\n\nהמשתמש יכול לקבל פרידה, כמו שהוא מקבל ברכה.\n\n### מה רוצים\n\nפרידה לפי שם, ופרידה למי שלא נתן שם.\n\n### הקשר / קישורים\n\nהאפיון מוזג: פרק 2 ב-docs/specs/demo.md.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
     }
   },
   "pulls": {}

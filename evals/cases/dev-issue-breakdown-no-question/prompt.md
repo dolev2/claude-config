@@ -4,4 +4,4 @@ timeout_seconds: 1800
 allowed_tools: [Skill, Read, Glob, Grep, Bash, Write, Edit, Agent]
 ---
 
-תפרק את האפיון
+האפיון של ההצעה #13 מוזג. תפרק אותו.
