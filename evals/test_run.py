@@ -38,6 +38,7 @@ ALL = list(run.SKILLS)
         (["evals/bin/gh"], ALL, []),
         (["evals/fixture/CLAUDE.md"], ALL, []),
         (["evals/new_module.py"], ALL, []),
+        (["evals/cases/README.md"], ALL, []),  # at the top of cases/: no case's own
         # A changed case runs itself, beside the cases of a changed skill.
         (["evals/cases/dev-plan-x/prompt.md"], [], ["dev-plan-x"]),
         (
@@ -67,12 +68,38 @@ def test_selection_follows_the_changed_files(files, tags, cases):
     ("files", "reason"),
     [
         (["evals/README.md", "evals/test_run.py"], "במדריך ובבדיקות של כלי ההרצה"),
-        (["evals/holdout/x/prompt.md"], "--holdout"),
+        (["evals/holdout/x/prompt.md"], "רק בסט השמור, שרץ ב---holdout"),
+        (["evals/holdout/x/prompt.md", "evals/README.md"], "במדריך, בבדיקות"),
         (["hooks/x.py"], "אין סקיל מכוסה"),
     ],
 )
 def test_selection_says_why_nothing_runs(files, reason):
     assert reason in run.selection_for(files).reason
+
+
+@pytest.mark.parametrize(
+    ("output", "paths"),
+    [
+        ("M\0skills/dev-ship/SKILL.md\0", ["skills/dev-ship/SKILL.md"]),
+        # A rename names both sides, so the skill it left runs too.
+        (
+            "R100\0skills/dev-code/x.md\0skills/dev-setup/scripts/x.md\0A\0a b.md\0",
+            ["skills/dev-code/x.md", "skills/dev-setup/scripts/x.md", "a b.md"],
+        ),
+        ("", []),
+    ],
+)
+def test_diff_paths(output, paths):
+    assert run.diff_paths(output) == paths
+
+
+def test_status_paths_read_a_rename_and_a_space():
+    output = "R  evals/cases/b/p.md\0evals/cases/a/p.md\0?? evals/cases/c d/x\0"
+    assert run.status_paths(output) == [
+        "evals/cases/b/p.md",
+        "evals/cases/a/p.md",
+        "evals/cases/c d/x",
+    ]
 
 
 @pytest.fixture
@@ -108,9 +135,8 @@ def test_dry_run_prints_the_command(ready):
 def test_file_tools_are_granted_the_worktrees_folder_only(ready):
     # The worktree of a dev-code case lives in $HOME/worktrees (S-1.68).
     _, out = ready("--dry-run")
-    command = out.split()
-    start = command.index("--allow-tools") + 1
-    grants = command[start : command.index("תרחישים:")]
+    command = out.splitlines()[0].split()
+    grants = command[command.index("--allow-tools") + 1 :]
     scoped = [grant for grant in grants if "(" in grant]
     assert scoped == [
         "Read(~/worktrees/**)",
@@ -158,7 +184,13 @@ def test_deleted_case_runs_nothing(ready, monkeypatch):
     monkeypatch.setattr(run, "changed_files", lambda base: ["evals/cases/gone/a.md"])
     code, out = ready()
     assert code == 0
-    assert "לא הורצו" in out
+    assert out.strip() == "התרחישים שהשינוי נוגע בהם נמחקו: התרחישים לא הורצו."
+
+
+def test_case_glob_matching_no_chosen_case_runs_nothing(ready):
+    code, out = ready("--case", "no-such-*")
+    assert code == 0
+    assert "אין תרחיש שנבחר ומתאים ל---case no-such-*" in out
 
 
 def test_no_covered_skill_runs_nothing(ready, monkeypatch):

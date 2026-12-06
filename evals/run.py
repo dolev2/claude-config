@@ -37,7 +37,7 @@ RUN_ALL = ("skills/dev-setup/reference/",)
 CASES_DIR = "evals/cases/"
 HOLDOUT_DIR = "evals/holdout/"
 # What in evals/ no case reads: the guide, the runner's tests and what only they use.
-NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py", "evals/results/")
+NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py")
 TOOLS = ("claude", "bwrap", "socat", "jq", "git")
 HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
@@ -55,23 +55,52 @@ class BaseMissingError(Exception):
 
 
 def changed_files(base: str) -> list[str]:
-    """Files changed against base, committed or not; raises when base is unknown."""
+    """Files changed against base, committed or not; raises when base is unknown.
+
+    Both sides of a rename count, and a path may hold spaces (-z, as size_check.py).
+    """
     diff = subprocess.run(
-        ["git", "-C", str(ROOT), "diff", "--name-only", f"{base}...HEAD"],
+        ["git", "-C", str(ROOT), "diff", "--name-status", "-M", "-z", f"{base}...HEAD"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     if diff.returncode:
         raise BaseMissingError(base)
-    committed = diff.stdout.split()
     status = subprocess.run(
-        ["git", "-C", str(ROOT), "status", "--porcelain"],
+        ["git", "-C", str(ROOT), "status", "--porcelain", "-z"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
-    ).stdout.splitlines()
-    return sorted(set(committed) | {line[3:].strip() for line in status if line})
+    ).stdout
+    return sorted(set(diff_paths(diff.stdout)) | set(status_paths(status)))
+
+
+def diff_paths(output: str) -> list[str]:
+    """The paths of `git diff --name-status -z`: one per entry, two for a rename."""
+    fields = output.split("\0")
+    paths, index = [], 0
+    while index < len(fields) and fields[index]:
+        width = 2 if fields[index][0] in "RC" else 1
+        paths += fields[index + 1 : index + 1 + width]
+        index += 1 + width
+    return paths
+
+
+def status_paths(output: str) -> list[str]:
+    """The paths of `git status --porcelain -z`: a rename's source follows it alone."""
+    entries = output.split("\0")
+    paths, index = [], 0
+    while index < len(entries) and entries[index]:
+        entry = entries[index]
+        paths.append(entry[3:])
+        index += 1
+        if "R" in entry[:2] or "C" in entry[:2]:
+            paths.append(entries[index])
+            index += 1
+    return paths
 
 
 class Selection(NamedTuple):
@@ -82,33 +111,42 @@ class Selection(NamedTuple):
     reason: str  # why nothing runs, when both are empty
 
 
-def runs_nothing(path: str) -> bool:
+def is_tool_side(path: str) -> bool:
     """A file in evals/ that no case reads: the guide and the runner's own tests."""
-    if path.startswith(NO_RUN) or path.startswith(HOLDOUT_DIR):
+    if path.startswith(NO_RUN):
         return True
     return "/" not in path[len("evals/") :] and Path(path).name.startswith("test_")
+
+
+def case_folder(path: str) -> str | None:
+    """The case folder a path in evals/cases/ belongs to; None for a file at its top."""
+    rest = path[len(CASES_DIR) :]
+    return rest.split("/")[0] if "/" in rest else None
 
 
 def selection_for(files: list[str]) -> Selection:
     """The cases these changed files run (S-1.81), and why when there are none."""
     evals_files = [f for f in files if f.startswith("evals/")]
+    holdout = [f for f in evals_files if f.startswith(HOLDOUT_DIR)]
+    in_cases = [f for f in evals_files if f.startswith(CASES_DIR)]
+    # A file at the top of cases/ is no case's own: it may be shared, so all run.
     runner = [
-        f for f in evals_files if not f.startswith(CASES_DIR) and not runs_nothing(f)
+        f
+        for f in evals_files
+        if f not in holdout
+        and not is_tool_side(f)
+        and not (f in in_cases and case_folder(f))
     ]
     if runner or any(f.startswith(RUN_ALL) for f in files):
         return Selection(list(SKILLS), [], "")
     tags = [s for s in SKILLS if any(f.startswith(f"skills/{s}/") for f in files)]
-    cases = sorted(
-        {
-            f[len(CASES_DIR) :].split("/")[0]
-            for f in evals_files
-            if f.startswith(CASES_DIR)
-        }
-    )
+    cases = sorted({case_folder(f) for f in in_cases})
     if tags or cases:
         return Selection(tags, cases, "")
-    if any(f.startswith(HOLDOUT_DIR) for f in evals_files):
+    if holdout and len(holdout) == len(evals_files):
         reason = "השינוי נוגע רק בסט השמור, שרץ ב---holdout"
+    elif holdout:
+        reason = "השינוי נוגע רק במדריך, בבדיקות של כלי ההרצה ובסט השמור"
     elif evals_files:
         reason = "השינוי נוגע רק במדריך ובבדיקות של כלי ההרצה"
     else:
@@ -363,7 +401,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     folders = None if args.holdout else case_folders(EVALS / "cases", selection)
     if folders == []:
-        print(f"{selection.reason or 'אין תרחיש שהשינוי נוגע בו'}: התרחישים לא הורצו.")
+        reason = selection.reason or "התרחישים שהשינוי נוגע בהם נמחקו"
+        print(f"{reason}: התרחישים לא הורצו.")
         return 0
     missing = missing_tools()
     if missing:
@@ -380,6 +419,10 @@ def main(argv: list[str] | None = None) -> int:
     fake_bin = install_fake_gh(work)
     command = eval_command(plugin, args)
     chosen = selected_cases(plugin / "evals", [], args.case)
+    if not chosen:
+        print(f"אין תרחיש שנבחר ומתאים ל---case {args.case}: התרחישים לא הורצו.")
+        shutil.rmtree(work)
+        return 0
     if args.dry_run:
         print(" ".join(command))
         print(f"תרחישים: {', '.join(chosen)}")
