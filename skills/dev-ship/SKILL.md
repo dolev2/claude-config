@@ -311,7 +311,8 @@ it, republish it after the cleanup, before step 8, as `reference/after-merge.md`
 
 Only after the merge and the cleanup both succeeded.
 
-**A spec PR** (branch `claude/spec-*`): go on with the proposal, then offer the update of the
+**A spec PR** (branch `claude/spec-*`; a small task's PR, whose diff touches `docs/specs/`,
+runs only items 2–4, after the parent check below): go on with the proposal, then offer the update of the
 issues, instead of the next-issue session (`reference/specs.md`, "אחרי המיזוג" and "אחרי שינוי
 באפיון"). The proposal is the issue of the PR's `Refs #<I>` line; it stays open (S-1.102). List
 what the merge changed, from the squash commit and its parent (the main folder may not have
@@ -358,10 +359,10 @@ and offer no update: `dev-setup` moves the `אפיון:` lines itself.
 **A code PR that closed a child** (pipeline repos only): read the parent of each issue it
 closed, and the parent's sub-issues (`reference/specs.md`, "סגירת ההורה"):
 ```bash
-gh api repos/{owner}/{repo}/issues/<I>/parent --jq .number
+gh api repos/{owner}/{repo}/issues/<I> --jq .parent_issue_url
 python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<parent>/sub_issues" --field number --field state
 ```
-No parent (404): nothing to do. Every sub-issue closed: a comment on the parent that lists
+No parent (`null`): nothing to do. The parent's number is the last segment of the url. Every sub-issue closed: a comment on the parent that lists
 its children, then close it as completed
 (`gh api -X PATCH repos/{owner}/{repo}/issues/<parent> -f state=closed -f state_reason=completed`),
 and a line in the report. One still open: nothing to do.

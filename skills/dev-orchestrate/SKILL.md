@@ -100,7 +100,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    prompt, and its state is read from GitHub. `status_bucket` working with `session_status`
    `SESSION_STATUS_IDLE` and no `pending_actions` is also a child that finished its turn:
    `session_status` decides. Only that pair: a failed child (`status_bucket` `failed`) is idle
-   too, and stays failed: not active, and a question in step 5's window (item 4).
+   too, and stays failed: not active, and a question in step 5's window (item 3).
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
@@ -240,12 +240,12 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    questions, most important first (`chat-decisions.md`):
    1. a plan's open questions: the questions themselves. A spec PR's open questions
       (`proposals`, stage `questions`: its unticked boxes) are asked the same way;
-   2. a proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on;
-   3. the coding children held by the WIP gate (step 4): one question, the issues in
+   A proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on.
+   2. the coding children held by the WIP gate (step 4): one question, the issues in
       `status:in-review`, and which held issues to open anyway (`multiSelect`, one option
       per issue), with "wait" first;
-   4. a child blocked on a permission prompt or failed: which session, which tool, and a link;
-   5. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
+   3. a child blocked on a permission prompt or failed: which session, which tool, and a link;
+   4. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
       `follow_ups` (step 2's `sprint_state.py`, read by `follow_ups.py` from every hand-off
       under `#### משימות המשך`, open and closed issues alike, minus the ones already asked).
       **One follow-up per window, from all children together**, last in the window; the

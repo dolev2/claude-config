@@ -107,7 +107,8 @@ def compare(old: dict[str, str], new: dict[str, str]) -> list[Change]:
 def action(kind: str, labels: set[str]) -> str | None:
     """What happens to an open issue of a part: close, explore or ask (S-1.34).
 
-    None for a new part: no issue to update, the part goes to the breakdown.
+    None for a new part: no issue to update; the proposal that names it goes on
+    (S-1.102).
     """
     if kind == "deleted":
         return "close"

@@ -256,6 +256,18 @@ def test_table_open_part(issues, expected):
     assert expected in spec_check.table(SPECS, issues).splitlines()
 
 
+def test_table_shows_the_issue_an_open_line_names_before_its_spec_line():
+    # S-1.102: right after the merge, the proposal has no spec line yet.
+    specs = {SPEC: spec_check.parse_spec("## S-2.1 · New\n**מצב:** פתוח (#21)\n")[0]}
+    rows = spec_check.table(specs, [issue(21, "", "status:backlog")]).splitlines()
+    assert "| S-2.1 | New | לא התחיל | #21 |" in rows
+
+
+def test_table_names_a_closed_issue_of_an_open_line_as_no_issue():
+    specs = {SPEC: spec_check.parse_spec("## S-2.1 · New\n**מצב:** פתוח (#21)\n")[0]}
+    assert "| S-2.1 | New | אין issue |  |" in spec_check.table(specs, []).splitlines()
+
+
 def test_table_done_and_out_of_scope():
     out = {SPEC: spec_check.parse_spec("## S-1.3 · Old\n**מצב:** מחוץ להיקף\n")[0]}
     rows = spec_check.table(SPECS, []).splitlines()
