@@ -37,9 +37,9 @@ The keys:
                      waiting, writing, questions, review or breakdown
                      (sprint_proposals.py). parts: the open spec parts on
                      origin/<default> that already name the issue; with any, the
-                     stage is breakdown, its spec already merged (S-1.102). In dependency
-                     order (S-2.27): a blocker first, then by number; waits_on: its
-                     open blockers that are proposals too
+                     stage is breakdown, its spec already merged (S-1.102). In
+                     dependency order (S-2.27): a blocker first, then by number;
+                     waits_on: its open blockers that are proposals too
     proposal_cycles  groups of proposals that block each other, each by number; they
                      come out by number, and the opening picture says so (S-2.27)
     blocked          Claude's turn, waiting on an open blocker; paused_blockers: the
