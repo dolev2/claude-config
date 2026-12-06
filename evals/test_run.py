@@ -279,12 +279,14 @@ def turns_case(tmp_path, counts, turns=3):
         ([], "3"),
         ([None], "3"),
         ([5, None], "לא ידוע"),
+        ([5], "לא ידוע"),
     ],
 )
 def test_summary_turns_add_up_every_result_of_the_run(tmp_path, counts, shown):
     """#712: each result counts its own turns, and the tool's figure is the last's.
 
-    No count in the trace: the tool's figure. A result without one: unknown.
+    No count in the trace: the tool's figure. Unknown: a result without one, or a
+    last count that is not the tool's (the trace was cut in its last result, 3).
     """
     case_ = turns_case(tmp_path, counts)
     lines, _, _ = summarize({"cases": [case_]}, run.SKILLS)

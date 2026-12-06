@@ -234,16 +234,20 @@ def run_turns(run: dict) -> int | None:
 
     Each result counts only its own turns, from 1, and the tool's "turns" is the last
     one's, so a run with several results read short (#712). A trace with no count
-    falls back to the tool's figure; a result without one among others makes it
-    unknown, never a part.
+    falls back to the tool's figure. Unknown, never a part: a result without a
+    count among others, or a last count that is not the tool's, as when the trace
+    was cut in its last result.
     """
     results = [e for e in trace_events(run) if e.get("type") == "result"]
     counts = [event.get("num_turns") for event in results]
+    tool_turns = run.get("turns") if is_number(run.get("turns")) else None
     if not any(is_number(count) for count in counts):
-        return run["turns"] if is_number(run.get("turns")) else None
+        return tool_turns
     if not all(is_number(count) for count in counts):
         return None
-    return sum(counts)
+    if tool_turns is not None and counts[-1] != tool_turns:
+        return None
+    return int(sum(counts))
 
 
 def known_cost(case: dict) -> float | None:
