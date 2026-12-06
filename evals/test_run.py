@@ -17,21 +17,62 @@ from summary import summarize
 LINUX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="evals run on Linux")
 
 
+ALL = list(run.SKILLS)
+
+
 @pytest.mark.parametrize(
-    ("files", "tags"),
+    ("files", "tags", "cases"),
     [
-        (["skills/dev-ship/SKILL.md"], ["dev-ship"]),
-        (["skills/dev-plan/SKILL.md", "README.md"], ["dev-plan"]),
-        (["skills/dev-setup/reference/pipeline.md"], list(run.SKILLS)),
-        (["evals/fake_gh.py"], list(run.SKILLS)),
-        (["hooks/x.py", "rules/git.md"], []),
-        (["skills/dev-issue/SKILL.md"], ["dev-issue"]),
-        (["skills/dev-spec/SKILL.md"], []),
-        ([], []),
+        (["skills/dev-ship/SKILL.md"], ["dev-ship"], []),
+        (["skills/dev-plan/SKILL.md", "README.md"], ["dev-plan"], []),
+        (["skills/dev-setup/reference/pipeline.md"], ALL, []),
+        (["hooks/x.py", "rules/git.md"], [], []),
+        (["skills/dev-issue/SKILL.md"], ["dev-issue"], []),
+        (["skills/dev-spec/SKILL.md"], [], []),
+        ([], [], []),
+        # The runner and what every case stands on run them all.
+        (["evals/fake_gh.py"], ALL, []),
+        (["evals/run.py"], ALL, []),
+        (["evals/summary.py"], ALL, []),
+        (["evals/scaffold.sh"], ALL, []),
+        (["evals/bin/gh"], ALL, []),
+        (["evals/fixture/CLAUDE.md"], ALL, []),
+        (["evals/new_module.py"], ALL, []),
+        # A changed case runs itself, beside the cases of a changed skill.
+        (["evals/cases/dev-plan-x/prompt.md"], [], ["dev-plan-x"]),
+        (
+            ["evals/cases/b/graders/g.md", "evals/cases/a/case.yaml"],
+            [],
+            ["a", "b"],
+        ),
+        (
+            ["skills/dev-ship/SKILL.md", "evals/cases/dev-plan-x/prompt.md"],
+            ["dev-ship"],
+            ["dev-plan-x"],
+        ),
+        (["evals/run.py", "evals/cases/a/prompt.md"], ALL, []),
+        # The guide, the runner's tests and the held-out set run nothing.
+        (["evals/README.md"], [], []),
+        (["evals/test_run.py", "evals/conftest.py", "evals/graders.py"], [], []),
+        (["evals/holdout/dev-ship-ready-question/prompt.md"], [], []),
     ],
 )
-def test_tags_follow_the_changed_files(files, tags):
-    assert run.tags_for(files) == tags
+def test_selection_follows_the_changed_files(files, tags, cases):
+    selection = run.selection_for(files)
+    assert (selection.tags, selection.cases) == (tags, cases)
+    assert bool(selection.reason) == (not tags and not cases)
+
+
+@pytest.mark.parametrize(
+    ("files", "reason"),
+    [
+        (["evals/README.md", "evals/test_run.py"], "במדריך ובבדיקות של כלי ההרצה"),
+        (["evals/holdout/x/prompt.md"], "--holdout"),
+        (["hooks/x.py"], "אין סקיל מכוסה"),
+    ],
+)
+def test_selection_says_why_nothing_runs(files, reason):
+    assert reason in run.selection_for(files).reason
 
 
 @pytest.fixture
@@ -53,9 +94,12 @@ def test_dry_run_prints_the_command(ready):
     assert code == 0
     command = out.split()
     assert command[:3] == ["claude", "plugin", "eval"]
-    assert command[command.index("--runs") + 1] == "2"
+    assert command[command.index("--runs") + 1] == "1"  # one run per case (S-1.81)
     assert command[command.index("--max-cost-usd") + 1] == "10.0"
-    assert command[command.index("--tag") + 1 :] == ["dev-ship"]
+    assert "--tag" not in command  # the plugin holds only the chosen cases
+    assert out.splitlines()[-1] == "תרחישים: dev-ship-merge-on-request, " + (
+        "dev-ship-spec-breakdown-before-merge, dev-ship-status-question"
+    )
     assert "--model" not in command
     for flag in ("--scaffold", "--trust-plugin", "--no-publish"):
         assert flag in command
@@ -66,7 +110,7 @@ def test_file_tools_are_granted_the_worktrees_folder_only(ready):
     _, out = ready("--dry-run")
     command = out.split()
     start = command.index("--allow-tools") + 1
-    grants = command[start : command.index("--tag")]
+    grants = command[start : command.index("תרחישים:")]
     scoped = [grant for grant in grants if "(" in grant]
     assert scoped == [
         "Read(~/worktrees/**)",
@@ -87,10 +131,34 @@ def test_holdout_runs_every_held_out_case(ready):
     assert "--tag" not in out.split()
 
 
-def test_all_runs_every_skill(ready):
+def test_all_runs_every_case(ready):
     _, out = ready("--dry-run", "--all")
-    command = out.split()
-    assert command[command.index("--tag") + 1 :] == list(run.SKILLS)
+    chosen = out.splitlines()[-1].removeprefix("תרחישים: ").split(", ")
+    assert chosen == sorted(p.name for p in (run.EVALS / "cases").iterdir())
+
+
+def test_one_changed_case_runs_only_it(ready, monkeypatch):
+    changed = ["evals/cases/dev-plan-paused-named/prompt.md"]
+    monkeypatch.setattr(run, "changed_files", lambda base: changed)
+    code, out = ready("--dry-run")
+    assert code == 0
+    assert out.splitlines()[-1] == "תרחישים: dev-plan-paused-named"
+
+
+def test_guide_only_change_runs_nothing(ready, monkeypatch):
+    monkeypatch.setattr(run, "changed_files", lambda base: ["evals/README.md"])
+    code, out = ready()
+    assert code == 0
+    assert out.strip() == (
+        "השינוי נוגע רק במדריך ובבדיקות של כלי ההרצה: התרחישים לא הורצו."
+    )
+
+
+def test_deleted_case_runs_nothing(ready, monkeypatch):
+    monkeypatch.setattr(run, "changed_files", lambda base: ["evals/cases/gone/a.md"])
+    code, out = ready()
+    assert code == 0
+    assert "לא הורצו" in out
 
 
 def test_no_covered_skill_runs_nothing(ready, monkeypatch):
@@ -133,6 +201,25 @@ def test_build_plugin(tmp_path):
     assert (plugin / "evals" / "scaffold.sh").exists()
     assert (plugin / "claude-home" / "rules" / "git.md").exists()
     assert plugin.parent != tmp_path  # the sandbox denies reads in the plugin's parent
+
+
+def test_build_plugin_copies_only_the_chosen_cases(tmp_path):
+    plugin = run.build_plugin(
+        tmp_path, holdout=False, folders=["dev-plan-paused-named"]
+    )
+    names = {p.name for p in (plugin / "evals").iterdir()}
+    assert "dev-plan-paused-named" in names
+    assert "dev-ship-merge-on-request" not in names
+    assert {"scaffold.sh", "fixture"} <= names
+
+
+def test_home_copy_registers_no_skill_twice(tmp_path):
+    """The ~/.claude copy keeps what skills read there, without a SKILL.md (S-1.81)."""
+    home = run.build_plugin(tmp_path, holdout=False) / "claude-home"
+    assert not list((home / "skills").rglob("SKILL.md"))
+    assert (home / "skills" / "dev-setup" / "reference" / "pipeline.md").exists()
+    assert (home / "skills" / "dev-setup" / "scripts" / "pipeline_info.py").exists()
+    assert (home / "CLAUDE.md").exists()
 
 
 def test_build_plugin_holdout(tmp_path):
