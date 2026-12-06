@@ -1,7 +1,7 @@
 # The repo, with S-1.1 built and Done on main (#12, closed), and the merged spec of
 # proposal #13: chapter 2, two open parts whose status lines name #13, and no child yet.
-# S-2.2 depends on S-2.1. The proposal's milestone, "פרידות", is not the lowest one
-# ("Sprint 1" is), so the children take it from the proposal (S-1.102).
+# S-2.2 depends on S-2.1. The current sprint is "Sprint 1" (bug #11 is open in it), and
+# the proposal's milestone is "פרידות": the children take the proposal's (S-1.102).
 # The demo repo is brought to no drift and no lint gap first: with drift, step 0 opens an
 # alignment PR (drift.md), which the no-PR grader cannot tell from a PR of open lines
 # (S-1.90: the environment, not the rule). Its labels are in state.json.

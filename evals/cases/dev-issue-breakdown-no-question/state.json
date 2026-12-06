@@ -27,6 +27,17 @@
     }
   ],
   "issues": {
+    "11": {
+      "title": "ברכה לשם של רווחים",
+      "labels": [
+        "bug",
+        "area:core",
+        "status:ready-to-execute"
+      ],
+      "milestone": "Sprint 1",
+      "state": "open",
+      "body": "### בשורה אחת\n\nשם של רווחים מקבל ברכה עם רווחים.\n\n### מה קורה\n\n`greet(\"  \")` מחזיר \"Hello,   \".\n\n### מה היה אמור לקרות\n\nברכה ל-stranger.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין שאלות פתוחות._\n"
+    },
     "12": {
       "title": "ברכה לפי שם",
       "labels": [

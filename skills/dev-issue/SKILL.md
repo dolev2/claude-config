@@ -263,20 +263,20 @@ one part opens nothing: it goes on to planning itself (`dev-ship` step 8, item 1
    With a proposal: the parts whose status line names it, that no child of it points at yet.
    On Dolev's request with no proposal: the rows in state "אין issue".
 2. **The milestone, once for all the children, before the first one opens:** the
-   proposal's, which Dolev already chose (`gh issue view <proposal> --json milestone`).
-   No proposal, or a proposal with none: the one he named, or one that fits the topic, or a
-   new one named for it (step 3, "No source").
+   parent's, which Dolev already chose (`gh issue view <parent> --json milestone`). The
+   parent is the proposal; a spec written for a task has no proposal, and the task is the
+   parent in the same way, here and below. No parent, or a parent with none: the one he
+   named, or one that fits the topic, or a new one named for it (step 3, "No source").
 3. **Open the children with no list to approve first, one part at a time, in the spec's
    order.** For each part, these three actions, in this order, before the next part:
    1. **Write the body** as step 2: the title is the part's name, "בשורה אחת" from the
       part's first sentence, and "מה רוצים" says in a line or two which part it implements
       and how Dolev will know it works, without copying the part. "הקשר / קישורים" links
-      the proposal and holds the `אפיון:` line (`אפיון: <file> <S-x.y>`, this part only)
+      the parent and holds the `אפיון:` line (`אפיון: <file> <S-x.y>`, this part only)
       and the `תלוי ב:` line.
    2. **Create it** with the labels of a task and the milestone of item 2, both in the
       create command itself (step 3).
-   3. **Attach it to the proposal as a sub-issue** right away (step 4, item 1). A spec
-      written for a task has no proposal: the task is the parent in the same way.
+   3. **Attach it to the parent as a sub-issue** right away (step 4, item 1).
 4. **Blocked by links, once every child exists:** a blocker comes **only** from a
    dependency written in the spec ("תלוי ב-S-1.2": blocked by the issue of S-1.2, new or
    existing), with the commands of step 4, item 2. **A dependency that seems missing** is
@@ -286,13 +286,14 @@ one part opens nothing: it goes on to planning itself (`dev-ship` step 8, item 1
    link is made only after that merge. The test fails, or the call is refused: the question
    is text in the report (`reference/chat-decisions.md`, rule 7), and the issues are already
    open.
-5. **The proposal becomes the parent** (S-1.102), once every child is its sub-issue: its
-   "מה רוצים" becomes the umbrella checklist (step 4, item 3), it stays `status:backlog`,
+5. **The parent becomes an umbrella** (S-1.102), once every child is its sub-issue: its
+   "מה רוצים" becomes the umbrella checklist (step 4, item 3; each child keeps the
+   `אפיון:` line of its own part, item 3.1, not the parent's), it stays `status:backlog`,
    and its "הקשר / קישורים" gets an `אפיון:` line with all its parts, so the status lines
    that name it point back. It does not close, and its blockers stay where they are: an
    issue that waits for it waits for its last child. The parts' status lines keep its
    number (no PR writes them).
-6. **Verify, then report** as in step 5: each child shows in the proposal's `sub_issues`,
+6. **Verify, then report** as in step 5: each child shows in the parent's `sub_issues`,
    with the milestone of item 2 and its `אפיון:` line; fix what is missing before the
    report. The report: a line per new issue (link, title, part, milestone, blockers, who
    waits for it), a line that the proposal is now their parent, a line per milestone

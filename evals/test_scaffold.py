@@ -166,6 +166,9 @@ def test_breakdown_case_repo_has_no_drift(tmp_path):
     ).stdout
     rows = dict(line.split(maxsplit=1) for line in info.splitlines() if " " in line)
     assert (rows["drift"], rows["lint"]) == ("[]", "[]"), info
+    # The proposal's milestone is not the current sprint, so the children's milestone
+    # shows they took it from the proposal (S-1.102).
+    assert rows["current_sprint"] == "Sprint 1", info
     status = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=workspace,
