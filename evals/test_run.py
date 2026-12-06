@@ -261,6 +261,36 @@ def test_summary_run_without_turns_model_or_cost_says_unknown_not_zero():
     )
 
 
+def turns_case(tmp_path, counts, turns=3):
+    """A case whose one run's trace has a result per count; None leaves it out."""
+    events = [{"type": "result", "num_turns": n} for n in counts]
+    for event in events:
+        if event["num_turns"] is None:
+            del event["num_turns"]
+    path = tmp_path / "turns.jsonl"
+    path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+    return case("dev-ship-a", 1, turns=turns, tracePath=str(path))
+
+
+@pytest.mark.parametrize(
+    ("counts", "shown"),
+    [
+        ([5, 3], "8"),
+        ([], "3"),
+        ([None], "3"),
+        ([5, None], "לא ידוע"),
+    ],
+)
+def test_summary_turns_add_up_every_result_of_the_run(tmp_path, counts, shown):
+    """#712: each result counts its own turns, and the tool's figure is the last's.
+
+    No count in the trace: the tool's figure. A result without one: unknown.
+    """
+    case_ = turns_case(tmp_path, counts)
+    lines, _, _ = summarize({"cases": [case_]}, run.SKILLS)
+    assert f"; תורות: {shown})" in lines[1]
+
+
 def test_summary_tokens_add_up_every_model_and_every_result_of_the_run(tmp_path):
     """The last result's modelUsage is the whole run: subagents, earlier results."""
     small = {"cacheReadInputTokens": 1, "cacheCreationInputTokens": 1} | {

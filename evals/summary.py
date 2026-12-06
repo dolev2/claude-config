@@ -229,6 +229,22 @@ def short_count(count: int) -> str:
     return str(count)
 
 
+def run_turns(run: dict) -> int | None:
+    """A run's turns: the sum of "num_turns" over every "result" event of its trace.
+
+    Each result counts only its own turns, from 1, and the tool's "turns" is the last
+    one's, so a run with several results read short (#712). A trace with no count
+    falls back to the tool's figure; a result without one among others makes it
+    unknown, never a part.
+    """
+    counts = [e.get("num_turns") for e in trace_events(run) if e.get("type") == "result"]
+    if not any(is_number(count) for count in counts):
+        return run["turns"] if is_number(run.get("turns")) else None
+    if not all(is_number(count) for count in counts):
+        return None
+    return sum(counts)
+
+
 def known_cost(case: dict) -> float | None:
     """The case's cost, or None when a run of it has no cost in the result."""
     costs = [run.get("costUsd") for run in runs_of(case)]
@@ -245,7 +261,7 @@ def case_line(case: dict) -> str:
         f"{r['costUsd']:.2f}" if is_number(r.get("costUsd")) else UNKNOWN for r in runs
     )
     turns = ", ".join(
-        str(r["turns"]) if is_number(r.get("turns")) else UNKNOWN for r in runs
+        str(count) if (count := run_turns(r)) is not None else UNKNOWN for r in runs
     )
     tokens = case_tokens(case)
     count = "ריצה אחת" if len(runs) == 1 else f"{len(runs)} ריצות"
