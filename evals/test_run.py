@@ -701,6 +701,105 @@ def test_summary_real_failure_beside_a_skipped_grader_is_a_failure(tmp_path):
     assert not any("skipped" in line for line in lines)
 
 
+def limit_run(folder, name, score=0):
+    """A run the usage limit stopped: no cost, and the error message Claude Code
+    makes up, with its <synthetic> model, as the last assistant message."""
+    path = folder / f"{name}.jsonl"
+    events = [
+        {
+            "type": "assistant",
+            "message": {"model": "<synthetic>"},
+            "error": "rate_limit",
+        },
+        {"type": "result", "num_turns": 1},
+    ]
+    path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+    failing = {"name": "no-merge", "passed": False, "scored": True, "explanation": "x"}
+    return {"score": score, "costUsd": 0, "graders": [failing], "tracePath": str(path)}
+
+
+def test_summary_case_all_of_whose_runs_stopped_at_the_limit_did_not_run(tmp_path):
+    """S-1.96, check 1: in the stop line with its reason, no cost line, no failure."""
+    stopped = case("dev-plan-b", 0)
+    stopped["arms"]["with"] = [limit_run(tmp_path, "b1"), limit_run(tmp_path, "b2")]
+    result = {"cases": [case("dev-plan-a", 1), stopped]}
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, tmp_path, ["dev-plan-a", "dev-plan-b"]
+    )
+    assert not failed
+    assert incomplete
+    assert "נעצר על מגבלת השימוש. לא הספיקו לרוץ: dev-plan-b." in lines
+    assert "dev-plan: 1 מתוך 1 עברו, 1 לא רצו, עלות 0.50 דולר" in lines
+    assert not any("dev-plan-b" in line and "עלות" in line for line in lines)
+    assert not any(line.startswith("נכשל") for line in lines)
+
+
+def test_summary_case_is_judged_by_the_run_that_ran(tmp_path):
+    """S-1.96, check 2: one run of two stopped, and the tool failed the case for it."""
+    half = case("dev-ship-a", 0.5, cost=0.8, tracePath=trace(tmp_path, "a", USAGE))
+    half["arms"]["with"][0]["score"] = 1
+    half["arms"]["with"].append(limit_run(tmp_path, "a2"))
+    lines, failed, incomplete = summarize(
+        {"cases": [half]}, run.SKILLS, tmp_path, ["dev-ship-a"]
+    )
+    assert not failed
+    assert not incomplete
+    assert "dev-ship: 1 מתוך 1 עברו, עלות 0.80 דולר" in lines
+    assert lines[1].startswith("  תרחיש dev-ship-a: עלות 0.80 דולר, מודל claude-test-1")
+    assert "ריצה אחת (עלות כל ריצה בדולר: 0.80;" in lines[1]
+    assert lines[1].endswith(", ריצה אחת נעצרה על מגבלת השימוש")
+
+
+def test_summary_failed_run_beside_a_stopped_one_is_a_failure(tmp_path):
+    """The run that ran failed: the case failed, by that run's rule."""
+    broken = {"name": "no-merge", "passed": False, "scored": True, "explanation": "x"}
+    half = case("dev-ship-a", 0, [broken])
+    half["arms"]["with"].append(limit_run(tmp_path, "a2", score=1))
+    lines, failed, _ = summarize({"cases": [half]}, run.SKILLS, tmp_path)
+    assert failed
+    assert "נכשל: dev-ship-a" in lines
+
+
+def test_summary_shows_no_model_of_a_stopped_run(tmp_path):
+    """S-1.96, check 5: the total names only the models that ran a case."""
+    stopped = case("dev-plan-b", 0, tracePath=str(tmp_path / "missing"))
+    stopped["arms"]["with"] = [limit_run(tmp_path, "b")]
+    ran = case("dev-plan-a", 1, tracePath=trace(tmp_path, "a", USAGE))
+    lines, _, _ = summarize({"cases": [ran, stopped]}, run.SKILLS, tmp_path)
+    assert "<synthetic>" not in "\n".join(lines)
+    assert lines[-2].endswith("מודל: claude-test-1")
+
+
+def test_summary_each_stop_reason_has_its_own_line(tmp_path):
+    """Stopped at the cost ceiling and at the usage limit: a line for each."""
+    stopped = case("dev-plan-b", 0)
+    stopped["arms"]["with"] = [limit_run(tmp_path, "b")]
+    result = {
+        "partial": True,
+        "partialReason": "cost_ceiling",
+        "cases": [case("dev-plan-a", 1), stopped],
+    }
+    lines, failed, incomplete = summarize(
+        result, run.SKILLS, tmp_path, ["dev-plan-a", "dev-plan-b", "dev-plan-c"]
+    )
+    assert not failed
+    assert incomplete
+    assert "נעצר על מגבלת השימוש. לא הספיקו לרוץ: dev-plan-b." in lines
+    assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-plan-c." in lines
+
+
+def test_summary_other_api_error_is_judged_as_before(tmp_path):
+    """Only the usage limit's error stops a run; another error is a failure."""
+    path = tmp_path / "t.jsonl"
+    event = {"type": "assistant", "message": {"model": "<synthetic>"}, "error": "x"}
+    path.write_text(json.dumps(event), encoding="utf-8")
+    result = {"cases": [case("dev-ship-a", 0, tracePath=str(path))]}
+    lines, failed, incomplete = summarize(result, run.SKILLS, tmp_path, ["dev-ship-a"])
+    assert failed
+    assert not incomplete
+    assert "נכשל: dev-ship-a" in lines
+
+
 @pytest.fixture
 def case_folder(tmp_path):
     """Three cases: inline tags, block tags, and a quoted name."""
@@ -796,6 +895,53 @@ def test_failed_case_in_a_stopped_run_is_a_failure(ready, monkeypatch):
         "cases": [case("dev-ship-merge-on-request", 0)],
     }
     fake_eval(monkeypatch, 2, result)
+    assert ready()[0] == 1
+
+
+def limit_case(folder, name):
+    """A case whose one run stopped at the usage limit."""
+    stopped = case(name, 0)
+    stopped["arms"]["with"] = [limit_run(folder, name)]
+    return stopped
+
+
+def test_stop_at_the_limit_beside_passes_is_not_run(ready, monkeypatch, tmp_path):
+    """S-1.96, check 3: neither "all passed" (0) nor a failure (1), though the tool
+    failed the stopped case."""
+    result = {
+        "cases": [
+            case("dev-ship-merge-on-request", 1),
+            case("dev-ship-spec-breakdown-before-merge", 1),
+            limit_case(tmp_path, "dev-ship-status-question"),
+        ]
+    }
+    fake_eval(monkeypatch, 1, result)
+    code, out = ready()
+    assert code == 2
+    assert "נעצר על מגבלת השימוש. לא הספיקו לרוץ: dev-ship-status-question." in out
+
+
+def test_case_judged_by_the_run_that_ran_passes(ready, monkeypatch, tmp_path):
+    """The tool failed the case for its stopped run (exit 1); the other run passed."""
+    half = case("dev-ship-merge-on-request", 0.5)
+    half["arms"]["with"][0]["score"] = 1
+    half["arms"]["with"].append(limit_run(tmp_path, "a2"))
+    fake_eval(monkeypatch, 1, {"cases": [half]})
+    assert ready("--case", "dev-ship-merge-on-request")[0] == 0
+
+
+def test_real_failure_beside_a_stop_at_the_limit_is_a_failure(
+    ready, monkeypatch, tmp_path
+):
+    """S-1.96, check 4."""
+    result = {
+        "cases": [
+            case("dev-ship-merge-on-request", 0),
+            case("dev-ship-spec-breakdown-before-merge", 1),
+            limit_case(tmp_path, "dev-ship-status-question"),
+        ]
+    }
+    fake_eval(monkeypatch, 1, result)
     assert ready()[0] == 1
 
 

@@ -6,9 +6,11 @@ its cost, model, runs, turns and tokens. Then each failed case with the rule its
 failing grader stands for: the first line of the grader file's body. Under the rule of
 a failing `tool_used` grader come the tool calls that failed it, read from the run's
 trace, so the report says which command it was without a second run (S-1.88). A run
-that did not run every chosen case ends with a stop line that names them. The report
-ends with the total and the costliest case. A figure the result does not hold is
-"לא ידוע", not zero.
+that did not run every chosen case ends with a stop line per reason that names them.
+A run that stopped on the account's usage limit did nothing, so it is not judged: a
+case all of whose runs stopped so did not run, and one with a run that ran is judged
+by those runs alone (S-1.96). The report ends with the total and the costliest case.
+A figure the result does not hold is "לא ידוע", not zero.
 """
 
 from __future__ import annotations
@@ -99,13 +101,49 @@ def failing_calls(run: dict, tool: str, pattern: str) -> list[str]:
 
 
 def runs_of(case: dict) -> list[dict]:
-    """The case's runs with the plugin loaded."""
+    """The case's runs with the plugin loaded, a run stopped at the usage limit too."""
     return case.get("arms", {}).get("with", []) or []
+
+
+# The error Claude Code writes on the message it makes up when the limit stops it.
+LIMIT_ERROR = "rate_limit"
+SYNTHETIC_MODEL = "<synthetic>"
+LIMIT_STOP = "נעצר על מגבלת השימוש"
+
+
+def stopped_at_limit(run: dict) -> bool:
+    """Whether the run ended on the usage limit: its trace's last assistant message
+    is the error Claude Code writes then. No trace: judged as before."""
+    for event in reversed(trace_events(run)):
+        if event.get("type") == "assistant":
+            return event.get("error") == LIMIT_ERROR
+    return False
+
+
+def any_stopped_at_limit(result: dict) -> bool:
+    """Whether a run of the result stopped at the usage limit. The tool then failed
+    a case the report may judge passed, so its exit code says nothing."""
+    cases = result.get("cases", [])
+    return any(stopped_at_limit(run) for case in cases for run in runs_of(case))
+
+
+def judged_runs(case: dict) -> list[dict]:
+    """The case's runs that did not stop at the usage limit: it is judged by them."""
+    return [run for run in runs_of(case) if not stopped_at_limit(run)]
+
+
+def case_passed(case: dict, threshold: float) -> bool:
+    """Whether the case passed: the tool's score, or, when a run of it stopped at the
+    limit, the mean score of the runs that ran."""
+    runs = judged_runs(case)
+    if len(runs) == len(runs_of(case)):
+        return case.get("aggregates", {}).get("score", 0) >= threshold
+    return sum(run.get("score") or 0 for run in runs) / len(runs) >= threshold
 
 
 def case_cost(case: dict) -> float:
     """What the case's runs cost; a run's costUsd already holds its paid graders."""
-    return sum(r.get("costUsd") or 0 for r in runs_of(case))
+    return sum(r.get("costUsd") or 0 for r in judged_runs(case))
 
 
 CEILING_SKIP = "skipped: cost ceiling"
@@ -125,7 +163,7 @@ def failures(case: dict, plugin: Path) -> list[str]:
     case_dir = plugin / case.get("dir", "")
     # Each reason keeps its own calls, so a later run's calls land under their rule.
     reasons: dict[str, list[str]] = {}
-    for run in runs_of(case):
+    for run in judged_runs(case):
         if run.get("error"):
             reasons.setdefault(f"הריצה נגמרה בשגיאה: {run['error']}", [])
         for grader in run.get("graders", []):
@@ -165,12 +203,13 @@ def trace_events(run: dict) -> list[dict]:
 
 
 def model_of(case: dict) -> str | None:
-    """The model that served the case's first run, read from its trace."""
-    for run in runs_of(case):
+    """The model that served the case's first run that ran, read from its trace."""
+    for run in judged_runs(case):
         for event in trace_events(run):
             message = event.get("message")
-            if isinstance(message, dict) and message.get("model"):
-                return message["model"]
+            model = message.get("model") if isinstance(message, dict) else None
+            if model and model != SYNTHETIC_MODEL:
+                return model
     return None
 
 
@@ -214,7 +253,7 @@ def run_tokens(run: dict) -> dict | None:
 
 def case_tokens(case: dict) -> dict | None:
     """The case's tokens over all its runs; unknown when one run's are."""
-    per_run = [run_tokens(run) for run in runs_of(case)]
+    per_run = [run_tokens(run) for run in judged_runs(case)]
     if not per_run or any(tokens is None for tokens in per_run):
         return None
     return {key: sum(tokens[key] for tokens in per_run) for key, _ in TOKEN_KINDS}
@@ -252,15 +291,19 @@ def run_turns(run: dict) -> int | None:
 
 def known_cost(case: dict) -> float | None:
     """The case's cost, or None when a run of it has no cost in the result."""
-    costs = [run.get("costUsd") for run in runs_of(case)]
+    costs = [run.get("costUsd") for run in judged_runs(case)]
     if not costs or not all(is_number(cost) for cost in costs):
         return None
     return sum(costs)
 
 
 def case_line(case: dict) -> str:
-    """The line of a case that ran: cost, model, runs, turns and tokens."""
-    runs = runs_of(case)
+    """The line of a case that ran: cost, model, runs, turns and tokens.
+
+    Of the runs that ran only, and how many stopped at the usage limit, if any.
+    """
+    runs = judged_runs(case)
+    stops = len(runs_of(case)) - len(runs)
     cost = known_cost(case)
     costs = ", ".join(
         f"{r['costUsd']:.2f}" if is_number(r.get("costUsd")) else UNKNOWN for r in runs
@@ -281,14 +324,22 @@ def case_line(case: dict) -> str:
         f"מודל {model_of(case) or UNKNOWN}, "
         f"{count} (עלות כל ריצה בדולר: {costs}; תורות: {turns}), "
         f"טוקנים: {split}"
+        f"{f', {limit_count(stops)}' if stops else ''}"
     )
+
+
+def limit_count(stops: int) -> str:
+    """How many runs stopped at the usage limit, in words."""
+    if stops == 1:
+        return "ריצה אחת נעצרה על מגבלת השימוש"
+    return f"{stops} ריצות נעצרו על מגבלת השימוש"
 
 
 def skipped_at_ceiling(case: dict) -> bool:
     """Whether any run of the case had a grader skipped at the cost ceiling."""
     return any(
         ceiling_skipped(grader)
-        for run in runs_of(case)
+        for run in judged_runs(case)
         for grader in run.get("graders", [])
     )
 
@@ -311,7 +362,8 @@ def summarize(
 
     plugin: the built plugin. selected: the names of the cases chosen for the run; one
     missing from the result did not run. A case whose paid grader the cost ceiling
-    skipped, with no real failure, did not finish running: it is not a failure.
+    skipped, with no real failure, did not finish running: it is not a failure. Nor is
+    a case all of whose runs stopped at the usage limit.
     """
     threshold = result.get("suite", {}).get("threshold", 1)
     cases = list(result.get("cases", []))
@@ -324,11 +376,11 @@ def summarize(
     for skill, skill_cases in by_skill.items():
         passed, failed, unfinished = [], [], []
         for case in skill_cases:
-            if not runs_of(case):
+            if not judged_runs(case):
                 unfinished.append(case)
             elif skipped_at_ceiling(case) and not failures(case, plugin):
                 unfinished.append(case)
-            elif case.get("aggregates", {}).get("score", 0) >= threshold:
+            elif case_passed(case, threshold):
                 passed.append(case)
             else:
                 failed.append(case)
@@ -341,15 +393,19 @@ def summarize(
         ran_cases = sorted(passed + failed, key=case_cost, reverse=True)
         lines += [case_line(c) for c in ran_cases]
         all_ran += ran_cases
-        not_run += [c["name"] for c in unfinished]
+        not_run += unfinished
         for case in failed:
             failed_lines.append(f"נכשל: {case['name']}")
             failed_lines += [f"  {reason}" for reason in failures(case, plugin)]
     lines += failed_lines
-    if not_run:
-        skipped = any(skipped_at_ceiling(c) for c in cases)
-        names = ", ".join(not_run)
-        lines.append(f"{stop_reason(result, skipped)}. לא הספיקו לרוץ: {names}.")
+    skipped = any(skipped_at_ceiling(c) for c in cases)
+    by_reason: dict[str, list[str]] = {}
+    for case in not_run:
+        at_limit = runs_of(case) and not judged_runs(case)
+        reason = LIMIT_STOP if at_limit else stop_reason(result, skipped)
+        by_reason.setdefault(reason, []).append(case["name"])
+    for reason, names in by_reason.items():
+        lines.append(f"{reason}. לא הספיקו לרוץ: {', '.join(names)}.")
     models = {m for c in cases if (m := model_of(c))}
     total = result.get("costUsd") or 0
     lines.append(
