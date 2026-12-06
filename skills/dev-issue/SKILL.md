@@ -122,11 +122,16 @@ follow-up task (a backlog proposal, below), an umbrella and a decision are not t
 breakdown and a split included, says which goal of that sprint it serves. Read the
 milestone's description (`repos/{owner}/{repo}/milestones/<number>`) and pick the one goal
 the issue's "מה רוצים" advances most directly: `מטרה בספרינט: <milestone> · <n>. <goal>`,
-the goal's words as the description has them. None fits, or the description has no numbered
-list: `מטרה בספרינט: <milestone> · לא מתאימה למטרות הספרינט`, and the report of step 5 says so
-(and that the sprint has no numbered goals, when that is why). A bug copies the line of the
-task in its "משימה קשורה" field, with the bug's sprint name; no related task, one in another
-sprint, or one with no line: "לא מתאימה". It goes in the bug's "הקשר / קישורים" section. In `Triage`: no line. Moving
+the goal's words as the description has them. That line, or no line at all: never a line
+without a goal number, such as "לא מתאימה למטרות הספרינט" (S-1.89). A bug copies the line of
+the task in its "משימה קשורה" field, with the bug's sprint name, into its "הקשר / קישורים"
+section (no such line to copy: pick a goal as for any issue). When no goal fits, Dolev decides in the question window (in a list that agrees
+first, step 1 item 2, inside that same question); with no window (Dolev not in the chat, or a list that opens
+with no question, S-1.66), or a milestone with no
+numbered list, the issue opens with no line, and the report of step 5 says so. All the
+cases: `reference/pipeline.md`, "מטרות הספרינט", item 5. A new goal written into the
+milestone's description from a cloud session gets the service's signature: the report says
+so, as in step 3. In `Triage`: no line. Moving
 an issue to another sprint rewrites the line for it; taking it out of a sprint deletes the
 line. The rule: `reference/pipeline.md`, "מטרות הספרינט".
 
@@ -259,6 +264,9 @@ Report each new issue to Dolev, in Hebrew, one line each: a link with its title,
 (`S-x.y`), its milestone, its blockers, and who waits for it (step 4, item 4; none: "אף אחד
 לא מחכה לו"); then a line for each milestone this run opened
 (step 3).
+An issue that opened in a sprint with no `מטרה בספרינט:` line: its report line says it has
+no goal line, with the reason: "אין מטרה שמתאימה", or "לספרינט אין מטרות ממוספרות" (step 2; S-1.89). The goal
+guard marks it until the line is written.
 A task that opened as a backlog idea for lack of an open part gets the offer "תכתוב אפיון ל-#N"
 (step 2), and the PR of the "פתוח" lines, when step 4b opened one, gets its link.
 
