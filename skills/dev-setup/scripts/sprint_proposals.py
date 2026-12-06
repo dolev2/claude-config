@@ -1,10 +1,10 @@
 """The approved proposals of a sprint and the stage of each, for sprint_state.py.
 
 S-2.14 (claude-config #296): a backlog proposal Dolev put in the sprint's milestone is
-approved for a spec, with no new label (docs/decisions/334-open-part-is-a-task-not-a-
-proposal.md, which replaces 296). The orchestrator sends it a spec child before any
-other child, one at a time, since every spec child writes the repo's one spec file and
-its table of contents.
+approved for a spec, with no new label (docs/decisions/749-one-issue-lifecycle.md). The
+orchestrator sends it a spec child before any other child, one at a time, since every
+spec child writes the repo's one spec file and its table of contents. After its spec
+merges, the proposal goes on in the same issue (S-1.102): to planning, or a parent.
 
 The stage of a proposal is read from the spec PRs that reference it (`claude/spec-*`,
 `Refs #N`), which sprint_github.spec_prs() reads; here they are passed in, so the logic
@@ -14,12 +14,11 @@ is tested without a network:
     writing    a child is working on it (--claimed)
     questions  an open spec PR whose "שאלות פתוחות" section has an unticked box
     review     an open spec PR with no open question: in the merge queue
-    replan     an open spec part already names it (`פתוח (#N)`), and no open spec PR:
-               it is that part's task, sent back to the backlog by the planning gate
-               before the part existed. Not broken down and no spec child: the
-               orchestrator asks Dolev to send it back to planning (#334)
-    breakdown  a merged spec PR, and the proposal is still open: it waits to be
-               broken down, which the orchestrator does with no question (S-1.66)
+    breakdown  no open spec PR, and a merged spec PR or an open spec part that already
+               names it (`פתוח (#N)`): its spec is on the default branch and it is
+               still in the backlog. The orchestrator goes on with it as dev-ship's
+               step 8 does, with no question (S-1.102, S-1.66): one part, to planning
+               in the same issue; several, a parent with a child per part
 """
 
 from collections.abc import Callable
@@ -79,9 +78,7 @@ def stage(
         return (
             "questions" if has_open_question(open_pr["body"]) else "review"
         ), open_pr
-    if parts:
-        return "replan", None
-    if merged:
+    if parts or merged:
         return "breakdown", merged
     return "waiting", None
 

@@ -40,8 +40,8 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    first after the `billing_flag` notice below: from which session (the prompt's
    `המתזמר הקודם:` line), and why (its `הסיבה:` line). Then one line per approved proposal (`proposals`,
    S-2.14), with its stage in words: `waiting` "מחכה לבן אפיון", `writing` "בכתיבה",
-   `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "מחכה לפירוק", `replan` "חוזרת
-   לתכנון" (an open spec part already names it, `parts`: it is that part's task, #334).
+   `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
+   מתפרקת" (its spec merged, or an open spec part already names it, `parts`: S-1.102).
    The rows come in the order `proposals` gives (S-2.27: a blocker first, then by number);
    a row with `waits_on` adds "מחכה ל-#X, #Y" (never the members of its own cycle), and each group in `proposal_cycles` adds a
    line saying these proposals block each other in a cycle, so they come by number.
@@ -100,7 +100,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    prompt, and its state is read from GitHub. `status_bucket` working with `session_status`
    `SESSION_STATUS_IDLE` and no `pending_actions` is also a child that finished its turn:
    `session_status` decides. Only that pair: a failed child (`status_bucket` `failed`) is idle
-   too, and stays failed: not active, and a question in step 5's window (item 4).
+   too, and stays failed: not active, and a question in step 5's window (item 3).
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
@@ -202,8 +202,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    a line in the summary of step 7, "חזר לבקלוג: אין חלק באפיון". Its milestone stays, so
    `sprint_state.py` already lists it in `proposals`, and it gets a spec child through step 4
    like any approved proposal (S-2.14). It is not a question in the window. Once an open spec
-   part names it (`פתוח (#N)`), its stage is `replan` instead: no spec child and no breakdown,
-   but the question of step 5 (#334).
+   part names it (`פתוח (#N)`), its stage is `breakdown` instead: no spec child, and step 4
+   moves it on (S-1.102).
 4. **Dispatch.** While fewer than 3 of this repo's children are active and nobody is in overage
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says. `held_by_overlap` waits; say
@@ -227,23 +227,25 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    אישור בסשן-בן"): open the children of one check, and archive the ones step 3 verified as done,
    in one message, and say before it how many prompts are coming and that they are permission
    prompts, not questions.
-   **A breakdown** (`proposals`, stage `breakdown`: its spec PR merged and the proposal is still
-   open, a backup, since `dev-ship` breaks a spec down right before its merge, S-1.97): close
-   the proposal in this check, and break down only a part still with no issue ("פירוק אפיון",
-   with no question, S-1.66), the new tasks in the proposal's milestone; one line in step 7's summary with the links. A split a
-   child proposed opens the same way (`orchestrate.md`, "באג, קישור או פיצול שבן מצא").
+   **A breakdown** (`proposals`, stage `breakdown`: its spec is on `<default>` and the proposal
+   is still in the backlog, a backup, since `dev-ship` step 8 moves a proposal on after its
+   merge): in this check, with no question (S-1.102, S-1.66), the same next step as `dev-ship`
+   step 8, item 1, by `parts`: one part, its `אפיון:` line into the body (the editing rules of
+   `reference/issue-body.md`), `status:backlog` → `status:explore` and a comment, and a
+   planning child next check, like any `explore` issue; several, `dev-issue`'s "פירוק אפיון"
+   on the proposal, which becomes the parent of a child per part, in its milestone. One line
+   in step 7's summary with the links. A split a child proposed opens the same way
+   (`orchestrate.md`, "באג, קישור או פיצול שבן מצא").
 5. **Dolev's window.** Everything that waits for him goes into one `AskUserQuestion` call, up to 4
    questions, most important first (`chat-decisions.md`):
    1. a plan's open questions: the questions themselves. A spec PR's open questions
       (`proposals`, stage `questions`: its unticked boxes) are asked the same way;
-   2. a proposal in stage `replan`: it is the task of the parts in `parts`, never a
-      breakdown, so "להחזיר לתכנון (מומלץ)" first, then "להוריד מהספרינט" (#334). A proposal
-      in stage `breakdown` is not a question (S-1.66): step 4 breaks it down;
-   3. the coding children held by the WIP gate (step 4): one question, the issues in
+   A proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on.
+   2. the coding children held by the WIP gate (step 4): one question, the issues in
       `status:in-review`, and which held issues to open anyway (`multiSelect`, one option
       per issue), with "wait" first;
-   4. a child blocked on a permission prompt or failed: which session, which tool, and a link;
-   5. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
+   3. a child blocked on a permission prompt or failed: which session, which tool, and a link;
+   4. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
       `follow_ups` (step 2's `sprint_state.py`, read by `follow_ups.py` from every hand-off
       under `#### משימות המשך`, open and closed issues alike, minus the ones already asked).
       **One follow-up per window, from all children together**, last in the window; the
@@ -272,15 +274,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    the PR body, his words go in a comment on the issue, and a new spec child opens in this
    check (as step 4 says, still one spec at a time: the other proposals stay held while this
    PR is open) to write the answer into the file on the same branch (`dev-spec`,
-   step 8, a revision). Back to
-   planning (`replan`): first the body, with the editing rules of `reference/issue-body.md`:
-   no `אפיון:` line in "הקשר / קישורים", or one that does not name its parts, gets
-   `אפיון: <the spec file> <its parts>` there (without it, the planning gate sends the issue
-   back to the backlog again). Then `status:backlog` → `status:explore`, a comment naming its
-   parts, and a planning child next check, like any `explore` issue. Off the sprint: its
-   milestone is removed (his choice in the window), with its `מטרה בספרינט:` line
-   (`reference/pipeline.md`, "מטרות הספרינט"), so it is no longer a proposal and is not
-   asked again. A fix:
+   step 8, a revision). A fix:
    `needs-repair`, a comment, and a coding child. Open past the WIP gate: that coding child
    opens right after his answer, in this check, as step 4 says but without counting the gate
    again (a check keeps no memory, so the yes is not carried to the next one), with the line
@@ -313,13 +307,12 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       is a good moment for `/compact`, with the full command in a code block as the global
       `CLAUDE.md` says ("מה פתוח": `/compact` and the summary that must survive;
       `hooks/compact_after_merge.py` blocks the turn's end once without it). After a spec
-      PR, the breakdown already ran right before the merge, with no question, and the "פתוח" lines
-      are in the merge (`dev-ship` step 2b, S-1.97); `dev-ship` closes the proposal.
+      PR, `dev-ship` step 8 already moved the proposal on, with no question: to planning in the
+      same issue, or a parent of children (S-1.102).
    5. **Declined:** a comment on the issue, the marker on its own line, then on a line of its
       own `<!-- merge-declined: <sha> -->`, `<sha>` being the `expectedHeadSha` the merge call
-      sent (after `dev-ship`'s rebase and breakdown, not the head in the queue), and a sentence
-      that the merge was declined. A spec PR: `dev-ship` already closed the tasks its breakdown
-      opened (S-1.97); the comment lists them. The label stays `status:in-review`; one line in step 7's summary.
+      sent (after `dev-ship`'s rebase, not the head in the queue), and a sentence
+      that the merge was declined. A spec PR opened nothing, so nothing closes (S-1.102). The label stays `status:in-review`; one line in step 7's summary.
       `sprint_state.py` marks that entry `declined` until a new head (a repair round), and a
       typed "תמזג את #N" merges it anyway (S-3.11).
 7. **Close the check.** One summary line, always, ending with

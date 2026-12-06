@@ -1,6 +1,6 @@
 ---
 name: dev-spec
-description: Writes the spec of a topic in Dolev's pipeline as a PR — a chapter in the repo's one spec, docs/specs/<repo>.md, with a fixed id per part (S-<n>.<m>), what each part does, for whom, what the user sees in each state, and what is out — for a backlog proposal Dolev approves by asking for its spec (or by putting it in the sprint's milestone, when the orchestrator sends a child), or for an approved task whose deliverable is a spec. The merge of that PR is the approval of the "what"; dev-issue then breaks it into issues. Use in any of Dolev's repos whenever he says "תכתוב אפיון ל-#N", "תאפיין את #N", "write a spec for #N", or asks to add parts to a topic's spec. Never merges (dev-ship does, on his request) and never runs on its own initiative. Works in any repo that has the pipeline labels; if the repo has its own repo-specific spec skill, use that instead.
+description: Writes the spec of a topic in Dolev's pipeline as a PR — a chapter in the repo's one spec, docs/specs/<repo>.md, with a fixed id per part (S-<n>.<m>), what each part does, for whom, what the user sees in each state, and what is out — for a backlog proposal Dolev approves by asking for its spec (or by putting it in the sprint's milestone, when the orchestrator sends a child), or for an approved task whose deliverable is a spec. The merge of that PR is the approval of the "what"; after it the proposal goes on in the same issue, or dev-issue breaks it into children. Use in any of Dolev's repos whenever he says "תכתוב אפיון ל-#N", "תאפיין את #N", "write a spec for #N", or asks to add parts to a topic's spec. Never merges (dev-ship does, on his request) and never runs on its own initiative. Works in any repo that has the pipeline labels; if the repo has its own repo-specific spec skill, use that instead.
 ---
 
 # Write a spec
@@ -24,7 +24,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ## Read first
 
 In **`$HOME/.claude/skills/dev-setup/reference/`**: `pipeline.md` (the labels, the rules every
-phase shares), `specs.md` (this stage: when it runs, the PR, the breakdown that follows),
+phase shares), `specs.md` (this stage: when it runs, the PR, the small task, what follows the merge),
 `issue-body.md` (reading the full context of an issue), `ux.md` (the list of what a user sees),
 `git-flow.md` (the working copy, the branch and PR convention) and `chat-decisions.md` (asking
 Dolev in the question window); in a cloud session also `cloud.md`. Then the format of a spec
@@ -38,7 +38,8 @@ every run.
 1. **Check the input: one issue number, and Dolev's request for it.** Two kinds only
    (`reference/specs.md`):
    - **a backlog proposal** (`status:backlog`): his "תכתוב אפיון ל-#N" is the approval of the
-     proposal. No new label: it stays `status:backlog` until `dev-ship` closes it after the merge;
+     proposal. No new label: it stays `status:backlog` until the merge, then goes on in the same
+     issue, to planning or as a parent (S-1.102, `dev-ship` step 8);
    - **an approved task whose deliverable is a spec** (like claude-config #230):
      `status:ready-to-execute` or `status:needs-repair`, with a Plan that says so.
    Anything else stops here, with one line on why: a `bug` (it points at the part it breaks,
@@ -93,8 +94,13 @@ every run.
      breakdown reads its "Blocked by" links from these lines only, so a dependency that is not
      written is not a link.
    **What, not how:** what a part says, and what it never copies from an owner doc, is the
-   README's "מה, לא איך" section. No code. The "how" stays for the Plan of each issue. The parts are in the order the work should go. A new part has no status
-   line: it is open.
+   README's "מה, לא איך" section. No code. The "how" stays for the Plan of each issue. The parts are in the order the work should go. A new part gets its status
+   line, naming its issue, already now (S-1.102; `reference/specs.md`, "ה-PR של האפיון", item 6):
+   `**מצב:** פתוח (#N)`, with the proposal's number (with several parts, the same number in
+   each: the proposal becomes their parent), or the task's. A done part the proposal changes
+   goes back to the same line. An open part with no status line that an open issue already
+   names gets its line in this PR too: `spec_check.py --open-lines` (step 7), and the PR body
+   lists the lines it wrote.
    Whenever a list, cases or steps would read better as items, write them as items: the
    README's "סעיפים" section (tight lists, each item starting with a Hebrew word).
 
@@ -111,7 +117,8 @@ every run.
    the PR body (`reference/orchestrate-spec.md`).
 
 6. **The branch**, in a worktree (in a cloud session: its own clone), never by switching
-   branches in the shared working copy (`reference/git-flow.md`):
+   branches in the shared working copy (`reference/git-flow.md`). Decide first whether this is
+   a small task (step 8b): then the branch is `claude/issue-<N>-<slug>` instead:
    ```bash
    git fetch origin <default>
    git push origin origin/<default>:refs/heads/claude/spec-<slug>
@@ -127,14 +134,14 @@ every run.
    ```bash
    git fetch origin <default>
    git rebase origin/<default>
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --open-lines
    python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --toc
    python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --no-issues
    ```
    `--toc` rewrites the file's table of contents from its headings: **every spec PR runs it**,
    since a part added or renamed without it fails the check. Commit what it changed.
-   An error fails it: fix the file and run it again. A new part warns "is open with no status
-   line": expected, since it has no issue yet; the breakdown (`dev-issue`) writes its
-   `**מצב:** פתוח (#N)` line. Then the repo's lint and file-guide check
+   An error fails it: fix the file and run it again. `--open-lines` exit 1 (the issues were
+   not read): say so in the PR body, and go on. Then the repo's lint and file-guide check
    (`reference/tests.md`). A conflict in the rebase: first `toc_rebase.py` (`reference/git-flow.md`, S-4.23); exit 0 goes on,
    with one line in the hand-off; otherwise the rebase is aborted: stop and report.
 
@@ -146,8 +153,9 @@ every run.
    In a cloud session: `mcp__github__create_pull_request`. The body, in Hebrew: the topic in one
    line, the parts it adds (id and name, one line each), the "שאלות פתוחות" section from step 5,
    and the link to the issue:
-   - a proposal: `Refs #<N>`, **never `Closes`**: the proposal closes only after the breakdown;
-   - a task like #230: `Closes #<N>`, like every task.
+   - a proposal: `Refs #<N>`, **never `Closes`**: the proposal goes on to planning and code
+     in the same issue after the merge (S-1.102);
+   - a task like #230, and a small task: `Closes #<N>`, like every task.
    A revision on an open PR: push to it with `git push --force-with-lease`, never a plain
    `--force`, and update the body. Then wait for CI on the pushed head, in the background
    (`run_in_background`), never `gh pr checks --watch` or `subscribe_pr_activity`:
@@ -163,6 +171,19 @@ every run.
    `timeout not-started` or a second `error` is a comment on
    the issue (what failed, what was tried, the check's link), and the turn ends with no
    hand-off.
+
+8b. **A small task** (`reference/specs.md`, "משימה קטנה"): a proposal with one part (new, or a
+   done part it changes) that deletes nothing and changes no contract, by the judgement of
+   this run, decided before step 6. Not in an orchestrator's child: its contract writes the
+   spec alone (`reference/orchestrate-spec.md`). Say so, and why, in one line of the PR
+   body. Then the branch is `claude/issue-<N>-<slug>` (step 6), the PR says `Closes #<N>`,
+   and before step 8 the same run goes on, on the same branch: the Plan into the issue's body
+   (`dev-plan`, the format of `reference/issue-body.md`), then the code and its tests, the
+   part marked Done, the rebase and the checks (`dev-code` steps 5–7). One PR holds the spec,
+   the code and the tests; its hand-off is `dev-code`'s (steps 10–11), with
+   `status:backlog` → `status:in-review` (the proposal had no other status label), and the
+   merge's line is `merge_route.py <N> --spec`. An open question stops it like any spec: an unticked box
+   in the PR body.
 
 9. **Hand off.** A task (the second kind) moves to Dolev's turn, with a hand-off comment as in
    `dev-code`:
@@ -204,4 +225,4 @@ every run.
   never marked "מחוץ להיקף".
 - A dependency between parts is written in the spec, never guessed later.
 - A proposal's PR says `Refs #N`, never `Closes`.
-- No issues are opened here: the breakdown is `dev-issue`'s, which `dev-ship` runs right before the merge (S-1.97).
+- No issues are opened here: after the merge, `dev-ship` moves the proposal on, or `dev-issue` breaks it into children (S-1.102).

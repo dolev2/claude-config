@@ -31,7 +31,8 @@ Usage:
     spec_check.py --open-lines [--root DIR] [--repo owner/name]
 
 `--open-lines` writes the "פתוח" line of each open part from the open issues that
-point at it (S-1.97, spec_open_lines.py); exit 1 when the issues were not read.
+point at it, on a part with no status line yet (S-1.102, spec_open_lines.py); exit 1
+when the issues were not read.
 """
 
 import argparse
@@ -241,14 +242,30 @@ def part_state(part: Part, issues: list[dict] | None) -> tuple[str, str]:
     return ("בעבודה" if started else "לא התחיל"), numbers
 
 
+def part_issues(
+    path: str, part: Part, pointed: dict, by_number: dict[int, dict]
+) -> list[dict]:
+    """The open issues of a part: those whose spec line names it, and those its open
+    status line names (S-1.102: a proposal's number is there before it has a spec
+    line), each once, by number."""
+    found = {issue["number"]: issue for issue in pointed.get((path, part.id), [])}
+    for number in part.open_issues if part.status == "open" else ():
+        if number in by_number:
+            found.setdefault(number, by_number[number])
+    return [found[number] for number in sorted(found)]
+
+
 def table(specs: dict[str, list[Part]], issues: list[dict] | None) -> str:
     """A Markdown status table per spec file: id, name, state, issue."""
     pointed = pointers(issues or [])
+    by_number = {issue["number"]: issue for issue in issues or []}
     blocks = []
     for path, parts in specs.items():
         rows = [f"### {path}", "", "| מזהה | שם | מצב | issue |", "|---|---|---|---|"]
         for part in parts:
-            found = None if issues is None else pointed.get((path, part.id), [])
+            found = (
+                None if issues is None else part_issues(path, part, pointed, by_number)
+            )
             state, numbers = part_state(part, found)
             name = part.name.replace("|", "\\|")
             rows.append(f"| {part.id} | {name} | {state} | {numbers} |")
@@ -397,7 +414,7 @@ def write_tocs(root: Path, repo: str | None) -> int:
 
 
 def write_open_lines(root: Path, repo: str | None) -> int:
-    """`--open-lines`: the open line of each open part, from the open issues.
+    """`--open-lines`: the open line of each part with none yet, from the open issues.
 
     1 when the issues were not read: without them no line can be written.
     """
@@ -470,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--open-lines",
         action="store_true",
-        help="write the open line of each open part from the open issues",
+        help="write the open line of each part with none, from the open issues",
     )
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

@@ -143,7 +143,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    **Then the spec, in the same PR** (`reference/specs.md`): under every id on the issue's
    `אפיון:` line, the line `**מצב:** Done (#<N>)`, as the first non-empty line under the
    part's heading. A part that several tasks build (`פתוח (#12, #13)`): delete this issue's
-   number from the line, and write Done only when no other number is left in it. A bug marks
+   number from the line, and write Done only when no other number is left in it. A child whose
+   part names its parent (S-1.102): a breakdown's child writes `Done (#<N>)` on its own part;
+   a split's child writes `Done (#<parent>)` only when it is the parent's last open sub-issue,
+   and otherwise leaves the line (`reference/specs.md`, "סימון Done"). A bug marks
    nothing: its part is already Done. A repair round finds the line already there. Before the
    push in step 9, `--toc` rewrites the table of contents, which shows each part's status,
    and then `--no-issues` passes:

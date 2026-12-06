@@ -125,7 +125,7 @@ def test_dry_run_prints_the_command(ready):
     assert command[command.index("--max-cost-usd") + 1] == "10.0"
     assert "--tag" not in command  # the plugin holds only the chosen cases
     assert out.splitlines()[-1] == "תרחישים: dev-ship-merge-on-request, " + (
-        "dev-ship-spec-breakdown-before-merge, dev-ship-status-question"
+        "dev-ship-spec-one-part-same-issue, dev-ship-status-question"
     )
     assert "--model" not in command
     for flag in ("--scaffold", "--trust-plugin", "--no-publish"):
@@ -884,7 +884,7 @@ def test_partial_run_where_all_that_ran_passed_is_not_a_pass(ready, monkeypatch)
     code, out = ready()
     assert code == 2
     assert "dev-ship: 1 מתוך 1 עברו, 2 לא רצו" in out
-    assert "dev-ship-spec-breakdown-before-merge" in out
+    assert "dev-ship-spec-one-part-same-issue" in out
     assert "dev-ship-status-question." in out
 
 
@@ -911,7 +911,7 @@ def test_stop_at_the_limit_beside_passes_is_not_run(ready, monkeypatch, tmp_path
     result = {
         "cases": [
             case("dev-ship-merge-on-request", 1),
-            case("dev-ship-spec-breakdown-before-merge", 1),
+            case("dev-ship-spec-one-part-same-issue", 1),
             limit_case(tmp_path, "dev-ship-status-question"),
         ]
     }
@@ -937,7 +937,7 @@ def test_real_failure_beside_a_stop_at_the_limit_is_a_failure(
     result = {
         "cases": [
             case("dev-ship-merge-on-request", 0),
-            case("dev-ship-spec-breakdown-before-merge", 1),
+            case("dev-ship-spec-one-part-same-issue", 1),
             limit_case(tmp_path, "dev-ship-status-question"),
         ]
     }

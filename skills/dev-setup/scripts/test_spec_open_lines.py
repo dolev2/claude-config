@@ -32,10 +32,9 @@ def test_part_without_a_line_gets_one():
     assert "### S-1.1 · New part\n**מצב:** פתוח (#30)\nThe text." in new
 
 
-def test_line_of_a_closed_issue_is_replaced():
-    new = spec_open_lines.write(SPEC, {"S-1.2": [31]})
-    assert "### S-1.2 · Open part\n**מצב:** פתוח (#31)\n\nThe text." in new
-    assert "#5" not in new
+def test_an_open_line_keeps_its_number():
+    # The parent's number stays on its part while a child is built (S-1.102).
+    assert spec_open_lines.write(SPEC, {"S-1.2": [5, 31]}) == SPEC
 
 
 def test_several_issues_in_rising_order():
@@ -56,13 +55,13 @@ def test_part_without_an_open_issue_untouched(pointed):
 def test_every_part_at_once_keeps_the_rest():
     new = spec_open_lines.write(SPEC, {"S-1.1": [30], "S-1.2": [31]})
     assert new.count("**מצב:** פתוח") == 2
+    assert "**מצב:** פתוח (#5)" in new
     assert new.endswith(SPEC.split("### S-1.3", 1)[1])
 
 
-def test_status_line_after_a_code_block():
+def test_status_line_after_a_code_block_is_kept():
     text = "### S-1.1 · X\n```\ncode\n```\n**מצב:** פתוח (#4)\n"
-    new = spec_open_lines.write(text, {"S-1.1": [9]})
-    assert new == "### S-1.1 · X\n```\ncode\n```\n**מצב:** פתוח (#9)\n"
+    assert spec_open_lines.write(text, {"S-1.1": [9]}) == text
 
 
 def test_line_separator_does_not_move_the_line():

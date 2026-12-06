@@ -2,7 +2,7 @@
 
 התיקייה הזו מחזיקה את האפיון של הריפו: מה בונים, פרק לכל נושא.
 האפיון הוא מקור האמת ל"מה". ה-issue מחזיק את ה"איך" ואת המצב.
-למה כך: [239-one-spec-per-repo.md](../decisions/239-one-spec-per-repo.md).
+למה כך: [749-one-issue-lifecycle.md](../decisions/749-one-issue-lifecycle.md).
 
 הקובץ הזה מסביר את הפורמט, והבדיקה מדלגת עליו: הוא לא אפיון.
 שלד של אפיון חדש: `skills/dev-setup/templates/spec.md`.

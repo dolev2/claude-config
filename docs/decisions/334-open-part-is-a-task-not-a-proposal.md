@@ -1,6 +1,6 @@
 # הצעה בבקלוג ששויכה לספרינט מאושרת לאפיון, חוץ מ-issue שחלק פתוח כבר מצביע עליו
 
-**מצב:** בתוקף · **תאריך:** 2026-11-12 · **issue:** #334
+**מצב:** הוחלף ב-[749-one-issue-lifecycle.md](749-one-issue-lifecycle.md) · **תאריך:** 2026-11-12 · **issue:** #334
 
 **מחליף:** [296-sprint-milestone-approves-proposal.md](296-sprint-milestone-approves-proposal.md)
 

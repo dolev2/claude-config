@@ -25,7 +25,7 @@ neither.
 `git worktree remove` (never `--force`; the commits stay on the branch). Then its
 local branch goes with `git branch -D`, only when the issue closed as `completed` and
 the branch is no longer on `origin`: a task's issue closes as completed when its PR
-merges (`Closes`), and a proposal at its breakdown after its spec merged. An issue
+merges (`Closes`), and a parent when its last child closes (S-1.102). An issue
 closed as not planned may hold commits that were never pushed, so its branch stays.
 Each object then also has `removed` and `branch_deleted`.
 

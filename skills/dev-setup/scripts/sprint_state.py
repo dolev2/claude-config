@@ -34,12 +34,12 @@ The keys:
                      that is writing, with the spec file
     proposals        the sprint's approved proposals (backlog, in its milestone,
                      S-2.14): {number, title, stage, pr, parts, waits_on}, stage
-                     waiting, writing, questions, review, replan or breakdown
+                     waiting, writing, questions, review or breakdown
                      (sprint_proposals.py). parts: the open spec parts on
                      origin/<default> that already name the issue; with any, the
-                     stage is replan, a task to plan again (#334). In dependency
-                     order (S-2.27): a blocker first, then by number; waits_on: its
-                     open blockers that are proposals too
+                     stage is breakdown, its spec already merged (S-1.102). In
+                     dependency order (S-2.27): a blocker first, then by number;
+                     waits_on: its open blockers that are proposals too
     proposal_cycles  groups of proposals that block each other, each by number; they
                      come out by number, and the opening picture says so (S-2.27)
     blocked          Claude's turn, waiting on an open blocker; paused_blockers: the
@@ -419,7 +419,7 @@ def specs_or_warning(base: str) -> tuple[dict[str, str], str | None]:
     """(the spec files, None), or ({}, why they were not read): the check goes on.
 
     Like spec_check.py's "issues not read", specs not read only warn (Dolev's answer
-    on #226): with --spec it is one gap, and no proposal is seen as a task to replan.
+    on #226): with --spec it is one gap, and no proposal is seen at its breakdown.
     """
     try:
         return repo_specs(base), None
@@ -478,7 +478,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.may_code is not None:
         print_may_code(repo, base, sprint, args.may_code, args.wait or 0, nodes)
     # Read on every run, not only with --spec: a proposal an open part already names
-    # is a task to replan, not a spec to write (#334).
+    # is at its breakdown, not a spec to write (S-1.102).
     files, unread = specs_or_warning(base)
     # One read of the comments, for the follow-ups and the declined merges.
     issues, comments, pulls = follow_ups.fetch(repo, sprint)
