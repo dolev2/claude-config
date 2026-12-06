@@ -237,7 +237,8 @@ def run_turns(run: dict) -> int | None:
     falls back to the tool's figure; a result without one among others makes it
     unknown, never a part.
     """
-    counts = [e.get("num_turns") for e in trace_events(run) if e.get("type") == "result"]
+    results = [e for e in trace_events(run) if e.get("type") == "result"]
+    counts = [event.get("num_turns") for event in results]
     if not any(is_number(count) for count in counts):
         return run["turns"] if is_number(run.get("turns")) else None
     if not all(is_number(count) for count in counts):
