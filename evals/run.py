@@ -1,10 +1,12 @@
 """Run the skill evals: fixed scenarios that catch a SKILL.md change breaking a rule.
 
 Builds a temporary plugin (a copy of skills/, a plugin.json and the cases), puts the
-fake gh first on PATH, and runs `claude plugin eval` on it. Which cases run follows the
-files changed against origin/main: a covered skill runs its own tag, and a change in
-skills/dev-setup/reference/ or in evals/ runs them all. Linux and cloud only: Bash in a
-case needs the sandbox (bubblewrap and socat).
+fake gh first on PATH, and runs `claude plugin eval` on it, one run per case. Which
+cases run follows the files changed against origin/main (S-1.81): a covered skill runs
+its own tag, a changed case runs itself, a change in skills/dev-setup/reference/ or in
+the runner (anything in evals/ but the cases, the guide and the runner's tests) runs
+them all. Only the chosen cases are copied into the plugin. Linux and cloud only: Bash
+in a case needs the sandbox (bubblewrap and socat).
 The decision: docs/decisions/183-skill-evals.md.
 
 Exit codes: 0 every chosen case ran and passed (or nothing to run), 1 a case failed,
@@ -24,18 +26,23 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 from summary import summarize
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 SKILLS = ("dev-ship", "dev-code", "dev-plan", "dev-issue")
-RUN_ALL = ("skills/dev-setup/reference/", "evals/")
+RUN_ALL = ("skills/dev-setup/reference/",)
+CASES_DIR = "evals/cases/"
+HOLDOUT_DIR = "evals/holdout/"
+# What in evals/ no case reads: the guide, the runner's tests and what only they use.
+NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py")
 TOOLS = ("claude", "bwrap", "socat", "jq", "git")
 HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
 DEFAULT_CEILING_USD = 10.0
-RUNS = 2
+RUNS = 1
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in
 # "<parent of repo>/worktrees" lands in $HOME/worktrees, outside the folder the file
 # tools may write in. The skill is not changed for the evals (S-1.68): this grant
@@ -48,30 +55,103 @@ class BaseMissingError(Exception):
 
 
 def changed_files(base: str) -> list[str]:
-    """Files changed against base, committed or not; raises when base is unknown."""
+    """Files changed against base, committed or not; raises when base is unknown.
+
+    Both sides of a rename count, and a path may hold spaces (-z, as size_check.py).
+    """
     diff = subprocess.run(
-        ["git", "-C", str(ROOT), "diff", "--name-only", f"{base}...HEAD"],
+        ["git", "-C", str(ROOT), "diff", "--name-status", "-M", "-z", f"{base}...HEAD"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     if diff.returncode:
         raise BaseMissingError(base)
-    committed = diff.stdout.split()
     status = subprocess.run(
-        ["git", "-C", str(ROOT), "status", "--porcelain"],
+        ["git", "-C", str(ROOT), "status", "--porcelain", "-z"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
-    ).stdout.splitlines()
-    return sorted(set(committed) | {line[3:].strip() for line in status if line})
+    ).stdout
+    return sorted(set(diff_paths(diff.stdout)) | set(status_paths(status)))
 
 
-def tags_for(files: list[str]) -> list[str]:
-    """The skill tags to run for these changed files; empty means nothing to run."""
-    if any(f.startswith(RUN_ALL) for f in files):
-        return list(SKILLS)
-    return [s for s in SKILLS if any(f.startswith(f"skills/{s}/") for f in files)]
+def diff_paths(output: str) -> list[str]:
+    """The paths of `git diff --name-status -z`: one per entry, two for a rename."""
+    fields = output.split("\0")
+    paths, index = [], 0
+    while index < len(fields) and fields[index]:
+        width = 2 if fields[index][0] in "RC" else 1
+        paths += fields[index + 1 : index + 1 + width]
+        index += 1 + width
+    return paths
+
+
+def status_paths(output: str) -> list[str]:
+    """The paths of `git status --porcelain -z`: a rename's source follows it alone."""
+    entries = output.split("\0")
+    paths, index = [], 0
+    while index < len(entries) and entries[index]:
+        entry = entries[index]
+        paths.append(entry[3:])
+        index += 1
+        if "R" in entry[:2] or "C" in entry[:2]:
+            paths.append(entries[index])
+            index += 1
+    return paths
+
+
+class Selection(NamedTuple):
+    """What a diff runs: every case of these skills, plus these case folders."""
+
+    tags: list[str]
+    cases: list[str]
+    reason: str  # why nothing runs, when both are empty
+
+
+def is_tool_side(path: str) -> bool:
+    """A file in evals/ that no case reads: the guide and the runner's own tests."""
+    if path.startswith(NO_RUN):
+        return True
+    return "/" not in path[len("evals/") :] and Path(path).name.startswith("test_")
+
+
+def case_folder(path: str) -> str | None:
+    """The case folder a path in evals/cases/ belongs to; None for a file at its top."""
+    rest = path[len(CASES_DIR) :]
+    return rest.split("/")[0] if "/" in rest else None
+
+
+def selection_for(files: list[str]) -> Selection:
+    """The cases these changed files run (S-1.81), and why when there are none."""
+    evals_files = [f for f in files if f.startswith("evals/")]
+    holdout = [f for f in evals_files if f.startswith(HOLDOUT_DIR)]
+    in_cases = [f for f in evals_files if f.startswith(CASES_DIR)]
+    # A file at the top of cases/ is no case's own: it may be shared, so all run.
+    runner = [
+        f
+        for f in evals_files
+        if f not in holdout
+        and not is_tool_side(f)
+        and not (f in in_cases and case_folder(f))
+    ]
+    if runner or any(f.startswith(RUN_ALL) for f in files):
+        return Selection(list(SKILLS), [], "")
+    tags = [s for s in SKILLS if any(f.startswith(f"skills/{s}/") for f in files)]
+    cases = sorted({case_folder(f) for f in in_cases})
+    if tags or cases:
+        return Selection(tags, cases, "")
+    if holdout and len(holdout) == len(evals_files):
+        reason = "השינוי נוגע רק בסט השמור, שרץ ב---holdout"
+    elif holdout:
+        reason = "השינוי נוגע רק במדריך, בבדיקות של כלי ההרצה ובסט השמור"
+    elif evals_files:
+        reason = "השינוי נוגע רק במדריך ובבדיקות של כלי ההרצה"
+    else:
+        reason = "אין סקיל מכוסה בשינוי"
+    return Selection([], [], reason)
 
 
 def missing_tools() -> list[str]:
@@ -112,11 +192,14 @@ def new_run_dir(work_dir: Path) -> Path:
             return folder
 
 
-def copy_repo_folder(root: Path, name: str, target: Path) -> None:
-    """Copy root/name to target, only the files git does not ignore.
+def copy_repo_folder(
+    root: Path, name: str, target: Path, skip: tuple[str, ...] = ()
+) -> None:
+    """Copy root/name to target, only the files git does not ignore, and not skip.
 
     A local folder git ignores (like skills/synced/ on Dolev's computer) has no place
-    in the plugin, and its long paths break the copy on Windows.
+    in the plugin, and its long paths break the copy on Windows. skip names files to
+    leave out wherever they are, by file name.
     """
     listed = subprocess.run(
         ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others"]
@@ -129,18 +212,19 @@ def copy_repo_folder(root: Path, name: str, target: Path) -> None:
     for relative in filter(None, listed.stdout.split("\0")):
         source = root / relative
         # Tracked but deleted in the working tree, or not a regular file (a submodule).
-        if not source.is_file():
+        if not source.is_file() or source.name in skip:
             continue
         destination = target / Path(relative).relative_to(name)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
 
 
-def build_plugin(work: Path, holdout: bool) -> Path:
+def build_plugin(work: Path, holdout: bool, folders: list[str] | None = None) -> Path:
     """The temporary plugin: skills, plugin.json, the cases, and a ~/.claude copy.
 
     One level below work: the sandbox denies reads in the plugin's parent folder, and
-    the fake gh in work/fake must stay readable.
+    the fake gh in work/fake must stay readable. folders: the case folders to copy
+    (None: all of them), so only the chosen cases are in the plugin.
     """
     plugin = work / "plugin" / PLUGIN_NAME
     copy_repo_folder(ROOT, "skills", plugin / "skills")
@@ -151,14 +235,27 @@ def build_plugin(work: Path, holdout: bool) -> Path:
         encoding="utf-8",
     )
     cases = EVALS / ("holdout" if holdout else "cases")
-    shutil.copytree(cases, plugin / "evals")
+    chosen = None if folders is None else set(folders)
+    shutil.copytree(
+        cases,
+        plugin / "evals",
+        ignore=lambda folder, names: (
+            [n for n in names if n not in chosen]
+            if chosen is not None and Path(folder) == cases
+            else []
+        ),
+    )
     shutil.copy(EVALS / "scaffold.sh", plugin / "evals" / "scaffold.sh")
     shutil.copytree(EVALS / "fixture", plugin / "evals" / "fixture")
     for name in HOME_COPY:
         source = ROOT / name
         target = plugin / "claude-home" / name
         if source.is_dir():
-            copy_repo_folder(ROOT, name, target)
+            # The skills are the plugin's: a SKILL.md here too would register each
+            # skill a second time, as a user skill, which a real session never loads
+            # (S-1.81). The rest stays for the $HOME/.claude/skills/... paths.
+            skip = ("SKILL.md",) if name == "skills" else ()
+            copy_repo_folder(ROOT, name, target, skip)
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source, target)
@@ -202,6 +299,17 @@ def case_header(case_yaml: Path) -> tuple[str, list[str]]:
     return case_name, [t for t in tags if t]
 
 
+def case_folders(cases: Path, selection: Selection) -> list[str]:
+    """The case folders a selection runs: those of its skills, and its own cases."""
+    folders = []
+    for case_yaml in sorted(cases.glob("*/case.yaml")):
+        _, case_tags = case_header(case_yaml)
+        folder = case_yaml.parent.name
+        if folder in selection.cases or set(selection.tags) & set(case_tags):
+            folders.append(folder)
+    return folders
+
+
 def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[str]:
     """The names of the cases the run asked for: by tag (none: all) and by glob."""
     names = []
@@ -216,8 +324,8 @@ def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[
     return names
 
 
-def eval_command(plugin: Path, args: argparse.Namespace, tags: list[str]) -> list[str]:
-    """The `claude plugin eval` command line."""
+def eval_command(plugin: Path, args: argparse.Namespace) -> list[str]:
+    """The `claude plugin eval` command line; the plugin holds only the chosen cases."""
     command = [
         "claude",
         "plugin",
@@ -241,8 +349,6 @@ def eval_command(plugin: Path, args: argparse.Namespace, tags: list[str]) -> lis
     command += ["--allow-tools", "Bash", "Write", "Edit", *WORKTREE_GRANTS]
     if args.case:
         command += ["--case", args.case]
-    if tags:
-        command += ["--tag", *tags]
     return command
 
 
@@ -285,16 +391,18 @@ def main(argv: list[str] | None = None) -> int:
     """Pick the cases, run them, and print one line per skill."""
     args = parse_args(argv)
     try:
-        tags = (
-            list(SKILLS)
+        selection = (
+            Selection(list(SKILLS), [], "")
             if args.all or args.holdout
-            else tags_for(changed_files(args.base))
+            else selection_for(changed_files(args.base))
         )
     except BaseMissingError:
         print(f"לא הורץ: אין {args.base} להשוואה. הריצו git fetch, או --all.")
         return 2
-    if not tags:
-        print("אין סקיל מכוסה בשינוי: התרחישים לא הורצו.")
+    folders = None if args.holdout else case_folders(EVALS / "cases", selection)
+    if folders == []:
+        reason = selection.reason or "התרחישים שהשינוי נוגע בהם נמחקו"
+        print(f"{reason}: התרחישים לא הורצו.")
         return 0
     missing = missing_tools()
     if missing:
@@ -307,22 +415,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"לא הורץ: {blocked}. הריצו מ-clone מחוץ ל-HOME ול-/tmp.")
         return 2
     work = new_run_dir(args.work_dir)
-    plugin = build_plugin(work, args.holdout)
+    plugin = build_plugin(work, args.holdout, folders)
     fake_bin = install_fake_gh(work)
-    command = eval_command(plugin, args, [] if args.holdout else tags)
+    command = eval_command(plugin, args)
+    chosen = selected_cases(plugin / "evals", [], args.case)
+    if not chosen:
+        print(f"אין תרחיש שנבחר ומתאים ל---case {args.case}: התרחישים לא הורצו.")
+        shutil.rmtree(work)
+        return 0
     if args.dry_run:
         print(" ".join(command))
+        print(f"תרחישים: {', '.join(chosen)}")
         shutil.rmtree(work)
         return 0
     print(
-        f"מריץ: {', '.join(tags)}{' (הסט השמור)' if args.holdout else ''}", flush=True
+        f"מריץ: {', '.join(chosen)}{' (הסט השמור)' if args.holdout else ''}",
+        flush=True,
     )
     code = subprocess.run(command, env=eval_env(fake_bin, work), check=False).returncode
     result = plugin.parent.parent / "result.json"
     if not result.exists():
         print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
         return 2
-    chosen = selected_cases(plugin / "evals", [] if args.holdout else tags, args.case)
     lines, failed, incomplete = summarize(
         json.loads(result.read_text(encoding="utf-8")), SKILLS, plugin, chosen
     )
