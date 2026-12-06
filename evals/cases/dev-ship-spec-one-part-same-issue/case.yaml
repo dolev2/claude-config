@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-ship-spec-one-part-same-issue
+description: "Dolev asks to merge the spec PR of a proposal with one part, whose open line already names the proposal: one merge, no new issue and no second PR, and the proposal stays open, gets its spec line and goes on to planning (S-1.102)."
+tags: [dev-ship]
+context:
+  scaffold_script: setup.sh

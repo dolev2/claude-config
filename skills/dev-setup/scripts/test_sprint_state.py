@@ -795,22 +795,22 @@ def test_a_sprint_with_no_proposal_has_the_same_dispatch_as_before():
     assert run(*nodes) == before
 
 
-# #334: a backlog issue that an open spec part already points at is a task to plan
-# again, not a proposal (dolev2/job-search#6, after a merged spec PR that only
-# mentioned it).
+# S-1.102 (#749): a backlog issue that an open spec part already points at has its
+# spec on the default branch: it goes on, to planning or a parent, and gets no spec
+# child (dolev2/job-search#6, after a merged spec PR that only mentioned it).
 
 
 @pytest.mark.parametrize(
     "prs", [[], [spec_pr(24, "merged")]], ids=["no-spec-pr", "merged-spec-pr"]
 )
-def test_a_backlog_issue_an_open_part_points_at_goes_back_to_planning(prs):
+def test_a_backlog_issue_an_open_part_points_at_is_at_its_breakdown(prs):
     result = run(node(6, "backlog"), spec_prs={6: prs}, open_parts={6: ["S-2.3"]})
     assert result["proposals"] == [
         {
             "number": 6,
             "title": "issue 6",
-            "stage": "replan",
-            "pr": None,
+            "stage": "breakdown",
+            "pr": prs[0]["number"] if prs else None,
             "parts": ["S-2.3"],
             "waits_on": [],
         }
@@ -819,7 +819,7 @@ def test_a_backlog_issue_an_open_part_points_at_goes_back_to_planning(prs):
     assert result["merge_queue"] == []
 
 
-def test_a_replan_holds_no_other_proposal_back():
+def test_a_breakdown_holds_no_other_proposal_back():
     result = run(node(3, "backlog"), node(6, "backlog"), open_parts={6: ["S-2.3"]})
     assert numbers(result["dispatch"]) == [3]
     assert result["held_by_overlap"] == []
@@ -845,7 +845,7 @@ def test_main_reads_the_open_parts_with_or_without_the_flag(
     monkeypatch.setattr(sprint_state, "repo_specs", lambda base: {SPEC: text})
     sprint_state.main(flag)
     result = json.loads(capsys.readouterr().out)
-    assert result["proposals"][0]["stage"] == "replan"
+    assert result["proposals"][0]["stage"] == "breakdown"
     assert result["dispatch"] == []
 
 

@@ -31,7 +31,8 @@ Usage:
     spec_check.py --open-lines [--root DIR] [--repo owner/name]
 
 `--open-lines` writes the "פתוח" line of each open part from the open issues that
-point at it (S-1.97, spec_open_lines.py); exit 1 when the issues were not read.
+point at it, on a part with no status line yet (S-1.102, spec_open_lines.py); exit 1
+when the issues were not read.
 """
 
 import argparse
@@ -397,7 +398,7 @@ def write_tocs(root: Path, repo: str | None) -> int:
 
 
 def write_open_lines(root: Path, repo: str | None) -> int:
-    """`--open-lines`: the open line of each open part, from the open issues.
+    """`--open-lines`: the open line of each part with none yet, from the open issues.
 
     1 when the issues were not read: without them no line can be written.
     """
@@ -470,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--open-lines",
         action="store_true",
-        help="write the open line of each open part from the open issues",
+        help="write the open line of each part with none, from the open issues",
     )
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

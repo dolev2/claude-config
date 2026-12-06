@@ -45,10 +45,10 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ## Step 1: Open directly, or agree on the list first
 
 The list of a breakdown or a split is the "how" of what Dolev already approved, not a gate
-(S-1.66; why: `~/.claude/docs/decisions/485-breakdown-is-not-a-gate.md`). Deleting an issue
+(S-1.66; why: `~/.claude/docs/decisions/749-one-issue-lifecycle.md`). Deleting an issue
 is not something this pipeline does, so the rule is which lists open with no question:
-1. **Open with no question:** a breakdown of a spec (right before its merge, `dev-ship` step
-   2b; after a merge, as a backup; or "תפרק את האפיון"), a split Dolev asked for ("תפרק את #N"), a split a child proposed in the
+1. **Open with no question:** a breakdown of a spec (after its merge, `dev-ship` step 8 or
+   the orchestrator; or "תפרק את האפיון"), a split Dolev asked for ("תפרק את #N"), a split a child proposed in the
    orchestrator (S-2.8), and a list Dolev dictated. The report of step 5 comes after the
    opening. An issue he does not want, he closes; a change to the split itself is a change to
    the spec (S-1.34).
@@ -229,28 +229,6 @@ parent's numbering (`13א.`, `13ב.`), so lists read in order.
    (`dev-spec`), and the link waits for that merge. The test fails, or the call is refused:
    no link, and the dependency is a line in the report.
 
-## Step 4b: The PR of the "פתוח" lines
-
-Whenever this run opened a task whose part does not name it yet (a breakdown with no spec PR
-about to merge, a split, or one task for an open part), a small PR writes the status lines,
-after step 4. A breakdown before a merge writes them on the spec PR instead (`dev-ship` step
-2b), so it opens none. The rules:
-`reference/specs.md`, "הפירוק ל-issues", item 7.
-1. `git fetch origin <default>`, and the branch `claude/spec-open-lines-<slug>` from
-   `origin/<default>`, never by switching branches in the shared working copy
-   (`reference/git-flow.md`; in a cloud session, the session's own clone). `<slug>`: the change,
-   2–5 English words, as in `dev-spec`.
-2. Under the heading of each part: `**מצב:** פתוח (#N)`, or the number added to the line
-   already there (`פתוח (#12, #13)`). In a split, the parent's number is replaced by the
-   sub-issues' numbers.
-3. `spec_check.py --toc` rewrites the table of contents, which shows each part's status
-   (`reference/specs.md`), then `spec_check.py --no-issues` passes, and
-   `spec_check.py --table` shows each part with its issue (no "is open with no status
-   line" on these parts).
-4. A PR against `<default>` with no `Closes` (no issue closes in it), and a small table in its
-   body: part, issue. The merge is `dev-ship`'s, on Dolev's request, as always.
-The report (step 5, or item 7 of a breakdown) carries the PR's link.
-
 ## Step 5: Verify and report
 
 ```bash
@@ -268,26 +246,25 @@ An issue that opened in a sprint with no `מטרה בספרינט:` line: its re
 no goal line, with the reason: "אין מטרה שמתאימה", or "לספרינט אין מטרות ממוספרות" (step 2; S-1.89). The goal
 guard marks it until the line is written.
 A task that opened as a backlog idea for lack of an open part gets the offer "תכתוב אפיון ל-#N"
-(step 2), and the PR of the "פתוח" lines, when step 4b opened one, gets its link.
+(step 2). A task opened for an open part that has no status line yet: a line that the next
+spec PR writes it (`reference/specs.md`, "ה-PR של האפיון", item 6.4); no PR of its own.
 
 ## Mode: breaking down a spec (פירוק אפיון)
 
-Right before a spec PR merges (`dev-ship` runs it, step 2b: the form "לפני המיזוג"), after a
-merge that skipped it (`dev-ship` step 8, the backup), or when Dolev asks to break a spec into
-issues. It opens with no question (step 1, item 1). The rules: `reference/specs.md`, "הפירוק ל-issues".
+After a spec merges, for a proposal with several parts (`dev-ship` step 8, or the
+orchestrator's backup), or when Dolev asks to break a spec into issues. It opens with no
+question (step 1, item 1). The rules: `reference/specs.md`, "אחרי המיזוג". A proposal with
+one part opens nothing: it goes on to planning itself (`dev-ship` step 8, item 1.1).
 
-1. **Read the file**, and list its open parts that no open issue points at. Before the merge,
-   the spec PR's branch (`--ref HEAD`, in the clone `dev-ship` works in); otherwise
-   `origin/<default>` (`git fetch` first):
+1. **Read the file** from `origin/<default>` (`git fetch` first), and list the parts:
    ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref HEAD               # before the merge
-   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>   # otherwise
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref origin/<default>
    ```
-   The rows in state "אין issue" are the parts to open.
+   With a proposal: the parts whose status line names it, that no child of it points at yet.
+   On Dolev's request with no proposal: the rows in state "אין issue".
 2. **Open them, with no list to approve first:** one issue per part, the title is the part's
-   name. The milestone as step 3: the one Dolev named, or the proposal's, which he already
-   chose (S-2.14, from the orchestrator; or a proposal that carries one) (`reference/pipeline.md`,
-   "ספרינטים"); otherwise one that fits the topic, or a new one named for it. A blocker comes
+   name. The milestone as step 3: the proposal's, which he already chose; otherwise the one
+   he named, or one that fits the topic, or a new one named for it. A blocker comes
    **only** from a dependency written in the spec ("תלוי ב-S-1.2": blocked by the issue of
    S-1.2, new or existing). **A dependency that seems missing** is never a guessed link: the
    issues open without it, and after the report it is a question in the question window, when
@@ -299,53 +276,16 @@ issues. It opens with no question (step 1, item 1). The rules: `reference/specs.
    says in a line or two which part it implements and how Dolev will know it works, without copying the part; "הקשר / קישורים" links the proposal
    and holds the `תלוי ב:` and `אפיון:` lines. Labels and milestone as step 3 (a task); links
    as step 4.
-4. **Move the proposal's blockers onto the new tasks** (S-1.94), once every issue exists and
-   is linked, and before the proposal closes. No question: it is the block that was already
-   there, not a new link (`reference/specs.md`, "הפירוק ל-issues", item 5):
-   ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/move_blockers.py" <proposal> <task>...
-   ```
-   It prints a line per issue the proposal blocked (`#X: #<proposal> -> #A, #B`). With no
-   task opened from the proposal, run it with the proposal alone: it writes nothing and
-   prints each issue as `released`. A spec written for a task has no proposal: skip this.
-5. **Close the proposal** once every issue exists and is linked, and its blockers moved: a comment that points at the
-   spec file and lists the new issues, then closed as completed:
-   ```bash
-   gh issue comment <proposal> --body-file <file>
-   gh api -X PATCH repos/{owner}/{repo}/issues/<proposal> -f state=closed -f state_reason=completed
-   ```
-   A spec written for a task (like claude-config #230) has no proposal: nothing to close.
-   **Before the merge**, skip this item: `dev-ship` closes the proposal after the merge (step 8).
-6. **The "פתוח" lines:** before the merge, `dev-ship` writes them on the spec PR (step 2b);
-   otherwise the PR of step 4b.
-7. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
-   waits for it), a line per issue whose block moved in item 4 (from which proposal, to
-   which tasks, or released), a line
-   per milestone opened, where the "פתוח" lines are (in the spec's merge, or the link to the
-   PR of step 4b), and the questions left, in the window. Before the merge, the report and the
-   question of a missing dependency come after the merge (`dev-ship` step 8): no window opens
-   between the decision to merge and the merge.
-
-## Mode: undoing a breakdown (ביטול פירוק)
-
-Only from `dev-ship`, when a spec PR it broke down did not merge (step 2b; S-1.97). The rules:
-`reference/specs.md`, "כשהמיזוג לא קורה". The tasks are the rows of the `#### משימות האפיון`
-table in the PR body.
-1. **A blocker the breakdown moved from the proposal to the tasks** (S-1.94) goes back to the
-   proposal first, while the tasks are still open, so the issue is never unblocked:
-   ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/move_blockers.py" --back <proposal> <task>...
-   ```
-2. **Each task closes as not planned**, with a comment: the spec's merge did not happen, and in
-   which PR:
-   ```bash
-   gh issue comment <N> --body-file <file>
-   gh api -X PATCH repos/{owner}/{repo}/issues/<N> -f state=closed -f state_reason=not_planned
-   ```
-3. **The proposal stays open** in `status:backlog`; nothing else changes on it.
-4. **Report** a line per closed task, with its link, and a line per issue whose block went
-   back to the proposal (item 1). The commit of the lines stays on the
-   branch: a new attempt replaces its numbers.
+4. **The proposal becomes the parent** (S-1.102), once every child exists and is linked:
+   each child is its sub-issue (step 4, item 1); its "מה רוצים" becomes the umbrella
+   checklist (step 4, item 3), it stays `status:backlog`, and its "הקשר / קישורים" gets an
+   `אפיון:` line with all its parts, so the status lines that name it point back. It does
+   not close, and its blockers stay where they are: an issue that waits for it waits for
+   its last child. The parts' status lines keep its number (no PR writes them). A spec
+   written for a task has no proposal: the task becomes the parent in the same way.
+5. Report as in step 5: a line per new issue (link, title, part, milestone, blockers, who
+   waits for it), a line that the proposal is now their parent, a line per milestone
+   opened, and the questions left, in the window.
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)
 
@@ -373,8 +313,7 @@ Only after Dolev approved the list in `dev-ship` step 8, and only on that list. 
 - Create only issues Dolev asked for, or that a merged spec or a child in the orchestrator
   justifies (step 1, item 1); what Claude proposes on its own waits for his agreement. Never
   delete one. Close one only in the
-  "עדכון אחרי שינוי באפיון" mode, on the list he approved, and in the "ביטול פירוק" mode, on
-  the tasks of a spec PR that did not merge.
+  "עדכון אחרי שינוי באפיון" mode, on the list he approved.
 - Never invent business data in an issue; missing data is an unticked open question.
 - Every `תלוי ב:` entry has a matching "Blocked by" link, and the other way round.
 - In a breakdown, a link comes only from a dependency written in the spec; never guess one.

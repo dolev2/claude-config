@@ -12,14 +12,18 @@ flowchart TD
     SPASK --> SPEC
 
     subgraph SG["שלב האפיון — לפני התכנון"]
-      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
-      SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>חלון ההרשאה קופץ אחרי הפירוק<br/>המיזוג הוא האישור של המה"]):::human
-      SREV --> SSHIP["dev-ship, לפני המיזוג<br/>dev-issue מפרק<br/>משימה לכל חלק פתוח<br/>בלי שאלת אישור<br/>milestone לכל issue<br/>שורת אפיון בכל משימה<br/>Blocked by<br/>לפי הסדר באפיון<br/>החסימות של ההצעה עוברות למשימות<br/>move_blockers.py<br/>spec_check.py --open-lines<br/>commit על אותו PR"]:::routine
-      SSHIP --> SPLIT["dev-ship<br/>squash merge אחד<br/>עם שורות פתוח<br/>ההצעה נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
-      SSHIP -. "חלון המיזוג נדחה" .-> SUNDO["dev-issue ביטול פירוק<br/>החסימות חוזרות להצעה<br/>המשימות נסגרות<br/>not planned<br/>ההצעה נשארת ב-backlog"]:::routine
+      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>כל חלק: שורת פתוח עם מספר ההצעה<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
+      SPEC -. "משימה קטנה" .-> SSMALL["dev-spec ממשיך באותו branch<br/>claude/issue-N-slug<br/>תוכנית, קוד ובדיקות<br/>PR אחד: Closes #N"]:::routine
+      SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>המיזוג הוא האישור של המה"]):::human
+      SREV --> SSHIP["dev-ship<br/>squash merge אחד<br/>ההצעה לא נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
+      SSHIP --> SPARTS{"כמה חלקים<br/>מצביעים על ההצעה"}:::gate
+      SPARTS -- "אחד" --> SONE["אותו issue<br/>שורת אפיון בגוף<br/>status:backlog → status:explore"]:::routine
+      SPARTS -- "כמה" --> SPARENT["ההצעה הופכת להורה<br/>dev-issue: תת-issue לכל חלק<br/>בלי שאלת אישור<br/>milestone של ההצעה<br/>Blocked by לפי הסדר באפיון<br/>החסימות של ההורה לא זזות<br/>נסגר עם הילד האחרון"]:::routine
     end
 
-    SPLIT -- "status:explore" --> PLAN
+    SONE -- "status:explore" --> PLAN
+    SPARENT -- "כל ילד: status:explore" --> PLAN
+    SSMALL -- "המסירה של dev-code" --> REV
 
     START(["דולב פותח משימה חדשה<br/>task.yml / bug.yml / dev-issue"]):::human
     START --> L0["התבנית מדביקה תוויות אוטומטית<br/>task → status:explore<br/>bug → status:ready-to-execute"]:::auto
@@ -110,7 +114,7 @@ flowchart TD
 
 **שלב האפיון** (`dev-spec`, `specs.md`) בא לפני התכנון, בלי תווית חדשה: ההצעה נשארת `status:backlog`
 עד המיזוג של האפיון. משימה נפתחת רק מחלק פתוח: משימה בלי חלק, או שמשנה חלק גמור, חוזרת מהתכנון לבקלוג כהצעה
-(`dev-plan`, claude-config #243). הפירוק רץ רגע לפני המיזוג, ושורת "פתוח" עם מספר ה-issue נכנסת לאותו PR: מיזוג אחד לכל אפיון. חלון מיזוג שנדחה סוגר את המשימות שנפתחו (S-1.97). issue שחיכה להצעה עובר לחכות למשימות שנפתחו ממנה, וחוזר להצעה כשהמיזוג לא קרה (S-1.94).
+(`dev-plan`, claude-config #243). רעיון חי ב-issue אחד מהבקלוג ועד המיזוג (S-1.102): ‏PR האפיון כבר כותב בכל חלק `פתוח (#N)` עם מספר ההצעה, ואחרי המיזוג ההצעה עוברת לתכנון באותו issue, או, כשיש כמה חלקים, הופכת להורה של ילד לכל חלק. החסימות של ההצעה לא זזות, וההורה נסגר עם הילד האחרון. משימה קטנה עוברת אפיון, תוכנית וקוד ב-PR אחד. חלון מיזוג שנדחה לא פותח ולא סוגר כלום.
 שינוי באפיון אחרי שכבר נפתחו משימות: חלק שנמחק סוגר את ה-issue שלו כ-not planned, חלק שהשתנה מחזיר
 issue שלפני הקוד ל-`status:explore`, ו-issue בקוד או בסקירה לא זז, ודולב מחליט (`dev-ship` צעד 8, claude-config #244).
 

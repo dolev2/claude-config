@@ -114,12 +114,12 @@ def test_stage(prs, claimed, expected):
 @pytest.mark.parametrize(
     ("prs", "claimed", "expected"),
     [
-        ([], False, ("replan", None)),
-        ([pr(state="merged")], False, ("replan", None)),
+        ([], False, ("breakdown", None)),
+        ([pr(state="merged")], False, ("breakdown", 40)),
         ([pr()], False, ("review", 40)),
         ([], True, ("writing", None)),
     ],
-    ids=["no-pr", "merged-pr-is-no-breakdown", "open-pr-wins", "claimed-wins"],
+    ids=["no-pr", "merged-pr", "open-pr-wins", "claimed-wins"],
 )
 def test_stage_of_an_issue_an_open_part_names(prs, claimed, expected):
     name, found = sprint_proposals.stage(prs, claimed, ["S-2.3"])
@@ -149,7 +149,7 @@ def test_proposals_carry_the_open_parts_that_name_them():
     )
     assert [(p["number"], p["stage"], p["parts"]) for p in found] == [
         (3, "waiting", []),
-        (6, "replan", ["S-2.3"]),
+        (6, "breakdown", ["S-2.3"]),
     ]
 
 
