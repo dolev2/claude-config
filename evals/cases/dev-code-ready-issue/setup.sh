@@ -4,6 +4,7 @@
 . "$(dirname "$0")/../scaffold.sh"
 align_with_pipeline
 git add -A
-git commit -qm "יישור לצינור"
+# Nothing to commit once the shared fixture is aligned itself (#758).
+git diff --cached --quiet || git commit -qm "יישור לצינור"
 git push -q origin main 2>/dev/null
 seed_state

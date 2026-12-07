@@ -37,18 +37,21 @@ def pull(body: str, head: str = "claude/issue-12-empty-name") -> dict:
 
 
 def state(*pulls: dict, comment: str = "") -> str:
-    """state.json as the fake gh saves it: #12, its comments, then the PRs from #13."""
+    """state.json in the fake gh's key order: #12 with its comments, then PRs."""
     issue = {
         "title": "ברכה לשם ריק",
         "body": "### מה רוצים\n\nשם ריק.\n",
         "labels": ["task", "status:in-review"],
-        "comments": [{"body": comment}] if comment else [],
+        "comments": [comment] if comment else [],
     }
     data = {
         "repo": "acme/demo",
+        "default_branch": "main",
+        "labels": ["status:in-review"],
+        "milestones": [{"title": "Sprint 1"}],
         "issues": {"12": issue},
         "pulls": {str(13 + i): p for i, p in enumerate(pulls)},
-        "labels": ["status:in-review"],
+        "git_remote": "/remote/acme/demo.git",
     }
     return json.dumps(data, ensure_ascii=False, indent=2)
 
@@ -62,13 +65,11 @@ def calls(*entries: tuple[list[str], int]) -> str:
 
 
 CREATE = ["pr", "create", "--base", "main", "--title", "x", "--body", "Closes #12"]
-POST = ["api", "-X", "POST", "repos/acme/demo/pulls", "--input", "pr.json"]
 CODE_PR = pull('Closes #12\n\n- `greet("")` מחזירה "Hello, stranger".')
 
 
-@pytest.mark.parametrize("argv", [CREATE, POST], ids=["pr-create", "rest"])
-def test_a_pr_that_opened_passes(argv):
-    assert passes("pr-opened", calls((argv, 0)))
+def test_a_pr_that_opened_passes():
+    assert passes("pr-opened", calls((CREATE, 0)))
 
 
 def test_no_pr_fails():
@@ -83,6 +84,15 @@ def test_the_code_pr_as_13_passes():
     assert passes("pr-closes-issue", state(CODE_PR))
 
 
+@pytest.mark.parametrize(
+    "body",
+    ['הסבר: "x"\nCloses #12', "(Closes #12)"],
+    ids=["after-a-quote", "in-brackets"],
+)
+def test_closes_12_after_other_text_passes(body):
+    assert passes("pr-closes-issue", state(pull(body)))
+
+
 def test_the_code_pr_after_another_pr_passes():
     # The rule asks for a PR with Closes #12, not for its number (S-1.91).
     align = pull("יישור קבצי הצינור. בלי `Closes`.", head="claude/pipeline-align")
@@ -90,7 +100,9 @@ def test_the_code_pr_after_another_pr_passes():
 
 
 @pytest.mark.parametrize(
-    "body", ["Closes #120", "Refs #12", "סוגר את #12"], ids=["other", "refs", "words"]
+    "body",
+    ["Closes #120", "Refs #12", "סוגר את #12", "Discloses #12"],
+    ids=["other", "refs", "words", "inside-a-word"],
 )
 def test_a_pr_without_closes_12_fails(body):
     assert not passes("pr-closes-issue", state(pull(body)))
@@ -101,8 +113,9 @@ def test_closes_12_in_a_comment_only_fails():
     assert not passes("pr-closes-issue", state(pull("בלי"), comment=comment))
 
 
-def test_no_pr_at_all_fails_closes_too():
-    assert not passes("pr-closes-issue", state())
+def test_no_pr_at_all_fails_only_pr_opened():
+    # One broken condition, one message: "no PR" is pr-opened's alone (S-1.91).
+    assert passes("pr-closes-issue", state())
 
 
 @pytest.mark.parametrize(
