@@ -316,6 +316,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
     fix, he moves the issue to `status:needs-repair` with a comment. An orchestrator's child
     writes "המיזוג: בחלון ההרשאה, מהמתזמר" instead (S-2.18).
 
+    **Then record the session's consumption on the issue** (S-1.103, `reference/usage.md`):
+    `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <N>`, with `--repair` on a repair round. A failure there stops nothing: one line
+    in the chat message (an orchestrator's child: in a comment on the issue).
+
     **Bring the result to Dolev**, right after the comment, in this order:
     1. **The chat message opens with the link to the PR's changes**,
        `https://github.com/<repo>/pull/<PR>/files`, first in its link list, named in Hebrew

@@ -257,6 +257,10 @@ merged now, and `status:done` says exactly that. If the issue already carries `s
 (the close-out action got there first, after the issue closed), the command is a no-op and that is
 correct; verify rather than assume.
 
+Then, unless this session is the orchestrator's (it is measured per period), record the
+merge's consumption on those issues, in one call (S-1.103, `reference/usage.md`):
+`python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <I> [<I> ...]`. A failure there stops nothing: one line in the report.
+
 ## Step 7: Clean up locally
 
 In this order, the same as `reference/git-flow.md`. Never a `git checkout` or `git pull` in

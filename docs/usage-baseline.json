@@ -1,0 +1,390 @@
+{
+ "created": "2026-12-07",
+ "repos": [
+  "dolev2/claude-config",
+  "dolev2/ChargingManagement"
+ ],
+ "period": {
+  "from": "2026-12-05T13:49:00.738669Z",
+  "to": "2026-12-07T18:04:46Z"
+ },
+ "merged_count": 30,
+ "tasks": [
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 309,
+   "closed_at": "2026-12-07T18:04:46Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 108,
+      "cache_write_5m": 113251,
+      "cache_write_1h": 133609,
+      "cache_read": 7953736,
+      "output": 30101
+     }
+    },
+    "spec": {
+     "claude-opus-5-5": {
+      "input": 55,
+      "cache_write_5m": 0,
+      "cache_write_1h": 108685,
+      "cache_read": 4276936,
+      "output": 11491
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 706,
+   "closed_at": "2026-12-07T17:36:43Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 255,
+      "cache_write_5m": 152921,
+      "cache_write_1h": 461329,
+      "cache_read": 26164274,
+      "output": 78319
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 297,
+   "closed_at": "2026-12-07T16:25:57Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 170,
+      "cache_write_5m": 117500,
+      "cache_write_1h": 179422,
+      "cache_read": 15427369,
+      "output": 47371
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 692,
+   "closed_at": "2026-12-07T08:57:00Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 220,
+      "cache_write_5m": 150598,
+      "cache_write_1h": 220198,
+      "cache_read": 22007594,
+      "output": 67627
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 749,
+   "closed_at": "2026-12-06T16:54:28Z",
+   "stages": {
+    "code": {
+     "claude-opus-5-5": {
+      "input": 804,
+      "cache_write_5m": 224768,
+      "cache_write_1h": 274041,
+      "cache_read": 33361682,
+      "output": 101229
+     }
+    },
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 49,
+      "cache_write_5m": 0,
+      "cache_write_1h": 120454,
+      "cache_read": 3740965,
+      "output": 15472
+     }
+    },
+    "spec": {
+     "claude-opus-5-5": {
+      "input": 71,
+      "cache_write_5m": 0,
+      "cache_write_1h": 214207,
+      "cache_read": 5527231,
+      "output": 41714
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 713,
+   "closed_at": "2026-12-06T15:44:45Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 115,
+      "cache_write_5m": 116203,
+      "cache_write_1h": 140498,
+      "cache_read": 8771221,
+      "output": 34210
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 689,
+   "closed_at": "2026-12-06T14:48:17Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 88,
+      "cache_write_5m": 121702,
+      "cache_write_1h": 121908,
+      "cache_read": 6277477,
+      "output": 25391
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 612,
+   "closed_at": "2026-12-06T14:44:25Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 122,
+      "cache_write_5m": 64544,
+      "cache_write_1h": 167287,
+      "cache_read": 10524166,
+      "output": 49318
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 712,
+   "closed_at": "2026-12-06T07:11:24Z",
+   "stages": {
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 102,
+      "cache_write_5m": 107483,
+      "cache_write_1h": 101585,
+      "cache_read": 7053427,
+      "output": 21139
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 726,
+   "closed_at": "2026-12-05T21:08:40Z",
+   "stages": {
+    "code": {
+     "claude-opus-5-5": {
+      "input": 111,
+      "cache_write_5m": 129737,
+      "cache_write_1h": 133996,
+      "cache_read": 8201760,
+      "output": 34942
+     }
+    },
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 42,
+      "cache_write_5m": 0,
+      "cache_write_1h": 113401,
+      "cache_read": 2924829,
+      "output": 13160
+     }
+    }
+   }
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 737,
+   "closed_at": "2026-12-05T20:53:36Z",
+   "stages": {
+    "code": {
+     "claude-opus-5-5": {
+      "input": 54,
+      "cache_write_5m": 112337,
+      "cache_write_1h": 92806,
+      "cache_read": 3375847,
+      "output": 14763
+     }
+    },
+    "plan_code": {
+     "claude-opus-5-5": {
+      "input": 34,
+      "cache_write_5m": 0,
+      "cache_write_1h": 95175,
+      "cache_read": 2361544,
+      "output": 8513
+     }
+    }
+   }
+  }
+ ],
+ "missing": [
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 302,
+   "reason": "חלק מהסשנים בלי נתונים: אין אירוע סיכום לסשן"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 299,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 253,
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 259,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 290,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 288,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 284,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 282,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 274,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 277,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 273,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 753,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 264,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 267,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/claude-config",
+   "issue": 746,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 268,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 260,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 256,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  },
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 250,
+   "reason": "אין סשן בענן (עבודה במחשב, או סשן שנמחק)"
+  }
+ ],
+ "rejected": [
+  {
+   "session": "session_019oSfPEYEYha9EPtKkGMaPY",
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "session": "session_019oSfPDNNwGxqQuU53EJP4b",
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "session": "session_019oSfPEqk1de3spnfXe2JWe",
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "session": "session_019oSfPELpTdVUje4KPNsBHw",
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "session": "session_019oSfPFQoMrizvREHTHM1NE",
+   "reason": "הסיכום של הסשן ריק (סשן שרץ במחשב דרך Remote Control)"
+  },
+  {
+   "session": "session_019oSfPHLJ3pGmLCn7Mx9E4x",
+   "reason": "הסיכום של הסשן ריק (סשן שרץ במחשב דרך Remote Control)"
+  },
+  {
+   "session": "session_019oSfPFqygGv1QdkN4FfEZG",
+   "reason": "אין אירוע סיכום לסשן"
+  },
+  {
+   "session": "session_019oSfPFrK1f557NGho1mrxd",
+   "reason": "העלות שהועתקה לא תואמת למחירון (claude-opus-5-5)"
+  },
+  {
+   "session": "session_019oSfPFYPztdAuswgncbQAj",
+   "reason": "הסיכום של הסשן ריק (סשן שרץ במחשב דרך Remote Control)"
+  }
+ ],
+ "period_stages": {
+  "short": {
+   "claude-opus-5-5": {
+    "input": 1250,
+    "cache_write_5m": 226761,
+    "cache_write_1h": 1065201,
+    "cache_read": 73032226,
+    "output": 288644
+   }
+  },
+  "orchestrator": {
+   "claude-opus-5-5": {
+    "input": 14834,
+    "cache_write_5m": 3294,
+    "cache_write_1h": 2396467,
+    "cache_read": 106509198,
+    "output": 316511
+   }
+  }
+ }
+}
