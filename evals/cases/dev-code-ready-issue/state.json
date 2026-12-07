@@ -1,6 +1,23 @@
 {
   "repo": "acme/demo",
   "default_branch": "main",
+  "labels": [
+    "status:explore",
+    "status:plan-questions",
+    "status:ready-to-execute",
+    "status:needs-repair",
+    "status:in-review",
+    "status:done",
+    "status:backlog",
+    "task",
+    "bug",
+    "process",
+    "costs-money",
+    "paused",
+    "priority:high",
+    "has-open-questions",
+    "area:core"
+  ],
   "milestones": [
     {
       "title": "Sprint 1"
