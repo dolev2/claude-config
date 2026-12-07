@@ -53,31 +53,6 @@
   },
   {
    "repo": "dolev2/ChargingManagement",
-   "issue": 302,
-   "closed_at": "2026-12-07T17:34:05Z",
-   "stages": {
-    "plan_code": {
-     "claude-opus-5-5": {
-      "input": 2826,
-      "cache_write_5m": 155557,
-      "cache_write_1h": 347648,
-      "cache_read": 25133301,
-      "output": 89473
-     }
-    },
-    "spec": {
-     "claude-opus-5-5": {
-      "input": 44,
-      "cache_write_5m": 0,
-      "cache_write_1h": 109571,
-      "cache_read": 3321352,
-      "output": 14370
-     }
-    }
-   }
-  },
-  {
-   "repo": "dolev2/ChargingManagement",
    "issue": 297,
    "closed_at": "2026-12-07T16:25:57Z",
    "stages": {
@@ -258,6 +233,11 @@
   }
  ],
  "missing": [
+  {
+   "repo": "dolev2/ChargingManagement",
+   "issue": 302,
+   "reason": "חלק מהסשנים בלי נתונים: אין אירוע סיכום לסשן"
+  },
   {
    "repo": "dolev2/ChargingManagement",
    "issue": 299,

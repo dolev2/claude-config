@@ -7,6 +7,7 @@ Usage:
     python "$S/usage.py" record <N> [<N> ...] [--repair] [--transcript <file>]
     python "$S/usage.py" baseline --sessions <rows.json> --repo <owner/name> ...
     python "$S/usage.py" report [--repo <owner/name> ...] [--sessions <rows.json>]
+        [--since <ISO time>]
 
 `record` reads the transcript of the running session (the newest one under
 ~/.claude/projects, unless --transcript names it) and the transcripts of its subagents,
@@ -34,7 +35,7 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from gh_rest import api, api_list, current_repo, gh_api
+from gh_rest import api_list, current_repo, gh_api
 
 MARKER = "stage-usage"
 MARKER_RE = re.compile(r"<!-- stage-usage: (\{.*?\}) -->", re.DOTALL)
@@ -176,7 +177,8 @@ def stage_totals(models: dict) -> dict:
 def read_jsonl(path: Path) -> list[dict]:
     """The JSON lines of a file; a line that is not JSON is skipped."""
     rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for line in text.splitlines():
         try:
             rows.append(json.loads(line))
         except json.JSONDecodeError:
@@ -268,12 +270,28 @@ def review_stage(stage: str) -> str:
     return stage
 
 
-def first_prompt(entries: list[dict]) -> str:
-    """The text of a subagent's first user message, its brief."""
+def agent_description(path: Path, entries: list[dict]) -> str:
+    """What a subagent was asked to be: its description, or the start of its brief.
+
+    The description sits in the `.meta.json` next to the transcript; an older one
+    without it is read from its first user message.
+    """
+    meta = path.with_suffix(".meta.json")
+    if meta.is_file():
+        try:
+            data = json.loads(meta.read_text(encoding="utf-8"))
+            return f"{data.get('description', '')} {data.get('agentType', '')}"
+        except json.JSONDecodeError:
+            pass
     for entry in entries:
         if entry.get("type") == "user":
             content = (entry.get("message") or {}).get("content")
-            return content if isinstance(content, str) else json.dumps(content)
+            text = (
+                content
+                if isinstance(content, str)
+                else json.dumps(content, ensure_ascii=False)
+            )
+            return text[:200]
     return ""
 
 
@@ -313,7 +331,7 @@ def split_session(
         if not replies:
             continue
         stage = stage_at(replies[0]["at"], spans)
-        if REVIEW_RE.search(first_prompt(rows)[:400]):
+        if REVIEW_RE.search(agent_description(path, rows)):
             stage = review_stage(stage)
         for reply in replies:
             add_usage(stages, stage, reply["model"], reply["effort"], reply["tokens"])
@@ -409,9 +427,14 @@ def record(args: argparse.Namespace) -> int:
     if not transcript or not transcript.is_file():
         print(f"no transcript under {root}: nothing recorded", file=sys.stderr)
         return 1
-    session = next(
-        (e.get("sessionId") for e in read_jsonl(transcript) if e.get("sessionId")), ""
-    )
+    entries = read_jsonl(transcript)
+    if not entries:
+        print(f"unreadable transcript {transcript}: nothing recorded", file=sys.stderr)
+        return 1
+    if any(SKILL_STAGES.get(skill_of(e) or "") == "orchestrator" for e in entries):
+        print("an orchestrator session: measured per period, not on the issue")
+        return 0
+    session = next((e.get("sessionId") for e in entries if e.get("sessionId")), "")
     state = state_file(session)
     result = split_session(transcript, read_state(state), args.stage, args.repair)
     if not result["stages"]:
@@ -505,7 +528,8 @@ def build_baseline(rows: list[dict], merged: list[dict], repos: list[str]) -> di
     """The baseline: the last tasks merged, their stages, and the period stages.
 
     `merged` is [{repo, issue, closed_at}], newest first. A task none of whose
-    sessions has a summary goes to `missing`, with the reason.
+    sessions has a summary, or one of whose sessions was rejected, goes to `missing`
+    with the reason: half a task would pull the average down.
     """
     chosen = merged[:BASELINE_TASKS]
     keys = {(m["repo"].lower(), m["issue"]) for m in chosen}
@@ -527,19 +551,15 @@ def build_baseline(rows: list[dict], merged: list[dict], repos: list[str]) -> di
             continue
         for model, tokens in models.items():
             add_usage(tasks[key]["stages"], stage, model, "", tokens)
-    done = [t for t in tasks.values() if t["stages"]]
-    missing = [
-        {
-            "repo": t["repo"],
-            "issue": t["issue"],
-            "reason": reasons.get(
-                (t["repo"].lower(), t["issue"]),
-                "אין סשן בענן (עבודה במחשב, או סשן שנמחק)",
-            ),
-        }
-        for t in tasks.values()
-        if not t["stages"]
-    ]
+    done, missing = [], []
+    for key, task in tasks.items():
+        if task["stages"] and key not in reasons:
+            done.append(task)
+            continue
+        why = reasons.get(key, "אין סשן בענן (עבודה במחשב, או סשן שנמחק)")
+        if task["stages"]:
+            why = f"חלק מהסשנים בלי נתונים: {why}"
+        missing.append({"repo": task["repo"], "issue": task["issue"], "reason": why})
     start = min(
         (r.get("created_at", "") for r in rows if r.get("created_at")), default=""
     )
@@ -555,7 +575,7 @@ def build_baseline(rows: list[dict], merged: list[dict], repos: list[str]) -> di
             "from": start,
             "to": max((m["closed_at"] for m in chosen), default=""),
         },
-        "merged_count": len(chosen),
+        "merged_count": sum(1 for m in chosen if m["closed_at"] >= start),
         "tasks": done,
         "missing": missing,
         "rejected": rejected,
@@ -567,9 +587,9 @@ def merged_tasks(repos: list[str]) -> list[dict]:
     """[{repo, issue, closed_at}] of the issues in status:done, newest first."""
     found = []
     for repo in repos:
-        page = api(
+        page = api_list(
             f"repos/{repo}/issues?state=closed&labels=status:done"
-            "&sort=updated&direction=desc&per_page=100"
+            "&sort=updated&direction=desc"
         )
         for issue in page:
             if issue.get("closed_at") and "pull_request" not in issue:
@@ -600,41 +620,48 @@ def baseline(args: argparse.Namespace) -> int:
 # ---------- report ----------
 
 
+def stage_row(models: dict, count: int) -> dict:
+    """{tokens, cost, models, priced} of one stage, divided by `count` tasks."""
+    totals = stage_totals(models)
+    count = max(count, 1)
+    return {
+        "tokens": totals["tokens"] / count,
+        "cost": totals["cost"] / count,
+        "models": sorted(models),
+        "priced": totals["priced"],
+    }
+
+
+def merge_rows(rows: list[dict | None]) -> dict:
+    """One row that adds up `rows`."""
+    found = [row for row in rows if row]
+    return {
+        "tokens": sum(row["tokens"] for row in found),
+        "cost": sum(row["cost"] for row in found),
+        "models": sorted({m for row in found for m in row["models"]}),
+        "priced": all(row["priced"] for row in found),
+    }
+
+
 def average(tasks: list[dict], period: dict, merged_count: int) -> dict:
-    """stage -> {tokens, cost, models}: the average per merged task.
+    """stage -> {tokens, cost, models, priced}: the average per merged task.
 
     Task stages are averaged over the tasks with data; the period stages (orchestrator,
-    sessions with no task) over every task merged in the period.
+    sessions with no task) over every task merged in the period, and added to what
+    the tasks themselves recorded under the same stage.
     """
     sums: dict = {}
     for task in tasks:
         for stage, models in task["stages"].items():
             for key, kinds in models.items():
                 add_tokens(sums.setdefault(stage, {}).setdefault(key, {}), kinds)
-    result = {}
-    for stage, models in sums.items():
-        totals = stage_totals(models)
-        count = max(len(tasks), 1)
-        result[stage] = {
-            "tokens": totals["tokens"] / count,
-            "cost": totals["cost"] / count,
-            "models": sorted({k.split(" ")[0] for k in models}),
-        }
+    result = {stage: stage_row(models, len(tasks)) for stage, models in sums.items()}
     for stage, models in period.items():
-        totals = stage_totals(models)
-        count = max(merged_count, 1)
-        result[stage] = {
-            "tokens": totals["tokens"] / count,
-            "cost": totals["cost"] / count,
-            "models": sorted({k.split(" ")[0] for k in models}),
-        }
+        result[stage] = merge_rows([result.get(stage), stage_row(models, merged_count)])
     if "plan" in result or "code" in result:
-        both = [result.get("plan_code"), result.get("plan"), result.get("code")]
-        result["plan_code"] = {
-            "tokens": sum(b["tokens"] for b in both if b),
-            "cost": sum(b["cost"] for b in both if b),
-            "models": sorted({m for b in both if b for m in b["models"]}),
-        }
+        result["plan_code"] = merge_rows(
+            [result.get("plan_code"), result.get("plan"), result.get("code")]
+        )
     return result
 
 
@@ -659,22 +686,30 @@ def after_tasks(repos: list[str], since: str) -> tuple[list[dict], list[dict], i
     return measured, missing, count
 
 
-def money(value: float | None) -> str:
-    """A dollar amount, or a dash."""
-    return "—" if value is None else f"{value:.2f}"
+def cost_cell(row: dict | None) -> str:
+    """The dollar amount of a row, a star when a model in it has no price, or a dash."""
+    if not row:
+        return "—"
+    return f"{row['cost']:.2f}" + ("" if row["priced"] else "\\*")
 
 
 def sum_check(tasks: list[dict], rows: list[dict], repos: list[str]) -> list[str]:
-    """A line per task whose stages and cloud sessions differ by more than 10%."""
+    """A line per task whose stages and cloud sessions differ by more than 10%.
+
+    A task with a record shared between several issues is not checked: its share
+    is not the whole session.
+    """
     lines = []
     for task in tasks:
-        ids = {r["session"] for r in task.get("records", [])}
-        sessions = [
-            r
-            for r in rows
-            if session_place(r, repos)[1] == task["issue"] and r.get("model_usage")
-        ]
-        if not sessions or not ids:
+        if any(len(r.get("issues", [])) > 1 for r in task.get("records", [])):
+            continue
+        key = (task["repo"].lower(), task["issue"])
+        sessions = []
+        for row in rows:
+            repo, issue, _ = session_place(row, repos)
+            if ((repo or "").lower(), issue) == key and row.get("model_usage"):
+                sessions.append(row)
+        if not sessions:
             continue
         cloud = sum(
             stage_totals(
@@ -703,13 +738,15 @@ def report_text(before: dict, after: dict, after_count: int, extra: list[str]) -
         if not old and not new:
             continue
         lines.append(
-            f"| {label} | {money(old and old['cost'])} | "
+            f"| {label} | {cost_cell(old)} | "
             f"{short_number(int(old['tokens'])) if old else '—'} | "
-            f"{money(new and new['cost'])} | "
+            f"{cost_cell(new)} | "
             f"{short_number(int(new['tokens'])) if new else '—'} | "
             f"{', '.join(new['models']) if new else '—'} |"
         )
     lines.append("")
+    if any(not row["priced"] for row in [*before.values(), *after.values()]):
+        lines.append("\\* כולל מודל בלי מחיר בסקריפט: העלות שלו לא נספרה.")
     lines.append(
         'הממוצע הוא למשימה שמוזגה. "תכנון וקידוד" כולל גם את התכנון והקידוד '
         "שנמדדו לחוד, כדי שתהיה השוואה לסשנים הישנים."
@@ -726,15 +763,17 @@ def escalation_lines(tasks: list[dict]) -> list[str]:
     reasons: dict = {}
     rounds = []
     for task in tasks:
+        number = 0
         for one in task.get("records", []):
             for item in one.get("escalations", []):
                 reason = item.get("reason", "?")
                 reasons[reason] = reasons.get(reason, 0) + 1
             if one.get("repair"):
-                models = sorted(
-                    {k.split(" ")[0] for k in one.get("stages", {}).get("repair", {})}
+                number += 1
+                models = sorted(one.get("stages", {}).get("repair", {}))
+                rounds.append(
+                    f"{task['repo']}#{task['issue']} סבב {number} ({', '.join(models)})"
                 )
-                rounds.append(f"{task['repo']}#{task['issue']} ({', '.join(models)})")
     lines = [
         "",
         "**הסלמות:** "
@@ -754,8 +793,10 @@ def report(args: argparse.Namespace) -> int:
         return 1
     base = json.loads(path.read_text(encoding="utf-8"))
     repos = args.repo or base.get("repos") or [current_repo()]
-    before = average(base["tasks"], base["period_stages"], base["merged_count"])
-    since = base["period"]["to"]
+    wanted = {repo.lower() for repo in repos}
+    old_tasks = [t for t in base["tasks"] if t["repo"].lower() in wanted]
+    before = average(old_tasks, base["period_stages"], base["merged_count"])
+    since = args.since or base["period"]["to"]
     tasks, missing, count = after_tasks(repos, since)
     rows = (
         json.loads(Path(args.sessions).read_text(encoding="utf-8"))
@@ -766,7 +807,7 @@ def report(args: argparse.Namespace) -> int:
     for row in rows:
         _, issue, stage = session_place(row, repos)
         if issue is None and (row.get("created_at") or "") >= since:
-            models, why = session_usage(row)
+            models, _ = session_usage(row)
             for model, tokens in (models or {}).items():
                 add_usage(period, stage, model, "", tokens)
     after = average(tasks, period, count)
@@ -775,7 +816,12 @@ def report(args: argparse.Namespace) -> int:
         extra.append(
             "**המתזמר והסקילים הקצרים אחרי:** לא נמדדו, כי לא ניתן קובץ סשנים."
         )
-    gone = missing + [{**m, "reason": m["reason"]} for m in base.get("missing", [])]
+    if args.repo:
+        extra.append(
+            "**המתזמר והסשנים בלי משימה** נמדדים לכל הריפואים יחד, גם עם `--repo`."
+        )
+    old_missing = [m for m in base.get("missing", []) if m["repo"].lower() in wanted]
+    gone = missing + old_missing
     if gone:
         extra.append("")
         extra.append("**משימות בלי נתונים** (לא נספרות בממוצע):")
@@ -817,6 +863,7 @@ def main(argv: list[str]) -> int:
     rep = commands.add_parser("report", help="print the report")
     rep.add_argument("--repo", action="append")
     rep.add_argument("--sessions")
+    rep.add_argument("--since", help="ISO time; default: the end of the baseline")
     rep.add_argument("--baseline", default=str(BASELINE))
     args = parser.parse_args(argv)
     return {"record": record, "baseline": baseline, "report": report}[args.command](

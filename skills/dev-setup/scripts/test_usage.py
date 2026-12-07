@@ -318,7 +318,7 @@ def test_average_per_task_and_period():
 
 def test_report_text_says_when_there_is_too_little_after():
     """Fewer than five tasks after the change: the report says so and stops there."""
-    before = {"code": {"tokens": 1e6, "cost": 10.0, "models": [OPUS]}}
+    before = {"code": {"tokens": 1e6, "cost": 10.0, "models": [OPUS], "priced": True}}
     text = usage.report_text(before, {}, 2, [])
     assert "| קידוד | 10.00 |" in text
     assert "לא מספיק כדי להסיק" in text
@@ -339,7 +339,7 @@ def test_escalations_and_repair_rounds():
     ]
     lines = "\n".join(usage.escalation_lines(tasks))
     assert "בדיקות אדומות: 1" in lines
-    assert f"o/r#1 ({SONNET})" in lines
+    assert f"o/r#1 סבב 1 ({SONNET} medium)" in lines
 
 
 def test_sum_check_flags_a_gap():
@@ -383,3 +383,139 @@ def test_report_end_to_end(tmp_path: Path, monkeypatch, capsys):
 def test_report_without_baseline_exits_1(tmp_path: Path):
     """No baseline file: exit 1."""
     assert usage.main(["report", "--baseline", str(tmp_path / "none.json")]) == 1
+
+
+def test_unpriced_model_is_marked():
+    """A stage with a model that has no price gets a star and a line."""
+    row = {"tokens": 1e6, "cost": 1.0, "models": ["x"], "priced": False}
+    text = usage.report_text({"code": row}, {}, 5, [])
+    assert "| קידוד | 1.00\\* |" in text and "בלי מחיר" in text
+
+
+def test_period_adds_to_what_tasks_recorded():
+    """A period stage adds to the same stage recorded on tasks, not replaces it."""
+    tasks = [{"stages": {"short": opus_stage(1_000_000)}}]
+    result = usage.average(tasks, {"short": opus_stage(1_000_000)}, merged_count=2)
+    assert result["short"]["cost"] == pytest.approx(20 + 10)
+
+
+def test_baseline_task_with_a_rejected_session_is_missing():
+    """Half a task is not averaged: it goes to missing with the reason."""
+    merged = [{"repo": "o/r", "issue": 7, "closed_at": "2026-12-06"}]
+    good = {
+        "id": "a",
+        "title": "r: claude/spec-x",
+        "tags": ["repo:o/r", "issue:7"],
+        "created_at": "2026-12-04",
+        "model_usage": model_usage(),
+    }
+    bad = {**good, "id": "b", "title": "r: claude/issue-7-x", "model_usage": None}
+    result = usage.build_baseline([good, bad], merged, ["o/r"])
+    assert result["tasks"] == []
+    assert result["missing"][0]["reason"].startswith("חלק מהסשנים")
+
+
+def test_baseline_counts_only_tasks_merged_in_the_period():
+    """The period stages divide by the tasks merged after the first session."""
+    merged = [
+        {"repo": "o/r", "issue": 7, "closed_at": "2026-12-06"},
+        {"repo": "o/r", "issue": 6, "closed_at": "2026-12-01"},
+    ]
+    rows = [
+        {
+            "id": "a",
+            "title": "r: claude/issue-7-x",
+            "tags": ["repo:o/r", "issue:7"],
+            "created_at": "2026-12-04",
+            "model_usage": model_usage(),
+        }
+    ]
+    assert usage.build_baseline(rows, merged, ["o/r"])["merged_count"] == 1
+
+
+def test_sum_check_keeps_repos_apart():
+    """The same issue number in another repo is not this task's session."""
+    task = {
+        "repo": "o/r",
+        "issue": 7,
+        "records": [{"session": "s"}],
+        "stages": {"code": opus_stage(1000)},
+    }
+    other = {
+        "title": "q: claude/issue-7-x",
+        "tags": ["repo:o/q", "issue:7"],
+        "model_usage": model_usage(output=9000),
+    }
+    assert usage.sum_check([task], [other], ["o/r", "o/q"]) == []
+
+
+def test_sum_check_skips_a_shared_record():
+    """A record split between issues is a share of the session, not a gap."""
+    task = {
+        "repo": "o/r",
+        "issue": 7,
+        "records": [{"session": "s", "issues": [7, 8]}],
+        "stages": {"code": opus_stage(1000)},
+    }
+    far = {"title": "r: claude/issue-7-x", "model_usage": model_usage(output=2000)}
+    assert usage.sum_check([task], [far], ["o/r"]) == []
+
+
+def test_unreadable_transcript_exits_1(tmp_path: Path):
+    """A transcript with no readable line, or bad UTF-8, exits 1 and posts nothing."""
+    path = tmp_path / "x.jsonl"
+    path.write_bytes(b"not json\n\xff\xfe\n")
+    assert usage.main(["record", "5", "--repo", "o/r", "--transcript", str(path)]) == 1
+
+
+def test_orchestrator_session_records_nothing(tmp_path: Path, monkeypatch, capsys):
+    """dev-ship inside the orchestrator does not record: it is measured per period."""
+    posted = []
+    monkeypatch.setattr(usage, "post_comment", lambda *a: posted.append(a))
+    main = write_jsonl(
+        tmp_path / "o.jsonl",
+        [skill_call("a", "T1", "dev-orchestrate"), skill_call("b", "T2", "dev-ship")],
+    )
+    args = ["record", "5", "--repo", "o/r", "--transcript", str(main)]
+    assert usage.main(args) == 0 and not posted
+    assert "per period" in capsys.readouterr().out
+
+
+def test_hebrew_reviewer_brief_is_found(tmp_path: Path):
+    """A Hebrew brief given as a content list still marks the agent as a reviewer."""
+    main = write_jsonl(
+        tmp_path / "s.jsonl", [skill_call("a", "T1", "dev-code"), reply("b", "T2")]
+    )
+    write_jsonl(
+        tmp_path / "s" / "subagents" / "agent-h.jsonl",
+        [
+            {
+                "type": "user",
+                "timestamp": "T3",
+                "message": {
+                    "content": [{"type": "text", "text": "סוקר: קרא את ה-diff"}]
+                },
+            },
+            reply("r", "T4"),
+        ],
+    )
+    assert "review_code" in usage.split_session(main, [], "short", False)["stages"]
+
+
+def test_meta_description_decides_the_reviewer(tmp_path: Path):
+    """The description in the agent's meta file wins over its brief."""
+    main = write_jsonl(
+        tmp_path / "s.jsonl", [skill_call("a", "T1", "dev-code"), reply("b", "T2")]
+    )
+    agent = write_jsonl(
+        tmp_path / "s" / "subagents" / "agent-m.jsonl",
+        [
+            {"type": "user", "timestamp": "T3", "message": {"content": "review x"}},
+            reply("r", "T4"),
+        ],
+    )
+    agent.with_suffix(".meta.json").write_text(
+        json.dumps({"description": "Copy session usage", "agentType": "general"})
+    )
+    stages = usage.split_session(main, [], "short", False)["stages"]
+    assert "review_code" not in stages
