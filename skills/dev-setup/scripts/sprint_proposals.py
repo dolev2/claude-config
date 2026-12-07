@@ -1,10 +1,13 @@
 """The approved proposals of a sprint and the stage of each, for sprint_state.py.
 
 S-2.14 (claude-config #296): a backlog proposal Dolev put in the sprint's milestone is
-approved for a spec, with no new label (docs/decisions/749-one-issue-lifecycle.md). The
-orchestrator sends it a spec child before any other child, one at a time, since every
-spec child writes the repo's one spec file and its table of contents. After its spec
-merges, the proposal goes on in the same issue (S-1.102): to planning, or a parent.
+approved for a spec, with no new label (docs/decisions/749-one-issue-lifecycle.md).
+The orchestrator sends the proposals waiting for a spec one spec child before any
+other child, and that child writes them all in one spec PR (S-1.95,
+docs/decisions/706-several-proposals-one-spec-pr.md). One spec is in flight at a time,
+since every spec child writes the repo's one spec file and its table of contents.
+After its spec merges, each proposal goes on in its own issue (S-1.102): to planning,
+or a parent.
 
 The stage of a proposal is read from the spec PRs that reference it (`claude/spec-*`,
 `Refs #N`), which sprint_github.spec_prs() reads; here they are passed in, so the logic
@@ -29,7 +32,7 @@ from rank_issues import parse_issue
 from sprint_github import SPEC_BRANCH
 
 BACKLOG = "backlog"
-SPEC_PROMPT = "תכתוב אפיון ל-#{}"
+SPEC_PROMPT = "תכתוב אפיון ל-{}"
 # A spec in these stages is being written: its open PR, or a child, holds the file.
 IN_FLIGHT = ("writing", "questions", "review")
 
@@ -133,31 +136,34 @@ def proposals(
 def spec_split(found: list[dict], spec_file: str) -> tuple[list[dict], list[dict]]:
     """(dispatch, held_by_overlap) of the proposals waiting for a spec child.
 
-    One spec at a time: two would write the same file and table of contents and meet
-    in a rebase conflict. `found` comes in the order of S-2.27, so the first one
-    waiting is the one the others wait on. While one is in flight (a child writing
-    it, or its PR still open), every waiting one is held.
+    Every proposal waiting goes to one spec child, which writes them all in one PR
+    (S-1.95): one dispatch row, its `number` the first of them and `numbers` all of
+    them, in the order of S-2.27 (`found` comes in it). One spec in flight at a time:
+    two would write the same file and table of contents and meet in a rebase conflict.
+    While one is in flight (a child writing it, or its PR still open), every waiting
+    one is held, and they all go to the next spec child together.
     """
     writing = [p["number"] for p in found if p["stage"] in IN_FLIGHT]
-    dispatch, held = [], []
-    for proposal in (p for p in found if p["stage"] == "waiting"):
-        if writing:
-            held.append(
-                {"number": proposal["number"], "with": writing, "files": [spec_file]}
-            )
-            continue
-        writing = [proposal["number"]]
-        dispatch.append(
-            {
-                "number": proposal["number"],
-                "title": proposal["title"],
-                "status": "spec",
-                "kind": None,
-                "waiting": [],
-                "prompt": SPEC_PROMPT.format(proposal["number"]),
-            }
-        )
-    return dispatch, held
+    waiting = [p for p in found if p["stage"] == "waiting"]
+    if not waiting:
+        return [], []
+    if writing:
+        return [], [
+            {"number": p["number"], "with": writing, "files": [spec_file]}
+            for p in waiting
+        ]
+    numbers = [p["number"] for p in waiting]
+    return [
+        {
+            "number": numbers[0],
+            "numbers": numbers,
+            "title": waiting[0]["title"],
+            "status": "spec",
+            "kind": None,
+            "waiting": [],
+            "prompt": SPEC_PROMPT.format(", ".join(f"#{n}" for n in numbers)),
+        }
+    ], []
 
 
 def spec_merge_queue(
@@ -165,26 +171,31 @@ def spec_merge_queue(
 ) -> list[dict]:
     """The merge_queue rows of spec PRs ready for review, like a task's PR.
 
-    `overlaps` names the other proposals whose spec is in flight (a child writing it,
-    or an open spec PR): they write the same file. A code task never counts, since its
-    PR changes only the status line of its own part (S-2.14).
+    One row per PR: the proposals one PR writes (S-1.95, each with its `Refs`) share
+    it, so `number` is the first of them and `numbers` all of them. `overlaps` names
+    the proposals whose spec is in flight in another PR or a child: they write the
+    same file. A code task never counts, since its PR changes only the status line of
+    its own part (S-2.14).
     """
     in_flight = [p for p in found if p["stage"] in IN_FLIGHT]
-    return [
-        {
+    rows: dict[int, dict] = {}
+    for p in found:
+        if p["stage"] != "review":
+            continue
+        if p["pr"] in rows:
+            rows[p["pr"]]["numbers"].append(p["number"])
+            continue
+        rows[p["pr"]] = {
             "number": p["number"],
+            "numbers": [p["number"]],
             "pr": p["pr"],
             "head_sha": p["head_sha"],
             "kind": "spec",
-        }
-        | status_of({"number": p["pr"], "headSha": p["head_sha"]})
-        | {
-            "overlaps": [
-                {"number": other["number"], "files": [spec_file]}
-                for other in in_flight
-                if other["number"] != p["number"]
-            ]
-        }
-        for p in found
-        if p["stage"] == "review"
-    ]
+        } | status_of({"number": p["pr"], "headSha": p["head_sha"]})
+    for row in rows.values():
+        row["overlaps"] = [
+            {"number": other["number"], "files": [spec_file]}
+            for other in in_flight
+            if other["pr"] != row["pr"]
+        ]
+    return list(rows.values())

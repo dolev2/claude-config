@@ -169,8 +169,8 @@ def test_proposals_come_in_dependency_order_with_what_they_wait_on():
     ]
     assert cycles == []
     dispatch, held = sprint_proposals.spec_split(found, "f")
-    assert [row["number"] for row in dispatch] == [5]
-    assert [row["number"] for row in held] == [3, 9]
+    assert [row["numbers"] for row in dispatch] == [[5, 3, 9]]
+    assert held == []
 
 
 def test_proposals_in_a_cycle_come_by_number_and_are_named():
@@ -191,14 +191,33 @@ def test_proposals_in_a_cycle_come_by_number_and_are_named():
     assert cycles == [[2, 4]]
 
 
-def test_spec_split_sends_one_spec_child():
+def test_spec_split_sends_every_waiting_proposal_to_one_spec_child():
+    """S-1.95 (#706): one child, one PR, in the order `found` comes in."""
     found = [
-        {"number": 3, "title": "a", "stage": "waiting"},
         {"number": 4, "title": "b", "stage": "waiting"},
+        {"number": 3, "title": "a", "stage": "waiting"},
+        {"number": 6, "title": "c", "stage": "breakdown"},
+        {"number": 7, "title": "d", "stage": "waiting"},
     ]
     dispatch, held = sprint_proposals.spec_split(found, "docs/specs/r.md")
-    assert [row["number"] for row in dispatch] == [3]
-    assert held == [{"number": 4, "with": [3], "files": ["docs/specs/r.md"]}]
+    assert dispatch == [
+        {
+            "number": 4,
+            "numbers": [4, 3, 7],
+            "title": "b",
+            "status": "spec",
+            "kind": None,
+            "waiting": [],
+            "prompt": "תכתוב אפיון ל-#4, #3, #7",
+        }
+    ]
+    assert held == []
+
+
+def test_spec_split_of_one_proposal_names_it_alone():
+    found = [{"number": 3, "title": "a", "stage": "waiting"}]
+    dispatch, _ = sprint_proposals.spec_split(found, "f")
+    assert (dispatch[0]["numbers"], dispatch[0]["prompt"]) == ([3], "תכתוב אפיון ל-#3")
 
 
 @pytest.mark.parametrize("in_flight", ["writing", "questions", "review"])
@@ -206,12 +225,48 @@ def test_an_open_spec_holds_the_next_proposal(in_flight):
     found = [
         {"number": 3, "title": "a", "stage": in_flight},
         {"number": 4, "title": "b", "stage": "waiting"},
+        {"number": 5, "title": "c", "stage": "waiting"},
     ]
     dispatch, held = sprint_proposals.spec_split(found, "f")
     assert dispatch == []
-    assert held == [{"number": 4, "with": [3], "files": ["f"]}]
+    assert held == [
+        {"number": 4, "with": [3], "files": ["f"]},
+        {"number": 5, "with": [3], "files": ["f"]},
+    ]
 
 
 def test_spec_split_with_nothing_waiting_is_empty():
     found = [{"number": 3, "title": "a", "stage": "breakdown"}]
     assert sprint_proposals.spec_split(found, "f") == ([], [])
+
+
+def clean(pr):
+    return {"mergeable_state": "clean", "ci": "success"}
+
+
+def review(number, pr, stage="review"):
+    return {"number": number, "stage": stage, "pr": pr, "head_sha": f"sha{pr}"}
+
+
+def test_spec_merge_queue_one_row_per_pr():
+    """S-1.95 (#706): proposals one PR writes are one row; another PR overlaps."""
+    found = [review(3, 40), review(4, 40), review(5, 41), review(6, None, "writing")]
+    rows = sprint_proposals.spec_merge_queue(found, "f", clean)
+    assert [(r["number"], r["numbers"], r["pr"]) for r in rows] == [
+        (3, [3, 4], 40),
+        (5, [5], 41),
+    ]
+    assert rows[0]["overlaps"] == [
+        {"number": 5, "files": ["f"]},
+        {"number": 6, "files": ["f"]},
+    ]
+    assert rows[1]["overlaps"] == [
+        {"number": 3, "files": ["f"]},
+        {"number": 4, "files": ["f"]},
+        {"number": 6, "files": ["f"]},
+    ]
+
+
+def test_spec_merge_queue_with_nothing_in_review_is_empty():
+    found = [review(3, None, "waiting")]
+    assert sprint_proposals.spec_merge_queue(found, "f", clean) == []

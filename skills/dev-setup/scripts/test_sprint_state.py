@@ -711,10 +711,14 @@ def test_a_proposal_gets_a_spec_child_before_a_repair_and_a_bug():
     ]
 
 
-def test_a_second_proposal_waits_for_the_spec_child_with_the_spec_file():
+def test_two_proposals_go_to_one_spec_child():
+    """S-1.95 (#706): every proposal waiting is written in one spec PR."""
     result = run(node(3, "backlog"), node(4, "backlog"))
     assert numbers(result["dispatch"]) == [3]
-    assert result["held_by_overlap"] == [{"number": 4, "with": [3], "files": [SPEC]}]
+    spec = result["dispatch"][0]
+    assert spec["numbers"] == [3, 4]
+    assert spec["prompt"] == "תכתוב אפיון ל-#3, #4"
+    assert result["held_by_overlap"] == []
 
 
 def test_a_blocking_proposal_gets_the_spec_child_first():
@@ -725,7 +729,7 @@ def test_a_blocking_proposal_gets_the_spec_child_first():
         node(9, "ready-to-execute", blocking=[3]),
     )
     assert numbers(result["dispatch"])[0] == 4
-    assert result["held_by_overlap"][0] == {"number": 3, "with": [4], "files": [SPEC]}
+    assert result["dispatch"][0]["numbers"] == [4, 3]
     assert [(p["number"], p["waits_on"]) for p in result["proposals"]] == [
         (4, []),
         (3, [4]),
@@ -761,6 +765,7 @@ def test_a_spec_pr_ready_for_review_is_in_the_merge_queue():
     assert result["merge_queue"] == [
         {
             "number": 3,
+            "numbers": [3],
             "pr": 40,
             "head_sha": "sha40",
             "kind": "spec",
@@ -770,6 +775,21 @@ def test_a_spec_pr_ready_for_review_is_in_the_merge_queue():
             "declined": False,
         }
     ]
+
+
+def test_proposals_that_share_a_spec_pr_are_one_merge_queue_row():
+    """S-1.95 (#706): one PR, one merge question, with every proposal it writes."""
+    result = run(
+        node(3, "backlog"),
+        node(4, "backlog"),
+        status_of=clean,
+        spec_prs={3: [spec_pr(40)], 4: [spec_pr(40)]},
+    )
+    assert [p["stage"] for p in result["proposals"]] == ["review", "review"]
+    assert result["dispatch"] == []
+    [row] = result["merge_queue"]
+    assert (row["number"], row["numbers"], row["pr"]) == (3, [3, 4], 40)
+    assert row["overlaps"] == []
 
 
 def test_a_merged_spec_waits_for_its_breakdown():

@@ -10,13 +10,13 @@
 1. `title`: `<name>: <branch>`, כש-`<name>` הוא שם הריפו בלי הבעלים (`claude-config`, לא `<repo>` המלא), וה-branch מה-Plan.
    הצורה: `git-flow.md`, "מוסכמת branches ו-PR". אין עדיין Plan (בן שמתכנן): המתזמר בוחר `claude/issue-<N>-<slug>`, והחוזה אומר לבן
    שזה ה-branch שה-Plan יכתוב, במקום ש-`dev-plan` יבחר שם משלו. הבן לא משנה את השם (`git-flow.md`).
-2. `tags`: `claude-config:orchestrated`, `repo:<owner>/<name>` ו-`issue:<N>`. כך המתזמר מוצא את הבנים שלו בלי זיכרון.
+2. `tags`: `claude-config:orchestrated`, `repo:<owner>/<name>` ו-`issue:<N>` (בבן אפיון, אחת לכל הצעה ב-`numbers`: `orchestrate-spec.md`). כך המתזמר מוצא את הבנים שלו בלי זיכרון.
    הסינון לפי תגית ב-`list_sessions` לא תמיד זמין (`tags filter is not currently available`, נבדק ב-8.11.2026, #189).
    לכן המתזמר מבקש רשימה מלאה (`mine: true`, בלי `tags`), מסנן לפי השדה `tags` של כל סשן, וממשיך לעמוד הבא (`after_id`) כל עוד `has_more`.
    **התגית `repo:` חובה.** `list_sessions` מחזיר את הבנים של כל המתזמרים בחשבון, ו-`issue:<N>` לבדו לא אומר מאיזה ריפו הבן.
    בלעדיה מתזמר של ריפו אחד סופר בנים של ריפו אחר, מסמן כתפוס issue עם אותו מספר, ומעביר לארכיון בן שלא שלו (נראה ב-9.11.2026).
    ראו "הבנים של המתזמר" למטה.
-3. `prompt`: ה-`prompt` מ-`sprint_state.py` (`תחקור את #N`, `תקודד את #N`, או `תכתוב אפיון ל-#N` לבן אפיון).
+3. `prompt`: ה-`prompt` מ-`sprint_state.py` (`תחקור את #N`, `תקודד את #N`, או `תכתוב אפיון ל-#A, #B` לבן אפיון, עם כל ההצעות שלו, S-1.95).
 4. `append_system_prompt`: החוזה מהסעיף הבא, עם `<N>`, `<repo>` וה-branch במקומם. שם הוא נשאר גם אחרי דחיסה. בן אפיון (S-2.14) מקבל branch וגרסה משלו לסעיפים 1 ו-5: `orchestrate-spec.md`.
 5. `extra_allowed_tools`: `CHILD_TOOLS` מ-`hooks/guard_create_session.py`, בדיוק. הם ב-`permissions.allow` של
    `settings.json`, כי השירות מעביר לבן רק כלים שמאושרים מראש אצל המתזמר (`cloud.md`, "חלונות אישור בסשן-בן").

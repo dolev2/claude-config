@@ -1,6 +1,6 @@
 ---
 name: dev-spec
-description: Writes the spec of a topic in Dolev's pipeline as a PR — a chapter in the repo's one spec, docs/specs/<repo>.md, with a fixed id per part (S-<n>.<m>), what each part does, for whom, what the user sees in each state, and what is out — for a backlog proposal Dolev approves by asking for its spec (or by putting it in the sprint's milestone, when the orchestrator sends a child), or for an approved task whose deliverable is a spec. The merge of that PR is the approval of the "what"; after it the proposal goes on in the same issue, or dev-issue breaks it into children. Use in any of Dolev's repos whenever he says "תכתוב אפיון ל-#N", "תאפיין את #N", "write a spec for #N", or asks to add parts to a topic's spec. Never merges (dev-ship does, on his request) and never runs on its own initiative. Works in any repo that has the pipeline labels; if the repo has its own repo-specific spec skill, use that instead.
+description: Writes the spec of a topic in Dolev's pipeline as a PR — a chapter in the repo's one spec, docs/specs/<repo>.md, with a fixed id per part (S-<n>.<m>), what each part does, for whom, what the user sees in each state, and what is out — for a backlog proposal Dolev approves by asking for its spec (or by putting it in the sprint's milestone, when the orchestrator sends a child), or for several such proposals in one PR, or for an approved task whose deliverable is a spec. The merge of that PR is the approval of the "what"; after it the proposal goes on in the same issue, or dev-issue breaks it into children. Use in any of Dolev's repos whenever he says "תכתוב אפיון ל-#N", "תאפיין את #N", "write a spec for #N", or asks to add parts to a topic's spec, also for several issues at once ("תכתוב אפיון ל-#A, #B"). Never merges (dev-ship does, on his request) and never runs on its own initiative. Works in any repo that has the pipeline labels; if the repo has its own repo-specific spec skill, use that instead.
 ---
 
 # Write a spec
@@ -35,7 +35,7 @@ every run.
 
 ## Steps
 
-1. **Check the input: one issue number, and Dolev's request for it.** Two kinds only
+1. **Check the input: one issue number or several, and Dolev's request for them.** Two kinds only
    (`reference/specs.md`):
    - **a backlog proposal** (`status:backlog`): his "תכתוב אפיון ל-#N" is the approval of the
      proposal. No new label: it stays `status:backlog` until the merge, then goes on in the same
@@ -47,7 +47,12 @@ every run.
    Dolev's turn. Never start on your own initiative. **A child of the orchestrator writes a
    proposal Dolev put in the sprint's milestone** (S-2.14): that milestone is the approval, and
    the orchestrator's "תכתוב אפיון ל-#N" is the request (`reference/orchestrate-spec.md`). It stops after a green PR with `Refs #N`, and asks no question in the window
-   (step 5). A proposal in `Triage`, with no milestone, or in another one, is never a child's. A task like
+   (step 5). A proposal in `Triage`, with no milestone, or in another one, is never a child's.
+   **Several proposals** (his request names them, or the orchestrator's does: S-1.95): each is
+   checked as above, and the ones that pass are written in **one PR**, in the order of S-2.27,
+   by `reference/specs.md`, "כמה הצעות ב-PR אחד": each keeps its own issue, its own `פתוח (#A)`
+   parts and its own `Refs #A`. A task like #230, a small task (step 8b) and a stopped issue
+   are never one of several: a stopped one gets its line, and the rest go on. A task like
    #230 is ordinary work: `dev-code` hands it here, also in a child session.
 
 2. **Read the whole thread first** (`reference/issue-body.md`): body, every comment, sub-issues,
@@ -113,7 +118,10 @@ every run.
    goes into the file, and its box is ticked with the decision. The test fails, or the call is
    refused: the PR body is where he reads them. A child session of an orchestrator never opens the
    window: it still opens the PR (steps 6–8) with the unticked boxes in its body, then writes
-   the questions in a comment on the issue and ends its turn. The orchestrator reads them from
+   the questions in a comment on the issue and ends its turn. With several proposals, each box
+   opens with its proposal's number (`#A:`), and each comment goes on that proposal's issue.
+   Two proposals that turned out to be one part: the second leaves the PR and closes as a
+   duplicate of the first, with a comment (`reference/specs.md`, "כמה הצעות ב-PR אחד", item 6). The orchestrator reads them from
    the PR body (`reference/orchestrate-spec.md`).
 
 6. **The branch**, in a worktree (in a cloud session: its own clone), never by switching
@@ -154,10 +162,14 @@ every run.
    line, the parts it adds (id and name, one line each), the "שאלות פתוחות" section from step 5,
    and the link to the issue:
    - a proposal: `Refs #<N>`, **never `Closes`**: the proposal goes on to planning and code
-     in the same issue after the merge (S-1.102);
+     in the same issue after the merge (S-1.102). Several proposals: a line per proposal, in
+     the order of S-2.27, with its parts and its own `Refs #<A>`, and a comment on each
+     proposal's issue with the PR's link;
    - a task like #230, and a small task: `Closes #<N>`, like every task.
    A revision on an open PR: push to it with `git push --force-with-lease`, never a plain
-   `--force`, and update the body. Then wait for CI on the pushed head, in the background
+   `--force`, and update the body. **A part Dolev declines** in a PR of several proposals
+   leaves the file and the body, with its `Refs` line, before the merge; its proposal stays in
+   the backlog, with a comment saying so (`reference/specs.md`, "כמה הצעות ב-PR אחד", item 7). Then wait for CI on the pushed head, in the background
    (`run_in_background`), never `gh pr checks --watch` or `subscribe_pr_activity`:
    `python "$HOME/.claude/skills/dev-setup/scripts/wait_ci.py" --sha "$(git rev-parse HEAD)"`.
    A red PR is not handed over. Its first line, as in `dev-code` step 10: `success` hands
@@ -172,7 +184,8 @@ every run.
    the issue (what failed, what was tried, the check's link), and the turn ends with no
    hand-off.
 
-8b. **A small task** (`reference/specs.md`, "משימה קטנה"): a proposal with one part (new, or a
+8b. **A small task** (`reference/specs.md`, "משימה קטנה"): one proposal alone (never one of
+   several) with one part (new, or a
    done part it changes) that deletes nothing and changes no contract, by the judgement of
    this run, decided before step 6. Not in an orchestrator's child: its contract writes the
    spec alone (`reference/orchestrate-spec.md`). Say so, and why, in one line of the PR
@@ -224,5 +237,6 @@ every run.
 - A part's id never changes and a used number never returns; a dropped part is deleted,
   never marked "מחוץ להיקף".
 - A dependency between parts is written in the spec, never guessed later.
-- A proposal's PR says `Refs #N`, never `Closes`.
+- A proposal's PR says `Refs #N`, never `Closes`; several proposals in one PR each keep their
+  own issue and their own `Refs` line (S-1.95).
 - No issues are opened here: after the merge, `dev-ship` moves the proposal on, or `dev-issue` breaks it into children (S-1.102).
