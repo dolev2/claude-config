@@ -1,6 +1,6 @@
 ---
 name: dev-orchestrate
-description: Runs the whole current sprint from one session, in the cloud or on the desktop — opens a child session per issue that is no longer blocked (up to 3 at a time), writes the specs of the backlog proposals Dolev put in the sprint first (one spec child at a time), plans and codes through dev-plan and dev-code in those children, follows them on GitHub through a background watch of their issues, PR events and a fallback check, brings every question to Dolev in one question window, and after it runs one merge per check, whose permission window is the merge question (S-2.18). Use only in a cloud session (CLAUDE_CODE_REMOTE=true), or a desktop session in the Claude app that can open sessions beside it (S-2.19), in one of Dolev's repos, when he says "תריץ את הספרינט", "run the sprint", "תתזמר את הספרינט", or asks to orchestrate the sprint. It never merges without his decision for that specific issue: a typed request, or his approval in that permission window. Not for a single issue: that is dev-next, dev-plan or dev-code.
+description: Runs the whole current sprint from one session, in the cloud or on the desktop — opens a child session per issue that is no longer blocked (up to 3 at a time), writes the specs of the backlog proposals Dolev put in the sprint first (one spec child for all of them, in one PR), plans and codes through dev-plan and dev-code in those children, follows them on GitHub through a background watch of their issues, PR events and a fallback check, brings every question to Dolev in one question window, and after it runs one merge per check, whose permission window is the merge question (S-2.18). Use only in a cloud session (CLAUDE_CODE_REMOTE=true), or a desktop session in the Claude app that can open sessions beside it (S-2.19), in one of Dolev's repos, when he says "תריץ את הספרינט", "run the sprint", "תתזמר את הספרינט", or asks to orchestrate the sprint. It never merges without his decision for that specific issue: a typed request, or his approval in that permission window. Not for a single issue: that is dev-next, dev-plan or dev-code.
 ---
 
 # The sprint orchestrator
@@ -42,6 +42,8 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    S-2.14), with its stage in words: `waiting` "מחכה לבן אפיון", `writing` "בכתיבה",
    `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
    מתפרקת" (its spec merged, or an open spec part already names it, `parts`: S-1.102).
+   Proposals one spec PR or one spec child writes together (S-1.95) each show their stage
+   with that PR once it has one (`pr`), as "בכתיבה, PR #<P>", so the shared PR is plain.
    The rows come in the order `proposals` gives (S-2.27: a blocker first, then by number);
    a row with `waits_on` adds "מחכה ל-#X, #Y" (never the members of its own cycle), and each group in `proposal_cycles` adds a
    line saying these proposals block each other in a cycle, so they come by number.
@@ -188,7 +190,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    planned, with the plan in the body and `status:plan-questions`, or `status:ready-to-execute`
    with its comment that it stopped before the code (S-2.17); a planning child that moved its
    issue to `status:backlog` with the gate's comment; or a spec child with a green PR (with the billing flag on: one
-   whose hand-off says CI did not run, S-1.54) from `claude/spec-*` that says `Refs #N` and a comment on the issue) gets `archive_session` in this check,
+   whose hand-off says CI did not run, S-1.54) from `claude/spec-*` with a `Refs` line and a comment for each of its proposals) gets `archive_session` in this check,
    in step 4's message, or in a message of its own when step 4 opens nobody: it never works again, since an answer, a send-back or a fix opens a new
    child (`orchestrate.md`, "בן שסיים"). In local mode, the app's archive tool instead
    (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 5).
@@ -207,7 +209,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
 4. **Dispatch.** While fewer than 3 of this repo's children are active and nobody is in overage
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says. `held_by_overlap` waits; say
-   on which issue. A spec child (`status: "spec"`, always first, one at a time) opens as
+   on which issue. A spec child (`status: "spec"`, always first, one spec in flight at a time) writes every
+   proposal in its `numbers` in one PR (S-1.95), with an `issue:<N>` tag for each, and opens as
    `reference/orchestrate-spec.md` says: its own branch name and the spec version of the
    contract's items 1 and 5. It is exempt from the WIP gate. In local mode a child opens in a
    working copy of its own, with the app's `start_session` (`reference/orchestrate-local.md`, "פתיחת בן במחשב"). Any earlier child of the same issue that is not archived gets
@@ -272,7 +275,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    An answer to a plan's question: `status:explore`, his words quoted in a comment, and a new
    child that updates the plan and goes on to code in the same turn (S-2.17). An answer to a spec PR's question: its box is ticked with the decision in
    the PR body, his words go in a comment on the issue, and a new spec child opens in this
-   check (as step 4 says, still one spec at a time: the other proposals stay held while this
+   check (as step 4 says, still one spec in flight at a time: the other proposals stay held while this
    PR is open) to write the answer into the file on the same branch (`dev-spec`,
    step 8, a revision). A fix:
    `needs-repair`, a comment, and a coding child. Open past the WIP gate: that coding child
@@ -291,7 +294,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       open questions (a spec PR: in the PR body). One PR per check; the rest wait for the
       next. None ready: skip this step. A spec PR (`kind: "spec"`) runs the same way: its
       merge is the approval of the "what".
-   2. **The message before the window**, in the chat: the PR and the issue, a change map with
+   2. **The message before the window**, in the chat: the PR and the issue (a spec PR: every
+      proposal in its `numbers`), a change map with
       the link to the PR's changes, the CI state (or "ה-CI לא רץ: החיוב חסום"), one line from
       its `overlaps` ("נוגע גם בעבודה של: #N (<files>)", or "אין חפיפה עם בנים פעילים"), and
       the `diff` blocks of its `.md` files (`chat-decisions.md`, "ה-diff של קובצי MD"; S-1.65:
@@ -309,7 +313,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       `hooks/compact_after_merge.py` blocks the turn's end once without it). After a spec
       PR, `dev-ship` step 8 already moved the proposal on, with no question: to planning in the
       same issue, or a parent of children (S-1.102).
-   5. **Declined:** a comment on the issue, the marker on its own line, then on a line of its
+   5. **Declined:** a comment on the issue (a spec PR: on its row's `number`, the one
+      `declined` is read from), the marker on its own line, then on a line of its
       own `<!-- merge-declined: <sha> -->`, `<sha>` being the `expectedHeadSha` the merge call
       sent (after `dev-ship`'s rebase, not the head in the queue), and a sentence
       that the merge was declined. A spec PR opened nothing, so nothing closes (S-1.102). The label stays `status:in-review`; one line in step 7's summary.
@@ -331,7 +336,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
      --expect <N>=<status>,... --since <now>
    ```
    `--expect` holds the issue of each active child, including the ones step 4 opened now,
-   with its status as this check last saw it (a spec child: `backlog`, its proposal's
+   with its status as this check last saw it (a spec child: `backlog` for each of its proposals, their
    label). `<now>` is from step 3, so a comment written
    during this check still wakes the next one. Its exit wakes
    the next check. Last, `ScheduleWakeup` of 1200–1800 seconds as a fallback; the watch and PR
@@ -358,7 +363,8 @@ that are left (`child_copies.py`, `reference/orchestrate-local.md`, "פתיחת 
 - "Blocked by" links on GitHub are the only source of what may start. A child never edits
   them; the orchestrator does, as `orchestrate.md` says.
 - A spec child only for an approved proposal, a backlog issue Dolev put in the sprint's
-  milestone (S-2.14), first in `dispatch` and one at a time. A proposal in `Triage`, or with no milestone, is
+  milestone (S-2.14), first in `dispatch`: one child for all the proposals waiting, one spec in
+  flight at a time (S-1.95). A proposal in `Triage`, or with no milestone, is
   never touched (`Triage` is never the sprint, S-1.86); a bug and a small task get no spec.
 - Never open a child for an issue that is claimed, blocked, an umbrella (a sub-issue still
   open), `costs-money` or `paused` (`reference/pipeline.md`): `sprint_state.py` already leaves those out of `dispatch`, and the

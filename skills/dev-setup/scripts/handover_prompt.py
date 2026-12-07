@@ -77,7 +77,9 @@ def waiting_lines(state: dict) -> list[str]:
         for i in state.get("waiting_dolev", [])
     ]
     lines += [
-        f"למיזוג: PR #{q['pr']} של #{q['number']}, CI {q.get('ci', '?')}, "
+        f"למיזוג: PR #{q['pr']} של "
+        f"{', '.join(f'#{n}' for n in q.get('numbers', [q['number']]))}, "
+        f"CI {q.get('ci', '?')}, "
         f"mergeable_state {q.get('mergeable_state', '?')}"
         for q in state.get("merge_queue", [])
     ]

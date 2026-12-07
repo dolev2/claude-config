@@ -12,10 +12,10 @@ flowchart TD
     SPASK --> SPEC
 
     subgraph SG["שלב האפיון — לפני התכנון"]
-      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>כל חלק: שורת פתוח עם מספר ההצעה<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
+      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>כל חלק: שורת פתוח עם מספר ההצעה<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal<br/>כמה הצעות: PR אחד, Refs לכל הצעה"]:::routine
       SPEC -. "משימה קטנה" .-> SSMALL["dev-spec ממשיך באותו branch<br/>claude/issue-N-slug<br/>תוכנית, קוד ובדיקות<br/>PR אחד: Closes #N"]:::routine
       SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>המיזוג הוא האישור של המה"]):::human
-      SREV --> SSHIP["dev-ship<br/>squash merge אחד<br/>ההצעה לא נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
+      SREV --> SSHIP["dev-ship<br/>squash merge אחד<br/>ההצעה לא נסגרת<br/>ממשיך כל שורת Refs לבד<br/>מציע את העדכון של ה-issues"]:::routine
       SSHIP --> SPARTS{"כמה חלקים<br/>מצביעים על ההצעה"}:::gate
       SPARTS -- "אחד" --> SONE["אותו issue<br/>שורת אפיון בגוף<br/>status:backlog → status:explore"]:::routine
       SPARTS -- "כמה" --> SPARENT["ההצעה הופכת להורה<br/>dev-issue: תת-issue לכל חלק<br/>בלי שאלת אישור<br/>milestone של ההצעה<br/>Blocked by לפי הסדר באפיון<br/>החסימות של ההורה לא זזות<br/>נסגר עם הילד האחרון"]:::routine
@@ -91,7 +91,7 @@ flowchart TD
     ORCGO(["דולב: תריץ את הספרינט<br/>בסשן ענן, או באפליקציה במחשב<br/>בטרמינל רגיל: לא מתחיל, ואומר למה"]):::human --> ORC
 
     subgraph OG["המתזמר — סשן ענן, או סשן באפליקציה במחשב"]
-      ORC["dev-orchestrate<br/>sprint_state.py --spec<br/>בונה את התמונה מחדש בכל בדיקה<br/>פער מול האפיון: אזהרה בלבד<br/>הצעה בבקלוג עם milestone של הספרינט: בן אפיון ראשון, אחד בכל פעם, בסדר התלויות<br/>אפיון שמוזג, או חלק פתוח שמצביע עליה: ממשיכה בלי שאלה<br/>לתכנון, או הורה עם ילד לכל חלק"]:::routine
+      ORC["dev-orchestrate<br/>sprint_state.py --spec<br/>בונה את התמונה מחדש בכל בדיקה<br/>פער מול האפיון: אזהרה בלבד<br/>הצעה בבקלוג עם milestone של הספרינט: בן אפיון ראשון, אחד לכל ההצעות, PR אחד, בסדר התלויות<br/>אפיון שמוזג, או חלק פתוח שמצביע עליה: ממשיכה בלי שאלה<br/>לתכנון, או הורה עם ילד לכל חלק"]:::routine
       ORC --> KID["סשן-בן לכל משימה שלא חסומה<br/>עד 3 במקביל, לכל ריפו<br/>tags: repo:owner/name, issue:N<br/>בן אחד מהתוכנית ועד המסירה<br/>חפיפת קבצים: אחת אחרי השנייה<br/>שער WIP לפני בן קוד למשימה חדשה: המתזמר שואל<br/>בן שמתכנן בודק לפני הקוד<br/>sprint_state.py --may-code<br/>סגור, או חפיפה שלא נגמרה: עוצר לפני הקוד<br/>במחשב: עותק עבודה משלו, נמצא לפי שם הסשן<br/>והעותק נמחק כשה-issue נסגר"]:::routine
       KID --> REPORT["הבן כותב ב-GitHub<br/>תווית, תגובה, PR<br/>המתזמר מתעורר מהבדיקה ברקע"]:::routine
       REPORT --> CHECK["המתזמר בודק את התוצאה<br/>ושואל את דולב בחלון אחד<br/>כללים שזזו מאז הפתיחה: נאכף<br/>אין בן ואין מיזוג עד המסירה<br/>המסירה: מתזמר חדש עם המצב בפרומפט, הישן לארכיון<br/>במחשב: עוצר, והפרומפט לדולב<br/>החדש מאמץ את הבנים, ומתחיל משורת המצב שבפרומפט<br/>פתיחה שנכשלה: הפרומפט לדולב<br/>משימת המשך אחת בכל חלון מכל הבנים<br/>הבחירה נרשמת בתגובה ולא נשאלת שוב<br/>מיזוג שנדחה בחלון ההרשאה: נרשם ב-issue<br/>ועולה שוב רק עם head חדש"]:::routine

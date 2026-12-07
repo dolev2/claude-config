@@ -21,17 +21,20 @@ The keys:
 
     dispatch         ready for a child session: Claude's turn, no open blocker, not an
                      umbrella, not costs-money, not paused, not claimed, no file shared
-                     with work in flight. A spec child first (status "spec", one at a
-                     time, S-2.14), then repairs, then bugs, then ready plans, then
-                     plans to write; in each, the order of S-1.3 (rank_issues.py). A
-                     child that plans also codes, in the same turn (S-2.17): before the
-                     code it checks the same state itself, with --may-code
+                     with work in flight. A spec child first (status "spec", S-2.14):
+                     one row for every proposal waiting, `numbers` all of them,
+                     written in one spec PR (S-1.95); then repairs, then bugs, then
+                     ready plans, then plans to write; in each, the order of S-1.3
+                     (rank_issues.py). A child that plans also codes, in the same turn
+                     (S-2.17): before the code it checks the same state itself, with
+                     --may-code
     held_by_overlap  would be in dispatch, but shares a planned file with work in flight
                      (claimed, in review, or earlier in dispatch), so it runs after it.
                      Work in flight counts its planned files and the files its Plan's
                      branch already changed (claude-config #203). The spec file is no
-                     overlap between tasks; a second proposal waits on the spec child
-                     that is writing, with the spec file
+                     overlap between tasks; while a spec is in flight, the proposals
+                     waiting wait on it, with the spec file, and go to the next spec
+                     child together
     proposals        the sprint's approved proposals (backlog, in its milestone,
                      S-2.14): {number, title, stage, pr, parts, waits_on}, stage
                      waiting, writing, questions, review or breakdown
@@ -53,7 +56,8 @@ The keys:
                      not yet, ask again next check (cloud.md). overlaps: the other
                      work in flight that shares a file the PR changes,
                      [{number, files}]. A spec PR ready for review is here too,
-                     with "kind": "spec". declined: Dolev declined this merge at
+                     with "kind": "spec", one row per PR: `numbers` the proposals
+                     it writes (S-1.95). declined: Dolev declined this merge at
                      this head in the orchestrator's permission window (S-2.18,
                      merge_declines.py); a new head brings the PR back
     on_hold          costs-money, until Dolev approves the expense

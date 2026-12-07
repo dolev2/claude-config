@@ -244,3 +244,14 @@ def test_main_prints_the_prompt(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert out.startswith("תריץ את הספרינט\n")
     assert "#12 plan it" in out
+
+
+def test_a_spec_pr_of_several_proposals_names_them_all():
+    """S-1.95 (#706): a spec row carries `numbers`, and the line names every one."""
+    state = {
+        "merge_queue": [
+            {"number": 3, "numbers": [3, 4], "pr": 40, "ci": "success", "kind": "spec"}
+        ]
+    }
+    line = handover_prompt.waiting_lines(state)[0]
+    assert line.startswith("למיזוג: PR #40 של #3, #4,")

@@ -314,7 +314,9 @@ Only after the merge and the cleanup both succeeded.
 **A spec PR** (branch `claude/spec-*`; a small task's PR, whose diff touches `docs/specs/`,
 runs only items 2–4, after the parent check below): go on with the proposal, then offer the update of the
 issues, instead of the next-issue session (`reference/specs.md`, "אחרי המיזוג" and "אחרי שינוי
-באפיון"). The proposal is the issue of the PR's `Refs #<I>` line; it stays open (S-1.102). List
+באפיון"). The proposal is the issue of the PR's `Refs #<I>` line; it stays open (S-1.102). A PR
+of several proposals (S-1.95) has a `Refs` line for each: item 1 runs for each of them, in
+the order of those lines, and items 2–4 once, for the whole PR. List
 what the merge changed, from the squash commit and its parent (the main folder may not have
 been pulled in step 7):
 ```bash
@@ -324,7 +326,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --table --ref orig
 ```
 A line per part (`new`, `changed`, `deleted`), and under a changed or deleted part a line
 per open issue that points at it, with its action: `close`, `explore` or `ask`. The proposal
-itself is never on that list: its parts are the ones whose status line names it. A `close`
+itself is never on that list: its parts are the ones whose status line names it (with several
+proposals, none of them is). A `close`
 issue that has an open PR: mark it in the list, since that PR stays open for Dolev
 (its open PRs read from its timeline, as in step 0b, and the one whose body says
 `Closes #<I>`). Exit 1 means the issues were not read: say
