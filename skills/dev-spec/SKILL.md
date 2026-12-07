@@ -51,9 +51,8 @@ every run.
    **Several proposals** (his request names them, or the orchestrator's does: S-1.95): each is
    checked as above, and the ones that pass are written in **one PR**, in the order of S-2.27,
    by `reference/specs.md`, "כמה הצעות ב-PR אחד": each keeps its own issue, its own `פתוח (#A)`
-   parts and its own `Refs #A`. A task like #230, a small task (step 8b) and a stopped issue
-   are never one of several: a stopped one gets its line, and the rest go on. A task like
-   #230 is ordinary work: `dev-code` hands it here, also in a child session.
+   parts and its own `Refs #A`. A small task (step 8b) is never one of several. An issue that
+   stops here gets its line, and the others go on. A task like #230 is ordinary work: `dev-code` hands it here, also in a child session.
 
 2. **Read the whole thread first** (`reference/issue-body.md`): body, every comment, sub-issues,
    linked PRs, and the issues it mentions. Then the code and the existing specs, against an
@@ -169,7 +168,8 @@ every run.
    A revision on an open PR: push to it with `git push --force-with-lease`, never a plain
    `--force`, and update the body. **A part Dolev declines** in a PR of several proposals
    leaves the file and the body, with its `Refs` line, before the merge; its proposal stays in
-   the backlog, with a comment saying so (`reference/specs.md`, "כמה הצעות ב-PR אחד", item 7). Then wait for CI on the pushed head, in the background
+   the backlog and moves to the `Triage` milestone, with a comment saying so, so no spec
+   child writes it again until Dolev puts it back in a sprint (`reference/specs.md`, "כמה הצעות ב-PR אחד", item 7). Then wait for CI on the pushed head, in the background
    (`run_in_background`), never `gh pr checks --watch` or `subscribe_pr_activity`:
    `python "$HOME/.claude/skills/dev-setup/scripts/wait_ci.py" --sha "$(git rev-parse HEAD)"`.
    A red PR is not handed over. Its first line, as in `dev-code` step 10: `success` hands

@@ -270,3 +270,10 @@ def test_spec_merge_queue_one_row_per_pr():
 def test_spec_merge_queue_with_nothing_in_review_is_empty():
     found = [review(3, None, "waiting")]
     assert sprint_proposals.spec_merge_queue(found, "f", clean) == []
+
+
+@pytest.mark.parametrize("other", ["writing", "questions"])
+def test_a_spec_pr_with_a_proposal_not_ready_is_no_row(other):
+    """One proposal of the PR still written or asked about holds the whole PR."""
+    found = [review(3, 40), review(4, 40, other)]
+    assert sprint_proposals.spec_merge_queue(found, "f", clean) == []

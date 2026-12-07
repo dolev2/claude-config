@@ -281,7 +281,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="git-h">מה קורה ב-git</h2>
   <p>ה-branch נולד ב-remote בזמן התכנון, נכתב ב-worktree נפרד, מתעדכן ב-rebase, ונכנס ל-main ב-squash.</p>
   <p>התיקייה הראשית לא מחליפה branch אף פעם.</p>
-  <p>לאפיון יש branch משלו, <code>claude/spec-&lt;slug&gt;</code>, והוא עובר את אותו מסלול עד ה-squash, בלי שלב התכנון. ה-PR של הצעה כתוב <code>Refs #N</code>, ולכן המיזוג לא סוגר את ההצעה. משימה שהתוצר שלה הוא אפיון כותבת <code>Closes #N</code>, כמו כל משימה.</p>
+  <p>לאפיון יש branch משלו, <code>claude/spec-&lt;slug&gt;</code>, והוא עובר את אותו מסלול עד ה-squash, בלי שלב התכנון. ה-PR של הצעה כתוב <code>Refs #N</code>, ולכן המיזוג לא סוגר את ההצעה. כמה הצעות נכתבות ב-PR אחד, עם שורת <code>Refs</code> לכל הצעה, ואחרי המיזוג כל אחת ממשיכה ב-issue שלה. משימה שהתוצר שלה הוא אפיון כותבת <code>Closes #N</code>, כמו כל משימה.</p>
   <ul class="keys">
     <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="main-line"/></svg><span><b>main</b>: הקו הראשי של הריפו</span></li>
     <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="branch-line"/><circle cx="20" cy="7" r="4" class="c-branch"/></svg><span><b>branch</b>: שרשרת commits. כל עיגול הוא commit</span></li>
@@ -483,7 +483,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       </div>
       <div class="lane-cell"><span class="eyebrow">git</span>
         <p>branch משלו: <code>claude/spec-&lt;slug&gt;</code>, מ-<code>origin/main</code>.</p>
-        <p>ה-PR של הצעה כתוב <code>Refs #N</code>, לא <code>Closes</code>: ההצעה ממשיכה לתכנון ולקוד אחרי המיזוג.</p>
+        <p>ה-PR של הצעה כתוב <code>Refs #N</code>, לא <code>Closes</code>: ההצעה ממשיכה לתכנון ולקוד אחרי המיזוג. ב-PR של כמה הצעות, שורת <code>Refs</code> לכל אחת, ו-<code>dev-ship</code> ממשיך כל אחת לבד.</p>
         <p>squash merge, כמו כל PR.</p>
         <p>אין PR של שורות "פתוח": המספר כבר בכתיבה. חלק שנפתח לו issue בלי מספר מקבל את השורה ב-PR האפיון הבא. משימה קטנה: branch אחד, <code>claude/issue-N-&lt;slug&gt;</code>, עם <code>Closes #N</code>.</p>
       </div>

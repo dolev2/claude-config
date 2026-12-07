@@ -12,10 +12,10 @@ flowchart TD
     SPASK --> SPEC
 
     subgraph SG["שלב האפיון — לפני התכנון"]
-      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>כל חלק: שורת פתוח עם מספר ההצעה<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal"]:::routine
+      SPEC["dev-spec<br/>docs/specs/repo.md<br/>branch claude/spec-slug<br/>כל חלק: שורת פתוח עם מספר ההצעה<br/>spec_check.py --no-issues<br/>PR: Refs #N for a proposal<br/>כמה הצעות: PR אחד, Refs לכל הצעה"]:::routine
       SPEC -. "משימה קטנה" .-> SSMALL["dev-spec ממשיך באותו branch<br/>claude/issue-N-slug<br/>תוכנית, קוד ובדיקות<br/>PR אחד: Closes #N"]:::routine
       SPEC --> SREV(["דולב סוקר ומחליט למזג<br/>בקשה מוקלדת או ריצה אחרי המסירה<br/>המיזוג הוא האישור של המה"]):::human
-      SREV --> SSHIP["dev-ship<br/>squash merge אחד<br/>ההצעה לא נסגרת<br/>מציע את העדכון של ה-issues"]:::routine
+      SREV --> SSHIP["dev-ship<br/>squash merge אחד<br/>ההצעה לא נסגרת<br/>ממשיך כל שורת Refs לבד<br/>מציע את העדכון של ה-issues"]:::routine
       SSHIP --> SPARTS{"כמה חלקים<br/>מצביעים על ההצעה"}:::gate
       SPARTS -- "אחד" --> SONE["אותו issue<br/>שורת אפיון בגוף<br/>status:backlog → status:explore"]:::routine
       SPARTS -- "כמה" --> SPARENT["ההצעה הופכת להורה<br/>dev-issue: תת-issue לכל חלק<br/>בלי שאלת אישור<br/>milestone של ההצעה<br/>Blocked by לפי הסדר באפיון<br/>החסימות של ההורה לא זזות<br/>נסגר עם הילד האחרון"]:::routine

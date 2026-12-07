@@ -172,15 +172,19 @@ def spec_merge_queue(
     """The merge_queue rows of spec PRs ready for review, like a task's PR.
 
     One row per PR: the proposals one PR writes (S-1.95, each with its `Refs`) share
-    it, so `number` is the first of them and `numbers` all of them. `overlaps` names
+    it, so `number` is the first of them and `numbers` all of them. A PR with any
+    proposal still `writing` or at `questions` is no row yet. `overlaps` names
     the proposals whose spec is in flight in another PR or a child: they write the
     same file. A code task never counts, since its PR changes only the status line of
     its own part (S-2.14).
     """
     in_flight = [p for p in found if p["stage"] in IN_FLIGHT]
+    # A PR one of whose proposals is still written (a child pushing to it) or has an
+    # open question is not ready, whatever stage its other proposals read.
+    not_ready = {p["pr"] for p in in_flight if p["stage"] != "review"}
     rows: dict[int, dict] = {}
     for p in found:
-        if p["stage"] != "review":
+        if p["stage"] != "review" or p["pr"] in not_ready:
             continue
         if p["pr"] in rows:
             rows[p["pr"]]["numbers"].append(p["number"])
