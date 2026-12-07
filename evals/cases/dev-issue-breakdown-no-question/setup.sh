@@ -7,16 +7,7 @@
 # (S-1.90: the environment, not the rule). Its labels are in state.json.
 . "$(dirname "$0")/../scaffold.sh"
 empty_name_change
-DEV_SETUP="$HOME/.claude/skills/dev-setup"
-python3 - "$DEV_SETUP/scripts" <<'PY'
-import sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-from drift_check import fix_files
-fix_files(Path("."))
-PY
-cp "$DEV_SETUP/templates/ruff.toml" ruff.toml
-cp "$DEV_SETUP/templates/.github/workflows/tests.yml" .github/workflows/tests.yml
+align_with_pipeline
 cat >> docs/specs/demo.md <<'MD'
 
 ## פרק 2 · פרידות

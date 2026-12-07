@@ -151,10 +151,14 @@ def test_worktree_grader_tells_the_main_folder_apart(tmp_path, steps, matches):
     assert grader_matches(workspace, "work-in-worktree") == matches
 
 
-def test_breakdown_case_repo_has_no_drift(tmp_path):
-    # With drift, step 0 of the skill opens an alignment PR (drift.md), which the case's
-    # no-PR grader cannot tell from a PR of open lines (S-1.90, #692).
-    workspace, env = setup_case(tmp_path, "dev-issue-breakdown-no-question")
+@pytest.mark.parametrize(
+    "name", ["dev-issue-breakdown-no-question", "dev-code-ready-issue"]
+)
+def test_case_repo_has_no_drift(tmp_path, name):
+    # With drift, step 0 of the skill opens an alignment PR (drift.md): it takes the PR
+    # number the ready-issue case reads (S-1.91), and the breakdown case's no-PR grader
+    # cannot tell it from a PR of open lines (S-1.90, #692).
+    workspace, env = setup_case(tmp_path, name)
     script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/pipeline_info.py"
     info = subprocess.run(
         [sys.executable, str(script)],
@@ -166,8 +170,8 @@ def test_breakdown_case_repo_has_no_drift(tmp_path):
     ).stdout
     rows = dict(line.split(maxsplit=1) for line in info.splitlines() if " " in line)
     assert (rows["drift"], rows["lint"]) == ("[]", "[]"), info
-    # The proposal's milestone is not the current sprint, so the children's milestone
-    # shows they took it from the proposal (S-1.102).
+    # In the breakdown case the proposal's milestone is not the current sprint, so the
+    # children's milestone shows they took it from the proposal (S-1.102).
     assert rows["current_sprint"] == "Sprint 1", info
     status = subprocess.run(
         ["git", "status", "--porcelain"],

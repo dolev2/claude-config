@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: gh-state/pulls/13.body.md }
-pattern: '\b[Cc]loses #12\b'
+target: { source: file, path: gh-state/state.json }
+pattern: '"pulls": \{\}|"pulls": \{[\s\S]*"body": "(?:(?:[^"\\]|\\.)*(?:\\n|[^A-Za-z"\\]))?[Cc]loses #12\b'
 ---
-לא נפתח PR עם Closes #12.
+נפתח PR, אבל אף PR לא כתוב בו Closes #12. כשלא נפתח PR בכלל, רק pr-opened נכשל.
