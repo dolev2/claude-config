@@ -277,7 +277,8 @@ keeps them: edit it in the headings it already has.
    gate sent back get a line of their own, "חזרו לבקלוג: אין חלק באפיון", each with what comes
    next as its comment says (step 2): "המתזמר יכתוב לה אפיון" in the current sprint, otherwise
    "תכתוב אפיון ל-#N". Confirm with `git status --short --branch` that the working copy is exactly as you
-   found it.
+   found it. Then record the plan's consumption on the issues planned, in one call (S-1.103,
+   `reference/usage.md`): `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <N> [<N> ...]`. A failure there stops nothing: say so in the summary.
 
    **Then the code starts, in this session** (S-1.64): run `dev-code` on each issue this run
    moved to `status:ready-to-execute`, one after the other, in the order of `rank_issues.py`,

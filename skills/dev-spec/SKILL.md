@@ -204,7 +204,9 @@ every run.
    gh issue edit <N> --add-label "status:in-review" --remove-label "status:ready-to-execute"
    # (or --remove-label "status:needs-repair" on a repair round)
    ```
-   A proposal keeps `status:backlog`; the `Refs` line already links the PR to it. Then the chat
+   A proposal keeps `status:backlog`; the `Refs` line already links the PR to it. Then record
+   the spec's consumption on the issues of the PR, in one call (S-1.103, `reference/usage.md`):
+   `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <N> [<N> ...]`; a failure there stops nothing. Then the chat
    message, in Hebrew: the link to the PR's changes first, the parts it adds, the `diff` blocks
    of its `.md` files (S-1.65, `reference/chat-decisions.md`, "ה-diff של קובצי MD":
    `md_diff.py --base origin/<default> --head HEAD --pr-url <that link>`, pasted as it prints;
