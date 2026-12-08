@@ -189,7 +189,7 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
 
    **The skill evals**, in a repo that has `evals/run.py` (claude-config), when the diff
    touches a skill, `skills/dev-setup/reference/` or `evals/` (`reference/tests.md`):
-   `python evals/run.py --model <the model id this session runs on>`, once, after the full
+   `python evals/run.py` (each case on the model of its skill's row in the table, S-1.106), once, after the full
    run, **unless the issue is in the current sprint: then they do not run in the PR, but once
    at the sprint's end, save for the exceptions** (`reference/tests.md`, S-1.101). It picks
    the cases from the diff itself, and prints one line per skill. Exit 1 is a failed case. Exit 2 is "not run", and the "לא הורץ" line says why: `bubblewrap` or

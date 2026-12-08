@@ -80,7 +80,7 @@ python .github/holdout_check.py
 **גם כש-`ruff` כבר מותקן, בודקים את הגרסה:** כש-`python -m ruff --version` מחזיר גרסה אחרת מהנעוצה בשורה שלמעלה, מתקינים את הנעוצה לפני הבדיקות, כי גרסה אחרת מפילה בדיקות שאין בהן באג (משימת תהליך מ-#335, PR #409, 15.11.2026).
 הפקודות מריצות את `ruff` דרך `python -m`, ולא דרך הפקודה הקצרה, כי עותק ישן יכול לקדום בנתיב לזה שההתקנה התקינה (S-4.17, #566).
 
-**חבילה מותנית, תרחישי הסקילים:** `python evals/run.py --model <המודל של הסשן>`, כשה-diff נוגע בסקיל מכוסה, ב-`skills/dev-setup/reference/` או ב-`evals/`.
+**חבילה מותנית, תרחישי הסקילים:** `python evals/run.py`, כשה-diff נוגע בסקיל מכוסה, ב-`skills/dev-setup/reference/` או ב-`evals/`.
 בתוך ספרינט היא לא רצה ב-PR, אלא פעם אחת בסוף הספרינט, חוץ מהחריגים (`skills/dev-setup/reference/tests.md`, S-1.101).
 היא מריצה את הסקילים מול GitHub מדומה, ורצה בענן וב-Linux בלבד (`bubblewrap`, `socat`). מתי ואיך: `skills/dev-setup/reference/tests.md`.
 את `evals/holdout/` לא משנים באותו PR עם סקיל: `holdout_check.py` נכשל על זה.
