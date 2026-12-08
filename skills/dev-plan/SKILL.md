@@ -1,6 +1,8 @@
 ---
 name: dev-plan
 description: Runs the Plan phase of Dolev's Claude-assisted GitHub pipeline in the current repo — reads issues labelled status:explore (new ones, and plans Dolev answered), researches feasibility, writes a plan into the issue body, and starts the code at once (dev-code) when the plan has no open question. Use in any of Dolev's repos whenever he asks to run/process the Plan phase, to plan a specific issue ("תתכנן את #12"), or to check what is waiting for Claude to plan. Works in any repo that has the pipeline labels; if the repo has its own repo-specific plan skill, use that instead. Pairs with dev-code, which handles Execute; dev-ship merges.
+model: opus
+effort: high
 ---
 
 # Plan phase
@@ -116,6 +118,8 @@ keeps them: edit it in the headings it already has.
    git grep <pattern> origin/<default> -- <path>    # search the code
    git ls-tree -r --name-only origin/<default>      # list the files
    ```
+   A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
+   row `search` (`reference/models.md`, S-1.104).
    **With the two commands of step 4, these are all the git commands the plan runs.** None of
    them is `git checkout` or `git switch`, and the plan needs no worktree (the alignment of step 0
    has one of its own, `reference/drift.md`). The same holds in a

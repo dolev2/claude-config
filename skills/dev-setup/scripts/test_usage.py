@@ -519,3 +519,76 @@ def test_meta_description_decides_the_reviewer(tmp_path: Path):
     )
     stages = usage.split_session(main, [], "short", False)["stages"]
     assert "review_code" not in stages
+
+
+def test_models_line_names_each_stage_in_order():
+    """S-1.104: the hand-off line, plan and code in one session, the reviewer apart."""
+    line = usage.models_line(
+        [
+            {
+                "code": {f"{SONNET} medium": {}},
+                "review_code": {f"{OPUS} high": {}},
+            },
+            {"plan": {f"{OPUS} high": {}}, "code": {f"{OPUS} high": {}}},
+        ]
+    )
+    assert line == (
+        "מודלים: תכנון Opus high · קידוד Opus high, Sonnet medium"
+        " · הסוקר שבתוך הקידוד Opus high"
+    )
+
+
+def test_models_line_with_no_data():
+    assert usage.models_line([]) == "מודלים: אין נתונים"
+
+
+def test_model_name_keeps_an_unknown_model():
+    assert usage.model_name("gpt-x low") == "gpt-x low"
+    assert usage.model_name("claude-haiku-5-5") == "Haiku"
+
+
+def test_models_reads_issue_and_session_and_posts_nothing(
+    plan_then_code: Path, tmp_path: Path, monkeypatch, capsys
+):
+    """An earlier spec record on the issue, and this session's plan, code and review."""
+    monkeypatch.setattr(usage.Path, "home", lambda: tmp_path)
+    earlier = {"stages": {"spec": {f"{OPUS} high": {"output": 1}}}}
+    body = f"x\n<!-- stage-usage: {json.dumps(earlier)} -->"
+    monkeypatch.setattr(usage, "api_list", lambda path: [{"body": body}])
+    monkeypatch.setattr(usage, "post_comment", lambda *a: pytest.fail("posted"))
+    code = usage.main(
+        ["models", "5", "--repo", "o/r", "--transcript", str(plan_then_code)]
+    )
+    assert code == 0
+    assert capsys.readouterr().out.strip() == (
+        "מודלים: אפיון Opus high · תכנון Opus high · קידוד Opus high"
+        " · הסוקר שבתוך הקידוד Opus high"
+    )
+
+
+def test_models_without_transcript_uses_the_issue(tmp_path: Path, monkeypatch, capsys):
+    """No transcript (a session already gone): the line from the issue alone."""
+    monkeypatch.setattr(usage.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(usage, "api_list", lambda path: [])
+    assert usage.main(["models", "5", "--repo", "o/r"]) == 0
+    assert capsys.readouterr().out.strip() == "מודלים: אין נתונים"
+
+
+def test_models_when_github_fails_says_so(
+    plan_then_code: Path, tmp_path: Path, monkeypatch, capsys
+):
+    """A failed read of the issue: the session's line, a note, exit 1, no traceback."""
+    monkeypatch.setattr(usage.Path, "home", lambda: tmp_path)
+
+    def fail(path):
+        raise SystemExit("gh api failed")
+
+    monkeypatch.setattr(usage, "api_list", fail)
+    code = usage.main(
+        ["models", "5", "--repo", "o/r", "--transcript", str(plan_then_code)]
+    )
+    out = capsys.readouterr()
+    assert code == 1
+    assert out.out.strip().endswith("(בלי השלבים שעל ה-issue: GitHub לא נקרא)")
+    assert out.out.startswith("מודלים: תכנון Opus high")
+    assert "gh api failed" in out.err

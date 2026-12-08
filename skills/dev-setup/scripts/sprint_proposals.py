@@ -26,6 +26,7 @@ is tested without a network:
 
 from collections.abc import Callable
 
+import models
 from dependency_order import dependency_order
 from open_questions import open_questions
 from rank_issues import parse_issue
@@ -162,6 +163,7 @@ def spec_split(found: list[dict], spec_file: str) -> tuple[list[dict], list[dict
             "kind": None,
             "waiting": [],
             "prompt": SPEC_PROMPT.format(", ".join(f"#{n}" for n in numbers)),
+            **models.child("spec"),
         }
     ], []
 

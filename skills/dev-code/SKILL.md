@@ -1,6 +1,8 @@
 ---
 name: dev-code
 description: Runs the Execute phase of Dolev's Claude-assisted GitHub pipeline in the current repo — implements issues labelled status:ready-to-execute or status:needs-repair, opens PRs, and hands them to Dolev for review in status:in-review. Use in any of Dolev's repos whenever he asks to run/process Execute, or to implement a specific issue ("תממש את #12", "תריץ את שלב הקוד"). The merge itself is dev-ship's. Works in any repo that has the pipeline labels; if the repo has its own repo-specific code skill, use that instead. Pairs with dev-plan, which handles planning.
+model: sonnet
+effort: medium
 ---
 
 # Execute phase
@@ -77,6 +79,8 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    clearly stands alone. Also read what is already on the branch and in any open PR, and the
    part the issue's `אפיון:` line names (`git show origin/<default>:<file>`): the approved
    "what" the code delivers.
+   A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
+   row `search` (`reference/models.md`, S-1.104).
 
    **A task whose deliverable is a spec** (its Plan says so, like claude-config #230): no code.
    Run `dev-spec` on it from its step 2 (`reference/specs.md`); it opens the PR and hands off.
@@ -226,8 +230,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
       run showed it (an orchestrator's child: in a comment on the issue). With `not-written`
       it is a stuck CI, below; without it, and `billing-flag`, the hand-off goes on without CI,
       on the local checks of step 7 (S-1.54, `reference/git-flow.md`, "דגל החיוב").
-    - **A review agent**: the `Agent` tool, no `isolation` (it reads this worktree) and no
-      cheaper `model`. Its brief holds the full Plan, the spec part, `<sha>`, the diff command
+    - **A review agent**: the `Agent` tool, no `isolation` (it reads this worktree), with
+      `model` and `effort` of the row `code-review` (`models.py row code-review`;
+      `reference/models.md`, S-1.104): it never inherits the cheaper model of the code.
+      Its brief holds the full Plan, the spec part, `<sha>`, the diff command
       `git diff origin/<default>...<sha>`, and pointers to the repo's `CLAUDE.md` and the rules
       in `~/.claude/rules/`. Its rules: read only; never edit a file or run a command that
       writes (commit, push, install, `gh issue edit`, `gh pr comment`); return a list of
@@ -295,7 +301,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
     Then comment on the issue, in Hebrew, with what changed, what you tested, and anything Dolev
     should look at. On a repair round, say which of his points each change addresses. The
     comment has a "סקירת קוד" line: how many findings, which were fixed, and which were not and
-    why, and a "חוויית משתמש" line: what was checked, at which widths, what was fixed, and what
+    why, a "מודלים" line, printed as it is by
+    `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" models <N>` (with `--repair` on a
+    repair round; S-1.104, `reference/usage.md`), and a "חוויית משתמש" line:
+    what was checked, at which widths, what was fixed, and what
     was not checked and why. A task with web code adds the `מדריכי ווב:` line, with its scan
     warnings (`reference/web-guidance.md`, "שורת המסירה"). A "CI" line: green, the head it ran on, and how many fix rounds
     there were (or "אין CI בריפו"; with the billing flag on: "ה-CI לא רץ: החיוב חסום (דגל

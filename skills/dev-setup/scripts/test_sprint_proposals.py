@@ -209,6 +209,8 @@ def test_spec_split_sends_every_waiting_proposal_to_one_spec_child():
             "kind": None,
             "waiting": [],
             "prompt": "תכתוב אפיון ל-#4, #3, #7",
+            "model": "opus",
+            "effort": "high",
         }
     ]
     assert held == []

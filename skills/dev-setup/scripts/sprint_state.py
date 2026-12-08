@@ -27,7 +27,9 @@ The keys:
                      ready plans, then plans to write; in each, the order of S-1.3
                      (rank_issues.py). A child that plans also codes, in the same turn
                      (S-2.17): before the code it checks the same state itself, with
-                     --may-code
+                     --may-code. Each row has `model` and `effort`: the row of
+                     models.md its child opens with (S-1.104), `spec` for a spec child
+                     and `code` for any other, one that plans and codes too
     held_by_overlap  would be in dispatch, but shares a planned file with work in flight
                      (claimed, in review, or earlier in dispatch), so it runs after it.
                      Work in flight counts its planned files and the files its Plan's
@@ -103,6 +105,7 @@ from pathlib import Path
 import billing_flag
 import follow_ups
 import merge_declines
+import models
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
 from issue_body import SPECS_DIR, plan_branch, sections
@@ -225,6 +228,7 @@ def dispatch_split(
                 "kind": issue.kind,
                 "waiting": issue.waiting,
                 "prompt": PROMPTS[issue.status].format(issue.number),
+                **models.child(issue.status),
             }
         )
     return dispatch, held

@@ -1,6 +1,8 @@
 ---
 name: dev-orchestrate
 description: Runs the whole current sprint from one session, in the cloud or on the desktop — opens a child session per issue that is no longer blocked (up to 3 at a time), writes the specs of the backlog proposals Dolev put in the sprint first (one spec child for all of them, in one PR), plans and codes through dev-plan and dev-code in those children, follows them on GitHub through a background watch of their issues, PR events and a fallback check, brings every question to Dolev in one question window, and after it runs one merge per check, whose permission window is the merge question (S-2.18). Use only in a cloud session (CLAUDE_CODE_REMOTE=true), or a desktop session in the Claude app that can open sessions beside it (S-2.19), in one of Dolev's repos, when he says "תריץ את הספרינט", "run the sprint", "תתזמר את הספרינט", or asks to orchestrate the sprint. It never merges without his decision for that specific issue: a typed request, or his approval in that permission window. Not for a single issue: that is dev-next, dev-plan or dev-code.
+model: opus
+effort: medium
 ---
 
 # The sprint orchestrator
@@ -35,6 +37,10 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    name without the owner (`claude-config`, not the full `<repo>`; `reference/git-flow.md`): `get_session` with no
    parameters, and `set_session_title` only when the title is not that already. The orchestrator
    is a session Dolev opened, not a child, so the call is allowed. The tool is missing: go on.
+   From the same `get_session`: `models.py session orchestrate --configured <configured_model>
+   --current <session_context.model>`; exit 1 is one line in the opening picture, with its
+   `reason`. This skill switches only the turn it is called in, and the later checks run on
+   the session's model (`reference/models.md`, "איפה הטבלה חלה", S-1.104).
 4. The first check shows Dolev the opening picture: what opens now, what waits on a blocker or
    on a shared file, and what waits for him. Opened by a hand-off (item 5), a line says so,
    first after the `billing_flag` notice below: from which session (the prompt's
@@ -95,7 +101,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    the session that opened the child, which after a hand-off is archived, so this read is what
    finds it, at the latest in the next fallback check. Read `status_bucket`, `session_status`,
    `external_metadata.pending_actions`, `post_turn_summary` and
-   `rate_limit_info.isUsingOverage` (`orchestrate.md`, "מצב בן"). Active means not archived and
+   `rate_limit_info.isUsingOverage`, and the three model fields for `models.py session`
+   (`orchestrate.md`, "מצב בן"; a child off its row of the table is a line in the check's
+   report, S-1.104). Active means not archived and
    either working, or blocked on a permission prompt: `pending_actions` not empty, or
    `session_status` `SESSION_STATUS_REQUIRES_ACTION`. `SESSION_STATUS_BUCKET_BLOCKED` with neither
    is a child that finished its turn and asks for a decision: not active, not a permission
@@ -143,7 +151,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
          first check): `--status-line "אין: הבדיקה הראשונה"`.
       4. **Open the new orchestrator:** `create_session` with `title`
          `<name>: מתזמר הספרינט` (so its own start does not call `set_session_title`),
-         `source_url` of the repo, and `prompt` from the file. No `tags` with
+         `source_url` of the repo, `prompt` from the file, and `model` and `effort` of the row
+         `orchestrate` (`models.py row orchestrate`, S-1.104). No `tags` with
          `claude-config:orchestrated`, no `environment_id`, no `extra_allowed_tools`: without
          the tag the guard lets it open and marks the hand-off.
       5. **It is up** when `create_session` returned an id and `get_session` on it is not
@@ -208,7 +217,8 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    moves it on (S-1.102).
 4. **Dispatch.** While fewer than 3 of this repo's children are active and nobody is in overage
    (any child, or this session's own `get_session`: overage is per account): one child per
-   `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says. `held_by_overlap` waits; say
+   `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says, with the entry's `model` and
+   `effort` (S-1.104). `held_by_overlap` waits; say
    on which issue. A spec child (`status: "spec"`, always first, one spec in flight at a time) writes every
    proposal in its `numbers` in one PR (S-1.95), with an `issue:<N>` tag for each, and opens as
    `reference/orchestrate-spec.md` says: its own branch name and the spec version of the
