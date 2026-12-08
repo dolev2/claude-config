@@ -109,7 +109,10 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    is a child that finished its turn and asks for a decision: not active, not a permission
    prompt, and its state is read from GitHub. `status_bucket` working with `session_status`
    `SESSION_STATUS_IDLE` and no `pending_actions` is also a child that finished its turn:
-   `session_status` decides. Only that pair: a failed child (`status_bucket` `failed`) is idle
+   `session_status` decides. A failed child whose last `result` event ended in the usage-limit
+   error (`rate_limit`) is "stopped on the usage limit", not failed (S-2.28; `orchestrate.md`,
+   "מצב בן", item 5): note the reset time, `ScheduleWakeup` to it with `send_message` "המשך" to the
+   same child, and open nothing until then. Only that pair: a failed child (`status_bucket` `failed`) is idle
    too, and stays failed: not active, and a question in step 5's window (item 3).
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
@@ -219,7 +222,10 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says, with the entry's `model` and
    `effort` (S-1.104). `held_by_overlap` waits; say
-   on which issue. A spec child (`status: "spec"`, always first, one spec in flight at a time) writes every
+   on which issue. `held_by_evals` waits too, and the picture says which child runs the skill evals
+   now (`by`): one such child at a time, since the usage limit is the account's (S-2.28). A
+   child that only touches a skill is not held. A child **stopped on the usage limit** (`orchestrate.md`,
+   "מצב בן", item 5) means no child opens at all until it resets. A spec child (`status: "spec"`, always first, one spec in flight at a time) writes every
    proposal in its `numbers` in one PR (S-1.95), with an `issue:<N>` tag for each, and opens as
    `reference/orchestrate-spec.md` says: its own branch name and the spec version of the
    contract's items 1 and 5. It is exempt from the WIP gate. In local mode a child opens in a
@@ -339,7 +345,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
    so the wait stays in view. Nothing to open and nothing to ask: the line says what the sprint waits
-   for, including a spec ("מחכה לאפיון של #N"). Then, when any child is active, start the background watch: stop the previous one if
+   for, including a spec ("מחכה לאפיון של #N") and the usage limit ("לא נפתח בן: המגבלה מתאפסת ב-<שעה>"). Then, when any child is active, start the background watch: stop the previous one if
    it still runs (`TaskStop`), so two never run, and in Bash with `run_in_background`:
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/watch_children.py" \
