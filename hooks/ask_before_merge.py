@@ -36,6 +36,7 @@ import sys
 
 from gh_command import pr_merge
 from merge_request import requested_merges
+from reviewer_merge import reviewer_merge
 from shell_commands import (
     MCP_PR_MERGE_TOOLS,
     effective_method,
@@ -247,6 +248,14 @@ def main() -> int:
         number = requested(event)
         if number is None:
             output = ask_decision()
+            verdict = reviewer_merge(event, merge_target(event))
+            if verdict is not None:
+                allowed, reason = verdict
+                output = (
+                    decision("allow", reason)
+                    if allowed
+                    else ask_decision(f"{REASON}\nהסוקר לא ממזג: {reason}")
+                )
         else:
             output = decision(
                 "allow", f"דולב ביקש בהודעה האחרונה שלו למזג את #{number} (S-3.11)."

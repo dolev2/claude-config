@@ -74,6 +74,11 @@
           },
           {
             "type": "command",
+            "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/guard_reviewer_approval.py\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/guard_stale_orchestrator.py\"",
             "timeout": 60
           }
@@ -96,6 +101,16 @@
             "type": "command",
             "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/guard_stale_orchestrator.py\"",
             "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__.*review.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/guard_reviewer_approval.py\"",
+            "timeout": 10
           }
         ]
       },
