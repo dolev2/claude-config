@@ -78,6 +78,7 @@ def run(
     spec_prs=None,
     open_parts=None,
     declined_of=sprint_state.never_declined,
+    evals=(),
 ):
     branches = branches or {}
     pr_files = pr_files or {}
@@ -93,6 +94,7 @@ def run(
         SPEC,
         open_parts=open_parts,
         declined_of=declined_of,
+        evals=set(evals),
     )
 
 
@@ -485,6 +487,7 @@ def test_main_adds_the_follow_ups_and_keeps_the_other_keys(
         "sprint",
         "dispatch",
         "held_by_overlap",
+        "held_by_evals",
         "proposals",
         "proposal_cycles",
         "blocked",

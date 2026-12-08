@@ -9,6 +9,7 @@ Run from anywhere inside the repo, with any Python 3.11+ (stdlib only) and a log
     python "$S/sprint_state.py" --spec             # plus spec_gaps (claude-config #227)
     python "$S/sprint_state.py" --may-code 467     # may this child code #467 now?
     python "$S/sprint_state.py" --may-code 467 --wait 30
+    python "$S/sprint_state.py" --may-evals 467 --wait 30
 
 The orchestrator (claude-config #150) keeps no memory between checks: every check runs
 this and rebuilds its picture from GitHub. Which issue already has a child session is
@@ -30,6 +31,10 @@ The keys:
                      --may-code. Each row has `model` and `effort`: the row of
                      models.md its child opens with (S-1.104), `spec` for a spec child
                      and `code` for any other, one that plans and codes too
+    held_by_evals    would be in dispatch, but runs the skill evals while another child
+                     does: {number, by: [the issues running them]}. One at a time, the
+                     account's usage limit is shared (S-2.28, sprint_evals.py); a child
+                     that only touches a skill is not held
     held_by_overlap  would be in dispatch, but shares a planned file with work in flight
                      (claimed, in review, or earlier in dispatch), so it runs after it.
                      Work in flight counts its planned files and the files its Plan's
@@ -85,6 +90,10 @@ The keys:
                      error in a spec file is not here: that is CI's job (spec_check.py).
                      Specs that could not be read are one gap that says so
 
+--may-evals <N> prints only {may_run_evals, holders} and exits 0 when #N may run the
+skill evals now, 1 when another evals child is at work (S-2.28): Dolev's request in a
+PR waits for it, and the child writes that in a comment. --wait works as --may-code.
+
 --may-code <N> prints only {may_code, wip: {in_review, open}, overlaps} and exits 0 when
 the child that just planned #N may code it, 1 when not (S-2.17). The WIP gate comes
 first: three or more issues of the repo in `status:in-review` close it, and then the
@@ -106,6 +115,7 @@ import billing_flag
 import follow_ups
 import merge_declines
 import models
+import sprint_evals
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
 from issue_body import SPECS_DIR, plan_branch, sections
@@ -118,6 +128,7 @@ from rank_issues import (
     with_started_umbrellas,
 )
 from spec_check import gaps, git, parse_spec, spec_files_at
+from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_proposals import proposals, spec_merge_queue, spec_split
 from sprint_rule import no_sprint_message, refuse_triage
@@ -199,15 +210,22 @@ def overlaps(
 
 
 def dispatch_split(
-    candidates: list[Issue], files: dict[int, set[str]], in_flight: list[int]
-) -> tuple[list[dict], list[dict]]:
-    """(dispatch, held_by_overlap), in ranking order.
+    candidates: list[Issue],
+    files: dict[int, set[str]],
+    in_flight: list[int],
+    evals: set[int] = frozenset(),
+    evals_running: list[int] = (),
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """(dispatch, held_by_overlap, held_by_evals), in ranking order.
 
     Each issue put in dispatch counts as in flight for the ones after it, so two
-    ready issues that share a file never go out together.
+    ready issues that share a file never go out together. `evals` are the issues that
+    run the skill evals: one at a time, counting `evals_running` (S-2.28,
+    sprint_evals.py). An issue that is not in `evals` is never held by them.
     """
     flying = list(in_flight)
-    dispatch, held = [], []
+    running = list(evals_running)
+    dispatch, held, held_evals = [], [], []
     for issue in candidates:
         clashes = {
             other: shared_files(files[issue.number], files[other]) for other in flying
@@ -219,7 +237,13 @@ def dispatch_split(
                 {"number": issue.number, "with": sorted(clashes), "files": held_on}
             )
             continue
+        by_evals = hold_by_evals(issue.number, evals, running)
+        if by_evals:
+            held_evals.append(by_evals)
+            continue
         flying.append(issue.number)
+        if issue.number in evals:
+            running.append(issue.number)
         dispatch.append(
             {
                 "number": issue.number,
@@ -231,7 +255,7 @@ def dispatch_split(
                 **models.child(issue.status),
             }
         )
-    return dispatch, held
+    return dispatch, held, held_evals
 
 
 def state(
@@ -245,6 +269,7 @@ def state(
     spec_file: str = SPECS_DIR,
     open_parts: dict[int, list[str]] | None = None,
     declined_of: Callable[[int, str], bool] = never_declined,
+    evals: set[int] = frozenset(),
 ) -> dict:
     """The sprint's state, with what it reads from GitHub passed in as functions.
 
@@ -253,6 +278,7 @@ def state(
     `spec_prs_of(number)` the spec PRs that link an issue (sprint_github.py).
     `open_parts` maps an issue to the open spec parts that name it (open_parts()).
     `declined_of(number, head_sha)` says whether Dolev declined that merge (S-2.18).
+    `evals` are the open issues that run the skill evals (sprint_evals.py, S-2.28).
     """
     in_sprint = [
         n for n in nodes if n["milestone"] and n["milestone"]["title"] == sprint
@@ -283,7 +309,10 @@ def state(
     in_review = [i.number for i in dolev_turn if i.status == "in-review"]
     in_flight = [n for n in claimed if n in audited] + in_review
     files = work_files(in_sprint, audited, in_flight, files_of_branch)
-    dispatch, held = dispatch_split(candidates, files, in_flight)
+    evals_running = [n for n in claimed if n in evals]
+    dispatch, held, held_evals = dispatch_split(
+        candidates, files, in_flight, evals, evals_running
+    )
     found, proposal_cycles = proposals(nodes, sprint, claimed, spec_prs_of, open_parts)
     # A spec child goes out before any other child (S-2.14).
     spec_dispatch, spec_held = spec_split(found, spec_file)
@@ -302,6 +331,7 @@ def state(
         "sprint": sprint,
         "dispatch": spec_dispatch + dispatch,
         "held_by_overlap": spec_held + held,
+        "held_by_evals": held_evals,
         "proposals": [
             {
                 key: p[key]
@@ -375,20 +405,51 @@ def may_code(
     return {"may_code": not found, "wip": wip, "overlaps": found}
 
 
+def may_run_evals(
+    nodes: list[dict],
+    sprint: str,
+    number: int,
+    evals: set[int],
+    files_of_branch: Callable[[str], set[str]] = no_files,
+) -> dict:
+    """May #number run the skill evals now: {may_run_evals, holders} (S-2.28).
+
+    A holder is another sprint issue that runs the evals, is still Claude's turn, and
+    whose branch already changed files: its child is at work. Dolev's own request in a
+    PR waits for it too, even when he asked for it by name.
+    """
+    holders = []
+    for node in nodes:
+        other = node["number"]
+        if other == number or other not in evals:
+            continue
+        if not node["milestone"] or node["milestone"]["title"] != sprint:
+            continue
+        if parse_issue(node).status not in DISPATCH_ORDER:
+            continue
+        branch = plan_branch(sections(node.get("body") or "").get("plan", ""))
+        if branch and files_of_branch(branch):
+            holders.append(other)
+    return {"may_run_evals": not holders, "holders": sorted(holders)}
+
+
 def wait_to_code(
     check: Callable[[], dict],
     minutes: float,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
+    key: str = "may_code",
 ) -> dict:
     """check() again every WAIT_INTERVAL while only an overlap holds the code.
 
     A closed WIP gate returns at once: waiting is the orchestrator's, in its window.
+    `key` names the answer: "may_run_evals" for --may-evals, which has no WIP gate.
     """
     deadline = clock() + minutes * 60
     while True:
         result = check()
-        if result["may_code"] or not result["wip"]["open"] or clock() >= deadline:
+        wip_open = result.get("wip", {"open": True})["open"]
+        if result[key] or not wip_open or clock() >= deadline:
             return result
         sleep(min(WAIT_INTERVAL, max(deadline - clock(), 0)))
 
@@ -472,9 +533,15 @@ def main(argv: list[str] | None = None) -> None:
         metavar="MINUTES",
         help="with --may-code: check again every 5 minutes while an overlap holds it",
     )
+    parser.add_argument(
+        "--may-evals",
+        type=int,
+        metavar="N",
+        help="only: may #N run the skill evals now (exit 0) or does another child (1)",
+    )
     args = parser.parse_args(argv)
-    if args.wait is not None and args.may_code is None:
-        parser.error("--wait needs --may-code")
+    if args.wait is not None and args.may_code is None and args.may_evals is None:
+        parser.error("--wait needs --may-code or --may-evals")
 
     refuse_triage(args.milestone)
     repo = args.repo or current_repo()
@@ -485,12 +552,19 @@ def main(argv: list[str] | None = None) -> None:
     base = api(f"repos/{repo}")["default_branch"]
     if args.may_code is not None:
         print_may_code(repo, base, sprint, args.may_code, args.wait or 0, nodes)
+    if args.may_evals is not None:
+        print_may_evals(repo, base, sprint, args.may_evals, args.wait or 0, nodes)
     # Read on every run, not only with --spec: a proposal an open part already names
     # is at its breakdown, not a spec to write (S-1.102).
     files, unread = specs_or_warning(base)
     # One read of the comments, for the follow-ups and the declined merges.
     issues, comments, pulls = follow_ups.fetch(repo, sprint)
     declined = merge_declines.declined_heads(comments)
+    evals = sprint_evals.eval_issues(
+        nodes,
+        [(follow_ups.issue_number(c), c.get("body") or "") for c in comments],
+        sprint_evals.end_of_sprint_issues(files),
+    )
     result = state(
         nodes,
         sprint,
@@ -502,6 +576,7 @@ def main(argv: list[str] | None = None) -> None:
         f"{SPECS_DIR}{repo.split('/')[-1]}.md",
         open_parts(files),
         lambda number, sha: merge_declines.is_declined(declined, number, sha),
+        evals,
     )
     result |= pipeline_shas(CACHE)
     result["billing_flag"] = billing_flag.current(CACHE)
@@ -510,6 +585,33 @@ def main(argv: list[str] | None = None) -> None:
         warning = {"path": None, "line": None, "message": unread}
         result["spec_gaps"] = [warning] if unread else spec_gaps(nodes, files)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def print_may_evals(
+    repo: str, base: str, sprint: str, number: int, wait: float, nodes: list[dict]
+) -> None:
+    """--may-evals: print the answer and exit 0 (may run) or 1; 2 if #N is not open."""
+    if number not in {n["number"] for n in nodes}:
+        print(f"#{number} is not an open issue", file=sys.stderr)
+        sys.exit(2)
+    files, _ = specs_or_warning(base)
+    _, comments, _ = follow_ups.fetch(repo, sprint)
+    evals = sprint_evals.eval_issues(
+        nodes,
+        [(follow_ups.issue_number(c), c.get("body") or "") for c in comments],
+        sprint_evals.end_of_sprint_issues(files),
+    )
+    rounds = iter([nodes])
+
+    def check() -> dict:
+        fresh = next(rounds, None) or open_issue_nodes(repo, with_body=True)
+        return may_run_evals(
+            fresh, sprint, number, evals, lambda b: branch_files(repo, base, b)
+        )
+
+    result = wait_to_code(check, wait, key="may_run_evals")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    sys.exit(0 if result["may_run_evals"] else 1)
 
 
 def print_may_code(
