@@ -149,12 +149,22 @@ def may_evals(*nodes, number=1, evals=(), branches=None):
 
 def test_another_evals_child_with_changed_files_holds_the_run():
     result = may_evals(
-        node(1),
-        node(2, branch="claude/issue-2-x"),
-        evals={2},
-        branches={"claude/issue-2-x": ["a.py"]},
+        node(1, branch="claude/issue-1-x"),
+        node(2),
+        number=2,
+        evals={1},
+        branches={"claude/issue-1-x": ["a.py"]},
     )
-    assert result == {"may_run_evals": False, "holders": [2]}
+    assert result == {"may_run_evals": False, "holders": [1]}
+
+
+def test_two_waiting_evals_children_do_not_hold_each_other():
+    branches = {"claude/issue-1-x": ["a.py"], "claude/issue-2-x": ["b.py"]}
+    nodes = (node(1, branch="claude/issue-1-x"), node(2, branch="claude/issue-2-x"))
+    assert may_evals(*nodes, number=1, evals={1, 2}, branches=branches)["may_run_evals"]
+    assert may_evals(*nodes, number=2, evals={1, 2}, branches=branches)["holders"] == [
+        1
+    ]
 
 
 def test_an_evals_issue_with_no_commits_does_not_hold_the_run():

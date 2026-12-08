@@ -415,13 +415,15 @@ def may_run_evals(
     """May #number run the skill evals now: {may_run_evals, holders} (S-2.28).
 
     A holder is another sprint issue that runs the evals, is still Claude's turn, and
-    whose branch already changed files: its child is at work. Dolev's own request in a
+    whose branch already changed files: its child is at work. Only a lower-numbered
+    issue holds, so two children that both wait never deadlock. Dolev's own request in a
     PR waits for it too, even when he asked for it by name.
     """
     holders = []
     for node in nodes:
         other = node["number"]
-        if other == number or other not in evals:
+        # Lower number first, so two waiting children never hold each other.
+        if other >= number or other not in evals:
             continue
         if not node["milestone"] or node["milestone"]["title"] != sprint:
             continue
