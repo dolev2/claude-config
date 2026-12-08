@@ -118,6 +118,8 @@ keeps them: edit it in the headings it already has.
    git grep <pattern> origin/<default> -- <path>    # search the code
    git ls-tree -r --name-only origin/<default>      # list the files
    ```
+   A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
+   row `search` (`reference/models.md`, S-1.104).
    **With the two commands of step 4, these are all the git commands the plan runs.** None of
    them is `git checkout` or `git switch`, and the plan needs no worktree (the alignment of step 0
    has one of its own, `reference/drift.md`). The same holds in a

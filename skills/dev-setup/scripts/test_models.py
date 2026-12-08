@@ -173,11 +173,16 @@ def test_cli_row_child_session_and_unknown():
         "model": "sonnet",
         "effort": "medium",
     }
-    match = run("session", "explore", "--configured", "sonnet", "--served", "opus")
+    match = run("session", "task", "--configured", "sonnet", "--served", "opus")
     assert (match.returncode, json.loads(match.stdout)["match"]) == (0, True)
     off = run("session", "spec", "--configured", "claude-sonnet-5-5")
     assert off.returncode == 1
     assert json.loads(off.stdout)["reason"] == "נפתח על sonnet, ובטבלה opus"
+    own = run("session", "orchestrate", "--current", "claude-sonnet-5-5")
+    assert json.loads(own.stdout)["reason"] == (
+        "השירות החליף מודל: עכשיו sonnet, ובטבלה opus"
+    )
+    assert run("session", "in-review").returncode == 2
     unknown = run("row", "nope")
     assert unknown.returncode == 2
     assert "nope" in unknown.stderr

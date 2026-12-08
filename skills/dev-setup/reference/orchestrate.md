@@ -124,8 +124,9 @@ branch של משימה שנסגרה בלי מיזוג, או שלא נמחק אח
 3. **נכשל:** `status_bucket` `failed`, גם עם `SESSION_STATUS_IDLE`: התור האחרון הסתיים בשגיאה, והבן לא פעיל. המתזמר אומר מה נכשל, ומציע `send_message` "המשך" או בן חדש.
    האירוע על בן שנכשל מגיע רק לסשן שפתח אותו, ואחרי מסירה הוא בארכיון. לכן `get_session` בכל בדיקה הוא מה שתופס אותו, לכל המאוחר בבדיקת הגיבוי הבאה.
    `send_message` מהמתזמר לבן כנראה מקפיץ חלון הרשאה, כמו מבן להורה (`cloud.md`; הכיוון הזה לא נבדק). המתזמר אומר את זה לדולב לפני.
-4. **המודל מול הטבלה** (S-1.104): `models.py session <status> --configured <configured_model> --current <session_context.model> --served <external_metadata.last_served_model>`, כש-`<status>` הוא הסטטוס שהבן נפתח עליו (`spec` לבן אפיון).
+4. **המודל מול הטבלה** (S-1.104): `models.py session <kind> --configured <configured_model> --current <session_context.model> --served <external_metadata.last_served_model>`, כש-`<kind>` הוא `spec` לבן אפיון (ה-branch בשם שלו `claude/spec-*`), ו-`task` לכל בן אחר. שדה חסר: בלי הדגל שלו.
    יציאה 1: שורה בדוח של הבדיקה, עם הבן וה-`reason` שהסקריפט מחזיר. זה לא עוצר בן ולא מיזוג. מה כל סיבה אומרת: `models.md`, "מה דולב רואה".
+   יציאה 2 (סוג לא מוכר): שורה בדוח שהבדיקה לא רצה לבן הזה.
 5. `rate_limit_info.isUsingOverage` הוא `true` אצל בן כלשהו, או אצל המתזמר עצמו (`get_session` בלי `session_id`): לא פותחים בן חדש, ושואלים את דולב.
    ה-overage הוא של החשבון, לא של ריפו. המתזמר עצמו נבדק גם כשאין לו בנים, כי אז אין ממי לקרוא אותו.
    שום צעד לא מציע שדרוג או שירות בתשלום. הוצאה אפשרית נאמרת לדולב בשורה התחתונה, עם הסכום.

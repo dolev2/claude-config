@@ -572,3 +572,23 @@ def test_models_without_transcript_uses_the_issue(tmp_path: Path, monkeypatch, c
     monkeypatch.setattr(usage, "api_list", lambda path: [])
     assert usage.main(["models", "5", "--repo", "o/r"]) == 0
     assert capsys.readouterr().out.strip() == "מודלים: אין נתונים"
+
+
+def test_models_when_github_fails_says_so(
+    plan_then_code: Path, tmp_path: Path, monkeypatch, capsys
+):
+    """A failed read of the issue: the session's line, a note, exit 1, no traceback."""
+    monkeypatch.setattr(usage.Path, "home", lambda: tmp_path)
+
+    def fail(path):
+        raise SystemExit("gh api failed")
+
+    monkeypatch.setattr(usage, "api_list", fail)
+    code = usage.main(
+        ["models", "5", "--repo", "o/r", "--transcript", str(plan_then_code)]
+    )
+    out = capsys.readouterr()
+    assert code == 1
+    assert out.out.strip().endswith("(בלי השלבים שעל ה-issue: GitHub לא נקרא)")
+    assert out.out.startswith("מודלים: תכנון Opus high")
+    assert "gh api failed" in out.err

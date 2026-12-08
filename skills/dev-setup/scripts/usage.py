@@ -500,15 +500,20 @@ def models(args: argparse.Namespace) -> int:
     root = Path.home() / ".claude" / "projects"
     transcript = Path(args.transcript) if args.transcript else newest_transcript(root)
     repo = args.repo or current_repo()
-    comments = api_list(f"repos/{repo}/issues/{args.number}/comments")
+    note, code = "", 0
+    try:
+        comments = api_list(f"repos/{repo}/issues/{args.number}/comments")
+    except SystemExit as failure:  # gh_api exits with gh's error
+        print(failure.code, file=sys.stderr)
+        comments, note, code = [], " (בלי השלבים שעל ה-issue: GitHub לא נקרא)", 1
     maps = [found.get("stages", {}) for found in records_in(comments)]
     entries = read_jsonl(transcript) if transcript and transcript.is_file() else []
     if entries:
         session = next((e.get("sessionId") for e in entries if e.get("sessionId")), "")
         done = read_state(state_file(session))
         maps.append(split_session(transcript, done, args.stage, args.repair)["stages"])
-    print(models_line(maps))
-    return 0
+    print(models_line(maps) + note)
+    return code
 
 
 # ---------- the cloud sessions: baseline and period stages ----------

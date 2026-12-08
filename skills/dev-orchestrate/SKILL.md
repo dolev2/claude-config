@@ -37,10 +37,10 @@ gaps, and which proposal is approved for a spec child), and `process-tasks.md` (
    name without the owner (`claude-config`, not the full `<repo>`; `reference/git-flow.md`): `get_session` with no
    parameters, and `set_session_title` only when the title is not that already. The orchestrator
    is a session Dolev opened, not a child, so the call is allowed. The tool is missing: go on.
-   From the same `get_session`: when `session_context.model` is not of the family of the row
-   `orchestrate` (`models.py row orchestrate`), one line in the opening picture says so. This
-   skill switches only the turn it is called in, and the later checks run on the session's
-   model (`reference/models.md`, "איפה הטבלה חלה", S-1.104).
+   From the same `get_session`: `models.py session orchestrate --configured <configured_model>
+   --current <session_context.model>`; exit 1 is one line in the opening picture, with its
+   `reason`. This skill switches only the turn it is called in, and the later checks run on
+   the session's model (`reference/models.md`, "איפה הטבלה חלה", S-1.104).
 4. The first check shows Dolev the opening picture: what opens now, what waits on a blocker or
    on a shared file, and what waits for him. Opened by a hand-off (item 5), a line says so,
    first after the `billing_flag` notice below: from which session (the prompt's

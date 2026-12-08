@@ -5,13 +5,13 @@ Run with any Python 3.11+ (stdlib only):
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/models.py" row code               # one row, as JSON
     python "$S/models.py" child explore          # the row a child opens on, by status
-    python "$S/models.py" session code --configured <id> --current <id> --served <id>
+    python "$S/models.py" session task --configured <id> --current <id> --served <id>
     python "$S/models.py" check                  # each skill's frontmatter vs the table
 
-`session` compares the three model fields of `get_session` with the row of the
-child's stage: exit 0 and {"match": true} when they agree, exit 1 and the reason when
-not. `check` exits 1 with one line per skill whose `model` or `effort` differs from its
-row, saying what to change. An unknown key or status exits 2.
+`session` compares the three model fields of `get_session` with the rows of a
+session's kind (SESSION_ROWS): exit 0 and {"match": true} when they agree, exit 1 and
+the reason when not. `check` exits 1 with one line per skill whose `model` or `effort`
+differs from its row, saying what to change. An unknown key, status or kind exits 2.
 
 The table, and where each row applies: ../reference/models.md (S-1.104).
 """
@@ -35,6 +35,16 @@ CHILD_ROWS = {
     "explore": ("code", "plan"),
     "ready-to-execute": ("code",),
     "needs-repair": ("code",),
+}
+# The rows a session may run on, by its kind, for `session`: the status an issue is in
+# moves while its child works, so the check reads the kind of the session instead. A
+# `task` child is every child of an issue, one that plans and codes included; a
+# `spec` child writes a spec (its branch is claude/spec-*). The first row is the one
+# it opens with.
+SESSION_ROWS = {
+    "spec": ("spec",),
+    "task": ("code", "plan"),
+    "orchestrate": ("orchestrate",),
 }
 
 
@@ -158,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("row").add_argument("key")
     commands.add_parser("child").add_argument("status")
     session = commands.add_parser("session")
-    session.add_argument("status", help="the status the child was dispatched on")
+    session.add_argument("kind", help="spec, task or orchestrate")
     session.add_argument("--configured")
     session.add_argument("--current")
     session.add_argument("--served")
@@ -170,10 +180,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "child":
             print(json.dumps(child(args.status)))
         elif args.command == "session":
-            if args.status not in CHILD_ROWS:
-                raise UnknownKeyError(args.status)
+            if args.kind not in SESSION_ROWS:
+                raise UnknownKeyError(args.kind)
             reason = session_mismatch(
-                CHILD_ROWS[args.status], args.configured, args.current, args.served
+                SESSION_ROWS[args.kind], args.configured, args.current, args.served
             )
             out = {"match": reason is None, "reason": reason}
             print(json.dumps(out, ensure_ascii=False))
