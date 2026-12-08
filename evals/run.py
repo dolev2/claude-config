@@ -1,8 +1,9 @@
 """Run the skill evals: fixed scenarios that catch a SKILL.md change breaking a rule.
 
 Builds a temporary plugin (a copy of skills/, a plugin.json and the cases), puts the
-fake gh first on PATH, and runs `claude plugin eval` on it, one run per case and one per model group
-(S-1.106). Which cases run follows the files changed against origin/main (S-1.81): a covered skill runs
+fake gh first on PATH, and runs `claude plugin eval` on it, one run per case and
+one per model group (S-1.106). Which cases run follows the files changed against
+origin/main (S-1.81): a covered skill runs
 its own tag, a changed case runs itself, a change in skills/dev-setup/reference/ or in
 the runner (anything in evals/ but the cases, the guide and the runner's tests) runs
 them all. Only the chosen cases are copied into the plugin. Linux and cloud only: Bash
