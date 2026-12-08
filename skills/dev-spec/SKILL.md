@@ -1,6 +1,8 @@
 ---
 name: dev-spec
 description: Writes the spec of a topic in Dolev's pipeline as a PR — a chapter in the repo's one spec, docs/specs/<repo>.md, with a fixed id per part (S-<n>.<m>), what each part does, for whom, what the user sees in each state, and what is out — for a backlog proposal Dolev approves by asking for its spec (or by putting it in the sprint's milestone, when the orchestrator sends a child), or for several such proposals in one PR, or for an approved task whose deliverable is a spec. The merge of that PR is the approval of the "what"; after it the proposal goes on in the same issue, or dev-issue breaks it into children. Use in any of Dolev's repos whenever he says "תכתוב אפיון ל-#N", "תאפיין את #N", "write a spec for #N", or asks to add parts to a topic's spec, also for several issues at once ("תכתוב אפיון ל-#A, #B"). Never merges (dev-ship does, on his request) and never runs on its own initiative. Works in any repo that has the pipeline labels; if the repo has its own repo-specific spec skill, use that instead.
+model: opus
+effort: high
 ---
 
 # Write a spec
@@ -204,7 +206,10 @@ every run.
    gh issue edit <N> --add-label "status:in-review" --remove-label "status:ready-to-execute"
    # (or --remove-label "status:needs-repair" on a repair round)
    ```
-   A proposal keeps `status:backlog`; the `Refs` line already links the PR to it. Then record
+   A proposal keeps `status:backlog`; the `Refs` line already links the PR to it. The hand-off
+   comment, or for a proposal the comment with the PR's link, carries a "מודלים" line, printed
+   as it is by `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" models <N>` (S-1.104,
+   `reference/usage.md`); a proposal with no such comment gets it in one. Then record
    the spec's consumption on the issues of the PR, in one call (S-1.103, `reference/usage.md`):
    `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <N> [<N> ...]`; a failure there stops nothing. Then the chat
    message, in Hebrew: the link to the PR's changes first, the parts it adds, the `diff` blocks

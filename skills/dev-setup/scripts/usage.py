@@ -5,6 +5,7 @@ The quota is read per stage (S-1.103).
 Usage:
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/usage.py" record <N> [<N> ...] [--repair] [--transcript <file>]
+    python "$S/usage.py" models <N> [--repair] [--transcript <file>]
     python "$S/usage.py" baseline --sessions <rows.json> --repo <owner/name> ...
     python "$S/usage.py" report [--repo <owner/name> ...] [--sessions <rows.json>]
         [--since <ISO time>]
@@ -16,6 +17,10 @@ posts it on each issue named, divided evenly between them, as a comment: one vis
 line, and the JSON in a hidden `<!-- stage-usage: ... -->` marker. Exit 1 when the
 transcript is missing or unreadable; the stage goes on, and the task shows in the
 report with the reason.
+
+`models` prints the hand-off line of S-1.104 and writes nothing: for each stage of the
+task, the models and efforts that really ran it, from the records already on the issue
+and what this session did not record yet.
 
 `baseline` builds the starting point once, from cloud session summaries: the rows the
 agent copied from `list_sessions` and from each session's last `result` event
@@ -468,6 +473,44 @@ def record(args: argparse.Namespace) -> int:
     return 0
 
 
+def model_name(key: str) -> str:
+    """ "claude-opus-5-5 high" -> "Opus high"; a model with no family stays as it is."""
+    model, _, effort = key.partition(" ")
+    match = re.search(r"(opus|sonnet|haiku|fable)", model, re.IGNORECASE)
+    name = match[1].capitalize() if match else model
+    return f"{name} {effort}".strip()
+
+
+def models_line(stage_maps: list[dict]) -> str:
+    """The hand-off line: each stage, in the order of STAGES, with what ran it."""
+    ran: dict[str, set[str]] = {}
+    for stages in stage_maps:
+        for stage, keys in stages.items():
+            ran.setdefault(stage, set()).update(model_name(key) for key in keys)
+    order = [stage for stage in STAGES if stage in ran]
+    order += sorted(stage for stage in ran if stage not in STAGES)
+    parts = [
+        f"{STAGES.get(stage, stage)} {', '.join(sorted(ran[stage]))}" for stage in order
+    ]
+    return "מודלים: " + (" · ".join(parts) if parts else "אין נתונים")
+
+
+def models(args: argparse.Namespace) -> int:
+    """`models`: prints the models line of the issue; reads only."""
+    root = Path.home() / ".claude" / "projects"
+    transcript = Path(args.transcript) if args.transcript else newest_transcript(root)
+    repo = args.repo or current_repo()
+    comments = api_list(f"repos/{repo}/issues/{args.number}/comments")
+    maps = [found.get("stages", {}) for found in records_in(comments)]
+    entries = read_jsonl(transcript) if transcript and transcript.is_file() else []
+    if entries:
+        session = next((e.get("sessionId") for e in entries if e.get("sessionId")), "")
+        done = read_state(state_file(session))
+        maps.append(split_session(transcript, done, args.stage, args.repair)["stages"])
+    print(models_line(maps))
+    return 0
+
+
 # ---------- the cloud sessions: baseline and period stages ----------
 
 
@@ -844,7 +887,7 @@ def issue_number(text: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Runs one of the three commands; returns the exit code."""
+    """Runs one of the four commands; returns the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     rec = commands.add_parser("record", help="record this session on an issue")
@@ -856,6 +899,14 @@ def main(argv: list[str]) -> int:
     )
     rec.add_argument("--transcript")
     rec.add_argument("--dry-run", action="store_true")
+    mod = commands.add_parser("models", help="print the hand-off models line")
+    mod.add_argument("number", type=issue_number, metavar="N")
+    mod.add_argument("--repo")
+    mod.add_argument("--repair", action="store_true", help="dev-code on a repair round")
+    mod.add_argument(
+        "--stage", default="short", choices=sorted(STAGES), help="stage with no skill"
+    )
+    mod.add_argument("--transcript")
     base = commands.add_parser("baseline", help="build the starting point")
     base.add_argument("--sessions", required=True)
     base.add_argument("--repo", action="append", required=True)
@@ -866,9 +917,13 @@ def main(argv: list[str]) -> int:
     rep.add_argument("--since", help="ISO time; default: the end of the baseline")
     rep.add_argument("--baseline", default=str(BASELINE))
     args = parser.parse_args(argv)
-    return {"record": record, "baseline": baseline, "report": report}[args.command](
-        args
-    )
+    commands_of = {
+        "record": record,
+        "models": models,
+        "baseline": baseline,
+        "report": report,
+    }
+    return commands_of[args.command](args)
 
 
 if __name__ == "__main__":

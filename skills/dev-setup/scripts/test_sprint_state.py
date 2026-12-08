@@ -118,6 +118,13 @@ def test_claude_turn_is_dispatched_with_its_prompt(status, prompt):
     assert row["status"] == status
 
 
+@pytest.mark.parametrize("status", ["explore", "ready-to-execute", "needs-repair"])
+def test_every_child_opens_on_the_code_row(status):
+    """S-1.104 (#763): a child that plans and codes opens on the code row too."""
+    [row] = run(node(1, status))["dispatch"]
+    assert (row["model"], row["effort"]) == ("sonnet", "medium")
+
+
 def test_repairs_go_first_then_approved_plans_then_plans_to_write():
     result = run(
         node(1, "explore"), node(2, "ready-to-execute"), node(3, "needs-repair")
