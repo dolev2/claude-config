@@ -1,6 +1,7 @@
 """Tests for usage.py: the record per stage, the baseline and the report (S-1.103)."""
 
 import json
+from argparse import Namespace
 from pathlib import Path
 
 import pytest
@@ -592,3 +593,42 @@ def test_models_when_github_fails_says_so(
     assert out.out.strip().endswith("(בלי השלבים שעל ה-issue: GitHub לא נקרא)")
     assert out.out.startswith("מודלים: תכנון Opus high")
     assert "gh api failed" in out.err
+
+
+def test_after_tasks_stops_at_until(monkeypatch):
+    """A task closed after `until` is left for the next window; `since` is exclusive."""
+    closed = ["2026-12-06", "2026-12-07", "2026-12-08"]
+    monkeypatch.setattr(
+        usage,
+        "merged_tasks",
+        lambda repos: [
+            {"repo": "o/r", "issue": n, "closed_at": c} for n, c in enumerate(closed)
+        ],
+    )
+    monkeypatch.setattr(usage, "api_list", lambda path: [])
+    _, missing, count = usage.after_tasks(["o/r"], "2026-12-06", "2026-12-07")
+    assert count == 1
+    assert [m["issue"] for m in missing] == [1]
+
+
+def test_build_report_returns_what_report_prints(tmp_path: Path, monkeypatch, capsys):
+    """`build_report` gives the same text `report` prints, plus the data behind it."""
+    base = {
+        "repos": ["o/r"],
+        "period": {"from": "2026-12-01", "to": "2026-12-05"},
+        "merged_count": 1,
+        "tasks": [{"repo": "o/r", "issue": 1, "stages": {"code": opus_stage(10)}}],
+        "missing": [],
+        "period_stages": {},
+    }
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps(base), encoding="utf-8")
+    monkeypatch.setattr(usage, "merged_tasks", lambda repos: [])
+    args = ["report", "--baseline", str(path)]
+    assert usage.main(args) == 0
+    printed = capsys.readouterr().out.strip()
+    text, after, tasks = usage.build_report(
+        Namespace(baseline=str(path), repo=None, sessions=None, since=None)
+    )
+    assert text.strip() == printed
+    assert tasks == []

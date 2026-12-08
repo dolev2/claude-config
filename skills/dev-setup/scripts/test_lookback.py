@@ -46,6 +46,9 @@ def github(monkeypatch, tmp_path: Path):
         "tasks": [task(n) for n in range(30)],
         "after": {"spec": row(1.0), "plan": row(2.0), "code": row(0.5)},
         "writes": [],
+        "recent": [],
+        "late": [],
+        "gets": 0,
     }
 
     def fake_search(query: str) -> list[dict]:
@@ -56,6 +59,10 @@ def github(monkeypatch, tmp_path: Path):
         return state["looks"]
 
     def fake_api(path: str, *flags: str) -> str:
+        if "-X" not in flags:
+            state["gets"] += 1
+            late = state["gets"] > 1 and state["late"]
+            return json.dumps(state["late"] if late else state["recent"])
         state["writes"].append((path, flags))
         return json.dumps({"number": 900 + len(state["writes"])})
 
@@ -106,6 +113,7 @@ def test_the_31st_merge_starts_the_next_window(github):
     github["merged"] = pulls(30)
     github["looks"] = [
         {
+            "number": 1,
             "title": f"{lookback.TITLE}: x",
             "body": f'<!-- usage-lookback: {{"window_end": "{stamp(29)}"}} -->',
         }
@@ -120,7 +128,7 @@ def test_the_31st_merge_starts_the_next_window(github):
 
 def test_a_look_with_a_broken_marker_is_not_the_anchor(github):
     github["looks"] = [
-        {"title": f"{lookback.TITLE}: x", "body": "no marker"},
+        {"title": f"{lookback.TITLE}: x", "number": 1, "body": "no marker"},
         {
             "title": "something else",
             "body": '<!-- usage-lookback: {"window_end": "z"} -->',
@@ -206,11 +214,54 @@ def test_the_top_stage_ignores_the_shared_plan_code_row():
 
 
 def test_a_twin_look_with_the_same_window_end_is_closed(github):
-    github["looks"] = [
-        {"number": 3, "title": f"{lookback.TITLE}: x", "body": stamp(29)},
+    """A look from another session appears after this one opened: the higher closes."""
+    marker = json.dumps({"window_end": stamp(29)})
+    github["late"] = [
+        {
+            "number": 3,
+            "title": f"{lookback.TITLE}: x",
+            "body": f"<!-- usage-lookback: {marker} -->",
+        }
     ]
     run(github)
     assert closed(github)
+
+
+def test_a_broken_marker_does_not_stop_the_check(github):
+    github["looks"] = [
+        {
+            "number": 4,
+            "title": f"{lookback.TITLE}: x",
+            "body": "<!-- usage-lookback: {oops -->",
+        }
+    ]
+    assert lookback.previous_end("o/r") is None
+    assert run(github) == 0
+
+
+def test_a_look_opened_a_moment_ago_is_found_by_rest(github):
+    marker = json.dumps({"window_end": stamp(5)})
+    github["recent"] = [
+        {
+            "number": 8,
+            "title": f"{lookback.TITLE}: x",
+            "body": f"<!-- usage-lookback: {marker} -->",
+        }
+    ]
+    assert lookback.previous_end("o/r") == stamp(5)
+
+
+def test_the_report_gets_the_end_of_the_window(github, monkeypatch):
+    seen = {}
+
+    def spy(args):
+        seen["until"] = args.until
+        return "REPORT", github["after"], github["tasks"]
+
+    monkeypatch.setattr(lookback.usage, "build_report", spy)
+    github["merged"] = pulls(33)
+    run(github)
+    assert seen["until"] == stamp(29)
 
 
 def test_dry_run_writes_nothing(github, capsys):

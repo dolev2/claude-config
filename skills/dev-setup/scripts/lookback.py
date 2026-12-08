@@ -25,6 +25,7 @@ import json
 import re
 import sys
 from argparse import Namespace
+from pathlib import Path
 from urllib.parse import quote
 
 import models
@@ -42,7 +43,6 @@ TABLE_KEYS = {
     "spec": "spec",
     "plan": "plan",
     "code": "code",
-    "repair": "code",
     "review_code": "code-review",
     "review_merge": "merge-review",
     "merge": "merge",
@@ -56,15 +56,36 @@ def search(query: str) -> list[dict]:
     return api_list(f"search/issues?q={quote(query)}", key="items")
 
 
+def looks(repo: str) -> list[dict]:
+    """The look issues of the repo: the search, and the newest issues by REST.
+
+    The search index lags by seconds, so a look opened just now is only found in the
+    newest issues, which REST lists at once.
+    """
+    recent = json.loads(
+        gh_api(
+            f"repos/{repo}/issues?state=all&sort=created&direction=desc&per_page=100"
+        )
+    )
+    found = {}
+    for issue in [*search(f'repo:{repo} is:issue in:title "{TITLE}"'), *recent]:
+        if issue["title"].startswith(TITLE) and "pull_request" not in issue:
+            found[issue["number"]] = issue
+    return list(found.values())
+
+
+def window_end(issue: dict) -> str | None:
+    """The `window_end` of a look's hidden marker; None when missing or broken."""
+    found = MARKER_RE.search(issue.get("body") or "")
+    try:
+        return json.loads(found.group(1))["window_end"] if found else None
+    except (ValueError, KeyError):
+        return None
+
+
 def previous_end(repo: str) -> str | None:
     """The `window_end` of the newest look in the repo, or None when there was none."""
-    ends = []
-    for issue in search(f'repo:{repo} is:issue in:title "{TITLE}"'):
-        if not issue["title"].startswith(TITLE):
-            continue
-        found = MARKER_RE.search(issue.get("body") or "")
-        if found:
-            ends.append(json.loads(found.group(1))["window_end"])
+    ends = [end for end in map(window_end, looks(repo)) if end]
     return max(ends) if ends else None
 
 
@@ -125,19 +146,19 @@ def findings(after: dict, tasks: list[dict], bugs: list[int]) -> dict:
     if not repaired and not bugs:
         for stage, key in TABLE_KEYS.items():
             if stage in after and not escalated.get(stage):
-                if models.row(key)["model"] == STRONG and stage != "repair":
+                if models.row(key)["model"] == STRONG:
                     cheapen.append(stage)
     costs = {s: r["cost"] for s, r in after.items() if s != "plan_code" and r["cost"]}
     top = max(costs, key=costs.get) if costs else None
     return {"escalating": escalating, "cheapen": sorted(cheapen), "top": top}
 
 
-def proposal_text(found: dict, after: dict, share: str) -> list[str]:
+def proposal_text(found: dict, after: dict) -> list[str]:
     """The Hebrew lines that say what was found and what is proposed."""
     lines = []
     for stage in found["escalating"]:
         lines.append(
-            f"- **{stage_label(stage)} מסלים הרבה** ({share} מהמשימות או יותר): "
+            f"- **{stage_label(stage)} מסלים הרבה** ({SHARE_TEXT} מהמשימות או יותר): "
             "המודל הזול שלו חלש מדי. מוצע להתחיל אותו על המודל החזק."
         )
     for stage in found["cheapen"]:
@@ -169,7 +190,7 @@ def build_body(
         )
         checked = "לא נבדק כלום: חסרה מדידה."
     else:
-        lines = proposal_text(outcome["found"], outcome["after"], SHARE_TEXT)
+        lines = proposal_text(outcome["found"], outcome["after"])
         proposes = bool(outcome["found"]["escalating"] or outcome["found"]["cheapen"])
         verdict = (
             "מה מוצע לטבלה: ראו את הממצאים."
@@ -223,14 +244,16 @@ def decide(repo: str, args: Namespace) -> tuple[str, str, dict] | None:
     """(start, end, outcome) when a look is due, else None. Raises on a read error."""
     start = previous_end(repo)
     if start is None:
-        base = json.loads(open(args.baseline, encoding="utf-8").read())
+        base = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
         start = base["period"]["to"]
     stamps = merged_since(repo, start)
     if len(stamps) < WINDOW:
         return None
     end = stamps[WINDOW - 1]
     text, after, tasks = usage.build_report(
-        Namespace(baseline=args.baseline, repo=[repo], sessions=None, since=start)
+        Namespace(
+            baseline=args.baseline, repo=[repo], sessions=None, since=start, until=end
+        )
     )
     if len(tasks) < WINDOW:
         outcome = {"state": "insufficient", "report": text, "measured": len(tasks)}
@@ -239,15 +262,19 @@ def decide(repo: str, args: Namespace) -> tuple[str, str, dict] | None:
     return (
         start,
         end,
-        {"state": "found", "report": text, "found": found, "after": after},
+        {
+            "state": "found",
+            "report": text,
+            "found": found,
+            "after": after,
+            "measured": len(tasks),
+        },
     )
 
 
 def open_proposal(repo: str, start: str, end: str, outcome: dict) -> tuple[int, bool]:
     """Opens the issue, closes it when nothing is proposed: (number, still open)."""
-    body, keep_open = build_body(
-        repo, start, end, WINDOW, outcome.get("measured", WINDOW), outcome
-    )
+    body, keep_open = build_body(repo, start, end, WINDOW, outcome["measured"], outcome)
     title = f"{TITLE}: {end[:10]}"
     milestone = triage_number(repo)
     made = json.loads(
@@ -270,10 +297,8 @@ def open_proposal(repo: str, start: str, end: str, outcome: dict) -> tuple[int, 
     number = made["number"]
     twins = [
         i["number"]
-        for i in search(f'repo:{repo} is:issue in:title "{TITLE}"')
-        if i["title"].startswith(TITLE)
-        and end in (i.get("body") or "")
-        and i["number"] < number
+        for i in looks(repo)
+        if window_end(i) == end and i["number"] < number
     ]
     if twins or not keep_open:
         gh_api(
@@ -299,7 +324,7 @@ def check(args: Namespace) -> int:
         start, end, outcome = due
         if args.dry_run:
             body, keep_open = build_body(
-                repo, start, end, WINDOW, outcome.get("measured", WINDOW), outcome
+                repo, start, end, WINDOW, outcome["measured"], outcome
             )
             print(f"{'open' if keep_open else 'closed'} proposal\n{body}")
             return 0

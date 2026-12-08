@@ -713,11 +713,13 @@ def average(tasks: list[dict], period: dict, merged_count: int) -> dict:
     return result
 
 
-def after_tasks(repos: list[str], since: str) -> tuple[list[dict], list[dict], int]:
-    """The tasks merged after `since`: with records, without, and how many merged."""
+def after_tasks(
+    repos: list[str], since: str, until: str | None = None
+) -> tuple[list[dict], list[dict], int]:
+    """The tasks merged after `since` (to `until`): with records, without, how many."""
     measured, missing, count = [], [], 0
     for task in merged_tasks(repos):
-        if task["closed_at"] <= since:
+        if task["closed_at"] <= since or (until and task["closed_at"] > until):
             continue
         count += 1
         comments = api_list(f"repos/{task['repo']}/issues/{task['issue']}/comments")
@@ -847,7 +849,7 @@ def build_report(args: argparse.Namespace) -> tuple[str, dict, list[dict]]:
     old_tasks = [t for t in base["tasks"] if t["repo"].lower() in wanted]
     before = average(old_tasks, base["period_stages"], base["merged_count"])
     since = args.since or base["period"]["to"]
-    tasks, missing, count = after_tasks(repos, since)
+    tasks, missing, count = after_tasks(repos, since, getattr(args, "until", None))
     rows = (
         json.loads(Path(args.sessions).read_text(encoding="utf-8"))
         if args.sessions
@@ -886,12 +888,10 @@ def build_report(args: argparse.Namespace) -> tuple[str, dict, list[dict]]:
 
 def report(args: argparse.Namespace) -> int:
     """`report`: prints the table, from the baseline file and the records since."""
-    try:
-        text, _, _ = build_report(args)
-    except FileNotFoundError as error:
-        print(f"no baseline at {error}", file=sys.stderr)
+    if not Path(args.baseline).is_file():
+        print(f"no baseline at {args.baseline}", file=sys.stderr)
         return 1
-    print(text)
+    print(build_report(args)[0])
     return 0
 
 
