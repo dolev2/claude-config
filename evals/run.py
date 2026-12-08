@@ -1,8 +1,8 @@
 """Run the skill evals: fixed scenarios that catch a SKILL.md change breaking a rule.
 
 Builds a temporary plugin (a copy of skills/, a plugin.json and the cases), puts the
-fake gh first on PATH, and runs `claude plugin eval` on it, one run per case. Which
-cases run follows the files changed against origin/main (S-1.81): a covered skill runs
+fake gh first on PATH, and runs `claude plugin eval` on it, one run per case and one per model group
+(S-1.106). Which cases run follows the files changed against origin/main (S-1.81): a covered skill runs
 its own tag, a changed case runs itself, a change in skills/dev-setup/reference/ or in
 the runner (anything in evals/ but the cases, the guide and the runner's tests) runs
 them all. Only the chosen cases are copied into the plugin. Linux and cloud only: Bash
@@ -35,7 +35,6 @@ sys.path.insert(
 import models  # noqa: E402  (the table of reference/models.md, S-1.104)
 from summary import (  # noqa: E402
     any_stopped_at_limit,
-    case_cost,
     skill_of,
     summarize,
 )
@@ -456,7 +455,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--all", action="store_true", help="every case, any diff")
     parser.add_argument("--holdout", action="store_true", help="the held-out set")
     parser.add_argument("--dry-run", action="store_true", help="print, do not run")
-    parser.add_argument("--model", help="a model other than the session's")
+    parser.add_argument(
+        "--model", help="one model for every case, instead of the table's (S-1.106)"
+    )
     parser.add_argument("--case", help="only the cases whose name matches this glob")
     parser.add_argument(
         "--max-cost-usd", type=float, default=DEFAULT_CEILING_USD, help="cost ceiling"
@@ -523,24 +524,32 @@ def main(argv: list[str] | None = None) -> int:
         f"מריץ: {', '.join(chosen)}{' (הסט השמור)' if args.holdout else ''}",
         flush=True,
     )
-    codes, spent = [], 0.0
+    codes, spent, skipped = [], 0.0, []
     for group, plugin, names in plans:
+        left = args.max_cost_usd - spent
+        if left <= 0:
+            skipped += names  # the ceiling is used up: no group runs on "0 left"
+            continue
         print(group_note(group, args.model), flush=True)
-        command = eval_command(
-            plugin, args, group.model, max(args.max_cost_usd - spent, 0.0)
-        )
-        env = eval_env(fake_bin, plugin.parent.parent, group.effort)
+        command = eval_command(plugin, args, group.model, left)
+        run_dir = plugin.parent.parent
+        env = eval_env(fake_bin, work, group.effort)
         code = subprocess.run(command, env=env, check=False).returncode
-        result = plugin.parent.parent / "result.json"
+        result = run_dir / "result.json"
         if not result.exists():
             print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
-            return 2
+            codes.append(2)
+            skipped += names
+            continue
         report = json.loads(result.read_text(encoding="utf-8"))
-        spent += sum(case_cost(c) for c in report.get("cases", []))
+        spent += report.get("costUsd") or 0
         lines, failed, incomplete = summarize(report, SKILLS, plugin, names)
         print("\n".join(lines))
         print(f"הדוח המלא: {result}")
         codes.append(group_exit(code, report, failed, incomplete))
+    if skipped:
+        print(f"לא רצו (תקרת העלות או אין תוצאה): {', '.join(skipped)}.")
+        codes.append(2)
     return 1 if 1 in codes else (2 if 2 in codes else 0)
 
 

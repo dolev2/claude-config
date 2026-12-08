@@ -1036,9 +1036,10 @@ def test_code_cases_report_the_model_of_their_review_agent():
 
 
 def test_the_effort_of_the_table_reaches_the_run_environment(tmp_path):
-    env = run.eval_env(tmp_path / "bin", tmp_path / "g0", "low")
+    (tmp_path / "w").mkdir()
+    env = run.eval_env(tmp_path / "bin", tmp_path / "w", "low")
     assert env["CLAUDE_CODE_EFFORT_LEVEL"] == "low"
-    assert "CLAUDE_CODE_EFFORT_LEVEL" not in run.eval_env(tmp_path, tmp_path, None) | {}
+    assert "CLAUDE_CODE_EFFORT_LEVEL" not in run.eval_env(tmp_path, tmp_path / "w")
 
 
 def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
