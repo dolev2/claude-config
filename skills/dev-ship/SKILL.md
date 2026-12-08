@@ -263,6 +263,13 @@ Then, unless this session is the orchestrator's (it is measured per period), rec
 merge's consumption on those issues, in one call (S-1.103, `reference/usage.md`):
 `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <I> [<I> ...]`. A failure there stops nothing: one line in the report.
 
+Then the look back at the model table (S-1.107, `reference/usage.md`, "מבט לאחור"), in a
+repo with the pipeline: `python "$HOME/.claude/skills/dev-setup/scripts/lookback.py" check`.
+It runs for every merged PR, also one that closes no issue (a spec PR), and in the
+orchestrator's session: the count is of merges. It prints nothing until the 30th merge since the previous look, and then opens one backlog
+proposal in `Triage` (or opens and closes it). Report the line it prints. A failure there
+stops nothing: one line in the report.
+
 ## Step 7: Clean up locally
 
 In this order, the same as `reference/git-flow.md`. Never a `git checkout` or `git pull` in
