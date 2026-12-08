@@ -833,12 +833,14 @@ def escalation_lines(tasks: list[dict]) -> list[str]:
     return lines
 
 
-def report(args: argparse.Namespace) -> int:
-    """`report`: prints the table, from the baseline file and the records since."""
+def build_report(args: argparse.Namespace) -> tuple[str, dict, list[dict]]:
+    """The report text, the average per stage after, and the measured tasks after.
+
+    Raises FileNotFoundError when the baseline file is missing.
+    """
     path = Path(args.baseline)
     if not path.is_file():
-        print(f"no baseline at {path}", file=sys.stderr)
-        return 1
+        raise FileNotFoundError(path)
     base = json.loads(path.read_text(encoding="utf-8"))
     repos = args.repo or base.get("repos") or [current_repo()]
     wanted = {repo.lower() for repo in repos}
@@ -879,7 +881,17 @@ def report(args: argparse.Namespace) -> int:
         extra.append("")
         extra.append("**פער של יותר מ-10% בין השלבים לסשנים:**")
         extra += flagged
-    print(report_text(before, after, len(tasks), extra))
+    return report_text(before, after, len(tasks), extra), after, tasks
+
+
+def report(args: argparse.Namespace) -> int:
+    """`report`: prints the table, from the baseline file and the records since."""
+    try:
+        text, _, _ = build_report(args)
+    except FileNotFoundError as error:
+        print(f"no baseline at {error}", file=sys.stderr)
+        return 1
+    print(text)
     return 0
 
 
