@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-from gh_command import split_options
+from gh_command import gh_words, split_options
 from reviewer_session import APPROVAL_MARK, reviewer_of
 from shell_commands import (
     effective_method,
@@ -75,7 +75,40 @@ def api_review_write(command: str) -> list[tuple[str | None, int, bool]]:
             read = file_has_mark(path)
             marked = marked or read is None or read
         repo = f"{match.group(1)}/{match.group(2)}" if match.group(1) else None
+        if repo and "{" in repo:
+            repo = None
         found.append((repo, int(match.group(3)), marked))
+    return found
+
+
+def other_review_writes(command: str) -> list[tuple[str | None, int | None, bool]]:
+    """`gh pr review` and GraphQL review mutations that carry the mark.
+
+    The PR is unknown for GraphQL (None), so only the reviewer of nothing passes: block.
+    """
+    found = []
+    for words in split_subcommands(command):
+        arguments = gh_api_arguments(words)
+        if arguments is not None:
+            if endpoint(arguments) == "graphql" and any(
+                "addPullRequestReview" in a for a in arguments
+            ):
+                marked = APPROVAL_MARK in command or bool(argument_files(arguments))
+                found.append((None, None, marked))
+            continue
+        after_gh = gh_words(words)
+        if after_gh is None:
+            continue
+        options = split_options(after_gh)
+        if list(options.positional[:2]) != ["pr", "review"]:
+            continue
+        marked = APPROVAL_MARK in command
+        for path in options.values("-F", "--body-file"):
+            read = file_has_mark(path)
+            marked = marked or read is None or read
+        number = next((int(w) for w in options.positional[2:3] if w.isdigit()), None)
+        repos = options.values("-R", "--repo")
+        found.append((repos[-1] if repos else None, number, marked))
     return found
 
 
@@ -111,7 +144,8 @@ def main() -> int:
     targets: list[tuple[str | None, int | None]] = []
     command = shell_command(event)
     if command is not None:
-        targets = [(r, n) for r, n, marked in api_review_write(command) if marked]
+        writes = api_review_write(command) + other_review_writes(command)
+        targets = [(r, n) for r, n, marked in writes if marked]
     else:
         mcp = mcp_review_write(event)
         targets = [mcp] if mcp else []

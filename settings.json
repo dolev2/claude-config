@@ -55,7 +55,7 @@
           {
             "type": "command",
             "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/ask_before_merge.py\"",
-            "timeout": 10
+            "timeout": 60
           },
           {
             "type": "command",
@@ -90,7 +90,7 @@
           {
             "type": "command",
             "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/ask_before_merge.py\"",
-            "timeout": 10
+            "timeout": 60
           },
           {
             "type": "command",

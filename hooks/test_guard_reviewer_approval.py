@@ -117,3 +117,18 @@ def test_non_object_input_passes():
         [sys.executable, str(SCRIPT)], input="[1]", capture_output=True, text=True
     )
     assert result.returncode == 0
+
+
+def test_gh_pr_review_and_graphql_with_mark_are_blocked(tmp_path):
+    other = transcript(tmp_path, "x")
+    review = f"gh pr review 5 --approve -b '{APPROVAL_MARK}'"
+    assert run(bash(review, other)).returncode == 2
+    mutation = f"gh api graphql -f query='addPullRequestReview {APPROVAL_MARK}'"
+    assert run(bash(mutation, other)).returncode == 2
+    assert run(bash(review, transcript(tmp_path, OPENING))).returncode == 0
+    assert run(bash("gh pr review 5 --approve -b ok", other)).returncode == 0
+
+
+def test_placeholder_repo_is_the_reviewers_own(tmp_path):
+    command = (WRITE % APPROVAL_MARK).replace("dolev2/claude-config", "{owner}/{repo}")
+    assert run(bash(command, transcript(tmp_path, OPENING))).returncode == 0

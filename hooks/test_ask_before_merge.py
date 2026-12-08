@@ -506,6 +506,7 @@ def test_pin_to_an_old_commit_asks(monkeypatch, reviewer):
         lambda r: r.reviews[0].update(commit_id="b" * 40),
         lambda r: r.reviews[0].update(author_association="NONE"),
         lambda r: r.reviews[0].update(state="DISMISSED"),
+        lambda r: r.reviews[0].update(state="PENDING"),
         lambda r: r.reviews[0].update(body="looks fine"),
         lambda r: r.issue.update(labels=[{"name": "costs-money"}]),
         lambda r: r.comments.clear(),
@@ -534,3 +535,9 @@ def test_non_reviewer_gets_todays_window(monkeypatch, reviewer, tmp_path):
     event = json.loads(merge_event(reviewer)) | {"transcript_path": str(other)}
     kind, reason = verdict_of(monkeypatch, json.dumps(event))
     assert kind == "ask" and reason == ask_before_merge.REASON
+
+
+def test_merge_without_repo_asks(monkeypatch, reviewer):
+    command = f"gh pr merge 5 --squash --match-head-commit {HEAD}"
+    event = json.loads(shell_call(command)) | {"transcript_path": reviewer.transcript}
+    assert verdict_of(monkeypatch, json.dumps(event))[0] == "ask"

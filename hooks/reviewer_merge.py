@@ -91,7 +91,7 @@ def approved(reviews: list, head: str) -> bool:
         isinstance(review, dict)
         and review.get("commit_id") == head
         and review.get("author_association") in TRUSTED
-        and review.get("state") != "DISMISSED"
+        and review.get("state") in ("APPROVED", "COMMENTED")
         and APPROVAL_MARK in (review.get("body") or "")
         for review in reviews
     )
@@ -117,7 +117,7 @@ def reviewer_merge(
         return None
     repo, number = opened
     cwd = event.get("cwd") if isinstance(event.get("cwd"), str) else None
-    if target is None or target[0] != number or target[1] not in (None, repo):
+    if target is None or target[0] != number or target[1] != repo:
         return False, "סוקר ממזג רק את ה-PR שנפתח בשבילו, וקריאה אחת (S-3.15)."
     sha = pinned_sha(event)
     if not sha:
