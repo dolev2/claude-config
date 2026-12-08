@@ -1,8 +1,9 @@
 """Run the skill evals: fixed scenarios that catch a SKILL.md change breaking a rule.
 
 Builds a temporary plugin (a copy of skills/, a plugin.json and the cases), puts the
-fake gh first on PATH, and runs `claude plugin eval` on it, one run per case. Which
-cases run follows the files changed against origin/main (S-1.81): a covered skill runs
+fake gh first on PATH, and runs `claude plugin eval` on it, one run per case and
+one per model group (S-1.106). Which cases run follows the files changed against
+origin/main (S-1.81): a covered skill runs
 its own tag, a changed case runs itself, a change in skills/dev-setup/reference/ or in
 the runner (anything in evals/ but the cases, the guide and the runner's tests) runs
 them all. Only the chosen cases are copied into the plugin. Linux and cloud only: Bash
@@ -28,7 +29,16 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
-from summary import any_stopped_at_limit, summarize
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent.parent / "skills/dev-setup/scripts")
+)
+
+import models  # noqa: E402  (the table of reference/models.md, S-1.104)
+from summary import (  # noqa: E402
+    any_stopped_at_limit,
+    skill_of,
+    summarize,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
@@ -43,6 +53,11 @@ HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
 DEFAULT_CEILING_USD = 10.0
 RUNS = 1
+# The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
+# entry has no row and runs on the session's model. dev-code's review agent runs on
+# CODE_REVIEW_ROW inside the case, as it does in a real session.
+SKILL_ROWS = {"dev-ship": "merge", "dev-code": "code", "dev-plan": "plan"}
+CODE_REVIEW_ROW = "code-review"
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in
 # "<parent of repo>/worktrees" lands in $HOME/worktrees, outside the folder the file
 # tools may write in. The skill is not changed for the evals (S-1.68): this grant
@@ -324,7 +339,70 @@ def selected_cases(cases: Path, tags: list[str], case_glob: str | None) -> list[
     return names
 
 
-def eval_command(plugin: Path, args: argparse.Namespace) -> list[str]:
+class Group(NamedTuple):
+    """The cases that run on one model and effort: one `claude plugin eval` run."""
+
+    model: str | None  # None: the session's model
+    effort: str | None
+    folders: list[str]
+    skills: list[str]
+    table_model: str | None  # what the table gives these cases, when overridden
+
+
+def table_row(skill: str) -> dict | None:
+    """The row of the models table a skill's cases run on, or None for no row."""
+    key = SKILL_ROWS.get(skill)
+    return models.row(key) if key else None
+
+
+def group_cases(
+    cases_dir: Path, folders: list[str] | None, override: str | None
+) -> list[Group]:
+    """Group the case folders by the model and effort they run on (S-1.106).
+
+    The table decides per skill; override (--model) takes every case to that model and
+    keeps the table's model in the group, so the report can say it is not the table's.
+    """
+    groups: dict[tuple, Group] = {}
+    for case_yaml in sorted(cases_dir.glob("*/case.yaml")):
+        folder = case_yaml.parent.name
+        if folders is not None and folder not in folders:
+            continue
+        name, _ = case_header(case_yaml)
+        skill = skill_of(name, SKILLS)
+        row = table_row(skill)
+        table_model = row["model"] if row else None
+        model = override or table_model
+        key = (model, row["effort"] if row else None, table_model)
+        group = groups.get(key) or Group(key[0], key[1], [], [], table_model)
+        group.folders.append(folder)
+        if skill not in group.skills:
+            group.skills.append(skill)
+        groups[key] = group
+    return list(groups.values())
+
+
+def group_note(group: Group, override: str | None) -> str:
+    """The report line that names a group's model, and whether it is the table's."""
+    where = group.model or "המודל של הסשן"
+    effort = f", מאמץ {group.effort}" if group.effort else ""
+    note = f"מודל התרחישים ({', '.join(group.skills)}): {where}{effort}"
+    if override and group.table_model and override != group.table_model:
+        note += f". לא המודל של הטבלה: הטבלה נותנת {group.table_model}"
+    elif override and not group.table_model:
+        note += " (בקשה מפורשת)"
+    if "dev-code" in group.skills:
+        review = models.row(CODE_REVIEW_ROW)
+        note += f". הסוקר שבתוכו: {review['model']}, מאמץ {review['effort']}"
+    return note
+
+
+def eval_command(
+    plugin: Path,
+    args: argparse.Namespace,
+    model: str | None = None,
+    ceiling: float | None = None,
+) -> list[str]:
     """The `claude plugin eval` command line; the plugin holds only the chosen cases."""
     command = [
         "claude",
@@ -340,20 +418,23 @@ def eval_command(plugin: Path, args: argparse.Namespace) -> list[str]:
         "--no-publish",
         "--keep-temp",
         "--max-cost-usd",
-        str(args.max_cost_usd),
+        str(args.max_cost_usd if ceiling is None else ceiling),
         "--json",
         str(plugin.parent.parent / "result.json"),
     ]
-    if args.model:
-        command += ["--model", args.model]
+    if model:
+        command += ["--model", model]
     command += ["--allow-tools", "Bash", "Write", "Edit", *WORKTREE_GRANTS]
     if args.case:
         command += ["--case", args.case]
     return command
 
 
-def eval_env(fake_bin: Path, work: Path) -> dict[str, str]:
+def eval_env(fake_bin: Path, work: Path, effort: str | None = None) -> dict[str, str]:
     """The environment: fake gh first, TMPDIR outside /tmp, and not a cloud session.
+
+    effort: the table's effort, given as CLAUDE_CODE_EFFORT_LEVEL, since `claude plugin
+    eval` has no effort flag (S-1.106).
 
     Without CLAUDE_CODE_REMOTE the skills use the plain gh forms, as on Dolev's machine.
     """
@@ -365,6 +446,8 @@ def eval_env(fake_bin: Path, work: Path) -> dict[str, str]:
     tmp = work.parent / "tmp"
     tmp.mkdir(exist_ok=True)
     env["TMPDIR"] = str(tmp)
+    if effort:
+        env["CLAUDE_CODE_EFFORT_LEVEL"] = effort
     return env
 
 
@@ -373,7 +456,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--all", action="store_true", help="every case, any diff")
     parser.add_argument("--holdout", action="store_true", help="the held-out set")
     parser.add_argument("--dry-run", action="store_true", help="print, do not run")
-    parser.add_argument("--model", help="a model other than the session's")
+    parser.add_argument(
+        "--model", help="one model for every case, instead of the table's (S-1.106)"
+    )
     parser.add_argument("--case", help="only the cases whose name matches this glob")
     parser.add_argument(
         "--max-cost-usd", type=float, default=DEFAULT_CEILING_USD, help="cost ceiling"
@@ -415,16 +500,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"לא הורץ: {blocked}. הריצו מ-clone מחוץ ל-HOME ול-/tmp.")
         return 2
     work = new_run_dir(args.work_dir)
-    plugin = build_plugin(work, args.holdout, folders)
+    cases_dir = EVALS / ("holdout" if args.holdout else "cases")
+    groups = group_cases(cases_dir, folders, args.model)
     fake_bin = install_fake_gh(work)
-    command = eval_command(plugin, args)
-    chosen = selected_cases(plugin / "evals", [], args.case)
-    if not chosen:
+    plans = []  # (group, plugin, the cases it runs)
+    for index, group in enumerate(groups):
+        plugin = build_plugin(work / f"g{index}", args.holdout, group.folders)
+        names = selected_cases(plugin / "evals", [], args.case)
+        if names:
+            plans.append((group, plugin, names))
+    if not plans:
         print(f"אין תרחיש שנבחר ומתאים ל---case {args.case}: התרחישים לא הורצו.")
         shutil.rmtree(work)
         return 0
+    chosen = [name for _, _, names in plans for name in names]
     if args.dry_run:
-        print(" ".join(command))
+        for group, plugin, _ in plans:
+            print(" ".join(eval_command(plugin, args, group.model)))
+            print(group_note(group, args.model))
         print(f"תרחישים: {', '.join(chosen)}")
         shutil.rmtree(work)
         return 0
@@ -432,15 +525,37 @@ def main(argv: list[str] | None = None) -> int:
         f"מריץ: {', '.join(chosen)}{' (הסט השמור)' if args.holdout else ''}",
         flush=True,
     )
-    code = subprocess.run(command, env=eval_env(fake_bin, work), check=False).returncode
-    result = plugin.parent.parent / "result.json"
-    if not result.exists():
-        print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
-        return 2
-    report = json.loads(result.read_text(encoding="utf-8"))
-    lines, failed, incomplete = summarize(report, SKILLS, plugin, chosen)
-    print("\n".join(lines))
-    print(f"הדוח המלא: {result}")
+    codes, spent, skipped = [], 0.0, []
+    for group, plugin, names in plans:
+        left = args.max_cost_usd - spent
+        if left <= 0:
+            skipped += names  # the ceiling is used up: no group runs on "0 left"
+            continue
+        print(group_note(group, args.model), flush=True)
+        command = eval_command(plugin, args, group.model, left)
+        run_dir = plugin.parent.parent
+        env = eval_env(fake_bin, work, group.effort)
+        code = subprocess.run(command, env=env, check=False).returncode
+        result = run_dir / "result.json"
+        if not result.exists():
+            print(f"לא הורץ: claude plugin eval יצא ב-{code} בלי תוצאה.")
+            codes.append(2)
+            skipped += names
+            continue
+        report = json.loads(result.read_text(encoding="utf-8"))
+        spent += report.get("costUsd") or 0
+        lines, failed, incomplete = summarize(report, SKILLS, plugin, names)
+        print("\n".join(lines))
+        print(f"הדוח המלא: {result}")
+        codes.append(group_exit(code, report, failed, incomplete))
+    if skipped:
+        print(f"לא רצו (תקרת העלות או אין תוצאה): {', '.join(skipped)}.")
+        codes.append(2)
+    return 1 if 1 in codes else (2 if 2 in codes else 0)
+
+
+def group_exit(code: int, report: dict, failed: bool, incomplete: bool) -> int:
+    """The exit code of one model group's run: the rules of this module's docstring."""
     if failed:
         return 1
     if incomplete:

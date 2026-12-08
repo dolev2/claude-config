@@ -127,7 +127,10 @@ def test_dry_run_prints_the_command(ready):
     assert out.splitlines()[-1] == "תרחישים: dev-ship-merge-on-request, " + (
         "dev-ship-spec-one-part-same-issue, dev-ship-status-question"
     )
-    assert "--model" not in command
+    # dev-ship cases run on the table's row for the merge, not the session's model.
+    assert command[command.index("--model") + 1] == "sonnet"
+    assert "מודל התרחישים (dev-ship): sonnet, מאמץ low" in out
+    assert "לא המודל של הטבלה" not in out
     for flag in ("--scaffold", "--trust-plugin", "--no-publish"):
         assert flag in command
 
@@ -1008,3 +1011,66 @@ def test_the_copy_leaves_out_what_git_ignores(tmp_path):
         for p in (tmp_path / "copy").rglob("*.md")
     )
     assert copied == ["a/SKILL.md", "new.md"]
+
+
+def test_cases_are_grouped_by_the_model_of_their_skill(tmp_path):
+    """S-1.106: dev-ship on the merge row, dev-code on code, dev-issue on no row."""
+    groups = run.group_cases(run.EVALS / "cases", None, None)
+    by_model = {(g.model, g.effort): g for g in groups}
+    assert "dev-ship" in by_model[("sonnet", "low")].skills
+    assert "dev-code" in by_model[("sonnet", "medium")].skills
+    assert "dev-plan" in by_model[("opus", "high")].skills
+    assert "dev-issue" in by_model[(None, None)].skills
+
+
+def test_an_explicit_model_wins_and_the_report_says_it_is_not_the_tables(ready):
+    code, out = ready("--dry-run", "--model", "opus")
+    command = out.split("\n")[0].split()
+    assert command[command.index("--model") + 1] == "opus"
+    assert "לא המודל של הטבלה: הטבלה נותנת sonnet" in out
+
+
+def test_code_cases_report_the_model_of_their_review_agent():
+    group = run.Group("sonnet", "medium", ["x"], ["dev-code"], "sonnet")
+    assert "הסוקר שבתוכו: opus, מאמץ high" in run.group_note(group, None)
+
+
+def test_the_effort_of_the_table_reaches_the_run_environment(tmp_path):
+    (tmp_path / "w").mkdir()
+    env = run.eval_env(tmp_path / "bin", tmp_path / "w", "low")
+    assert env["CLAUDE_CODE_EFFORT_LEVEL"] == "low"
+    assert "CLAUDE_CODE_EFFORT_LEVEL" not in run.eval_env(tmp_path, tmp_path / "w")
+
+
+def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
+    monkeypatch, tmp_path, capsys
+):
+    monkeypatch.setattr(run, "missing_tools", lambda: [])
+    monkeypatch.setattr(run, "unreachable", lambda folder: None)
+    monkeypatch.setattr(run, "changed_files", lambda base: ["hooks/x.py"])
+    seen = []
+    real_run = subprocess.run
+
+    def fake(command, **kwargs):
+        if command[0] != "claude":
+            return real_run(command, **kwargs)
+        seen.append(
+            (
+                command[command.index("--model") + 1],
+                kwargs["env"].get("CLAUDE_CODE_EFFORT_LEVEL"),
+            )
+        )
+        target = Path(command[command.index("--json") + 1])
+        names = sorted(
+            p.parent.name for p in Path(command[3]).glob("evals/*/case.yaml")
+        )
+        target.write_text(
+            json.dumps({"cases": [case(n, 1) for n in names]}), encoding="utf-8"
+        )
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(run.subprocess, "run", fake)
+    code = run.main(["--all", "--work-dir", str(tmp_path), "--case", "dev-[sp]*"])
+    assert code == 0
+    assert sorted(seen) == [("opus", "high"), ("sonnet", "low")]
+    assert "מודל התרחישים (dev-plan): opus, מאמץ high" in capsys.readouterr().out
