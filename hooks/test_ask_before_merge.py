@@ -394,3 +394,150 @@ def test_script_run_allows_requested_merge(tmp_path):
     )
     assert result.returncode == 0
     assert decision_of(result.stdout.decode("utf-8")) == "allow"
+
+
+# --- the reviewer's merge (S-3.15, #727) -------------------------------------------
+
+import reviewer_merge  # noqa: E402
+from reviewer_session import APPROVAL_MARK  # noqa: E402
+
+HEAD = "a" * 40
+REPO = "dolev2/claude-config"
+OPENING = f"<!-- pre-merge-reviewer: {REPO}#5 -->\nסקור."
+HAND_OFF = "#### משימות המשך\nאין משימות המשך"
+
+
+class FakeGitHub:
+    """Answers `gh api` reads for PR #5 and issue #9; None for a path = a failure."""
+
+    def __init__(self) -> None:
+        self.pull = {
+            "head": {"sha": HEAD, "ref": "claude/issue-9-x"},
+            "body": "Closes #9",
+        }
+        self.reviews = [{
+            "commit_id": HEAD, "author_association": "OWNER", "state": "COMMENTED",
+            "body": APPROVAL_MARK,
+        }]  # fmt: skip
+        self.issue = {"number": 9, "labels": []}
+        self.comments = [{"issue_url": f"x/{REPO}/issues/9", "body": HAND_OFF}]
+        self.fail = False
+
+    def read(self, path: str, cwd=None):
+        if self.fail:
+            return None
+        if path.endswith("pulls/5"):
+            return self.pull
+        if "pulls/5/reviews" in path:
+            return self.reviews if "page=1" in path else []
+        if path.endswith("issues/9"):
+            return self.issue
+        if "issues/9/comments" in path:
+            return self.comments if "page=1" in path else []
+        return None
+
+
+@pytest.fixture
+def reviewer(monkeypatch, tmp_path):
+    github = FakeGitHub()
+    monkeypatch.setattr(reviewer_merge, "gh_read", github.read)
+    path = tmp_path / "t.jsonl"
+    row = {"type": "user", "message": {"content": OPENING}}
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    github.transcript = str(path)
+    return github
+
+
+def merge_event(reviewer, number: int = 5, sha: str | None = HEAD, **extra) -> str:
+    tool_input = {"owner": "dolev2", "repo": "claude-config", "pullNumber": number}
+    if sha:
+        tool_input["expectedHeadSha"] = sha
+    event = {
+        "tool_name": "mcp__github__merge_pull_request",
+        "tool_input": tool_input,
+        "transcript_path": reviewer.transcript,
+    } | extra
+    return json.dumps(event)
+
+
+def verdict_of(monkeypatch, raw: str) -> tuple[str, str]:
+    _, output = run_hook(monkeypatch, raw)
+    data = json.loads(output)["hookSpecificOutput"]
+    return data["permissionDecision"], data["permissionDecisionReason"]
+
+
+def test_reviewer_merge_with_every_condition_passes(monkeypatch, reviewer):
+    kind, _ = verdict_of(monkeypatch, merge_event(reviewer))
+    assert kind == "allow"
+
+
+def test_reviewer_merge_through_gh_api_passes(monkeypatch, reviewer):
+    command = (
+        f"gh api -X PUT repos/{REPO}/pulls/5/merge -f sha={HEAD} -f merge_method=squash"
+    )
+    raw = shell_call(command)
+    event = json.loads(raw) | {"transcript_path": reviewer.transcript}
+    assert verdict_of(monkeypatch, json.dumps(event))[0] == "allow"
+
+
+def test_reviewer_merge_through_gh_pr_merge_passes(monkeypatch, reviewer):
+    command = f"gh pr merge 5 -R {REPO} --squash --match-head-commit {HEAD}"
+    event = json.loads(shell_call(command)) | {"transcript_path": reviewer.transcript}
+    assert verdict_of(monkeypatch, json.dumps(event))[0] == "allow"
+
+
+def test_other_pr_asks(monkeypatch, reviewer):
+    assert verdict_of(monkeypatch, merge_event(reviewer, number=6))[0] == "ask"
+
+
+def test_unpinned_merge_asks(monkeypatch, reviewer):
+    kind, reason = verdict_of(monkeypatch, merge_event(reviewer, sha=None))
+    assert kind == "ask" and "נעוץ" in reason
+
+
+def test_pin_to_an_old_commit_asks(monkeypatch, reviewer):
+    assert verdict_of(monkeypatch, merge_event(reviewer, sha="b" * 40))[0] == "ask"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda r: r.reviews.clear(),
+        lambda r: r.reviews[0].update(commit_id="b" * 40),
+        lambda r: r.reviews[0].update(author_association="NONE"),
+        lambda r: r.reviews[0].update(state="DISMISSED"),
+        lambda r: r.reviews[0].update(state="PENDING"),
+        lambda r: r.reviews[0].update(body="looks fine"),
+        lambda r: r.issue.update(labels=[{"name": "costs-money"}]),
+        lambda r: r.comments.clear(),
+        lambda r: r.comments.__setitem__(
+            0,
+            {"issue_url": f"x/{REPO}/issues/9", "body": "#### משימות המשך\nמוצר: חדש"},
+        ),
+        lambda r: r.pull.update(body="no issue"),
+        lambda r: r.pull.update(body="Closes #9 Closes #10"),
+        lambda r: setattr(r, "fail", True),
+    ],
+)
+def test_missing_condition_asks(monkeypatch, reviewer, change):
+    change(reviewer)
+    assert verdict_of(monkeypatch, merge_event(reviewer))[0] == "ask"
+
+
+def test_spec_pr_with_refs_passes(monkeypatch, reviewer):
+    reviewer.pull = {"head": {"sha": HEAD, "ref": "claude/spec-x"}, "body": "Refs #9"}
+    assert verdict_of(monkeypatch, merge_event(reviewer))[0] == "allow"
+
+
+def test_non_reviewer_gets_todays_window(monkeypatch, reviewer, tmp_path):
+    other = tmp_path / "other.jsonl"
+    other.write_text(json.dumps({"type": "user", "message": {"content": "hi"}}) + "\n")
+    event = json.loads(merge_event(reviewer)) | {"transcript_path": str(other)}
+    kind, reason = verdict_of(monkeypatch, json.dumps(event))
+    assert kind == "ask" and reason == ask_before_merge.REASON
+
+
+def test_merge_without_repo_asks(monkeypatch, reviewer):
+    command = f"gh pr merge 5 --squash --match-head-commit {HEAD}"
+    event = json.loads(shell_call(command)) | {"transcript_path": reviewer.transcript}
+    assert verdict_of(monkeypatch, json.dumps(event))[0] == "ask"

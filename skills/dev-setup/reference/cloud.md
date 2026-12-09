@@ -132,6 +132,7 @@ REPO=https://github.com/dolev2/claude-config
    **בדיקה ברקע לא מקפיצה חלון:** `gh api` ב-Bash עם `run_in_background` וב-Monitor רצו בסשן-בן בלי חלון, והיציאה העירה סשן שכבר סיים את התור. נבדק ב-8.11.2026.
    `interrupt_session`: לא נבדק אם השירות מכריח חלון גם לו.
 3. **מיזוג שואל תמיד:** hook שמחזיר `ask` (`ask_before_merge.py`) גובר על אישור מראש. נבדק בענן ב-6.11.2026.
+   החריג: מיזוג של הסוקר שלפני המיזוג, כשכל התנאים של S-3.15 מתקיימים (`hooks/reviewer_merge.py`).
 4. **איך מזהים סשן-בן תקוע** (`get_session`): `session_status` הוא `SESSION_STATUS_REQUIRES_ACTION`, `status_bucket` הוא `SESSION_STATUS_BUCKET_BLOCKED`, ו-`external_metadata.pending_actions` מראה את הכלי ואת הקלט שלו.
    גם בקשה של סוכן-משנה (`Agent`) חוסמת את כל הסשן.
    **הערך `SESSION_STATUS_BUCKET_BLOCKED` לבדו לא מספיק:** בן שסיים את התור ומחכה להחלטה מראה אותו גם כן, עם `SESSION_STATUS_IDLE` ובלי `pending_actions` (נבדק ב-8.11.2026, #189).
