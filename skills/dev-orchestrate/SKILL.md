@@ -360,12 +360,12 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
 
 ## The end
 
-`dispatch`, `held_by_overlap`, `waiting_dolev`, `merge_queue` and `proposals` are empty, and no child is
+`dispatch`, `held_by_overlap`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
 active: first the full skill-evals run (S-2.30): the last check's summary line does not carry
-`evals_run <sha>` yet, and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
+`evals_run <sha>` yet (the run came back complete, with or without bugs), and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
 says `run: true`. Then the run, its result and its bugs are `reference/sprint-end-evals.md`, and a
-bug it opened or a run stopped on the usage limit keeps the sprint open (no archive, no stop); `run: false` writes its
-`reason` in the summary. All passed: add `evals_run <sha>` to step 7's summary line. Only then: `archive_session` for every child of this repo that is not archived yet (one
+bug it opened, or a run stopped on the usage limit or the cost ceiling, keeps the sprint open (no archive, no stop); `run: false` writes its
+`reason` in the summary. A run where every case ran (passed, or failed with its bugs opened): add `evals_run <sha>` to step 7's summary line, so it never repeats. A stopped run adds `evals_pending <name>,...` instead. Only then: `archive_session` for every child of this repo that is not archived yet (one
 message, the number of prompts said before it), the backup for any child step 3 missed; then a summary of what merged and what is still open and why (blocked, costs-money, paused, outside
 the sprint; a `blocked` entry with `paused_blockers` reads "מחכה למשימה מושהית #N"), and the stray branches of closed issues for Dolev to delete by hand (`orchestrate.md`,
 "branches יתומים"; deleting a branch is blocked in the cloud), in local mode the children's copies

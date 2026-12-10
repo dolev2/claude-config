@@ -11,7 +11,8 @@ It prints one JSON object and exits 0, or 2 when GitHub cannot be read:
     reason   why not, when `run` is false (a line for the sprint's summary)
     open     the open issues of the sprint that hold the run back: [{number, title}]
     touched  the files of the PRs merged for the sprint's closed issues
-    tags     the skills whose cases run, and `cases` the extra case folders (as run.py)
+    tags     the skills the diff selects, and `cases` the case folders (as run.py):
+             what the sprint touched. The full run is `--all` regardless
 
 The run comes when no sprint issue is open (a task whose work is the evals themselves
 does not count, S-1.101) and a merged PR touched what triggers the evals. The rule of
