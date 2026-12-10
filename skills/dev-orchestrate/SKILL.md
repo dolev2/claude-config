@@ -337,7 +337,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       `sprint_state.py` marks that entry `declined` until a new head (a repair round), and a
       typed "תמזג את #N" merges it anyway (S-3.11).
 7. **Close the check.** One summary line, always, ending with
-   `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>`: the next check compares against it,
+   `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `evals_run <sha>` once the end-of-sprint evals run passed, S-2.30): the next check compares against it,
    and step 3 reads `since` and `expect` from it. In local mode it ends with
    `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
    and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `spec_gaps` lines of step 2 come right
@@ -361,7 +361,11 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
 ## The end
 
 `dispatch`, `held_by_overlap`, `waiting_dolev`, `merge_queue` and `proposals` are empty, and no child is
-active: first, `archive_session` for every child of this repo that is not archived yet (one
+active: first the full skill-evals run (S-2.30): the last check's summary line does not carry
+`evals_run <sha>` yet, and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
+says `run: true`. Then the run, its result and its bugs are `reference/sprint-end-evals.md`, and a
+bug it opened or a run stopped on the usage limit keeps the sprint open (no archive, no stop); `run: false` writes its
+`reason` in the summary. All passed: add `evals_run <sha>` to step 7's summary line. Only then: `archive_session` for every child of this repo that is not archived yet (one
 message, the number of prompts said before it), the backup for any child step 3 missed; then a summary of what merged and what is still open and why (blocked, costs-money, paused, outside
 the sprint; a `blocked` entry with `paused_blockers` reads "מחכה למשימה מושהית #N"), and the stray branches of closed issues for Dolev to delete by hand (`orchestrate.md`,
 "branches יתומים"; deleting a branch is blocked in the cloud), in local mode the children's copies
