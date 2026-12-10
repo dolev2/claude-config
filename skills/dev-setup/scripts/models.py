@@ -41,7 +41,11 @@ CHILD_ROWS = {
 # marker a child writes in an issue comment when a stage got stuck: `<!-- escalation:
 # <stage> <reason> -->`. Either one moves every later child of the issue to `escalated`.
 STRONG_LABEL = "strong-model"
-ESCALATION_RE = re.compile(r"<!--\s*escalation:\s*(\S+)\s*(.*?)-->")
+# At the start of a line, so a marker quoted in a sentence or a code span is not one;
+# the stage starts with a letter, so `<!-- escalation: -->` has none.
+ESCALATION_RE = re.compile(
+    r"^<!--[ \t]*escalation:[ \t]*([A-Za-z][\w-]*)[ \t]*(.*?)-->", re.M
+)
 # The rows a session may run on, by its kind, for `session`: the status an issue is in
 # moves while its child works, so the check reads the kind of the session instead. A
 # `task` child is every child of an issue, one that plans and codes included; a

@@ -193,7 +193,7 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    step 10 found that the first fix did not close (case 2):** escalate. Write one comment on
    the issue, `<!-- escalation: <stage> <reason> -->` (the stage `code`, the reason in a
    few Hebrew words), and run the fix in an `Agent` on the row `escalated`
-   (`models.py row escalated`). Go on in this session; every child after it opens on
+   (`models.py row escalated`). Go on in this session, and run every later fix of this task in an `Agent` on `escalated` too; every child after it opens on
    `escalated`, because `sprint_state.py` reads the marker. A repair round of Dolev's is
    case 3: its child already opened on `escalated`.
 

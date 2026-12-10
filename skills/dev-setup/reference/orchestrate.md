@@ -124,7 +124,7 @@ branch של משימה שנסגרה בלי מיזוג, או שלא נמחק אח
 3. **נכשל:** `status_bucket` `failed`, גם עם `SESSION_STATUS_IDLE`: התור האחרון הסתיים בשגיאה, והבן לא פעיל. המתזמר אומר מה נכשל, ומציע `send_message` "המשך" או בן חדש.
    האירוע על בן שנכשל מגיע רק לסשן שפתח אותו, ואחרי מסירה הוא בארכיון. לכן `get_session` בכל בדיקה הוא מה שתופס אותו, לכל המאוחר בבדיקת הגיבוי הבאה.
    `send_message` מהמתזמר לבן כנראה מקפיץ חלון הרשאה, כמו מבן להורה (`cloud.md`; הכיוון הזה לא נבדק). המתזמר אומר את זה לדולב לפני.
-4. **המודל מול הטבלה** (S-1.104): `models.py session <kind> --configured <configured_model> --current <session_context.model> --served <external_metadata.last_served_model>`, כש-`<kind>` הוא `spec` לבן אפיון (ה-branch בשם שלו `claude/spec-*`), ו-`task` לכל בן אחר. שדה חסר: בלי הדגל שלו.
+4. **המודל מול הטבלה** (S-1.104): `models.py session <kind> --configured <configured_model> --current <session_context.model> --served <external_metadata.last_served_model>`, כשבן נפתח על `escalated` (סבב תיקון, סימן הסלמה בתגובה, או התווית `strong-model`) מוסיפים `--escalation escalation` או `--escalation override` (התווית), אחרת הבדיקה מדווחת "נפתח על מודל אחר". `<kind>` הוא `spec` לבן אפיון (ה-branch בשם שלו `claude/spec-*`), ו-`task` לכל בן אחר. שדה חסר: בלי הדגל שלו.
    יציאה 1: שורה בדוח של הבדיקה, עם הבן וה-`reason` שהסקריפט מחזיר. זה לא עוצר בן ולא מיזוג. מה כל סיבה אומרת: `models.md`, "מה דולב רואה".
    יציאה 2 (סוג לא מוכר): שורה בדוח שהבדיקה לא רצה לבן הזה.
 5. **נעצר על מגבלת השימוש** (S-2.28), בן ב-`failed` שהתור האחרון שלו נגמר בשגיאת המגבלה, ולא בכשל אחר:

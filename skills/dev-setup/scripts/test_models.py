@@ -229,3 +229,10 @@ def test_cli_session_escalation_note():
     out = run("session", "task", "--escalation", "override", "--configured", "opus")
     assert (out.returncode, json.loads(out.stdout)["note"]) == (0, "עקיפה")
     assert run("session", "task", "--configured", "opus").returncode == 1
+
+
+def test_marker_must_start_a_line_and_name_a_stage():
+    """A quoted marker, or one with no stage before a later `-->`, is no marker."""
+    quoted = "הפורמט הוא `<!-- escalation: code סיבה -->` בתגובה"
+    record = "<!-- escalation: -->\n<!-- stage-usage: {} -->"
+    assert models.escalation_marks([quoted, record]) == []
