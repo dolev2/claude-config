@@ -632,3 +632,29 @@ def test_build_report_returns_what_report_prints(tmp_path: Path, monkeypatch, ca
     )
     assert text.strip() == printed
     assert tasks == []
+
+
+def test_new_escalations_skip_what_a_record_already_carries():
+    """S-1.105: a marker is copied to one record only, and a broken one is skipped."""
+    marker = {"body": "<!-- escalation: code בדיקות אדומות -->"}
+    broken = {"body": "<!-- escalation: -->"}
+    assert usage.new_escalations([marker, broken]) == [
+        {"stage": "code", "reason": "בדיקות אדומות"}
+    ]
+    record = {
+        "body": usage.comment_body(
+            {
+                "stages": {},
+                "escalations": [{"stage": "code", "reason": "בדיקות אדומות"}],
+            }
+        )
+    }
+    assert usage.new_escalations([marker, record]) == []
+    assert usage.new_escalations([]) == []
+
+
+def test_escalation_note_for_marker_and_override():
+    marker = {"body": "<!-- escalation: code בדיקות אדומות -->"}
+    assert usage.escalation_note([marker], []) == "הסלמה: code, בדיקות אדומות"
+    assert usage.escalation_note([], ["strong-model"]) == "עקיפה ידנית"
+    assert usage.escalation_note([], ["task"]) == ""

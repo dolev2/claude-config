@@ -30,7 +30,9 @@ The keys:
                      (S-2.17): before the code it checks the same state itself, with
                      --may-code. Each row has `model` and `effort`: the row of
                      models.md its child opens with (S-1.104), `spec` for a spec child
-                     and `code` for any other, one that plans and codes too
+                     and `code` for any other, one that plans and codes too; a repair
+                     round, a task with an escalation marker and a task labelled
+                     strong-model open on `escalated` (S-1.105)
     held_by_evals    would be in dispatch, but runs the skill evals while another child
                      does: {number, by: [the issues running them]}. One at a time, the
                      account's usage limit is shared (S-2.28, sprint_evals.py); a child
@@ -215,8 +217,12 @@ def dispatch_split(
     in_flight: list[int],
     evals: set[int] = frozenset(),
     evals_running: list[int] = (),
+    escalated: set[int] = frozenset(),
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """(dispatch, held_by_overlap, held_by_evals), in ranking order.
+
+    A child of an issue in `escalated` (an escalation marker in its comments) or with
+    the strong-model label opens on the `escalated` row (S-1.105).
 
     Each issue put in dispatch counts as in flight for the ones after it, so two
     ready issues that share a file never go out together. `evals` are the issues that
@@ -252,7 +258,10 @@ def dispatch_split(
                 "kind": issue.kind,
                 "waiting": issue.waiting,
                 "prompt": PROMPTS[issue.status].format(issue.number),
-                **models.child(issue.status),
+                **models.child(
+                    issue.status,
+                    escalated=issue.strong_model or issue.number in escalated,
+                ),
             }
         )
     return dispatch, held, held_evals
@@ -270,6 +279,7 @@ def state(
     open_parts: dict[int, list[str]] | None = None,
     declined_of: Callable[[int, str], bool] = never_declined,
     evals: set[int] = frozenset(),
+    escalated: set[int] = frozenset(),
 ) -> dict:
     """The sprint's state, with what it reads from GitHub passed in as functions.
 
@@ -279,6 +289,7 @@ def state(
     `open_parts` maps an issue to the open spec parts that name it (open_parts()).
     `declined_of(number, head_sha)` says whether Dolev declined that merge (S-2.18).
     `evals` are the open issues that run the skill evals (sprint_evals.py, S-2.28).
+    `escalated` holds the issues with an escalation marker in a comment (S-1.105).
     """
     in_sprint = [
         n for n in nodes if n["milestone"] and n["milestone"]["title"] == sprint
@@ -311,7 +322,7 @@ def state(
     files = work_files(in_sprint, audited, in_flight, files_of_branch)
     evals_running = [n for n in claimed if n in evals]
     dispatch, held, held_evals = dispatch_split(
-        candidates, files, in_flight, evals, evals_running
+        candidates, files, in_flight, evals, evals_running, escalated
     )
     found, proposal_cycles = proposals(nodes, sprint, claimed, spec_prs_of, open_parts)
     # A spec child goes out before any other child (S-2.14).
@@ -456,6 +467,15 @@ def wait_to_code(
         sleep(min(WAIT_INTERVAL, max(deadline - clock(), 0)))
 
 
+def escalated_issues(comments: list[dict]) -> set[int]:
+    """The issues that have an escalation marker in a comment (models.py, S-1.105)."""
+    return {
+        merge_declines.issue_number(c)
+        for c in comments
+        if models.escalation_marks([c.get("body") or ""])
+    }
+
+
 def spec_gaps(nodes: list[dict], files: dict[str, str]) -> list[dict]:
     """spec_check's gaps between the open issues `nodes` and the spec `files`.
 
@@ -579,6 +599,7 @@ def main(argv: list[str] | None = None) -> None:
         open_parts(files),
         lambda number, sha: merge_declines.is_declined(declined, number, sha),
         evals,
+        escalated_issues(comments),
     )
     result |= pipeline_shas(CACHE)
     result["billing_flag"] = billing_flag.current(CACHE)

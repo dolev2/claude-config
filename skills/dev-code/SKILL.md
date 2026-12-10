@@ -159,6 +159,11 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    In claude-config itself, run them from the repo (`skills/dev-setup/scripts/spec_check.py`):
    the copy in `$HOME/.claude` is the one the session started with, and may be behind `main`.
 
+   **A task labelled `strong-model`** (Dolev's hand-set mark, S-1.105): read the labels
+   of the issue at the start of every stage, and run each stage's work in an `Agent` on the
+   row `escalated` (`models.py row escalated`, `reference/models.md`, "הסלמה ועקיפה"). Never
+   add or remove the label.
+
    **While writing, run only the test files of what changed**, never a full suite; a failing
    test reruns alone (`reference/tests.md`). The full run comes once, in
    step 7.
@@ -183,6 +188,14 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    defines. This is the full run, once: the lint, then the suites of different areas at the
    same time, in one Bash command with a log and an exit code per suite (`reference/tests.md`). After a fix for a failure here, only the lint and the full suite
    of the area the fix touched run again.
+
+   **The same stage's tests failing twice (S-1.105, case 1), or a bug the review agent of
+   step 10 found that the first fix did not close (case 2):** escalate. Write one comment on
+   the issue, `<!-- escalation: <stage> <reason> -->` (the stage `code`, the reason in a
+   few Hebrew words), and run the fix in an `Agent` on the row `escalated`
+   (`models.py row escalated`). Go on in this session; every child after it opens on
+   `escalated`, because `sprint_state.py` reads the marker. A repair round of Dolev's is
+   case 3: its child already opened on `escalated`.
 
    **A failure to run the tests is not permission to skip them.** If the install or the run
    fails, stop: leave the issue's status as it is, comment with the exact error, open no PR.
