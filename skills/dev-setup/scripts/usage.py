@@ -407,7 +407,7 @@ def new_escalations(comments: list[dict]) -> list[dict]:
 
 
 def escalation_note(comments: list[dict], labels: list[str]) -> str:
-    """The hand-off's escalation part: the markers' stage and reason, or the override."""
+    """The hand-off's escalation part: marker stage and reason, or the override."""
     notes = [
         f"הסלמה: {mark['stage']}, {mark['reason'] or 'בלי סיבה'}"
         for mark in models_script.escalation_marks(
