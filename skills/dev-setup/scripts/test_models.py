@@ -155,6 +155,12 @@ def test_every_skill_in_the_tree_matches_its_row():
     assert models.skill_gaps(models.table(), models.SKILLS_DIR) == []
 
 
+def test_dev_plan_forks_so_planning_runs_on_its_own_model():
+    """A skill called through the Skill tool keeps the session's model unless it forks (#774)."""
+    text = (models.SKILLS_DIR / "dev-plan" / "SKILL.md").read_text(encoding="utf-8")
+    assert models.frontmatter(text).get("context") == "fork"
+
+
 def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],

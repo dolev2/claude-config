@@ -3,6 +3,7 @@ name: dev-plan
 description: Runs the Plan phase of Dolev's Claude-assisted GitHub pipeline in the current repo — reads issues labelled status:explore (new ones, and plans Dolev answered), researches feasibility, writes a plan into the issue body, and starts the code at once (dev-code) when the plan has no open question. Use in any of Dolev's repos whenever he asks to run/process the Plan phase, to plan a specific issue ("תתכנן את #12"), or to check what is waiting for Claude to plan. Works in any repo that has the pipeline labels; if the repo has its own repo-specific plan skill, use that instead. Pairs with dev-code, which handles Execute; dev-ship merges.
 model: opus
 effort: high
+context: fork
 ---
 
 # Plan phase
@@ -286,9 +287,21 @@ keeps them: edit it in the headings it already has.
    call (S-1.103, `reference/usage.md`): `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <N> [<N> ...]`. Otherwise `dev-code`'s
    record covers the plan too. A failure there stops nothing: say so in the summary.
 
-   **Then the code starts, in this session** (S-1.64): run `dev-code` on each issue this run
-   moved to `status:ready-to-execute`, one after the other, in the order of `rank_issues.py`,
-   each with its own PR and hand-off (`reference/git-flow.md`, "כמה issues בריצה אחת"). There
+   **This skill runs as a subagent** (`context: fork`, S-1.104: the plan runs on Opus even when it
+   is called through the Skill tool, and the session's model stays as it is). Two things follow,
+   because a subagent has no question window and must not code on Opus
+   (`~/.claude/docs/decisions/774-planning-runs-as-subagent.md`):
+   1. **The question window** (step 7, question path) is the calling session's: end the summary
+      with the open questions, each with its options and your recommendation, and the calling
+      session asks them if Dolev is in the chat.
+   2. **The code is not started here.** End the summary with a block `המשך לקוד:`, one line per
+      issue that moved to `status:ready-to-execute` (number, branch, in the order of
+      `rank_issues.py`) or that waits (blocked, costs money) with the reason. The calling session
+      then starts the code (below).
+
+   **Then the code starts, in the calling session** (S-1.64), which stays on its own model
+   (the code row): it runs `dev-code` on each issue of the `המשך לקוד:` block that is ready, one after the other, each with its own PR and
+   hand-off (`reference/git-flow.md`, "כמה issues בריצה אחת"). There
    is no approval question: Dolev approves the code in the review of the PR, and a comment on
    the plan after the code started comes there too. A run that fails the test of
    `reference/chat-decisions.md` (S-1.70) does the same.
