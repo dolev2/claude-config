@@ -217,7 +217,7 @@ every run.
    `md_diff.py --base origin/<default> --head HEAD --pr-url <that link>`, pasted as it prints;
    none for an orchestrator's child), the open questions left, and the next step: he reads the file in the PR and approves the merge's permission
    window, or asks for fixes in words. **The merge is the approval of the "what".**
-   When `merge_route.py <N> --spec` returns `reviewer`, the merge is the pre-merge reviewer's (S-1.99): open it as `dev-code` step 11 item 2 says (`create_session`, the fixed two-line prompt with this PR) instead of running `dev-ship`; it does not open: the run below follows.
+   When `merge_route.py <N> --spec` returns `reviewer`, the merge is the pre-merge reviewer's (S-1.99): open it as `dev-code` step 11 item 2 says (`create_session`, the fixed two-line prompt with this PR) instead of running `dev-ship`; it does not open: the run below follows. A PR with several `Refs` lines (S-1.95) opens none: the guard needs one issue, and the message says "הסוקר שלפני המיזוג לא נפתח: ה-PR מכיל כמה הצעות".
    The merge is not asked in the question window (S-3.13). When Dolev is in the chat (the one
    test of `reference/chat-decisions.md`, S-1.70; when it fails, no merge runs), CI is
    green on the last push (or the billing flag is on, or the repo has no CI, and the local
