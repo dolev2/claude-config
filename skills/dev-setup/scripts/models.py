@@ -5,6 +5,7 @@ Run with any Python 3.11+ (stdlib only):
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/models.py" row code               # one row, as JSON
     python "$S/models.py" child explore          # the row a child opens on, by status
+    python "$S/models.py" child explore --escalated   # the same on the strong model
     python "$S/models.py" session task --configured <id> --current <id> --served <id>
     python "$S/models.py" check                  # each skill's frontmatter vs the table
 
@@ -34,8 +35,17 @@ CHILD_ROWS = {
     "spec": ("spec",),
     "explore": ("code", "plan"),
     "ready-to-execute": ("code",),
-    "needs-repair": ("code",),
+    "needs-repair": ("escalated",),
 }
+# The label Dolev puts on a task that runs whole on the strong model (S-1.105), and the
+# marker a child writes in an issue comment when a stage got stuck: `<!-- escalation:
+# <stage> <reason> -->`. Either one moves every later child of the issue to `escalated`.
+STRONG_LABEL = "strong-model"
+# At the start of a line, so a marker quoted in a sentence or a code span is not one;
+# the stage starts with a letter, so `<!-- escalation: -->` has none.
+ESCALATION_RE = re.compile(
+    r"^<!--[ \t]*escalation:[ \t]*([A-Za-z][\w-]*)[ \t]*(.*?)-->", re.M
+)
 # The rows a session may run on, by its kind, for `session`: the status an issue is in
 # moves while its child works, so the check reads the kind of the session instead. A
 # `task` child is every child of an issue, one that plans and codes included; a
@@ -87,11 +97,45 @@ def row(key: str, rows: dict[str, dict] | None = None) -> dict:
     return rows[key]
 
 
-def child(status: str, rows: dict[str, dict] | None = None) -> dict:
-    """{"model", "effort"} a child opens with, by the status it is dispatched on."""
+def escalation_marks(comments: list[str]) -> list[dict]:
+    """The escalation markers in issue comment bodies: [{"stage", "reason"}].
+
+    A marker that does not parse (no stage) is skipped, so a broken one never moves a
+    task to the strong model by accident.
+    """
+    found = []
+    for body in comments:
+        for stage, reason in ESCALATION_RE.findall(body or ""):
+            found.append({"stage": stage, "reason": reason.strip()})
+    return found
+
+
+def stage_row(labels: list[str], comments: list[str]) -> str:
+    """The row key a task's stages run on: `escalated` or `code` (S-1.105).
+
+    `escalated` when the issue carries the strong-model label, or when a comment holds
+    an escalation marker. The marker stays after the label is removed, so a task that
+    escalated never goes back to the cheap model.
+    """
+    if STRONG_LABEL in labels or escalation_marks(comments):
+        return "escalated"
+    return "code"
+
+
+def child(
+    status: str, rows: dict[str, dict] | None = None, escalated: bool = False
+) -> dict:
+    """{"model", "effort"} a child opens with, by the status it is dispatched on.
+
+    `escalated` (a marker or the label on the issue) opens a code child on the
+    `escalated` row; a repair round always does (S-1.105, case 3).
+    """
     if status not in CHILD_ROWS:
         raise UnknownKeyError(status)
-    opening = row(CHILD_ROWS[status][0], rows)
+    key = CHILD_ROWS[status][0]
+    if escalated and key == "code":
+        key = "escalated"
+    opening = row(key, rows)
     return {"model": opening["model"], "effort": opening["effort"]}
 
 
@@ -166,9 +210,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("row").add_argument("key")
-    commands.add_parser("child").add_argument("status")
+    child_parser = commands.add_parser("child")
+    child_parser.add_argument("status")
+    child_parser.add_argument("--escalated", action="store_true")
     session = commands.add_parser("session")
     session.add_argument("kind", help="spec, task or orchestrate")
+    session.add_argument(
+        "--escalation",
+        choices=("escalation", "override"),
+        help="the child opened on the escalated row (S-1.105)",
+    )
     session.add_argument("--configured")
     session.add_argument("--current")
     session.add_argument("--served")
@@ -178,14 +229,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "row":
             print(json.dumps(row(args.key), ensure_ascii=False))
         elif args.command == "child":
-            print(json.dumps(child(args.status)))
+            print(json.dumps(child(args.status, escalated=args.escalated)))
         elif args.command == "session":
             if args.kind not in SESSION_ROWS:
                 raise UnknownKeyError(args.kind)
-            reason = session_mismatch(
-                SESSION_ROWS[args.kind], args.configured, args.current, args.served
-            )
+            keys = SESSION_ROWS[args.kind]
+            if args.escalation:
+                keys = ("escalated", *keys)
+            reason = session_mismatch(keys, args.configured, args.current, args.served)
             out = {"match": reason is None, "reason": reason}
+            if args.escalation and reason is None:
+                out["note"] = "הסלמה" if args.escalation == "escalation" else "עקיפה"
             print(json.dumps(out, ensure_ascii=False))
             return 0 if reason is None else 1
         else:

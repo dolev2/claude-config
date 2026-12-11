@@ -58,6 +58,8 @@ ON_HOLD_LABEL = "costs-money"
 PAUSED_LABEL = "paused"
 # Dolev's "this one first": right after a repair and a bug (S-1.62, #451).
 PRIORITY_LABEL = "priority:high"
+# Dolev's hand-set mark: the whole task runs on the strong model (S-1.105).
+STRONG_LABEL = "strong-model"
 # A sub-issue in one of these has code written: its umbrella has started (#295).
 STARTED_STATUSES = ("in-review", "needs-repair")
 # The old "plan waits for approval" label: the plan is no gate any more, so an issue
@@ -80,6 +82,7 @@ class Issue:
     open_subs: list[str] = field(default_factory=list)
     paused: bool = False
     priority_high: bool = False
+    strong_model: bool = False
     umbrella_of: int | None = None
 
     @property
@@ -166,6 +169,7 @@ def parse_issue(node: dict) -> Issue:
         costs_money=ON_HOLD_LABEL in labels,
         paused=PAUSED_LABEL in labels,
         priority_high=PRIORITY_LABEL in labels,
+        strong_model=STRONG_LABEL in labels,
         open_blockers=open_local(node["blockedBy"]),
         blocking=open_local(node["blocking"]),
         outside_blockers=sorted(

@@ -40,7 +40,8 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from gh_rest import api_list, current_repo, gh_api
+import models as models_script
+from gh_rest import api, api_list, current_repo, gh_api
 
 MARKER = "stage-usage"
 MARKER_RE = re.compile(r"<!-- stage-usage: (\{.*?\}) -->", re.DOTALL)
@@ -384,6 +385,40 @@ def records_in(comments: list[dict]) -> list[dict]:
     return found
 
 
+def new_escalations(comments: list[dict]) -> list[dict]:
+    """The escalation markers on the issue that no earlier record carries yet.
+
+    A marker is `<!-- escalation: <stage> <reason> -->` (models.py, S-1.105); a record
+    keeps {stage, reason}, so the next record of the issue does not count it again.
+    """
+    seen = {
+        (item.get("stage"), item.get("reason"))
+        for one in records_in(comments)
+        for item in one.get("escalations", [])
+    }
+    marks = models_script.escalation_marks([c.get("body") or "" for c in comments])
+    found = []
+    for mark in marks:
+        key = (mark["stage"], mark["reason"])
+        if key not in seen:
+            seen.add(key)
+            found.append(mark)
+    return found
+
+
+def escalation_note(comments: list[dict], labels: list[str]) -> str:
+    """The hand-off's escalation part: marker stage and reason, or the override."""
+    notes = [
+        f"הסלמה: {mark['stage']}, {mark['reason'] or 'בלי סיבה'}"
+        for mark in models_script.escalation_marks(
+            [c.get("body") or "" for c in comments]
+        )
+    ]
+    if models_script.STRONG_LABEL in labels:
+        notes.append("עקיפה ידנית")
+    return " · ".join(notes)
+
+
 def post_comment(repo: str, number: int, body: str) -> None:
     """Posts `body` on the issue, through a file (cloud.md: never -f body=...)."""
     with tempfile.NamedTemporaryFile(
@@ -456,13 +491,17 @@ def record(args: argparse.Namespace) -> int:
         "escalations": [],
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    body = comment_body(base)
-    if args.dry_run:
-        print(body)
-        return 0
     repo = args.repo or current_repo()
     for number in numbers:
+        issue_comments = issue_comments_of(repo, number)
+        found = new_escalations(issue_comments)
+        body = comment_body({**base, "escalations": found})
+        if args.dry_run:
+            print(body)
+            continue
         post_comment(repo, number, body)
+    if args.dry_run:
+        return 0
     done = read_state(state)
     agents = sorted({*base["agents"], *(done[0]["agents"] if done else [])})
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -471,6 +510,14 @@ def record(args: argparse.Namespace) -> int:
     )
     print(body.splitlines()[0])
     return 0
+
+
+def issue_comments_of(repo: str, number: int) -> list[dict]:
+    """The issue's comments; an unreadable GitHub means no escalations are copied."""
+    try:
+        return api_list(f"repos/{repo}/issues/{number}/comments")
+    except SystemExit:  # gh_api exits with gh's error
+        return []
 
 
 def model_name(key: str) -> str:
@@ -495,6 +542,15 @@ def models_line(stage_maps: list[dict]) -> str:
     return "מודלים: " + (" · ".join(parts) if parts else "אין נתונים")
 
 
+def issue_labels(repo: str, number: int) -> list[str]:
+    """The issue's label names; [] when GitHub cannot be read."""
+    try:
+        issue = api(f"repos/{repo}/issues/{number}")
+    except SystemExit:
+        return []
+    return [label["name"] for label in issue.get("labels") or []]
+
+
 def models(args: argparse.Namespace) -> int:
     """`models`: prints the models line of the issue; reads only."""
     root = Path.home() / ".claude" / "projects"
@@ -512,7 +568,9 @@ def models(args: argparse.Namespace) -> int:
         session = next((e.get("sessionId") for e in entries if e.get("sessionId")), "")
         done = read_state(state_file(session))
         maps.append(split_session(transcript, done, args.stage, args.repair)["stages"])
-    print(models_line(maps) + note)
+    labels = issue_labels(repo, args.number)
+    extra = escalation_note(comments, labels)
+    print(models_line(maps) + (f" · {extra}" if extra else "") + note)
     return code
 
 

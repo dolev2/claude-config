@@ -79,6 +79,7 @@ def run(
     open_parts=None,
     declined_of=sprint_state.never_declined,
     evals=(),
+    escalated=(),
 ):
     branches = branches or {}
     pr_files = pr_files or {}
@@ -95,6 +96,7 @@ def run(
         open_parts=open_parts,
         declined_of=declined_of,
         evals=set(evals),
+        escalated=set(escalated),
     )
 
 
@@ -120,11 +122,46 @@ def test_claude_turn_is_dispatched_with_its_prompt(status, prompt):
     assert row["status"] == status
 
 
-@pytest.mark.parametrize("status", ["explore", "ready-to-execute", "needs-repair"])
+@pytest.mark.parametrize("status", ["explore", "ready-to-execute"])
 def test_every_child_opens_on_the_code_row(status):
     """S-1.104 (#763): a child that plans and codes opens on the code row too."""
     [row] = run(node(1, status))["dispatch"]
     assert (row["model"], row["effort"]) == ("sonnet", "medium")
+
+
+def test_a_repair_round_opens_on_the_strong_row():
+    """S-1.105 case 3: Dolev's repair round always escalates."""
+    [row] = run(node(1, "needs-repair"))["dispatch"]
+    assert (row["model"], row["effort"]) == ("opus", "high")
+
+
+@pytest.mark.parametrize(
+    ("labels", "escalated"),
+    [(("task", "strong-model"), ()), (("task",), (1,))],
+)
+def test_label_or_marker_opens_the_child_on_the_strong_row(labels, escalated):
+    [row] = run(node(1, "ready-to-execute", labels=labels), escalated=escalated)[
+        "dispatch"
+    ]
+    assert (row["model"], row["effort"]) == ("opus", "high")
+
+
+def test_escalation_of_one_issue_leaves_the_others_on_code():
+    result = run(
+        node(1, "ready-to-execute", files=["a.py"]),
+        node(2, "ready-to-execute", files=["b.py"]),
+        escalated=(1,),
+    )
+    by_number = {r["number"]: r["model"] for r in result["dispatch"]}
+    assert by_number == {1: "opus", 2: "sonnet"}
+
+
+def test_escalated_issues_read_the_marker_from_comments():
+    comments = [
+        {"issue_url": "x/issues/5", "body": "<!-- escalation: code בדיקות -->"},
+        {"issue_url": "x/issues/6", "body": "סתם"},
+    ]
+    assert sprint_state.escalated_issues(comments) == {5}
 
 
 def test_repairs_go_first_then_approved_plans_then_plans_to_write():
