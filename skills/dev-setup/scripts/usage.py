@@ -81,6 +81,7 @@ SKILL_STAGES = {
     "dev-plan": "plan",
     "dev-code": "code",
     "dev-ship": "merge",
+    "dev-merge-review": "review_merge",
     "dev-orchestrate": "orchestrator",
     "dev-next": "short",
     "dev-issue": "short",

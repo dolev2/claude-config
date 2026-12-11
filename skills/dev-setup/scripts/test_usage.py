@@ -658,3 +658,17 @@ def test_escalation_note_for_marker_and_override():
     assert usage.escalation_note([marker], []) == "הסלמה: code, בדיקות אדומות"
     assert usage.escalation_note([], ["strong-model"]) == "עקיפה ידנית"
     assert usage.escalation_note([], ["task"]) == ""
+
+
+def test_merge_review_skill_is_the_review_merge_stage(tmp_path: Path):
+    """A turn under dev-merge-review counts to the pre-merge reviewer (S-1.99)."""
+    main = write_jsonl(
+        tmp_path / "s2.jsonl",
+        [
+            {"type": "user", "uuid": "u0", "timestamp": "T00", "sessionId": "s2"},
+            skill_call("a1", "T01", "dev-merge-review"),
+            reply("a2", "T02", output=700),
+        ],
+    )
+    result = usage.split_session(main, [], "short", repair=False)
+    assert set(result["stages"]) == {"review_merge"}

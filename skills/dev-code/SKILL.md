@@ -372,7 +372,10 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
        (`reference/follow-ups.md`), followed by the same one comment, with the proposals that
        opened, and no decision line (not asked yet). An orchestrator's child opens none: they stay in the comment, for the
        orchestrator's window.
-    2. **The merge is not asked in the question window.** Only when Dolev is in the chat (the
+    2. **When `merge_route.py <N>` returns `reviewer`** (S-1.99), and the four conditions below hold with Dolev in the chat, the merge is the pre-merge reviewer's: open it with `create_session` instead of running `dev-ship`.
+       `source_url` of the repo, `model` and `effort` from `models.py row merge-review`, the title `<repo>: סוקר לפני מיזוג #<PR>`, no `extra_allowed_tools` and no `environment_id` (so `guard_create_session.py` adds no window). The prompt is fixed, two lines: `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->`, then `הרץ את dev-merge-review`, with nothing about the code.
+       The chat says, in one line, with the link to the reviewer's session, that when it writes no review the PR waits for Dolev, and the hand-off comment says "המיזוג: אצל הסוקר שלפני המיזוג". The reviewer does not open (no tool, the window declined, an error): the run below follows, and its message says "הסוקר שלפני המיזוג לא נפתח: <למה>" instead of the `line`. A session on the desktop has no `create_session`: it goes the same way. An orchestrator's child opens no reviewer (S-2.29).
+    3. **The merge is not asked in the question window.** Only when Dolev is in the chat (the
        test above) and all four conditions of S-3.13 hold (the hand-off above is done; CI is green on the last push, or the billing flag is
        on or the repo has no CI (`none`) and the local checks of step 7 passed; no unticked box in the open-questions section
        of the issue or the PR; the follow-up tasks were asked), write the message below in the
@@ -380,16 +383,16 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
        question: approving it merges, and `dev-ship` stops the app and cleans up the worktree
        and branch, so step 12 does not apply. Declining it leaves the issue in `status:in-review`
        (`dev-ship`, step 5).
-    3. **The message before the window:** the PR and the issue, the link to the PR's changes,
+    4. **The message before the window:** the PR and the issue, the link to the PR's changes,
        the CI state (or "ה-CI לא רץ: החיוב חסום"), one line on why the PR came to Dolev (the
        `line` `merge_route.py <N>` prints; `reference/pipeline.md`, "מה הולך
        לדולב", S-1.98), and the fixed line
        "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה".
-    4. **When `dev-ship` does not run:** an unticked box (wait for his answer); the test fails
+    5. **When `dev-ship` does not run:** an unticked box (wait for his answer); the test fails
        (the follow-up tasks were not asked in a window either, so condition 4 fails too); an
        orchestrator's child (its contract forbids a merge; the orchestrator's merge is S-2.18). There the comment and
        chat message above are the hand-off, as before.
-    5. **A fix** he asks for in words in the chat: move the issue `status:in-review` →
+    6. **A fix** he asks for in words in the chat: move the issue `status:in-review` →
        `status:needs-repair`, comment on it with his words quoted, and start the repair round in
        this session (no WIP gate, like every repair).
 

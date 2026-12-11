@@ -40,7 +40,7 @@ def codes(result):
 def test_no_follow_ups_goes_to_the_reviewer():
     result = merge_route.route(issue(), [comment(NONE)])
     assert result["route"] == "reviewer" and result["reasons"] == []
-    assert result["line"] == merge_route.NO_REVIEWER
+    assert result["line"] == merge_route.GOES_TO_REVIEWER
 
 
 def test_costs_money_goes_to_dolev():

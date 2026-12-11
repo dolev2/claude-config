@@ -14,7 +14,7 @@
 | `code` | קידוד, כולל סבב תיקון | `dev-code` | `sonnet` | `medium` |
 | `escalated` | קידוד שנתקע, או משימה שדולב סימן (S-1.105) | | `opus` | `high` |
 | `code-review` | הסוקר שבתוך הקידוד | | `opus` | `high` |
-| `merge-review` | הסוקר שלפני המיזוג (S-1.99) | | `opus` | `high` |
+| `merge-review` | הסוקר שלפני המיזוג (S-1.99) | `dev-merge-review` | `opus` | `high` |
 | `merge` | מיזוג | `dev-ship` | `sonnet` | `low` |
 | `orchestrate` | המתזמר | `dev-orchestrate` | `opus` | `medium` |
 | `next` | בחירת המשימה הבאה | `dev-next` | `sonnet` | `low` |
@@ -42,7 +42,7 @@
 4. **סוכן שסקיל של הצינור פותח** (`Agent`): `model` ו-`effort` מהשורה שלו.
    1. **הסוקר שבתוך הקידוד** (`dev-code`, שלב 10): השורה `code-review`. הוא לא יורש את המודל הזול של הקידוד.
    2. **סוכן חיפוש** (`subagent_type: "Explore"`) שסקיל של הצינור פותח: השורה `search`. `dev-plan` (שלב 3) ו-`dev-code` (שלב 3) מפנים לכאן.
-   3. **הסוקר שלפני המיזוג** (S-1.99): השורה `merge-review`, כשהוא ייבנה.
+   3. **הסוקר שלפני המיזוג** (S-1.99): השורה `merge-review`, בפתיחה של `create_session` (`dev-code` שלב 11, `dev-spec` צעד 9).
    4. **סוכן אחר** (חלק בעבודה במקביל, `parallel.md`) יורש את המודל של הסשן.
 
 הפקודות:
