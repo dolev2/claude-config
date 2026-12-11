@@ -11,6 +11,14 @@ Runs the whole tail of a change in one go: rebase onto the default branch → te
 → open questions → squash-merge → issue to `status:done` → cleanup. None of these happen if an earlier one
 fails. Do not skip or reorder the steps, and stop the moment one of them fails.
 
+## Reviewer mode (S-1.99, #728)
+
+The session's first line is `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->` and `dev-merge-review` called this skill after an `approved` review of the PR's head: the same way to merge (S-1.16), without changing the PR.
+
+1. **Steps 1–4c do not run.** The reviewer already checked them on the head. Any commit, rebase or push would cancel the approval and the reviewer's identity in the guard (S-3.15).
+2. **Step 5:** the head is still the reviewed one and `mergeable` is `true`. Otherwise no rebase: the PR goes back to repair (`dev-merge-review`, result 2) with the reason. The merge is pinned to the head (`expectedHeadSha`), and the guard passes it with no window.
+3. **Steps 6–8 as usual**, plus a comment on the issue that the reviewer merged, with a link to the review. The reviewer does not pass the "Dolev in the chat" test, like an orchestrator's child: every question of step 8 (the update after a change to the spec, process tasks) is written as a comment on the issue, with no offer for the next session.
+
 ## Step 0: Orient
 
 ```bash

@@ -26,14 +26,13 @@ comments on GitHub:
 `costs-money` is read.
 
 Items 3-4 of the part (the reviewer passed it on, or did not run) are the reviewer's
-own result (#728); this script does not read them. route() is pure, so the reviewer
-and the guard call it directly instead of copying the rule.
+own result (dev-merge-review, #728); this script does not read them. route() is
+pure, so the reviewer and the guard call it directly instead of copying the rule.
 
 Prints JSON: {issue, route: "dolev" | "reviewer", reasons: [{code, message, ...}],
 line}. A follow-up reason also has `key` and `text` (the task's first 80 characters).
 `line` is the one line of the message before the merge's permission window: the
-reasons, or, with none, that the PR comes to Dolev only because the reviewer is not
-there yet (#728).
+reasons, or, with none, that the PR goes to the pre-merge reviewer.
 Exit 0 with either route; 2 on bad arguments.
 """
 
@@ -46,9 +45,8 @@ from gh_rest import api, api_list, current_repo
 
 COSTS_MONEY = "costs-money"
 SNIPPET = 80
-NO_REVIEWER = (
-    "אין סיבה שמחזיקה את ה-PR אצל דולב, והוא מגיע אליו רק כי הסוקר שלפני המיזוג"
-    " עוד לא קיים (#728)."
+GOES_TO_REVIEWER = (
+    "אין סיבה שמחזיקה את ה-PR אצל דולב: הוא הולך לסוקר שלפני המיזוג (S-1.99)."
 )
 
 
@@ -106,7 +104,7 @@ def route(issue: dict, comments: list[dict], spec: bool = False) -> dict:
         reasons.append({"code": COSTS_MONEY, "message": message})
     if not spec:
         reasons += follow_up_reasons(number, comments)
-    line = " ".join(reason["message"] for reason in reasons) or NO_REVIEWER
+    line = " ".join(reason["message"] for reason in reasons) or GOES_TO_REVIEWER
     return {
         "issue": number,
         "route": "dolev" if reasons else "reviewer",
