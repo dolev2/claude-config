@@ -1,8 +1,9 @@
 name: Sprint goal guard
 description: >
-  Checks an issue's sprint-goal line on every change to the issue (S-6.2): a valid line
-  takes needs:sprint-goal off, a superfluous one is deleted, and any other reason gets the
-  label and one Hebrew comment. The rules are in skills/dev-setup/scripts/sprint_goal_guard.py.
+  Checks an issue's sprint-goal line on every change to the issue (S-6.2), or the line of
+  every open issue of a sprint on every change to the sprint (S-6.3): a valid line takes
+  needs:sprint-goal off, a superfluous one is deleted, and any other reason gets the label
+  and one Hebrew comment. The rules are in skills/dev-setup/scripts/sprint_goal_guard.py.
 
 # One copy for every repo with sprints: each repo's sprint-goal-guard.yml calls
 # dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main, like close-out,
@@ -15,6 +16,10 @@ description: >
 inputs:
   issue:
     description: The issue's number, or several separated by spaces; empty does nothing
+    required: false
+    default: ""
+  milestone:
+    description: A milestone's number, to check every open issue of it; empty does nothing
     required: false
     default: ""
   token:
@@ -31,15 +36,20 @@ runs:
         GH_TOKEN: ${{ inputs.token }}
         REPO: ${{ github.repository }}
         ISSUES: ${{ inputs.issue }}
+        MILESTONE: ${{ inputs.milestone }}
         SCRIPT: ${{ github.action_path }}/../../scripts/sprint_goal_guard.py
       run: |
-        if [ -z "$ISSUES" ]; then
-          echo "No issue given, nothing to check."
+        if [ -z "$ISSUES" ] && [ -z "$MILESTONE" ]; then
+          echo "No issue or milestone given, nothing to check."
           exit 0
         fi
         if [ ! -f "$SCRIPT" ]; then
           echo "::error::sprint_goal_guard.py not found next to the action ($SCRIPT)"
           exit 1
         fi
-        # $ISSUES unquoted on purpose: several numbers are several arguments.
-        python3 "$SCRIPT" --repo "$REPO" $ISSUES
+        if [ -n "$MILESTONE" ]; then
+          python3 "$SCRIPT" --repo "$REPO" --milestone "$MILESTONE"
+        else
+          # $ISSUES unquoted on purpose: several numbers are several arguments.
+          python3 "$SCRIPT" --repo "$REPO" $ISSUES
+        fi
