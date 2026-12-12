@@ -158,7 +158,6 @@ def test_worktree_grader_tells_the_main_folder_apart(tmp_path, steps, matches):
 
 
 FIXTURE = Path(run.__file__).parent / "fixture"
-TEMPLATES = FIXTURE.parents[1] / "skills" / "dev-setup" / "templates"
 CODE_CASES = sorted(
     p.name for p in (Path(run.__file__).parent / "cases").glob("dev-code-*")
 )
