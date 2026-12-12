@@ -24,7 +24,7 @@ and what this session did not record yet.
 
 `baseline` builds the starting point once, from cloud session summaries: the rows the
 agent copied from `list_sessions` and from each session's last `result` event
-(`{id, title, tags, created_at, model_usage}`), for the last 30 tasks merged.
+(`{id, title, tags, created_at, model_usage}`), for the last BASELINE_TASKS merged.
 
 `report` prints the table per stage: the average per merged task before (the baseline)
 and after (the records on the issues merged since).
@@ -41,15 +41,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import models as models_script
+import params
 from gh_rest import api, api_list, current_repo, gh_api
 
 MARKER = "stage-usage"
 MARKER_RE = re.compile(r"<!-- stage-usage: (\{.*?\}) -->", re.DOTALL)
 BASELINE = Path(__file__).resolve().parents[3] / "docs" / "usage-baseline.json"
-BASELINE_TASKS = 30
+BASELINE_TASKS = params.require("baseline-tasks")  # reference/params.md (S-1.112)
 COPY_TOLERANCE = 0.02  # a copied session whose cost is off by more is rejected
 SUM_TOLERANCE = 0.10  # a task whose stages and sessions differ by more is flagged
-MIN_AFTER = 5
+MIN_AFTER = params.require("min-after")
 
 # USD per million tokens: input, output, cache read (the list prices). A cache write
 # costs 1.25 times the input price for 5 minutes and 2 times for an hour; checked

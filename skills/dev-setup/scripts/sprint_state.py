@@ -20,6 +20,9 @@ not read.
 
 The keys:
 
+    limits           {children, wip}: the ceilings of params.md (S-1.112)
+    free_children    limits.children minus the issues in --claimed, never below 0:
+                     how many children the orchestrator may still open
     dispatch         ready for a child session: Claude's turn, no open blocker, not an
                      umbrella, not costs-money, not paused, not claimed, no file shared
                      with work in flight. A spec child first (status "spec", S-2.14):
@@ -106,11 +109,12 @@ PR waits for it, and the child writes that in a comment. --wait works as --may-c
 
 --may-code <N> prints only {may_code, wip: {in_review, open}, overlaps} and exits 0 when
 the child that just planned #N may code it, 1 when not (S-2.17). The WIP gate comes
-first: three or more issues of the repo in `status:in-review` close it, and then the
+first: WIP_LIMIT or more issues of the repo in `status:in-review` close it, and then the
 overlaps are not read. A child does not know which issues are claimed (session tags are
 not its to read), so the work in flight is every other sprint issue in review, and every
-other sprint issue whose Plan's branch already changed files. --wait <minutes> checks
-again every 5 minutes while only an overlap holds it, until it may code or time is up.
+other sprint issue whose Plan's branch already changed files. --wait [minutes] checks
+again every 5 minutes while only an overlap holds it, until it may code or time is
+up (no number: `overlap-wait` of params.md).
 """
 
 import argparse
@@ -125,6 +129,7 @@ import billing_flag
 import follow_ups
 import merge_declines
 import models
+import params
 import sprint_evals
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
@@ -142,18 +147,39 @@ from spec_check import gaps, git, parse_spec, spec_files_at
 from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_goal_guard import LABEL as GOAL_LABEL
-from sprint_proposals import proposals, spec_merge_queue, spec_split
+from sprint_proposals import IN_FLIGHT, proposals, spec_merge_queue, spec_split
 from sprint_rule import no_sprint_message, refuse_triage
 
 DISPATCH_ORDER = ["needs-repair", "ready-to-execute", "explore"]
 DOLEV_TURN = ["plan-questions", "in-review"]
-WIP_LIMIT = 3  # in review at once before a new issue waits (git-flow.md, "שער WIP")
+# The limits come from reference/params.md (S-1.112): in review at once before a new
+# issue waits (git-flow.md, "שער WIP"), children at once per repo, and the minutes
+# --wait without a number waits for an overlap.
+WIP_LIMIT = params.require("wip-limit")
+CHILD_LIMIT = params.require("children")
+OVERLAP_WAIT = params.require("overlap-wait")
 WAIT_INTERVAL = 5 * 60  # seconds between two checks of --may-code --wait
 PROMPTS = {
     "explore": "תחקור את #{}",
     "ready-to-execute": "תקודד את #{}",
     "needs-repair": "תקודד את #{}",
 }
+
+
+def free_children(claimed: list[int], found: list[dict]) -> int:
+    """How many children may still open: the ceiling minus the active children.
+
+    The claimed issues are counted, but a spec child is tagged with every proposal it
+    writes and is one child (orchestrate-spec.md), so the claimed proposals of one spec
+    PR (or of no PR yet) count once.
+    """
+    spec_groups = {
+        p["pr"] for p in found if p["number"] in claimed and p["stage"] in IN_FLIGHT
+    }
+    spec_claimed = sum(
+        1 for p in found if p["number"] in claimed and p["stage"] in IN_FLIGHT
+    )
+    return max(CHILD_LIMIT - (len(claimed) - spec_claimed + len(spec_groups)), 0)
 
 
 def claimed_list(text: str) -> list[int]:
@@ -382,6 +408,8 @@ def state(
         entry["declined"] = declined_of(entry["number"], entry["head_sha"])
     return {
         "sprint": sprint,
+        "limits": {"children": CHILD_LIMIT, "wip": WIP_LIMIT},
+        "free_children": free_children(claimed, found),
         "dispatch": spec_dispatch + dispatch,
         "held_by_goal": goal_held,
         "held_by_overlap": spec_held + held,
@@ -616,8 +644,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--wait",
         type=float,
+        nargs="?",
+        const=OVERLAP_WAIT,
         metavar="MINUTES",
-        help="with --may-code: check again every 5 minutes while an overlap holds it",
+        help="with --may-code: check again every 5 minutes while an overlap holds it"
+        " (no number: overlap-wait of params.md)",
     )
     parser.add_argument(
         "--may-evals",

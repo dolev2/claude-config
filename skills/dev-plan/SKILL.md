@@ -66,7 +66,8 @@ keeps them: edit it in the headings it already has.
    relabel it. If every row is blocked, say so and stop. An issue Dolev named that is blocked:
    say it is blocked and by what, and plan it only when he explicitly asks for that.
 
-   **Up to three issues per run**: the top three unblocked rows. The fourth would be planned in a
+   **Up to `plan-batch` issues per run** (`python "$HOME/.claude/skills/dev-setup/scripts/params.py" value plan-batch`,
+   `reference/params.md`): the top unblocked rows. The one after them would be planned in a
    compacted context. The WIP gate applies to Execute, not here.
 
    `status:plan-questions` is Dolev's turn, never scanned here. When he answers, he moves the
@@ -93,7 +94,7 @@ keeps them: edit it in the headings it already has.
    - **`Triage`, or another milestone:** "תכתוב אפיון ל-#N", as before;
    - **no milestone:** it goes into `Triage` first (`triage.py`, S-1.86), and then as `Triage`.
    It
-   does not count toward the three issues of the run, and it is none of the two hand-off
+   does not count toward the issues of the run, and it is none of the two hand-off
    paths of step 7: the summary gives it a line of its own (step 8).
 
    Two situations look alike but are not:
@@ -209,7 +210,7 @@ keeps them: edit it in the headings it already has.
    - **Too big?** If the issue holds more than one PR that can be reviewed on its own, propose a
      split in chat: each sub-issue's title, one line of scope, and the blockers between them.
      On Dolev's OK, split it with `dev-issue`, which holds the split rules; then plan the parts
-     (they count toward the three per run). Size is the reason to split, not dependency: parts
+     (they count toward `plan-batch` per run). Size is the reason to split, not dependency: parts
      that depend on each other stay separate issues joined by "Blocked by".
    - **No work of its own?** An issue that is only a question or a decision for a single task,
      with no PR of its own, moves into that task: an unticked box in its open-questions section,
@@ -318,13 +319,13 @@ keeps them: edit it in the headings it already has.
      costs money) write their line as a comment on the issue instead, so the orchestrator sees
      that the child stopped before the code. Before the code, one check of what the
      orchestrator sees, in the background (`run_in_background`, with a `timeout` of 2400000,
-     40 minutes: the default stops a background command at 30, before `--wait 30` prints):
+     40 minutes: the default stops a background command at 30, before the wait ends; `--wait` alone waits `overlap-wait` minutes, `reference/params.md`):
      ```bash
-     python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --may-code <N> --wait 30
+     python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --may-code <N> --wait
      ```
      Exit 0: `dev-code` on it, skipping its step 1 (the gate was just checked). Exit 1, its JSON
-     says why: `wip.open` false (three or more in review), or `overlaps` still there after 30
-     minutes (the other issues and their files). Then a comment on the issue with that reason,
+     says why: `wip.open` false (`wip-limit` or more in review), or `overlaps` still there after
+     the wait (the other issues and their files). Then a comment on the issue with that reason,
      the label stays `status:ready-to-execute`, and the turn ends: the orchestrator asks about
      the gate in its window, or opens a coding child once the overlap ends. Exit 2 (the issue
      is not open, bad input): a comment with the error, and the turn ends.
@@ -347,7 +348,7 @@ keeps them: edit it in the headings it already has.
 - A decision comes only from Dolev himself (`reference/chat-decisions.md`).
 - A comment is for questions only (the question path). A change Dolev asks for is an edit to
   the plan with a line in its log, and content for another issue is an edit to that issue.
-- At most three issues planned per run. Each ready plan then runs `dev-code`, one after the other (step 8).
+- At most `plan-batch` issues planned per run. Each ready plan then runs `dev-code`, one after the other (step 8).
 - Split for size, link for dependency. An issue merges into another, on Dolev's OK, only when
   it has no PR of its own, or when two small issues overlap in files, neither has a PR yet,
   and together they are still one PR that can be reviewed on its own (`reference/dependencies.md`).

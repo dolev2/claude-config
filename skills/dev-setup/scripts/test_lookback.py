@@ -1,4 +1,4 @@
-"""lookback.py: the look back at the model table every 30 merges (S-1.107)."""
+"""lookback.py: the look back at the model table every WINDOW merges (S-1.107)."""
 
 import json
 from argparse import Namespace
