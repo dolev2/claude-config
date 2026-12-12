@@ -42,7 +42,7 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues?state=open&labels=status:in-review" \
      --no-pulls --field number --field title --field html_url
    ```
-   **Three or more: do not start without asking.** List them for Dolev and ask whether to go
+   **`wip-limit` or more (`python "$HOME/.claude/skills/dev-setup/scripts/params.py" value wip-limit`): do not start without asking.** List them for Dolev and ask whether to go
    ahead anyway. Continue only on an explicit yes. The gate (what counts, what is exempt, and
    why an orchestrator child skips this step: the orchestrator checked it, or, for a child
    that planned the issue in this turn, `sprint_state.py --may-code` did, `dev-plan` step 8):

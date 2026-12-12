@@ -1,20 +1,20 @@
-"""Every 30 merges, a look back at the model table (S-1.107).
+"""Every WINDOW merges, a look back at the model table (S-1.107).
 
 Usage, after a merge and after `usage.py record` (dev-ship, step 6):
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/lookback.py" check [--repo owner/name] [--dry-run]
 
-Counts the pull requests merged in the repo since the previous look. Fewer than 30:
-prints nothing. The 30th opens one backlog proposal in Triage with the usage report
+Counts the pull requests merged in the repo since the previous look. Fewer than WINDOW:
+prints nothing. The WINDOW-th opens one backlog proposal in Triage with the usage report
 (`usage.py`), what was checked and the proposed changes to the table. A look that finds
-nothing to change, or that has fewer than 30 measured tasks, opens the proposal and
+nothing to change, or that has fewer than WINDOW measured tasks, opens the proposal and
 closes it at once, so the look is visible. The table itself changes only through the
 spec (S-1.104).
 
 The previous look is the newest proposal titled "מבט לאחור על הטבלה" in the repo, which
 carries a hidden `<!-- usage-lookback: {"window_end": ...} -->` marker. The window ends
-at the 30th merge, not at the time of the run, so a 31st merge counts for the next
-look. With no earlier proposal the window starts where the baseline ends.
+at the WINDOW-th merge, not at the time of the run, so the next merge counts for
+the next look. With no earlier proposal the window starts where the baseline ends.
 
 Exit 1 when GitHub or the baseline cannot be read: the merge goes on, and the look comes
 at the next merge. The mechanism: ../reference/usage.md, "מבט לאחור".
@@ -29,12 +29,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 import models
+import params
 import usage
 from gh_rest import api_list, current_repo, gh_api
 from triage import triage_number
 
-WINDOW = 30
-ESCALATION_SHARE = 0.25  # a stage that escalated in this share of the tasks or more
+WINDOW = params.require("lookback-window")  # reference/params.md (S-1.112)
+# A stage that escalated in this share of the tasks or more:
+ESCALATION_SHARE = params.require("escalation-share") / 100
 SHARE_TEXT = f"{ESCALATION_SHARE:.0%}"
 TITLE = "מבט לאחור על הטבלה"
 MARKER_RE = re.compile(r"<!-- usage-lookback: (\{.*?\}) -->", re.DOTALL)
@@ -315,7 +317,7 @@ def open_proposal(repo: str, start: str, end: str, outcome: dict) -> tuple[int, 
 
 
 def check(args: Namespace) -> int:
-    """`check`: opens the look of S-1.107 when this merge is the 30th."""
+    """`check`: opens the look of S-1.107 when this merge is the WINDOW-th."""
     repo = args.repo or current_repo()
     try:
         due = decide(repo, args)
@@ -340,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
     """Runs `check`; returns the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    one = commands.add_parser("check", help="open the look when 30 merges passed")
+    one = commands.add_parser("check", help="open the look when WINDOW merges passed")
     one.add_argument("--repo")
     one.add_argument("--dry-run", action="store_true")
     one.add_argument("--baseline", default=str(usage.BASELINE))
