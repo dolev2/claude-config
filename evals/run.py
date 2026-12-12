@@ -42,7 +42,7 @@ from summary import (  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
-SKILLS = ("dev-ship", "dev-code", "dev-plan", "dev-issue")
+SKILLS = ("dev-ship", "dev-code", "dev-plan", "dev-issue", "dev-next")
 RUN_ALL = ("skills/dev-setup/reference/",)
 CASES_DIR = "evals/cases/"
 HOLDOUT_DIR = "evals/holdout/"
@@ -56,7 +56,12 @@ RUNS = 1
 # The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
 # entry has no row and runs on the session's model. dev-code's review agent runs on
 # CODE_REVIEW_ROW inside the case, as it does in a real session.
-SKILL_ROWS = {"dev-ship": "merge", "dev-code": "code", "dev-plan": "plan"}
+SKILL_ROWS = {
+    "dev-ship": "merge",
+    "dev-code": "code",
+    "dev-plan": "plan",
+    "dev-next": "next",
+}
 CODE_REVIEW_ROW = "code-review"
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in
 # "<parent of repo>/worktrees" lands in $HOME/worktrees, outside the folder the file

@@ -37,6 +37,14 @@ The keys:
                      does: {number, by: [the issues running them]}. One at a time, the
                      account's usage limit is shared (S-2.28, sprint_evals.py); a child
                      that only touches a skill is not held
+    held_by_goal     would be in dispatch, but marked needs:sprint-goal, and its
+                     sprint-goal line is still not valid: {number, reason, label}.
+                     The line is checked itself, not only the label: the guard
+                     (S-6.2) sets and removes the label, and the gate must not wait
+                     on Actions that did not run. A label with a valid line, or a
+                     broken line with no label, holds nothing (S-6.4,
+                     sprint_goal_fix.py). Proposals are not held: the part speaks of
+                     planning and code only
     held_by_overlap  would be in dispatch, but shares a planned file with work in flight
                      (claimed, in review, or earlier in dispatch), so it runs after it.
                      Work in flight counts its planned files and the files its Plan's
@@ -120,6 +128,7 @@ import models
 import sprint_evals
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
+from goal_line import REASONS, check
 from issue_body import SPECS_DIR, plan_branch, sections
 from pipeline_shas import CACHE, pipeline_shas
 from rank_issues import (
@@ -132,6 +141,7 @@ from rank_issues import (
 from spec_check import gaps, git, parse_spec, spec_files_at
 from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
+from sprint_goal_guard import LABEL as GOAL_LABEL
 from sprint_proposals import proposals, spec_merge_queue, spec_split
 from sprint_rule import no_sprint_message, refuse_triage
 
@@ -211,6 +221,35 @@ def overlaps(
     return [row for row in found if row["files"]]
 
 
+def held_by_goal(
+    candidates: list[Issue], by_number: dict[int, dict], milestone: dict | None
+) -> tuple[list[Issue], list[dict]]:
+    """(the candidates that go on, the ones held by a marked sprint-goal line), S-6.4.
+
+    `milestone` is the sprint as REST returns it (title, state, description); None
+    holds nothing back. An issue is held only when it carries needs:sprint-goal and
+    goal_line.check still finds its line invalid.
+    """
+    if milestone is None:
+        return candidates, []
+    go_on, held = [], []
+    for issue in candidates:
+        node = by_number[issue.number]
+        marked = GOAL_LABEL in [label["name"] for label in node["labels"]["nodes"]]
+        result = check(node.get("body"), milestone) if marked else None
+        if result is None or result.valid:
+            go_on.append(issue)
+        else:
+            held.append(
+                {
+                    "number": issue.number,
+                    "reason": result.reason,
+                    "label": REASONS[result.reason],
+                }
+            )
+    return go_on, held
+
+
 def dispatch_split(
     candidates: list[Issue],
     files: dict[int, set[str]],
@@ -280,6 +319,7 @@ def state(
     declined_of: Callable[[int, str], bool] = never_declined,
     evals: set[int] = frozenset(),
     escalated: set[int] = frozenset(),
+    sprint_milestone: dict | None = None,
 ) -> dict:
     """The sprint's state, with what it reads from GitHub passed in as functions.
 
@@ -290,6 +330,7 @@ def state(
     `declined_of(number, head_sha)` says whether Dolev declined that merge (S-2.18).
     `evals` are the open issues that run the skill evals (sprint_evals.py, S-2.28).
     `escalated` holds the issues with an escalation marker in a comment (S-1.105).
+    `sprint_milestone` is the sprint as REST returns it, for held_by_goal (S-6.4).
     """
     in_sprint = [
         n for n in nodes if n["milestone"] and n["milestone"]["title"] == sprint
@@ -311,6 +352,7 @@ def state(
     ]
     umbrellas = [i for i in eligible if i.umbrella]
     candidates = [i for i in eligible if i not in umbrellas]
+    candidates, goal_held = held_by_goal(candidates, by_number, sprint_milestone)
     # Bug-first is a rule for what Claude picks (#202); Dolev's lists keep the tier
     # first, so his questions come in the same order as before.
     dolev_turn = sorted(
@@ -341,6 +383,7 @@ def state(
     return {
         "sprint": sprint,
         "dispatch": spec_dispatch + dispatch,
+        "held_by_goal": goal_held,
         "held_by_overlap": spec_held + held,
         "held_by_evals": held_evals,
         "proposals": [
@@ -528,6 +571,27 @@ def open_parts(files: dict[str, str]) -> dict[int, list[str]]:
     return found
 
 
+def sprint_milestone(repo: str, nodes: list[dict], sprint: str) -> dict | None:
+    """The sprint's milestone as REST returns it, or None when it cannot be read.
+
+    The nodes carry no description and an upper-case state, so goal_line.check cannot
+    read them (S-6.4). A failed read only warns: no issue is held by its goal then.
+    """
+    number = next(
+        (
+            n["milestone"]["number"]
+            for n in nodes
+            if n["milestone"] and n["milestone"]["title"] == sprint
+        ),
+        None,
+    )
+    try:
+        return api(f"repos/{repo}/milestones/{number}") if number else None
+    except SystemExit as err:  # gh_api exits with gh's error
+        print(f"sprint milestone not read, no goal check: {err}", file=sys.stderr)
+        return None
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--milestone", help="defaults to the current sprint")
@@ -600,6 +664,7 @@ def main(argv: list[str] | None = None) -> None:
         lambda number, sha: merge_declines.is_declined(declined, number, sha),
         evals,
         escalated_issues(comments),
+        sprint_milestone(repo, nodes, sprint),
     )
     result |= pipeline_shas(CACHE)
     result["billing_flag"] = billing_flag.current(CACHE)

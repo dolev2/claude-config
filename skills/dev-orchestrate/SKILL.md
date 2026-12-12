@@ -113,7 +113,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    error (`rate_limit`) is "stopped on the usage limit", not failed (S-2.28; `orchestrate.md`,
    "מצב בן", item 5): note the reset time, `ScheduleWakeup` to it with `send_message` "המשך" to the
    same child, and open nothing until then. Only that pair: a failed child (`status_bucket` `failed`) is idle
-   too, and stays failed: not active, and a question in step 5's window (item 3).
+   too, and stays failed: not active, and a question in step 5's window (item 4).
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
@@ -184,6 +184,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       the same hand-off (local mode: the local one), with `--reason` and the reason in plain words. Exit 0: read this
       skill and the "Read first" files again before going on.
    4. The first check (no previous line, or a hand-off's line: Start, item 5): only note both.
+   Then "Before dispatch" below, with the same picture (S-6.4).
    The check never leans on an old read.
 3. **Changes.** First note the time, as `<now>` (ISO, UTC). The watch stops at its first change,
    so it may not have seen them all: run it once over every issue of a child that is not
@@ -230,7 +231,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says, with the entry's `model` and
    `effort` (S-1.104). `held_by_overlap` waits; say
-   on which issue. `held_by_evals` waits too, and the picture says which child runs the skill evals
+   on which issue. `held_by_goal` waits too: "מחכה לשורת מטרה: <label>". `held_by_evals` waits too, and the picture says which child runs the skill evals
    now (`by`): one such child at a time, since the usage limit is the account's (S-2.28). A
    child that only touches a skill is not held. A child **stopped on the usage limit** (`orchestrate.md`,
    "מצב בן", item 5) means no child opens at all until it resets. A spec child (`status: "spec"`, always first, one spec in flight at a time) writes every
@@ -268,11 +269,14 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    1. a plan's open questions: the questions themselves. A spec PR's open questions
       (`proposals`, stage `questions`: its unticked boxes) are asked the same way;
    A proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on.
-   2. the coding children held by the WIP gate (step 4): one question, the issues in
+   2. the sprint-goal questions of "Before dispatch", item 1: an issue with no fitting goal
+      (its options by its kind, `pipeline.md`, "מטרות הספרינט", item 5.1), and a sprint with no
+      goals (the proposed list);
+   3. the coding children held by the WIP gate (step 4): one question, the issues in
       `status:in-review`, and which held issues to open anyway (`multiSelect`, one option
       per issue), with "wait" first;
-   3. a child blocked on a permission prompt or failed: which session, which tool, and a link;
-   4. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
+   4. a child blocked on a permission prompt or failed: which session, which tool, and a link;
+   5. a follow-up task (S-2.16, `reference/follow-ups.md`): the first entry of
       `follow_ups` (step 2's `sprint_state.py`, read by `follow_ups.py` from every hand-off
       under `#### משימות המשך`, open and closed issues alike, minus the ones already asked).
       **One follow-up per window, from all children together**, last in the window; the
@@ -352,7 +356,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    above it, one per gap, and so do its `follow_up_gaps`, "#N: <message>",
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
-   so the wait stays in view. Nothing to open and nothing to ask: the line says what the sprint waits
+   so the wait stays in view. Each `held_by_goal` issue that waits for Dolev gets a line too, "#N: מחכה לשורת מטרה: <label>". Nothing to open and nothing to ask: the line says what the sprint waits
    for, including a spec ("מחכה לאפיון של #N") and the usage limit ("לא נפתח בן: המגבלה מתאפסת ב-<שעה>"). Then, when any child is active, start the background watch: stop the previous one if
    it still runs (`TaskStop`), so two never run, and in Bash with `run_in_background`:
    ```bash
@@ -366,9 +370,38 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    the next check. Last, `ScheduleWakeup` of 1200–1800 seconds as a fallback; the watch and PR
    events wake it sooner.
 
+## Before dispatch
+
+Checks that run on every check, right after step 2, before any child opens (S-6.4,
+`docs/decisions/660-checks-before-dispatch.md`). Each item is one check; a check that stops
+issues has its own key in `sprint_state.py` (`held_by_<check>`), outside `dispatch`. The rule
+of each check lives in its owner file: this section only says when it runs and what to do.
+
+1. **The sprint-goal line** (`pipeline.md`, "מטרות הספרינט", item 7). `held_by_goal` lists the
+   issues that carry `needs:sprint-goal` with a line that is still not valid. Run
+   `python "$HOME/.claude/skills/dev-setup/scripts/sprint_goal_fix.py"` on the sprint's marked
+   issues: it rewrites a line with an old name or wording by itself, and returns the rest.
+   1. `choose`: pick one goal by `pipeline.md`, "מטרות הספרינט", item 4, and write it with
+      `sprint_goal_fix.py <N> --goal <K>`. No goal fits: the question goes into step 5's window.
+      What Dolev chose: a new goal is written first at the end of the milestone's description
+      (`PATCH` with `--input`, `cloud.md`), then `--goal`; another sprint replaces the
+      milestone, then `--goal`. Never the label: the edit runs the guard, which removes it.
+   2. `sprint_goals`: write a numbered list of goals from the sprint's issues and put it in
+      step 5's window. After the yes: `PATCH` the description (the cloud adds its signature,
+      and the summary says so), and run the script again on those issues, now case 2.
+   3. An issue in Dolev's turn (`plan-questions`, `in-review`) is completed too: the line is
+      one Claude writes, and nothing else in the issue changes.
+   4. When the script wrote a line, run `sprint_state.py` again with the same flags and go on
+      with its output, so the issue that was fixed leaves `held_by_goal` in this same check.
+      `dispatch` stays the only source: no issue is put back by hand.
+   5. `changed`, `no_context` or `not_open` in the script's answer: nothing was written. Say so in
+      the summary and leave the issue marked; the next check reads it again.
+   6. The question is asked again in each check while Dolev has not answered, like a plan's
+      question: a check keeps no memory of the last one.
+
 ## The end
 
-`dispatch`, `held_by_overlap`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
+`dispatch`, `held_by_overlap`, `held_by_goal`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
 active: first the full skill-evals run (S-2.30): the last check's summary line does not carry
 `evals_run <sha>` yet (the run came back complete, with or without bugs), and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
 says `run: true`. Then the run, its result and its bugs are `reference/sprint-end-evals.md`, and a

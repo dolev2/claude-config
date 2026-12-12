@@ -31,7 +31,7 @@ import sys
 from urllib.parse import quote
 
 from gh_rest import current_repo
-from goal_line import REASONS, check, issue_number, sprint_goals
+from goal_line import REASONS, check, goal_line_text, issue_number, sprint_goals
 from issue_body import goal_lines, without_goal_lines
 
 LABEL = "needs:sprint-goal"
@@ -143,11 +143,6 @@ def milestone_issues(repo: str, milestone: int) -> list[int]:
         if len(issues) < PAGE_SIZE:
             break
     return numbers
-
-
-def goal_line_text(title: str, number: int, wording: str) -> str:
-    """The sprint-goal line as S-1.85 writes it."""
-    return f"מטרה בספרינט: {title} · {number}. {wording}"
 
 
 def fingerprint(text: str) -> str:

@@ -8,6 +8,7 @@ from issue_body import (
     goal_lines,
     one_line,
     spec_line,
+    with_goal_line,
     without_goal_lines,
 )
 
@@ -150,3 +151,76 @@ def test_without_goal_lines_leaves_a_body_without_a_line_alone():
     body = goal_body("תלוי ב: #3.")
     assert without_goal_lines(body) == body
     assert without_goal_lines("") == ""
+
+
+GOAL_BODY = (
+    "### מה רוצים\n\nמשהו.\n\n### הקשר / קישורים\n\n{context}\n\n"
+    "### Plan\n\n- **אפיון:** y.md S-9.9\n\n### שאלות פתוחות\n\n- [ ] שאלה\n"
+)
+NEW = "מטרה בספרינט: ייצוב · 2. פחות טעינה."
+
+
+def goal_body_of(context):
+    return GOAL_BODY.format(context=context)
+
+
+def test_with_goal_line_replaces_the_line_in_place():
+    old = goal_body_of("אפיון: x.md S-1.1\nמטרה בספרינט: ישן · 1. נוסח.\nתלוי ב: #4")
+    new = goal_body_of(f"אפיון: x.md S-1.1\n{NEW}\nתלוי ב: #4")
+    assert with_goal_line(old, NEW) == new
+
+
+def test_with_goal_line_makes_several_lines_one_at_the_first_place():
+    old = goal_body_of(f"אפיון: x.md S-1.1\n- מטרה בספרינט: א · 1. ב\n{NEW}\nסוף")
+    new = goal_body_of(f"אפיון: x.md S-1.1\n{NEW}\nסוף")
+    assert with_goal_line(old, NEW) == new
+
+
+def test_with_goal_line_adds_it_under_the_spec_line():
+    old = goal_body_of("תלוי ב: #4\nאפיון: x.md S-1.1\nמקור: #3")
+    new = goal_body_of(f"תלוי ב: #4\nאפיון: x.md S-1.1\n{NEW}\nמקור: #3")
+    assert with_goal_line(old, NEW) == new
+
+
+def test_with_goal_line_adds_it_at_the_end_of_a_section_without_a_spec_line():
+    old = goal_body_of("מקור: #3\nתלוי ב: #4")
+    new = goal_body_of(f"מקור: #3\nתלוי ב: #4\n{NEW}")
+    assert with_goal_line(old, NEW) == new
+
+
+def test_with_goal_line_in_a_last_section_with_no_final_newline():
+    old = "### הקשר / קישורים\n\nאפיון: x.md S-1.1"
+    assert with_goal_line(old, NEW) == f"{old}\n{NEW}\n"
+
+
+def test_with_goal_line_works_under_a_second_level_heading():
+    old = "## הקשר / קישורים\n\nמקור: #3\n\n## Plan\n\nטקסט\n"
+    assert (
+        with_goal_line(old, NEW)
+        == f"## הקשר / קישורים\n\nמקור: #3\n{NEW}\n\n## Plan\n\nטקסט\n"
+    )
+
+
+def test_with_goal_line_keeps_crlf():
+    old = "### הקשר / קישורים\r\n\r\nמקור: #3\r\n"
+    assert (
+        with_goal_line(old, NEW) == f"### הקשר / קישורים\r\n\r\nמקור: #3\r\n{NEW}\r\n"
+    )
+
+
+def test_with_goal_line_ignores_a_goal_line_outside_the_context():
+    old = f"### מה רוצים\n\n{NEW}\n\n### הקשר / קישורים\n\nמקור: #3\n"
+    assert (
+        with_goal_line(old, NEW)
+        == f"### מה רוצים\n\n{NEW}\n\n### הקשר / קישורים\n\nמקור: #3\n{NEW}\n"
+    )
+
+
+def test_with_goal_line_without_a_context_section_gives_none():
+    assert with_goal_line("### מה רוצים\n\nמשהו\n", NEW) is None
+
+
+def test_with_goal_line_goes_above_the_rule_that_closes_the_context():
+    old = "### הקשר / קישורים\n\nתלוי ב: #2\n\n---\n### Plan\n\nטקסט\n"
+    new = f"### הקשר / קישורים\n\nתלוי ב: #2\n{NEW}\n\n---\n### Plan\n\nטקסט\n"
+    assert with_goal_line(old, NEW) == new

@@ -576,3 +576,32 @@ def test_merge_writes_what_it_brought_to_the_base(folder, capsys, tmp_path):
     assert gh(capsys, "pr", "merge", "13", "--squash")[0] == 0
     diff = (folder / "pulls" / "13.merged.diff").read_text(encoding="utf-8")
     assert "+**מצב:** פתוח (#20)" in diff
+
+
+def test_rest_milestone_read_and_patch_the_description(folder, capsys):
+    code, out, _ = gh(
+        capsys, "api", "repos/acme/demo/milestones/1", "--jq", ".title, .state"
+    )
+    assert (code, out) == (0, "Sprint 1\nopen\n")
+    code, out, _ = gh(
+        capsys,
+        "api",
+        "-X",
+        "PATCH",
+        "repos/acme/demo/milestones/1",
+        "-f",
+        "description=1. מטרה",
+        "--jq",
+        ".description",
+    )
+    assert (code, out) == (0, "1. מטרה\n")
+    code, out, _ = gh(
+        capsys, "api", "repos/acme/demo/issues/12", "--jq", ".milestone.description"
+    )
+    assert out == "1. מטרה\n"
+
+
+def test_rest_milestone_that_does_not_exist_is_404(folder, capsys):
+    code, _, err = gh(capsys, "api", "repos/acme/demo/milestones/9")
+    assert code == 1
+    assert "404" in err

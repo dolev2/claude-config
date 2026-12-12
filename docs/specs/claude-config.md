@@ -214,7 +214,7 @@
     - [בדיקה אחת לשורת המטרה (S-6.1)](#s-61--בדיקה-אחת-לשורת-המטרה) · גמור: [#657](https://github.com/dolev2/claude-config/issues/657)
     - [השמירה על כל שינוי ב-issue (S-6.2)](#s-62--השמירה-על-כל-שינוי-ב-issue) · גמור: [#658](https://github.com/dolev2/claude-config/issues/658)
     - [השמירה על כל שינוי בספרינט (S-6.3)](#s-63--השמירה-על-כל-שינוי-בספרינט) · גמור: [#659](https://github.com/dolev2/claude-config/issues/659)
-    - [Claude משלים את מה שסומן (S-6.4)](#s-64--claude-משלים-את-מה-שסומן) · פתוח: [#660](https://github.com/dolev2/claude-config/issues/660)
+    - [Claude משלים את מה שסומן (S-6.4)](#s-64--claude-משלים-את-מה-שסומן) · גמור: [#660](https://github.com/dolev2/claude-config/issues/660)
     - [שם ותיאור של ספרינט (S-6.5)](#s-65--שם-ותיאור-של-ספרינט) · גמור: [#661](https://github.com/dolev2/claude-config/issues/661)
     - [כל ריפו מקבל את השמירה (S-6.6)](#s-66--כל-ריפו-מקבל-את-השמירה) · גמור: [#662](https://github.com/dolev2/claude-config/issues/662)
 <!-- /toc -->
@@ -4715,7 +4715,7 @@ issue סגור לא נבדק ולא משתנה.
 **מה לא כלול:** ספרינט בלי issues פתוחים. אין איפה לסמן, ומי שמכניס אליו issue יקבל את הסימון ב-S-6.2.
 
 #### S-6.4 · Claude משלים את מה שסומן
-**מצב:** פתוח (#660)
+**מצב:** Done (#660)
 
 **תלוי ב-S-6.2 וב-S-6.3.**
 

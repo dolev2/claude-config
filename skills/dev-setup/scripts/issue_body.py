@@ -141,6 +141,44 @@ def without_goal_lines(body: str) -> str:
     return "".join(kept)
 
 
+def with_goal_line(body: str, line: str) -> str | None:
+    """The body with exactly one "מטרה בספרינט" line, `line`, every other character as
+    it was (S-6.4); None when the body has no context section to put it in.
+
+    The first goal line of the context section is replaced and the others dropped; with
+    none, the line goes under the "אפיון:" line, else at the end of the section.
+    """
+    lines = body.splitlines(keepends=True)
+    start = end = None
+    for index, text in enumerate(lines):
+        match = SECTION.match(text.rstrip("\r\n"))
+        if match and start is None and match.group(1).lower() in CONTEXT_HEADINGS:
+            start = index + 1
+        elif match and start is not None:
+            end = index
+            break
+    if start is None:
+        return None
+    end = len(lines) if end is None else end
+    ending = "\r\n" if lines[start - 1].endswith("\r\n") else "\n"
+    written = line + ending
+    inside = range(start, end)
+    goal_at = [i for i in inside if SPRINT_GOAL_LINE.match(lines[i].strip())]
+    if goal_at:
+        lines[goal_at[0]] = written
+        for i in reversed(goal_at[1:]):
+            del lines[i]
+        return "".join(lines)
+    spec_at = [i for i in inside if SPEC_LINE.match(lines[i].strip())]
+    # A `---` rule closes the visible context: the line goes above it.
+    filled = [i for i in inside if lines[i].strip() and lines[i].strip() != "---"]
+    after = spec_at[-1] if spec_at else (filled[-1] if filled else start - 1)
+    if not lines[after].endswith("\n"):
+        lines[after] += ending
+    lines.insert(after + 1, written)
+    return "".join(lines)
+
+
 def repo_path(path: str) -> str:
     """A spec path from the repo root: a link to the file on GitHub becomes its path."""
     return path[path.index(SPECS_DIR) :] if SPECS_DIR in path else path
