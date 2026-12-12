@@ -423,3 +423,47 @@ def test_the_template_is_the_workflow_without_contents_read():
         return head + rest.split("jobs:\n", 1)[1]
 
     assert without_permissions(template) == without_permissions(here)
+
+
+NO_GOAL = body("מטרה בספרינט: ייצוב · לא מתאימה")
+
+
+@pytest.mark.parametrize("kind", ["bug", "process"])
+def test_a_bug_or_process_task_is_not_offered_another_sprint(github, kind):
+    fake = github(issue(text=NO_GOAL, labels=[kind]))
+    guard(REPO, 7)
+    [comment] = fake.comments[7]
+    assert "מטרה חדשה בסוף הרשימה" in comment["body"]
+    assert "ספרינט אחר" not in comment["body"]
+
+
+def test_an_ordinary_task_is_still_offered_another_sprint(github):
+    fake = github(issue(text=NO_GOAL, labels=["task"]))
+    guard(REPO, 7)
+    assert "או ספרינט אחר." in fake.comments[7][0]["body"]
+
+
+def test_the_instruction_of_an_ordinary_task_keeps_its_fingerprint(github):
+    fake = github(issue(text=NO_GOAL, labels=["task"]))
+    task = {**fake.issues[7], "labels": [{"name": "task"}]}
+    old = (
+        "השורה לא מצביעה על מטרה ממוספרת. לבחור מטרה של הספרינט, "
+        "ואם אף אחת לא מתאימה: מטרה חדשה בסוף הרשימה, או ספרינט אחר."
+    )
+    text = guard_module.comment_text("no_goal", task)
+    assert old in text
+    assert text.count("ספרינט אחר") == 1
+    guard(REPO, 7)
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 1
+
+
+def test_a_bug_marked_with_the_old_instruction_is_commented_once_more(github):
+    fake = github(issue(text=NO_GOAL, labels=[LABEL, "bug"]))
+    old = "x" * 8
+    fake.comments[7].append(
+        {"body": f"<!-- sprint-goal-guard: no_goal {old} -->", "user": {"type": "Bot"}}
+    )
+    guard(REPO, 7)
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 2
