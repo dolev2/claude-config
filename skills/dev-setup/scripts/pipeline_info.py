@@ -55,6 +55,7 @@ FORM_FILES = [
 PIPELINE_FILES = [
     ".github/workflows/close-out.yml",
     ".github/workflows/open-questions-gate.yml",
+    ".github/workflows/sprint-goal-guard.yml",
 ]
 
 NETLIFY_CONFIG = "netlify.toml"

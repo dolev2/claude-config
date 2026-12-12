@@ -111,7 +111,7 @@
 ### `templates/`: מה שמועתק לכל ריפו
 | קובץ | מה הוא |
 |---|---|
-| `.github/workflows/` | ה-workflows שמועתקים בהתקנה: `open-questions-gate.yml`, `close-out.yml`, ושלד של `tests.yml`. |
+| `.github/workflows/` | ה-workflows שמועתקים בהתקנה: `open-questions-gate.yml`, `close-out.yml`, `sprint-goal-guard.yml`, ושלד של `tests.yml`. |
 | `README.md` | שלד של README עם מבנה התיקיות ומדריך קבצים, לריפו שאין לו. |
 | `ruff.toml` | הגדרות ruff לכל ריפו עם Python. |
 | `eslint.config.js` | הגדרות eslint לכל ריפו עם React. |

@@ -25,7 +25,7 @@ on:
         required: false
 
 permissions:
-  # Like close-out.yml: the action lives in this repo, and a job downloads an action
+  # Unlike the template, this repo needs `contents: read`: the action lives here, and a job downloads an action
   # from its own repo with GITHUB_TOKEN, which needs read access to the code.
   contents: read
   issues: write

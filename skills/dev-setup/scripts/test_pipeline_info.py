@@ -199,6 +199,14 @@ def test_no_board_field_and_close_out_is_a_pipeline_file(monkeypatch, capsys, tm
     assert not any("sync-project" in f for f in info["missing_files"])
 
 
+def test_the_sprint_goal_guard_is_a_pipeline_file(monkeypatch, capsys, tmp_path):
+    """A repo without the guard lists it in missing_files and stays ready (S-6.6)."""
+    fake_gh(monkeypatch, root=tmp_path)
+    info = run_main(monkeypatch, capsys)
+    assert ".github/workflows/sprint-goal-guard.yml" in info["missing_files"]
+    assert info["ready"] is True
+
+
 def test_unreadable_repo_exits_with_gh_error(monkeypatch):
     monkeypatch.setattr(pipeline_info, "gh_run", lambda *args: (1, "", "HTTP 401"))
     with pytest.raises(SystemExit, match="repos/acme/widgets failed:\nHTTP 401"):
