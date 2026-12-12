@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `close-out.yml` | issue נסגר | קורא ל-action המשותף ב-`claude-config`; issue של הצינור שנסגר כהושלם (`COMPLETED`) מקבל `status:done` במקום תווית הסטטוס שלו. נסגר כ-not planned: התווית לא משתנה | `GITHUB_TOKEN` |
 | `open-questions-gate.yml` | כל נגיעה ב-`status:in-review` או ב-`status:done`, וגם עריכת גוף | קורא ל-action המשותף ב-`claude-config`; מתריע על שאלה פתוחה, ומסיר את התווית לבד כשכולן מסומנות | `GITHUB_TOKEN` |
-| `sprint-goal-guard.yml` | issue נכנס לספרינט, יוצא ממנו או נערך, וגם שינוי בספרינט עצמו | קורא ל-action המשותף ב-`claude-config`; בודק את שורת "מטרה בספרינט" של ה-issue מול מטרות הספרינט, ומסמן `needs:sprint-goal` כשהיא חסרה או לא תקינה | `GITHUB_TOKEN` |
+| `sprint-goal-guard.yml` | issue נכנס לספרינט, יוצא ממנו או נערך, הוספה או הסרה של התווית `bug` או `process`, וגם שינוי בספרינט עצמו | קורא ל-action המשותף ב-`claude-config`; בודק את שורת "מטרה בספרינט" של ה-issue מול מטרות הספרינט, ומסמן `needs:sprint-goal` כשהיא חסרה או לא תקינה | `GITHUB_TOKEN` |
 
 ## התוויות הן מקור האמת, ואין לוח
 

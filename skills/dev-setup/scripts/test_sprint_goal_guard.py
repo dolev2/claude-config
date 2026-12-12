@@ -214,9 +214,38 @@ def test_the_action_runs_the_script_from_its_home():
 
 def test_the_workflow_listens_to_every_change_of_the_spec():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "types: [opened, milestoned, demilestoned, edited, reopened]" in text
+    types = "opened, milestoned, demilestoned, edited, reopened, labeled, unlabeled"
+    assert f"types: [{types}]" in text
     assert "actions/sprint-goal-guard@main" in text
     assert "issues: write" in text
+
+
+def test_only_the_bug_and_process_labels_run_the_guard():
+    """S-6.2: a label of another kind (status, area, needs:sprint-goal) runs nothing."""
+    for path in (WORKFLOW, TEMPLATE):
+        text = path.read_text(encoding="utf-8")
+        job = text[text.index("guard-issue:") : text.index("guard-sprint:")]
+        condition = job[job.index("if: >-") : job.index("runs-on")]
+        assert (
+            'contains(fromJSON(\'["bug","process"]\'), github.event.label.name)'
+            in condition
+        )
+        gate = '!contains(fromJSON(\'["labeled","unlabeled"]\'), github.event.action)'
+        assert gate in condition
+
+
+def test_a_skipped_label_event_never_cancels_a_real_run():
+    """Its own group: a body edit right before a status label is not cancelled."""
+    for path in (WORKFLOW, TEMPLATE):
+        text = path.read_text(encoding="utf-8")
+        job = text[text.index("guard-issue:") : text.index("guard-sprint:")]
+        group = job[job.index("group:") : job.index("cancel-in-progress")]
+        assert '!contains(fromJSON(\'["bug","process"]\')' in group
+        assert (
+            'contains(fromJSON(\'["labeled","unlabeled"]\'), github.event.action)'
+            in group
+        )
+        assert "'-ignored'" in group
 
 
 def test_a_superfluous_line_put_back_in_a_sprint_meanwhile_stays(github):
@@ -467,3 +496,45 @@ def test_a_bug_marked_with_the_old_instruction_is_commented_once_more(github):
     guard(REPO, 7)
     guard(REPO, 7)
     assert len(fake.comments[7]) == 2
+
+
+@pytest.mark.parametrize("kind", ["bug", "process"])
+def test_a_marked_task_that_becomes_a_bug_or_process_is_commented_once_more(
+    github, kind
+):
+    """S-6.2: the kind changed, so the instruction changed, and so does the comment."""
+    fake = github(issue(text=NO_GOAL, labels=["task"]))
+    guard(REPO, 7)
+    assert "או ספרינט אחר." in fake.comments[7][0]["body"]
+    fake.issues[7]["labels"] = [LABEL, kind]
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 2
+    assert "ספרינט אחר" not in fake.comments[7][1]["body"]
+
+
+def test_a_bug_that_loses_its_label_is_offered_another_sprint_again(github):
+    fake = github(issue(text=NO_GOAL, labels=["bug"]))
+    guard(REPO, 7)
+    fake.issues[7]["labels"] = [LABEL, "task"]
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 2
+    assert "או ספרינט אחר." in fake.comments[7][1]["body"]
+
+
+def test_a_marked_issue_with_another_reason_gets_no_comment_when_it_becomes_a_bug(
+    github,
+):
+    fake = github(issue(text=body(), labels=["task"]))
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 1
+    fake.issues[7]["labels"] = [LABEL, "bug"]
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 1
+
+
+def test_a_valid_issue_that_becomes_a_bug_is_not_written_to(github):
+    fake = github(issue(labels=["task"]))
+    guard(REPO, 7)
+    fake.issues[7]["labels"] = ["bug"]
+    guard(REPO, 7)
+    assert fake.writes == []
