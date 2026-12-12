@@ -227,7 +227,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    like any approved proposal (S-2.14). It is not a question in the window. Once an open spec
    part names it (`פתוח (#N)`), its stage is `breakdown` instead: no spec child, and step 4
    moves it on (S-1.102).
-4. **Dispatch.** While `free_children` of the picture is above 0 (`limits.children` minus the claimed, `params.md`) and nobody is in overage
+4. **Dispatch.** Open at most `free_children` of the picture's children (`limits.children` minus the active ones, `params.md`), and none while anybody is in overage
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says, with the entry's `model` and
    `effort` (S-1.104). `held_by_overlap` waits; say

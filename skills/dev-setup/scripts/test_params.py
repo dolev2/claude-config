@@ -57,6 +57,8 @@ def test_the_values_come_in_their_own_type():
         ("evals-ceiling", "0"),
         ("overlap-wait", "36"),
         ("overlap-wait", "0"),
+        ("evals-ceiling", "nan"),
+        ("evals-ceiling", "inf"),
     ],
 )
 def test_an_invalid_value_names_the_key(key, bad):
@@ -118,7 +120,8 @@ def test_a_copy_with_an_offset_reads_the_value_plus_it(tmp_path):
     assert params.check_copies({"baseline-tasks": 31}, root, copies) != []
 
 
-def test_every_constant_of_the_scripts_is_the_value_of_the_table():
+def test_every_constant_of_the_scripts_is_the_value_of_the_table(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPT.parents[3] / "evals"))
     spec = importlib.util.spec_from_file_location(
         "evals_run", SCRIPT.parents[3] / "evals" / "run.py"
     )
@@ -157,3 +160,24 @@ def test_the_command_check_passes_on_the_repo():
 
 def test_an_unknown_key_exits_2():
     assert run("value", "nope").returncode == 2
+
+
+def test_require_exits_with_the_message_on_a_broken_table(monkeypatch, capsys):
+    monkeypatch.setattr(params, "table", lambda: typed(children="0"))
+    monkeypatch.setattr(
+        params,
+        "value",
+        lambda key: (_ for _ in ()).throw(params.ParamError(f"{key}: x")),
+    )
+    with pytest.raises(SystemExit) as stop:
+        params.require("children")
+    assert stop.value.code == 2
+    assert "children" in capsys.readouterr().err
+
+
+def test_check_exits_1_on_a_copy_that_differs(tmp_path, monkeypatch):
+    monkeypatch.setattr(params, "REPO", tmp_path)
+    monkeypatch.setattr(
+        params, "check_copies", lambda rows, *a: ["x: children: כתוב 2"]
+    )
+    assert params.main(["check"]) == 1

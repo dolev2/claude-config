@@ -59,7 +59,7 @@ NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py")
 TOOLS = ("claude", "bwrap", "socat", "jq", "git")
 HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
-DEFAULT_CEILING_USD = float(params.require("evals-ceiling"))
+DEFAULT_CEILING_USD = params.require("evals-ceiling")
 RUNS = 1
 # The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
 # entry has no row and runs on the session's model. dev-code's review agent runs on

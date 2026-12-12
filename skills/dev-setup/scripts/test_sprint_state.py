@@ -1164,3 +1164,11 @@ def test_wait_without_a_number_waits_the_minutes_of_the_table(monkeypatch):
     with pytest.raises(SystemExit):
         sprint_state.main(["--milestone", "W1", "--may-code", "1", "--wait", "7"])
     assert seen["wait"] == 7
+
+
+def test_a_spec_child_with_several_proposals_is_one_child(monkeypatch):
+    monkeypatch.setattr(sprint_state, "CHILD_LIMIT", 3)
+    found = [{"number": n, "stage": "writing", "pr": 50} for n in (10, 11, 12)] + [
+        {"number": 5, "stage": "waiting", "pr": None}
+    ]
+    assert sprint_state.free_children([10, 11, 12, 7], found) == 1

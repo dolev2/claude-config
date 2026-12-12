@@ -69,6 +69,12 @@ COPIES: dict[str, list[tuple[str, str, int]]] = {
         (SPEC, r"ועד (\d+) בנים פעילים לכל ריפו \(S-2\.1\)", 0),
     ],
     "wip-limit": [
+        (f"{SKILLS}/issue-lifecycle.html", r"(\d+) ומעלה ממתינות לסקירה", 0),
+        (
+            f"{SKILLS}/issue-lifecycle-en.html",
+            r"with (\d+) or more waiting for review",
+            0,
+        ),
         (f"{SKILLS}/diagram.md", r"(\d+) או יותר ממתינים", 0),
     ],
     "plan-batch": [
@@ -77,13 +83,23 @@ COPIES: dict[str, list[tuple[str, str, int]]] = {
         (f"{SKILLS}/issue-lifecycle-en.html", r"up to (\d+) issues per run", 0),
     ],
     "overlap-wait": [
+        (f"{SKILLS}/issue-lifecycle.html", r"והוא מחכה לסופה, עד (\d+) דקות", 0),
+        (f"{SKILLS}/issue-lifecycle-en.html", r"to end, up to (\d+) minutes", 0),
         (SPEC, r"עד (\d+) דקות, ואז ממשיך לקוד", 0),
     ],
     "escalation-share": [
         (f"{SKILLS}/usage.md", r"הסלים ב-(\d+)% מהמשימות או יותר", 0),
     ],
-    "baseline-tasks": [
+    "baseline-tasks": [],
+    "min-after": [
+        (f"{SKILLS}/usage.md", r"פחות מ-(\d+) משימות אחרי", 0),
+    ],
+    "lookback-window": [
         (f"{SKILLS}/usage.md", r"עד המיזוג ה-(\d+) הוא לא מדפיס", -1),
+        (f"{SKILLS}/usage.md", r"ועד המיזוג ה-(\d+), כדי", 0),
+        (f"{SKILLS}/usage.md", r"פחות מ-(\d+) משימות עם מדידה", 0),
+        (f"{SKILLS}/usage.md", r"כל (\d+) מיזוגים", 0),
+        ("skills/dev-setup/README.md", r"כל (\d+) מיזוגים", 0),
         (SPEC, r"\*\*המיזוג ה-(\d+)\*\* פותח הצעה", 0),
         (SPEC, r"והמיזוג ה-(\d+) לא פותח אחת נוספת", 1),
     ],
@@ -116,6 +132,8 @@ def parse_value(key: str, raw: str) -> int | float:
     kind, low, high, hint = RULES[key]
     try:
         value = kind(raw)
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError(raw)
     except ValueError:
         raise ParamError(f"{key}: '{raw}' אינו מספר ({hint})") from None
     if value < low or (high is not None and value > high):
@@ -151,7 +169,8 @@ def require(key: str) -> int | float:
     try:
         return value(key)
     except ParamError as error:
-        sys.exit(f"params.md: {error}")
+        print(f"params.md: {error}", file=sys.stderr)
+        sys.exit(2)
 
 
 def check_copies(

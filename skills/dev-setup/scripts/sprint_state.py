@@ -147,7 +147,7 @@ from spec_check import gaps, git, parse_spec, spec_files_at
 from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_goal_guard import LABEL as GOAL_LABEL
-from sprint_proposals import proposals, spec_merge_queue, spec_split
+from sprint_proposals import IN_FLIGHT, proposals, spec_merge_queue, spec_split
 from sprint_rule import no_sprint_message, refuse_triage
 
 DISPATCH_ORDER = ["needs-repair", "ready-to-execute", "explore"]
@@ -164,6 +164,22 @@ PROMPTS = {
     "ready-to-execute": "תקודד את #{}",
     "needs-repair": "תקודד את #{}",
 }
+
+
+def free_children(claimed: list[int], found: list[dict]) -> int:
+    """How many children may still open: the ceiling minus the active children.
+
+    The claimed issues are counted, but a spec child is tagged with every proposal it
+    writes and is one child (orchestrate-spec.md), so the claimed proposals of one spec
+    PR (or of no PR yet) count once.
+    """
+    spec_groups = {
+        p["pr"] for p in found if p["number"] in claimed and p["stage"] in IN_FLIGHT
+    }
+    spec_claimed = sum(
+        1 for p in found if p["number"] in claimed and p["stage"] in IN_FLIGHT
+    )
+    return max(CHILD_LIMIT - (len(claimed) - spec_claimed + len(spec_groups)), 0)
 
 
 def claimed_list(text: str) -> list[int]:
@@ -393,7 +409,7 @@ def state(
     return {
         "sprint": sprint,
         "limits": {"children": CHILD_LIMIT, "wip": WIP_LIMIT},
-        "free_children": max(CHILD_LIMIT - len(claimed), 0),
+        "free_children": free_children(claimed, found),
         "dispatch": spec_dispatch + dispatch,
         "held_by_goal": goal_held,
         "held_by_overlap": spec_held + held,
