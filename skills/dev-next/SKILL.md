@@ -67,12 +67,14 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/audit_sprint.py"
    ```
+   Then the checks of "Before routing" below, before the pick.
+
    Mention each finding to Dolev in one line, before routing. A finding about the issue you
    pick (a `MENTION` of something it may need, an `OUTSIDE` blocker) comes first: it can mean
    the issue is not really next. Fix nothing here; findings are signals, and the fixes are the
    full review below, on his request. `(no findings)`: say nothing.
 
-2. Pick the first row, top down, that:
+2. Pick the first row, top down, that (after "Before routing"):
    - has no `BLOCKED by`. A blocked issue is never the next one. What blocks it can stand
      below it, since it carries more weight; the pick is still the first row that is not
      blocked. The head of a chain is in the ranking, unless it is paused, costs money, or
@@ -90,6 +92,8 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    When the bottleneck is an issue on hold (a row is `BLOCKED by` one), say so: the hold is
    what stops that work, and lifting it is Dolev's call. A blocker marked `(paused)`: say
    "מחכה למשימה מושהית #M".
+
+   **An issue still waiting for Dolev in "Before routing" is not picked**, and the report says why; one whose line was just written is picked as usual.
 
    No row left means nothing in the sprint can move. Say so, show the ranking, and stop.
    Never reach outside the milestone (`reference/pipeline.md`).
@@ -133,6 +137,28 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    title, and that it now waits in `Triage`. They fell out of every sprint, often on the way
    into the pipeline (claude-config #55). Which real sprint they belong to is Dolev's call:
    never move one out of `Triage`, and never pick one of them as the next issue.
+
+## Before routing
+
+Checks that run before an issue goes to planning or code (S-6.4,
+`docs/decisions/660-checks-before-dispatch.md`). Each item is one check, and its rule lives in
+its owner file.
+
+1. **The sprint-goal line** (`pipeline.md`, "מטרות הספרינט", item 7). Run
+   `python "$HOME/.claude/skills/dev-setup/scripts/sprint_goal_fix.py"`: an old name or wording
+   is already rewritten, with no question.
+   1. `choose`: pick one goal by `pipeline.md`, "מטרות הספרינט", item 4, and write it with
+      `sprint_goal_fix.py <N> --goal <K>`.
+   2. No goal fits: ask in the question window, with the options of `pipeline.md`, item 5.1 by
+      the issue's kind (`current_sprint_only`). What he chose: a new goal is written first at
+      the end of the milestone's description (`PATCH` with `--input`, `cloud.md`), another
+      sprint replaces the milestone; then `--goal`.
+   3. `sprint_goals`: write a numbered list of goals from the sprint's issues, and propose it
+      in the window. After the yes, `PATCH` the description (the cloud adds its signature: say
+      so in the report), and run the script again on those issues (now case 2).
+   4. No window (the one test of `chat-decisions.md`): cases 1 and 2 are fixed; the rest stays
+      marked, and the report writes each as a question in text, with the options.
+   5. Never take the label off: the edit runs the guard (S-6.2), which does.
 
 ## Review of the sprint order
 
