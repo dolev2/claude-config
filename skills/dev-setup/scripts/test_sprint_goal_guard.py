@@ -450,7 +450,9 @@ def test_the_instruction_of_an_ordinary_task_keeps_its_fingerprint(github):
         "השורה לא מצביעה על מטרה ממוספרת. לבחור מטרה של הספרינט, "
         "ואם אף אחת לא מתאימה: מטרה חדשה בסוף הרשימה, או ספרינט אחר."
     )
-    assert old in guard_module.comment_text("no_goal", task)
+    text = guard_module.comment_text("no_goal", task)
+    assert old in text
+    assert text.count("ספרינט אחר") == 1
     guard(REPO, 7)
     guard(REPO, 7)
     assert len(fake.comments[7]) == 1
