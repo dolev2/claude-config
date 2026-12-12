@@ -3,8 +3,9 @@
 An eval case seeds `gh-state/state.json` in its workspace (the scaffold writes the path
 to $HOME/.fake-gh-state). Every call is logged to `gh-state/calls.jsonl`, and after
 every change each issue's labels, body and comments, and each PR's state, reviews and
-head, are written to plain files the graders read. A command this fake does not know is logged with
-"unsupported" and exits 1, so a case never passes on a call that was not simulated.
+head, are written to plain files the graders read. A command this fake does not
+know is logged with "unsupported" and exits 1, so a case never passes on a call
+that was not simulated.
 
 Covers what the pipeline skills run: `gh issue view/edit/comment/list/create`,
 `gh pr view/list/create/checks/merge/edit/comment`, and the REST forms of

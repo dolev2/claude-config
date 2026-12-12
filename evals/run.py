@@ -42,11 +42,14 @@ from summary import (  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
-<<<<<<< HEAD
-SKILLS = ("dev-ship", "dev-code", "dev-plan", "dev-issue", "dev-next")
-=======
-SKILLS = ("dev-ship", "dev-code", "dev-plan", "dev-issue", "dev-merge-review")
->>>>>>> eda0eff (תרחישי בדיקה לסוקר שלפני המיזוג (S-1.110, #789))
+SKILLS = (
+    "dev-ship",
+    "dev-code",
+    "dev-plan",
+    "dev-issue",
+    "dev-next",
+    "dev-merge-review",
+)
 RUN_ALL = ("skills/dev-setup/reference/",)
 CASES_DIR = "evals/cases/"
 HOLDOUT_DIR = "evals/holdout/"
@@ -64,11 +67,8 @@ SKILL_ROWS = {
     "dev-ship": "merge",
     "dev-code": "code",
     "dev-plan": "plan",
-<<<<<<< HEAD
     "dev-next": "next",
-=======
     "dev-merge-review": "merge-review",
->>>>>>> eda0eff (תרחישי בדיקה לסוקר שלפני המיזוג (S-1.110, #789))
 }
 CODE_REVIEW_ROW = "code-review"
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in
