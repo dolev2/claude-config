@@ -1,7 +1,9 @@
 name: Sprint goal guard
 
 # Checks the sprint-goal line of an issue on every change to it (S-6.2): it enters a
-# milestone, leaves one, its body is edited, or it is opened or reopened. And the line of
+# milestone, leaves one, its body is edited, it is opened or reopened, or the label `bug`
+# or `process` is added or removed (the instruction depends on the kind). A change of any
+# other label does not run it. And the line of
 # every open issue of a sprint on every change to the sprint (S-6.3): its title or
 # description is edited, it is closed, or it is reopened. The rule is shared:
 # dolev2/claude-config, skills/dev-setup/actions/sprint-goal-guard.
@@ -11,7 +13,7 @@ name: Sprint goal guard
 
 on:
   issues:
-    types: [opened, milestoned, demilestoned, edited, reopened]
+    types: [opened, milestoned, demilestoned, edited, reopened, labeled, unlabeled]
   # "opened" is a reopened milestone, and also a new one, which has no issues yet.
   milestone:
     types: [edited, closed, opened]
@@ -30,17 +32,25 @@ permissions:
 
 jobs:
   guard-issue:
-    # S-6.2 checks an edit of the body; a title-only edit is not one.
+    # S-6.2 checks an edit of the body (a title-only edit is not one), and a label only
+    # when it is `bug` or `process`.
     if: >-
       (github.event_name == 'issues'
-        && (github.event.action != 'edited' || github.event.changes.body))
+        && (github.event.action != 'edited' || github.event.changes.body)
+        && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
+          || contains(fromJSON('["bug","process"]'), github.event.label.name)))
       || (github.event_name == 'workflow_dispatch' && inputs.issue != '')
     runs-on: ubuntu-latest
     # One run per issue at a time: many issues moved at once each run on their own, and
     # a newer event on the same issue replaces the older run, which would read the same
-    # issue.
+    # issue. A label event the `if` skips goes to a group of its own, so it never cancels
+    # a real run of the same issue (a body edit, right before Claude moves a status label).
     concurrency:
-      group: sprint-goal-guard-${{ github.event.issue.number || inputs.issue }}
+      group: >-
+        sprint-goal-guard-${{ github.event.issue.number || inputs.issue }}${{
+        contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
+        && !contains(fromJSON('["bug","process"]'), github.event.label.name)
+        && '-ignored' || '' }}
       cancel-in-progress: true
     steps:
       # @main on purpose: a fix to the rule reaches every repo without touching it.

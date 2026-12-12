@@ -6,7 +6,8 @@
     python "$S/sprint_goal_guard.py" --milestone 12   # every open issue of a sprint
 
 Runs from the shared action actions/sprint-goal-guard on every change to an issue (it
-enters a milestone, leaves one, its body is edited, or it is reopened, S-6.2), and on
+enters a milestone, leaves one, its body is edited, it is reopened, or the label bug or
+process is added or removed, S-6.2: the instruction depends on the kind), and on
 every change to a sprint (its title or description is edited, it is closed or reopened,
 S-6.3): then each open issue of the milestone is guarded the same way. The rule itself
 is goal_line.check (S-6.1); this script only acts on its answer:
