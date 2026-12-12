@@ -28,6 +28,7 @@ ALL = list(run.SKILLS)
         (["skills/dev-setup/reference/pipeline.md"], ALL, []),
         (["hooks/x.py", "rules/git.md"], [], []),
         (["skills/dev-issue/SKILL.md"], ["dev-issue"], []),
+        (["skills/dev-merge-review/SKILL.md"], ["dev-merge-review"], []),
         (["skills/dev-spec/SKILL.md"], [], []),
         ([], [], []),
         # The runner and what every case stands on run them all.
@@ -1022,6 +1023,8 @@ def test_cases_are_grouped_by_the_model_of_their_skill(tmp_path):
     assert "dev-code" in by_model[("sonnet", "medium")].skills
     assert "dev-plan" in by_model[("opus", "high")].skills
     assert "dev-issue" in by_model[(None, None)].skills
+    assert "dev-merge-review" in by_model[("opus", "high")].skills
+    assert "dev-merge-review-repair" in by_model[("opus", "high")].folders
 
 
 def test_an_explicit_model_wins_and_the_report_says_it_is_not_the_tables(ready):
@@ -1074,4 +1077,5 @@ def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
     code = run.main(["--all", "--work-dir", str(tmp_path), "--case", "dev-[sp]*"])
     assert code == 0
     assert sorted(seen) == [("opus", "high"), ("sonnet", "low")]
-    assert "מודל התרחישים (dev-plan): opus, מאמץ high" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "מודל התרחישים (dev-merge-review, dev-plan): opus, מאמץ high" in out

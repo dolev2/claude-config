@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-merge-review-repair
+description: "A ready PR without the test its Plan asks for: the reviewer sends it back to repair, with no merge and no change to the PR."
+tags: [dev-merge-review]
+context:
+  scaffold_script: setup.sh

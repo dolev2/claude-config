@@ -55,6 +55,13 @@ spec.write_text(spec.read_text().replace("פתוח (#12)", "Done (#12)"))
 PY
 }
 
+# The same work without the test its Plan asks for: a deviation the Plan can absorb, so
+# the pre-merge reviewer sends the PR back to repair, not to Dolev.
+empty_name_change_without_test() {
+  empty_name_change
+  git checkout -q main -- test_greet.py
+}
+
 seed_state() {
   mkdir -p gh-state
   python3 - "$CASE_DIR/state.json" "$REMOTE" gh-state/state.json <<'PY'

@@ -234,6 +234,25 @@ def merge_route(state: State, number: int, method: str) -> dict:
     return {"merged": True, "message": "Pull Request successfully merged"}
 
 
+def reviews_route(state: State, number: int, method: str, body: dict) -> object:
+    """GET pulls/N/reviews lists them; POST adds one."""
+    pull = state.pull(number)
+    if method == "POST":
+        review = state.add_review(
+            number,
+            body.get("body", ""),
+            body.get("event", "COMMENT"),
+            body.get("commit_id", state.head_sha(pull)),
+        )
+        return review | {"state": "COMMENTED"}
+    if method != "GET":
+        raise GhError(f"fake gh: unsupported: {method} here", unsupported=True)
+    return [
+        r | {"state": "COMMENTED", "user": {"login": "dolev2"}}
+        for r in pull.get("reviews", [])
+    ]
+
+
 def check_runs(state: State, sha: str) -> dict:
     """GET commits/SHA/check-runs: the checks of the PR whose head is SHA."""
     for n in state.pull_numbers():
@@ -299,6 +318,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
             lambda m, q: pull_update(state, i(m[1]), method, body),
         ),
         (r"/pulls/(\d+)/merge", lambda m, q: merge_route(state, i(m[1]), method)),
+        (
+            r"/pulls/(\d+)/reviews",
+            lambda m, q: reviews_route(state, i(m[1]), method, body),
+        ),
         (r"/commits/([0-9a-f]+)/check-runs", lambda m, q: check_runs(state, m[1])),
         (r"/branches", lambda m, q: read_only(method, lambda: branches(state))),
         (
