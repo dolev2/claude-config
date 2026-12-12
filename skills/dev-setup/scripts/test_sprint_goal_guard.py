@@ -230,8 +230,8 @@ def test_only_the_bug_and_process_labels_run_the_guard():
             'contains(fromJSON(\'["bug","process"]\'), github.event.label.name)'
             in condition
         )
-        assert "status:" not in condition
-        assert "needs:sprint-goal" not in condition
+        gate = '!contains(fromJSON(\'["labeled","unlabeled"]\'), github.event.action)'
+        assert gate in condition
 
 
 def test_a_skipped_label_event_never_cancels_a_real_run():
@@ -241,6 +241,10 @@ def test_a_skipped_label_event_never_cancels_a_real_run():
         job = text[text.index("guard-issue:") : text.index("guard-sprint:")]
         group = job[job.index("group:") : job.index("cancel-in-progress")]
         assert '!contains(fromJSON(\'["bug","process"]\')' in group
+        assert (
+            'contains(fromJSON(\'["labeled","unlabeled"]\'), github.event.action)'
+            in group
+        )
         assert "'-ignored'" in group
 
 
@@ -529,6 +533,8 @@ def test_a_marked_issue_with_another_reason_gets_no_comment_when_it_becomes_a_bu
 
 
 def test_a_valid_issue_that_becomes_a_bug_is_not_written_to(github):
-    fake = github(issue(labels=["bug"]))
+    fake = github(issue(labels=["task"]))
+    guard(REPO, 7)
+    fake.issues[7]["labels"] = ["bug"]
     guard(REPO, 7)
     assert fake.writes == []
