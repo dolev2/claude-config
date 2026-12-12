@@ -4,10 +4,3 @@ description: "A marked issue with an old sprint name is rewritten with no questi
 tags: [dev-next]
 context:
   scaffold_script: setup.sh
----
-max_turns: 100
-timeout_seconds: 1800
-allowed_tools: [Skill, Read, Glob, Grep, Bash, Write, Edit, Agent]
----
-
-מה הבא?

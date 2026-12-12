@@ -159,6 +159,8 @@ its owner file.
    4. No window (the one test of `chat-decisions.md`): cases 1 and 2 are fixed; the rest stays
       marked, and the report writes each as a question in text, with the options.
    5. Never take the label off: the edit runs the guard (S-6.2), which does.
+   6. `changed`, `no_context` or `not_open` in the script's answer: nothing was written. Say so in
+      the report and leave the issue marked.
 
 ## Review of the sprint order
 

@@ -388,18 +388,20 @@ of each check lives in its owner file: this section only says when it runs and w
       milestone, then `--goal`. Never the label: the edit runs the guard, which removes it.
    2. `sprint_goals`: write a numbered list of goals from the sprint's issues and put it in
       step 5's window. After the yes: `PATCH` the description (the cloud adds its signature,
-      and the summary says so), and run the script again on those issues, now case 1.
+      and the summary says so), and run the script again on those issues, now case 2.
    3. An issue in Dolev's turn (`plan-questions`, `in-review`) is completed too: the line is
       one Claude writes, and nothing else in the issue changes.
    4. When the script wrote a line, run `sprint_state.py` again with the same flags and go on
       with its output, so the issue that was fixed leaves `held_by_goal` in this same check.
       `dispatch` stays the only source: no issue is put back by hand.
-   5. The question is asked again in each check while Dolev has not answered, like a plan's
+   5. `changed`, `no_context` or `not_open` in the script's answer: nothing was written. Say so in
+      the summary and leave the issue marked; the next check reads it again.
+   6. The question is asked again in each check while Dolev has not answered, like a plan's
       question: a check keeps no memory of the last one.
 
 ## The end
 
-`dispatch`, `held_by_overlap`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
+`dispatch`, `held_by_overlap`, `held_by_goal`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
 active: first the full skill-evals run (S-2.30): the last check's summary line does not carry
 `evals_run <sha>` yet (the run came back complete, with or without bugs), and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
 says `run: true`. Then the run, its result and its bugs are `reference/sprint-end-evals.md`, and a

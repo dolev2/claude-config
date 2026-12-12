@@ -170,7 +170,8 @@ def with_goal_line(body: str, line: str) -> str | None:
             del lines[i]
         return "".join(lines)
     spec_at = [i for i in inside if SPEC_LINE.match(lines[i].strip())]
-    filled = [i for i in inside if lines[i].strip()]
+    # A `---` rule closes the visible context: the line goes above it.
+    filled = [i for i in inside if lines[i].strip() and lines[i].strip() != "---"]
     after = spec_at[-1] if spec_at else (filled[-1] if filled else start - 1)
     if not lines[after].endswith("\n"):
         lines[after] += ending

@@ -218,3 +218,9 @@ def test_with_goal_line_ignores_a_goal_line_outside_the_context():
 
 def test_with_goal_line_without_a_context_section_gives_none():
     assert with_goal_line("### מה רוצים\n\nמשהו\n", NEW) is None
+
+
+def test_with_goal_line_goes_above_the_rule_that_closes_the_context():
+    old = "### הקשר / קישורים\n\nתלוי ב: #2\n\n---\n### Plan\n\nטקסט\n"
+    new = f"### הקשר / קישורים\n\nתלוי ב: #2\n{NEW}\n\n---\n### Plan\n\nטקסט\n"
+    assert with_goal_line(old, NEW) == new

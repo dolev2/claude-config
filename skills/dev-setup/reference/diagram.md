@@ -31,6 +31,7 @@ flowchart TD
     START -.-> GUARD["sprint-goal-guard.yml<br/>shared action in claude-config<br/>כל כניסה לספרינט, יציאה, עריכה או פתיחה מחדש<br/>וכל עריכה, סגירה או פתיחה מחדש של ספרינט: כל ה-issues הפתוחים שלו<br/>שורת המטרה לא תקינה: needs:sprint-goal ותגובה<br/>תקינה: התווית יורדת<br/>שורה מיותרת: נמחקת"]:::auto
     GUARD -.-> FIXGOAL["dev-next והמתזמר: Before routing / Before dispatch<br/>sprint_goal_fix.py משלים את השורה המסומנת<br/>שם או נוסח ישן: נכתב מחדש בלי שאלה<br/>אין מטרה שמתאימה, או ספרינט בלי מטרות: שאלה בחלון<br/>issue מסומן לא יוצא לתכנון או לקוד עד שהשורה תקינה (held_by_goal)"]:::gate
     FIXGOAL -.-> PLAN
+    FIXGOAL -.-> RDY
 
     L0 -- "task" --> PLAN
     L0 -- "bug" --> RDY
