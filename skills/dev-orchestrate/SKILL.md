@@ -348,7 +348,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `evals_run <sha>` once the end-of-sprint evals run passed, S-2.30): the next check compares against it,
    and step 3 reads `since` and `expect` from it. In local mode it ends with
    `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
-   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `spec_gaps` lines of step 2 come right
+   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `close_parents.py` lines of step 2 (one per parent closed) and the `spec_gaps` lines come right
    above it, one per gap, and so do its `follow_up_gaps`, "#N: <message>",
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
