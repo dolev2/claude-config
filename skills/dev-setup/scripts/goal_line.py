@@ -116,6 +116,11 @@ def check(body: str | None, milestone: dict | None) -> GoalCheck:
     return GoalCheck(True, number=line.number)
 
 
+def goal_line_text(title: str, number: int, wording: str) -> str:
+    """The sprint-goal line as S-1.85 writes it."""
+    return f"מטרה בספרינט: {title} · {number}. {wording}"
+
+
 def report(issue: dict) -> dict:
     """The JSON object printed for one issue."""
     result = check(issue.get("body"), issue.get("milestone"))

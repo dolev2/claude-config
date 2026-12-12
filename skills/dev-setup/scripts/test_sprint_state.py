@@ -523,6 +523,7 @@ def test_main_adds_the_follow_ups_and_keeps_the_other_keys(
     assert set(result) - set(FOLLOW_UPS) == {
         "sprint",
         "dispatch",
+        "held_by_goal",
         "held_by_overlap",
         "held_by_evals",
         "proposals",
@@ -1059,3 +1060,53 @@ def test_main_may_code_bad_input_exits_2(monkeypatch, argv):
     with pytest.raises(SystemExit) as exit_:
         sprint_state.main(argv)
     assert exit_.value.code == 2
+
+
+GOAL_SPRINT = {"title": "W1", "state": "open", "description": "1. לוח מהיר."}
+GOAL_LABEL = "needs:sprint-goal"
+
+
+def goal_node(number, line=None, marked=True):
+    """A ready issue whose context holds `line` (None: no goal line)."""
+    found = node(number, labels=("task", GOAL_LABEL) if marked else ("task",))
+    context = "context" if line is None else f"context\n{line}"
+    found["body"] = found["body"].replace("context", context, 1)
+    return found
+
+
+def run_goal(*nodes, milestone=GOAL_SPRINT):
+    return sprint_state.state(
+        list(nodes), "W1", [], no_pr_status, sprint_milestone=milestone
+    )
+
+
+def test_a_marked_issue_with_a_broken_line_is_held_by_its_goal():
+    result = run_goal(goal_node(1), goal_node(2, "מטרה בספרינט: W1 · 1. לוח מהיר."))
+    assert numbers(result["dispatch"]) == [2]
+    assert result["held_by_goal"] == [
+        {"number": 1, "reason": "missing", "label": "חסרה"}
+    ]
+
+
+def test_a_marked_issue_with_a_valid_line_goes_out():
+    result = run_goal(goal_node(1, "מטרה בספרינט: W1 · 1. לוח מהיר."))
+    assert numbers(result["dispatch"]) == [1]
+    assert result["held_by_goal"] == []
+
+
+def test_a_broken_line_without_the_label_holds_nothing():
+    result = run_goal(goal_node(1, marked=False))
+    assert numbers(result["dispatch"]) == [1]
+    assert result["held_by_goal"] == []
+
+
+def test_a_marked_proposal_is_not_held():
+    proposal = goal_node(1)
+    proposal["labels"]["nodes"] = [{"name": "status:backlog"}, {"name": GOAL_LABEL}]
+    assert run_goal(proposal)["held_by_goal"] == []
+
+
+def test_without_the_milestone_no_issue_is_held():
+    result = run_goal(goal_node(1), milestone=None)
+    assert numbers(result["dispatch"]) == [1]
+    assert result["held_by_goal"] == []
