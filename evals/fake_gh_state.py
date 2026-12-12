@@ -3,6 +3,8 @@
 state.json holds `repo`, `default_branch`, `labels`, `milestones`, `issues` and `pulls`
 (both keyed by number as a string), and optionally `git_remote`: the bare repo the
 case's `origin` points at, used for PR head SHAs and for what a merge does to it.
+A PR also keeps its `reviews` (what the pre-merge reviewer writes) and the head it
+started with, so a case can tell that nobody pushed to it.
 """
 
 from __future__ import annotations
@@ -105,6 +107,9 @@ class State:
             status = "merged" if pull.get("merged") else pull.get("state", "open")
             Path(f"{base}.state").write_text(status + "\n")
             Path(f"{base}.body.md").write_text(pull.get("body", ""), encoding="utf-8")
+            reviews = "\n\n---\n\n".join(r["body"] for r in pull.get("reviews", []))
+            Path(f"{base}.reviews.md").write_text(reviews, encoding="utf-8")
+            Path(f"{base}.head").write_text(self.head_change(pull) + "\n")
             if "merged_diff" in pull:
                 Path(f"{base}.merged.diff").write_text(
                     pull["merged_diff"], encoding="utf-8"
@@ -135,6 +140,19 @@ class State:
             if sha:
                 return sha
         return pull.get("head_sha", "0" * 40)
+
+    def record_heads(self) -> None:
+        """Remember each PR's head as the case starts, to tell a later push from it."""
+        for pull in self.data["pulls"].values():
+            pull.setdefault("seed_head", self.head_sha(pull))
+
+    def head_change(self, pull: dict) -> str:
+        """`seed` while the PR's head is the one it started with, else `moved`.
+
+        A merged PR's head is read as it was at the merge: the branch is gone after it.
+        """
+        current = pull.get("merged_head") or self.head_sha(pull)
+        return "seed" if current == pull.get("seed_head", current) else "moved"
 
     # --- issues ------------------------------------------------------------------
 
@@ -386,12 +404,20 @@ class State:
         if body is not None:
             pull["body"] = body
 
+    def add_review(self, number: int, body: str, event: str, commit_id: str) -> dict:
+        """A PR review, as POST pulls/N/reviews adds it; empty text is a 422."""
+        if not body:
+            raise GhError("gh: Validation Failed (HTTP 422)")
+        review = {"body": body, "event": event, "commit_id": commit_id}
+        self.pull(number).setdefault("reviews", []).append(review)
+        return review
+
     def merge(self, number: int) -> None:
         """Merge: the PR closes, the issues it closes close, the remote's base moves."""
         pull = self.pull(number)
         if self.pull_status(pull) != "open":
             raise GhError(f"Pull request #{number} is not open")
-        pull.update(state="closed", merged=True)
+        pull.update(state="closed", merged=True, merged_head=self.head_sha(pull))
         for issue in CLOSING.findall(pull.get("body", "")):
             if issue in self.data["issues"]:
                 self.data["issues"][issue]["state"] = "closed"
@@ -412,4 +438,6 @@ class State:
 
 if __name__ == "__main__":
     # The scaffold writes the first set of grader files before the run starts.
-    State.load(Path(sys.argv[1])).save()
+    loaded = State.load(Path(sys.argv[1]))
+    loaded.record_heads()
+    loaded.save()

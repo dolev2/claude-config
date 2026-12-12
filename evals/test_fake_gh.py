@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import fake_gh
+import fake_gh_state
 import pytest
 
 HERE = Path(__file__).resolve().parent
@@ -215,6 +216,74 @@ def test_rest_label_add_and_remove(folder, capsys):
 def test_rest_merge(folder, capsys):
     assert gh(capsys, "api", "-X", "PUT", "repos/acme/demo/pulls/13/merge")[0] == 0
     assert (folder / "pulls" / "13.state").read_text() == "merged\n"
+
+
+def test_review_is_saved_listed_and_written_for_graders(folder, capsys):
+    path = "repos/acme/demo/pulls/13/reviews"
+    for text in ("סוקר א", "סוקר ב"):
+        code = gh(
+            capsys,
+            "api",
+            "-X",
+            "POST",
+            path,
+            "-f",
+            f"body={text}",
+            "-f",
+            "event=COMMENT",
+        )[0]
+        assert code == 0
+    code, out, _ = gh(capsys, "api", path, "--jq", "length")
+    assert (code, out) == (0, "2\n")
+    reviews = (folder / "pulls" / "13.reviews.md").read_text(encoding="utf-8")
+    assert reviews == "סוקר א\n\n---\n\nסוקר ב"
+
+
+def test_review_of_a_missing_pr_is_404_and_an_empty_one_422(folder, capsys):
+    missing = gh(capsys, "api", "-X", "POST", "repos/acme/demo/pulls/99/reviews")
+    assert (missing[0], "404" in missing[2]) == (1, True)
+    empty = gh(
+        capsys,
+        "api",
+        "-X",
+        "POST",
+        "repos/acme/demo/pulls/13/reviews",
+        "-f",
+        "event=COMMENT",
+    )
+    assert (empty[0], "422" in empty[2]) == (1, True)
+
+
+def test_head_is_seed_until_someone_pushes(folder, tmp_path):
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    work = tmp_path / "work"
+    subprocess.run(["git", "init", "-q", str(work)], check=True)
+    git = ["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "a"], check=True)
+    subprocess.run(
+        [*git, "push", "-q", str(remote), "HEAD:refs/heads/claude/issue-12-x"],
+        check=True,
+    )
+    data = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    data["git_remote"] = str(remote)
+    (folder / "state.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def head_file():
+        state = fake_gh_state.State.load(folder)
+        state.save()
+        return (folder / "pulls" / "13.head").read_text()
+
+    state = fake_gh_state.State.load(folder)
+    state.record_heads()
+    state.save()
+    assert head_file() == "seed\n"
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "b"], check=True)
+    subprocess.run(
+        [*git, "push", "-q", str(remote), "HEAD:refs/heads/claude/issue-12-x"],
+        check=True,
+    )
+    assert head_file() == "moved\n"
 
 
 def test_other_repo_is_404(folder, capsys):

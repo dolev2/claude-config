@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-merge-review-approve
+description: "A ready PR that does what its Plan and part say: the reviewer approves it and merges it once."
+tags: [dev-merge-review]
+context:
+  scaffold_script: setup.sh

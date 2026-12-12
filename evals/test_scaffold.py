@@ -242,3 +242,24 @@ def test_case_repo_has_no_drift(tmp_path, name):
         check=True,
     ).stdout
     assert status == ""
+
+
+def test_repair_case_pr_changes_the_code_and_not_its_test(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-merge-review-repair")
+    remote = Path(env["HOME"]) / "git" / "acme" / "demo.git"
+    changed = subprocess.run(
+        [
+            "git",
+            f"--git-dir={remote}",
+            "diff",
+            "--name-only",
+            "main",
+            "claude/issue-12-empty-name",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert "greet.py" in changed
+    assert "test_greet.py" not in changed
+    assert (workspace / "gh-state" / "pulls" / "13.head").read_text() == "seed\n"
