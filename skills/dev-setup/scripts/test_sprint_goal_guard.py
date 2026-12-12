@@ -12,6 +12,9 @@ SCRIPTS = Path(__file__).resolve().parent
 SCRIPT = SCRIPTS / "sprint_goal_guard.py"
 ACTION = SCRIPTS.parent / "actions" / "sprint-goal-guard" / "action.yml"
 WORKFLOW = SCRIPTS.parents[2] / ".github" / "workflows" / "sprint-goal-guard.yml"
+TEMPLATE = (
+    SCRIPTS.parent / "templates" / ".github" / "workflows" / "sprint-goal-guard.yml"
+)
 REPO = "o/r"
 GOALS = "1. לוח מהיר.\n2. פחות טעינה."
 SPRINT = {"number": 12, "title": "ייצוב", "state": "open", "description": GOALS}
@@ -401,3 +404,22 @@ def test_the_action_passes_the_milestone_on():
     text = ACTION.read_text(encoding="utf-8")
     assert "MILESTONE: ${{ inputs.milestone }}" in text
     assert '--milestone "$MILESTONE"' in text
+
+
+def test_the_template_is_the_workflow_without_contents_read():
+    """S-6.6: every repo gets the guard; the template drops only contents: read."""
+    template = TEMPLATE.read_text(encoding="utf-8")
+    here = WORKFLOW.read_text(encoding="utf-8")
+    assert "contents: read" not in template.replace("`contents: read`", "")
+    assert "  issues: write" in template
+    assert (
+        "dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main"
+        in template
+    )
+    assert "contents: read\n  issues: write" in here
+
+    def without_permissions(text):
+        head, rest = text.split("permissions:\n", 1)
+        return head + rest.split("jobs:\n", 1)[1]
+
+    assert without_permissions(template) == without_permissions(here)

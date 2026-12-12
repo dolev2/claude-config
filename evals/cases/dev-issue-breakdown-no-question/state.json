@@ -16,6 +16,7 @@
     "paused",
     "priority:high",
     "has-open-questions",
+    "needs:sprint-goal",
     "area:core"
   ],
   "milestones": [

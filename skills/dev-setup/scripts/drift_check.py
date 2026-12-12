@@ -55,6 +55,7 @@ LABELS = {
         "עדיפות גבוהה: עולה לראש הסדר בספרינט, אחרי תיקון ובאג",
     ),
     "has-open-questions": ("d93f0b", "עבר לסקירה עם שאלה שלא נסגרה"),
+    "needs:sprint-goal": ("fef2c0", "ה-issue בספרינט בלי שורת מטרה תקינה (S-6.2)"),
 }
 # A repo with these is installed; the rest were added to the pipeline later.
 CORE_LABELS = list(LABELS)[:11]
@@ -64,6 +65,9 @@ WORKFLOW_COPIES = {
     ".github/workflows/close-out.yml": ".github/workflows/close-out.yml",
     ".github/workflows/open-questions-gate.yml": (
         ".github/workflows/open-questions-gate.yml"
+    ),
+    ".github/workflows/sprint-goal-guard.yml": (
+        ".github/workflows/sprint-goal-guard.yml"
     ),
 }
 LINT_COPIES = {"ruff.toml": "ruff.toml"}

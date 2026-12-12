@@ -37,6 +37,7 @@ def test_labels_added_after_the_install_are_drift_not_core():
         "paused",
         "priority:high",
         "has-open-questions",
+        "needs:sprint-goal",
     ]
     assert "paused" not in drift_check.CORE_LABELS
 
@@ -51,6 +52,10 @@ def test_unread_labels_give_no_label_lines(repo):
         (
             lambda r: (r / ".github/workflows/close-out.yml").unlink(),
             "file .github/workflows/close-out.yml missing",
+        ),
+        (
+            lambda r: (r / ".github/workflows/sprint-goal-guard.yml").unlink(),
+            "file .github/workflows/sprint-goal-guard.yml missing",
         ),
         (
             lambda r: (r / ".github/workflows/open-questions-gate.yml").write_text(
@@ -95,6 +100,7 @@ def test_fix_writes_the_template_and_keeps_the_local_part(repo):
     local = "# --- local ---\n[lint.per-file-ignores]\n"
     path.write_text("old shared part\n" + local, "utf-8")
     (repo / ".github/workflows/close-out.yml").unlink()
+    (repo / ".github/workflows/sprint-goal-guard.yml").unlink()
     (repo / ".gitattributes").write_text("* text=auto", "utf-8")
 
     written = drift_check.fix_files(repo)
@@ -102,6 +108,7 @@ def test_fix_writes_the_template_and_keeps_the_local_part(repo):
     assert sorted(written) == [
         ".gitattributes",
         ".github/workflows/close-out.yml",
+        ".github/workflows/sprint-goal-guard.yml",
         "ruff.toml",
     ]
     assert path.read_text("utf-8").endswith(local)

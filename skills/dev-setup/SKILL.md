@@ -1,6 +1,6 @@
 ---
 name: dev-setup
-description: Installs Dolev's GitHub × Claude Code issue pipeline in the current repo — the status:/area: labels, a check that the shared task and bug issue forms reach the repo, the close-out workflow, the open-questions gate, sprint milestones, and a pointer in CLAUDE.md — so that dev-issue, dev-next, dev-spec, dev-plan, dev-code and dev-ship work there — and moves a repo installed before the spec-first order onto it, or installed with a Project board off it. Use whenever Dolev asks to set up, install, bootstrap or add "the pipeline" / "הצינור" / "the workflow from CRM" to a repo, starts a new project and wants the same flow, or when another dev-* skill reports the pipeline is missing. Also holds the shared reference files and scripts the other dev-* skills use.
+description: Installs Dolev's GitHub × Claude Code issue pipeline in the current repo — the status:/area: labels, a check that the shared task and bug issue forms reach the repo, the close-out workflow, the open-questions gate, the sprint-goal guard, sprint milestones, and a pointer in CLAUDE.md — so that dev-issue, dev-next, dev-spec, dev-plan, dev-code and dev-ship work there — and moves a repo installed before the spec-first order onto it, or installed with a Project board off it. Use whenever Dolev asks to set up, install, bootstrap or add "the pipeline" / "הצינור" / "the workflow from CRM" to a repo, starts a new project and wants the same flow, or when another dev-* skill reports the pipeline is missing. Also holds the shared reference files and scripts the other dev-* skills use.
 ---
 
 # Set up the pipeline in a repo
@@ -103,6 +103,10 @@ only what is missing:
   `dolev2/claude-config/skills/dev-setup/actions/close-out@main`, which gives an issue closed as
   completed `status:done`. A repo that still has `workflows/sync-project.yml` gets it in step 4,
   in place of that file.
+- `workflows/sprint-goal-guard.yml`: as is (S-6.6). It calls the shared action
+  `dolev2/claude-config/skills/dev-setup/actions/sprint-goal-guard@main`, which checks the
+  sprint-goal line of an issue in a sprint and labels `needs:sprint-goal` when it is wrong.
+  The label comes from step 2 with the rest.
 
 If the repo has no CI and Dolev agreed to one, build `.github/workflows/tests.yml` from
 `templates/.github/workflows/tests.yml`: the default branch, the folders, the repo's test
