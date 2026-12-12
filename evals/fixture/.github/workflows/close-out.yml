@@ -1,4 +1,23 @@
-# stub for the evals: the close-out action does not run here
-name: close-out
-on: workflow_dispatch
-jobs: {}
+name: Close out
+
+# Gives an issue closed as completed the status:done label, so its label never says
+# "in review" after the merge (S-1.60). The rule is shared: dolev2/claude-config,
+# skills/dev-setup/actions/close-out. claude-config is public, so the action resolves
+# from any repo with no access setting.
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  # No checkout, so no `contents: read`: the action reads and writes the issue through `gh` only.
+  issues: write
+
+jobs:
+  close-out:
+    runs-on: ubuntu-latest
+    steps:
+      # @main on purpose: a fix reaches every repo without touching it.
+      - uses: dolev2/claude-config/skills/dev-setup/actions/close-out@main
+        with:
+          issue: ${{ github.event.issue.number }}

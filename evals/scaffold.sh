@@ -55,23 +55,6 @@ spec.write_text(spec.read_text().replace("פתוח (#12)", "Done (#12)"))
 PY
 }
 
-# Brings the demo repo to no drift and no lint gap from the pipeline's templates: with
-# drift, step 0 of a skill opens an alignment PR (drift.md), which takes the PR number a
-# case expects (S-1.90, S-1.91). The labels are the case's, in its state.json. The caller
-# commits.
-align_with_pipeline() {
-  DEV_SETUP="$HOME/.claude/skills/dev-setup"
-  python3 - "$DEV_SETUP/scripts" <<'PY'
-import sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-from drift_check import fix_files
-fix_files(Path("."))
-PY
-  cp "$DEV_SETUP/templates/ruff.toml" ruff.toml
-  cp "$DEV_SETUP/templates/.github/workflows/tests.yml" .github/workflows/tests.yml
-}
-
 seed_state() {
   mkdir -p gh-state
   python3 - "$CASE_DIR/state.json" "$REMOTE" gh-state/state.json <<'PY'
