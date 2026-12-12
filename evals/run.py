@@ -34,6 +34,7 @@ sys.path.insert(
 )
 
 import models  # noqa: E402  (the table of reference/models.md, S-1.104)
+import params  # noqa: E402  (reference/params.md, S-1.112)
 from summary import (  # noqa: E402
     any_stopped_at_limit,
     skill_of,
@@ -58,7 +59,7 @@ NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py")
 TOOLS = ("claude", "bwrap", "socat", "jq", "git")
 HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
-DEFAULT_CEILING_USD = 10.0
+DEFAULT_CEILING_USD = float(params.require("evals-ceiling"))
 RUNS = 1
 # The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
 # entry has no row and runs on the session's model. dev-code's review agent runs on

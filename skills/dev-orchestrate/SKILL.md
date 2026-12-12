@@ -114,7 +114,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    "מצב בן", item 5): note the reset time, `ScheduleWakeup` to it with `send_message` "המשך" to the
    same child, and open nothing until then. Only that pair: a failed child (`status_bucket` `failed`) is idle
    too, and stays failed: not active, and a question in step 5's window (item 4).
-   The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
+   The active ones' `issue:<N>` tags are the claimed list, and only they count toward `limits.children`.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
 2. **The sprint.** First close the parents that are done (S-1.108), before the picture is
@@ -227,7 +227,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    like any approved proposal (S-2.14). It is not a question in the window. Once an open spec
    part names it (`פתוח (#N)`), its stage is `breakdown` instead: no spec child, and step 4
    moves it on (S-1.102).
-4. **Dispatch.** While fewer than 3 of this repo's children are active and nobody is in overage
+4. **Dispatch.** While `free_children` of the picture is above 0 (`limits.children` minus the claimed, `params.md`) and nobody is in overage
    (any child, or this session's own `get_session`: overage is per account): one child per
    `dispatch` entry, top down, as `orchestrate.md`, "פתיחת בן" says, with the entry's `model` and
    `effort` (S-1.104). `held_by_overlap` waits; say
@@ -245,11 +245,11 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    that plans checks the gate itself after its plan, `sprint_state.py --may-code`, S-2.17), count the repo's open issues in `status:in-review`, the whole repo as in
    `dev-code`, not only the sprint:
    `python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/<repo>/issues?state=open&labels=status:in-review" --no-pulls --field number`
-   (`--no-pulls` leaves out the PRs, `cloud.md`). Three or more: that child does not
+   (`--no-pulls` leaves out the PRs, `cloud.md`). `limits.wip` or more: that child does not
    open, and the question goes into step 5's window. It opens only on Dolev's explicit yes
    for that issue; with no answer, the next check asks again. "Wait" is written in a
    comment on the issue (with the marker), and while the gate stays closed later checks do
-   not ask about that issue again; once fewer than three wait, it opens as usual. The
+   not ask about that issue again; once fewer than `limits.wip` wait, it opens as usual. The
    contract tells the child to skip the gate (its item 9).
    `create_session` and `archive_session` always raise a permission prompt (`cloud.md`, "חלונות
    אישור בסשן-בן"): open the children of one check, and archive the ones step 3 verified as done,
@@ -419,7 +419,7 @@ that are left (`child_copies.py`, `reference/orchestrate-local.md`, "פתיחת 
 - One merge at a time, only on his decision for that issue: his typed request, or his approval
   in the permission window of step 6; never several in one request, and never asked in the
   question window.
-- At most 3 active children per repo (working, or blocked on a permission prompt), and none new while any child or this session is in overage. Never propose a paid
+- At most `limits.children` active children per repo (`free_children`) (working, or blocked on a permission prompt), and none new while any child or this session is in overage. Never propose a paid
   upgrade or service.
 - "Blocked by" links on GitHub are the only source of what may start. A child never edits
   them; the orchestrator does, as `orchestrate.md` says.

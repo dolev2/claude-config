@@ -15,6 +15,7 @@ spec.loader.exec_module(sprint_state)
 import billing_flag  # noqa: E402
 import follow_ups  # noqa: E402
 import issue_body  # noqa: E402
+import params  # noqa: E402
 import pipeline_shas  # noqa: E402
 import sprint_github  # noqa: E402
 
@@ -522,6 +523,8 @@ def test_main_adds_the_follow_ups_and_keeps_the_other_keys(
     assert {k: result[k] for k in FOLLOW_UPS} == FOLLOW_UPS
     assert set(result) - set(FOLLOW_UPS) == {
         "sprint",
+        "limits",
+        "free_children",
         "dispatch",
         "held_by_goal",
         "held_by_overlap",
@@ -1110,3 +1113,54 @@ def test_without_the_milestone_no_issue_is_held():
     result = run_goal(goal_node(1), milestone=None)
     assert numbers(result["dispatch"]) == [1]
     assert result["held_by_goal"] == []
+
+
+# The ceilings come from reference/params.md (S-1.112).
+
+
+def test_the_limits_are_the_values_of_the_params_table():
+    result = run(node(1))
+    assert result["limits"] == {
+        "children": params.value("children"),
+        "wip": params.value("wip-limit"),
+    }
+
+
+def test_free_children_is_the_ceiling_minus_the_claimed(monkeypatch):
+    monkeypatch.setattr(sprint_state, "CHILD_LIMIT", 2)
+    result = run(node(1), node(2), claimed=[2])
+    assert result["limits"]["children"] == 2
+    assert result["free_children"] == 1
+
+
+def test_free_children_never_goes_below_zero(monkeypatch):
+    monkeypatch.setattr(sprint_state, "CHILD_LIMIT", 1)
+    result = run(node(1), node(2), node(3), claimed=[2, 3])
+    assert result["free_children"] == 0
+
+
+def test_the_wip_gate_closes_at_the_limit_of_the_table(monkeypatch):
+    monkeypatch.setattr(sprint_state, "WIP_LIMIT", 1)
+    result = may(node(1), node(2, "in-review"))
+    assert result["may_code"] is False
+    assert result["wip"]["open"] is False
+
+
+def test_wait_without_a_number_waits_the_minutes_of_the_table(monkeypatch):
+    seen = {}
+
+    def stop(*args):
+        seen.update(wait=args[4])
+        raise SystemExit(0)
+
+    monkeypatch.setattr(sprint_state, "print_may_code", stop)
+    monkeypatch.setattr(sprint_state, "refuse_triage", lambda milestone: None)
+    monkeypatch.setattr(sprint_state, "current_repo", lambda: "o/r")
+    monkeypatch.setattr(sprint_state, "open_issue_nodes", lambda *a, **k: [node(1)])
+    monkeypatch.setattr(sprint_state, "api", lambda *a, **k: {"default_branch": "main"})
+    with pytest.raises(SystemExit):
+        sprint_state.main(["--milestone", "W1", "--may-code", "1", "--wait"])
+    assert seen["wait"] == params.value("overlap-wait")
+    with pytest.raises(SystemExit):
+        sprint_state.main(["--milestone", "W1", "--may-code", "1", "--wait", "7"])
+    assert seen["wait"] == 7
