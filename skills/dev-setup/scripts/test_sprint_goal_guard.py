@@ -235,7 +235,7 @@ def test_only_the_bug_and_process_labels_run_the_guard():
 
 
 def test_a_skipped_label_event_never_cancels_a_real_run():
-    """Its group is its own, so a body edit right before a status label is not cancelled."""
+    """Its own group: a body edit right before a status label is not cancelled."""
     for path in (WORKFLOW, TEMPLATE):
         text = path.read_text(encoding="utf-8")
         job = text[text.index("guard-issue:") : text.index("guard-sprint:")]
