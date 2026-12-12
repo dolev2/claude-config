@@ -697,6 +697,7 @@ def main(argv: list[str] | None = None) -> None:
         [(follow_ups.issue_number(c), c.get("body") or "") for c in comments],
         sprint_evals.end_of_sprint_issues(files),
     )
+    shas = pipeline_shas(CACHE)
     billing = billing_flag.current(CACHE)
     follow = follow_ups.collect(issues, comments, pulls)
     result = state(
@@ -722,7 +723,7 @@ def main(argv: list[str] | None = None) -> None:
         billing is not None,
         {task["issue"] for task in follow["follow_ups"]},
     )
-    result |= pipeline_shas(CACHE)
+    result |= shas
     result["billing_flag"] = billing
     result |= follow
     if args.spec:
