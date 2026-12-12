@@ -19,7 +19,8 @@ moves on (S-1.87). Each gap line starts with what happens to it:
                         copy of the file guide check; --fix moves it to the shared one:
                         its exceptions to .github/file_guide_patterns.txt, its step in
                         tests.yml and its command in CLAUDE.md to the shared check
-- `report <what>`     - a gap no copy fixes (the spec-first order): said, not fixed
+- `report <what>`     - a gap no copy fixes (the spec-first order, a review app command
+                        that runs on Windows only, S-4.22): said, not fixed
 
 This file owns the pipeline's label table. dev-setup creates them with --create-labels,
 and pipeline_info.py reads CORE_LABELS: the labels whose absence means "not installed".
@@ -76,6 +77,11 @@ GITATTRIBUTES = ".gitattributes"
 UNION_LINE = "README.md merge=union"
 TESTS_WORKFLOW = ".github/workflows/tests.yml"
 SPECS = "docs/specs"
+# Where a repo writes its review app section (S-4.22), and the shells only Windows has.
+REVIEW_APP_DOCS = ("CLAUDE.md", ".claude/CLAUDE.md")
+REVIEW_APP_HEADING = re.compile(r"^(#+)[ \t]+הרמה לסקירה[ \t]*$")
+WINDOWS_ONLY_FILE = re.compile(r"\.(ps1|cmd|bat)$", re.IGNORECASE)
+WINDOWS_ONLY_SHELLS = {"powershell", "powershell.exe", "cmd", "cmd.exe"}
 # The file guide check is shared since S-4.21; a repo's own copy is moved to it.
 OLD_GUIDE_COPY = ".github/file_guide_check.py"
 GUIDE_PATTERNS = ".github/file_guide_patterns.txt"
@@ -162,13 +168,65 @@ def order_gaps(root: Path) -> list[str]:
     return gaps
 
 
+def review_app_section(root: Path) -> list[str]:
+    """The lines of the "הרמה לסקירה" section of the repo's CLAUDE.md; [] when none."""
+    for name in REVIEW_APP_DOCS:
+        path = root / name
+        if not path.exists():
+            continue
+        lines = read_text(path).split("\n")
+        for start, line in enumerate(lines):
+            match = REVIEW_APP_HEADING.match(line)
+            if not match:
+                continue
+            level = len(match.group(1))
+            section = []
+            for after in lines[start + 1 :]:
+                heading = re.match(r"^(#+)[ \t]", after)
+                if heading and len(heading.group(1)) <= level:
+                    break
+                section.append(after)
+            return section
+    return []
+
+
+def is_windows_only(command: str) -> bool:
+    """True when a review app command runs only on Windows (.ps1, .cmd, powershell)."""
+    words = command.split()
+    if not words:
+        return False
+    first = words[0].lower()
+    return first in WINDOWS_ONLY_SHELLS or any(
+        WINDOWS_ONLY_FILE.search(word.strip("\"'")) for word in words
+    )
+
+
+def review_app_gaps(root: Path) -> list[str]:
+    """The `report` line for a repo whose review app commands are all Windows-only.
+
+    The commands are the lines "- פקודה...: `<command>`" of the section; one that runs
+    on Linux, the one a cloud session runs, means no gap.
+    """
+    commands = []
+    for line in review_app_section(root):
+        match = re.match(r"^[-*][ \t]+פקודה[^:`]*:[ \t]*`([^`]+)`", line.strip())
+        if match:
+            commands.append(match.group(1).strip())
+    if commands and all(is_windows_only(command) for command in commands):
+        return [
+            f"report review app command is Windows-only: {commands[0]} "
+            "(S-4.22: open a task in the repo)"
+        ]
+    return []
+
+
 def gaps(root: Path | None, label_names: set[str] | None) -> list[str]:
     """Every drift line; label lines only when the labels were read."""
     lines = []
     if label_names is not None:
         lines += [f"label {name}" for name in missing_labels(label_names)]
     if root:
-        lines += file_gaps(root) + order_gaps(root)
+        lines += file_gaps(root) + order_gaps(root) + review_app_gaps(root)
     return lines
 
 
