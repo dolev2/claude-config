@@ -117,7 +117,15 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
-2. **The sprint.**
+2. **The sprint.** First close the parents that are done (S-1.108), before the picture is
+   built: a parent whose sub-issues are all closed no longer counts as an umbrella
+   (`rank_issues.py`), and `sprint_proposals.py` would read it as an approved proposal that
+   waits for a spec child.
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py"
+   ```
+   Each line it prints is a line in this check's summary (step 7), like the `spec_gaps`. Exit 1:
+   a summary line that it did not run; the check goes on.
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --spec --claimed <N,...>
    ```
@@ -340,7 +348,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `evals_run <sha>` once the end-of-sprint evals run passed, S-2.30): the next check compares against it,
    and step 3 reads `since` and `expect` from it. In local mode it ends with
    `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
-   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `spec_gaps` lines of step 2 come right
+   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `close_parents.py` lines of step 2 (one per parent closed) and the `spec_gaps` lines come right
    above it, one per gap, and so do its `follow_up_gaps`, "#N: <message>",
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
