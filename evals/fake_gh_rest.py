@@ -258,6 +258,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
             ),
         ),
         (r"/milestones", lambda m, q: milestones_route(state, method, body)),
+        (
+            r"/milestones/(\d+)",
+            lambda m, q: milestone_update(state, i(m[1]), method, body),
+        ),
         (r"/issues", lambda m, q: issues_route(state, method, body, q)),
         (r"/issues/(\d+)", lambda m, q: issue_update(state, i(m[1]), method, body)),
         (
@@ -323,6 +327,20 @@ def milestones_route(state: State, method: str, body: dict) -> object:
         number = state.add_milestone(str(body.get("title", "")))
         return milestones(state)[number - 1]
     return read_only(method, lambda: milestones(state))
+
+
+def milestone_update(state: State, number: int, method: str, body: dict) -> dict:
+    """GET or PATCH milestones/N: its title, description and state; 404 for no such."""
+    found = state.data["milestones"]
+    if not 1 <= number <= len(found):
+        raise not_found()
+    if method == "PATCH":
+        for key in ("title", "description", "state"):
+            if key in body:
+                found[number - 1][key] = body[key]
+    else:
+        read_only(method, lambda: None)
+    return milestones(state)[number - 1]
 
 
 def issues_route(state: State, method: str, body: dict, query: dict) -> object:

@@ -1,0 +1,44 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "labels": [
+    "task",
+    "area:core",
+    "status:explore",
+    "status:plan-questions",
+    "needs:sprint-goal",
+    "bug",
+    "process"
+  ],
+  "milestones": [
+    {
+      "title": "ייצוב",
+      "description": "1. הדף הראשי נטען מהר.\n2. השגיאות מוצגות בצורה ברורה."
+    }
+  ],
+  "issues": {
+    "12": {
+      "title": "הודעת שגיאה בכניסה",
+      "labels": [
+        "task",
+        "area:core",
+        "status:plan-questions",
+        "needs:sprint-goal"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nהודעת שגיאה ברורה כשהכניסה נכשלת.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\nמטרה בספרינט: ספרינט ישן · 2. נוסח שהוחלף.\n\n---\n### Plan\n\nתוכנית קיימת.\n\n### שאלות פתוחות\n\n- [ ] איזה נוסח להציג?\n"
+    },
+    "13": {
+      "title": "שליחת חשבונית במייל",
+      "labels": [
+        "task",
+        "area:core",
+        "status:explore",
+        "needs:sprint-goal"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nלשלוח ללקוח חשבונית ב-PDF במייל אחרי כל רכישה.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n"
+    }
+  },
+  "pulls": {}
+}

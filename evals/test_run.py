@@ -163,7 +163,8 @@ def test_holdout_runs_every_held_out_case(ready):
 def test_all_runs_every_case(ready):
     _, out = ready("--dry-run", "--all")
     chosen = out.splitlines()[-1].removeprefix("תרחישים: ").split(", ")
-    assert chosen == sorted(p.name for p in (run.EVALS / "cases").iterdir())
+    # The run goes by model group, so the order is the groups', not the names'.
+    assert sorted(chosen) == sorted(p.name for p in (run.EVALS / "cases").iterdir())
 
 
 def test_one_changed_case_runs_only_it(ready, monkeypatch):

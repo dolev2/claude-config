@@ -7,7 +7,7 @@ from pathlib import Path
 
 import goal_line
 import pytest
-from goal_line import REASONS, check, main, report, sprint_goals
+from goal_line import REASONS, check, goal_line_text, main, report, sprint_goals
 
 SCRIPT = Path(__file__).with_name("goal_line.py")
 GOALS = "1. לוח מהיר.\n2. פחות טעינה."
@@ -188,8 +188,6 @@ def test_a_signature_after_the_goals_does_not_fail_a_valid_line():
 
 
 def test_goal_line_text_is_the_line_s_1_85_writes():
-    from goal_line import goal_line_text
-
     assert (
         goal_line_text("ייצוב", 2, "פחות טעינה.")
         == "מטרה בספרינט: ייצוב · 2. פחות טעינה."
