@@ -77,6 +77,14 @@ The keys:
                      it writes (S-1.95). declined: Dolev declined this merge at
                      this head in the orchestrator's permission window (S-2.18,
                      merge_declines.py); a new head brings the PR back
+                     Each entry also has route/route_line (merge_route.py),
+                     review (the reviewer's mark on this head, review_marks.py),
+                     reviewer_skipped and window/window_line (S-2.29,
+                     review_queue.py): window is true for a PR that comes up in the
+                     permission window, with the line that says why
+    review_open      at most one {number, pr}: the next ready PR for a new reviewer
+                     (S-2.29); empty while --reviewing names an issue
+    reviewer_active  true while --reviewing is not empty: no merge in the window
     on_hold          costs-money, until Dolev approves the expense
     paused           Claude's turn, but labelled `paused`: only Dolev pauses and resumes
                      an issue (S-1.3). Not in on_hold, which work_status.py reads as
@@ -125,11 +133,14 @@ import billing_flag
 import follow_ups
 import merge_declines
 import models
+import review_marks
+import review_queue
 import sprint_evals
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
 from goal_line import REASONS, check
 from issue_body import SPECS_DIR, plan_branch, sections
+from merge_route import GOES_TO_REVIEWER, route
 from pipeline_shas import CACHE, pipeline_shas
 from rank_issues import (
     Issue,
@@ -183,6 +194,16 @@ def no_files(_: object) -> set[str]:
 
 def never_declined(_number: int, _head_sha: str) -> bool:
     return False
+
+
+def reviewer_route(_entry: dict) -> dict:
+    """The default route of a PR: the reviewer's, with no comments read."""
+    return {"route": "reviewer", "line": GOES_TO_REVIEWER}
+
+
+def no_review(_entry: dict) -> None:
+    """The default reader of the reviewer's mark: no review read."""
+    return None
 
 
 def no_prs(_: int) -> list[dict]:
@@ -320,6 +341,12 @@ def state(
     evals: set[int] = frozenset(),
     escalated: set[int] = frozenset(),
     sprint_milestone: dict | None = None,
+    route_of: Callable[[dict], dict] = reviewer_route,
+    review_of: Callable[[dict], dict | None] = no_review,
+    skipped: set[tuple[int, str]] = frozenset(),
+    reviewing: set[int] = frozenset(),
+    billing_on: bool = False,
+    pending: set[int] = frozenset(),
 ) -> dict:
     """The sprint's state, with what it reads from GitHub passed in as functions.
 
@@ -331,6 +358,9 @@ def state(
     `evals` are the open issues that run the skill evals (sprint_evals.py, S-2.28).
     `escalated` holds the issues with an escalation marker in a comment (S-1.105).
     `sprint_milestone` is the sprint as REST returns it, for held_by_goal (S-6.4).
+    `route_of(entry)`, `review_of(entry)`, `skipped` (reviewer_not_opened heads),
+    `reviewing` (issues with a reviewer at work), `billing_on` and `pending` (issues
+    with a follow-up not yet asked) feed review_queue.annotate (S-2.29).
     """
     in_sprint = [
         n for n in nodes if n["milestone"] and n["milestone"]["title"] == sprint
@@ -380,7 +410,17 @@ def state(
     ] + spec_merge_queue(found, spec_file, status_of)
     for entry in merge_queue:
         entry["declined"] = declined_of(entry["number"], entry["head_sha"])
-    return {
+    reviewer_keys = review_queue.annotate(
+        merge_queue,
+        route_of,
+        review_of,
+        skipped,
+        set(reviewing),
+        billing_on,
+        set(pending),
+        lambda number: (by_number.get(number) or {}).get("body") or "",
+    )
+    return reviewer_keys | {
         "sprint": sprint,
         "dispatch": spec_dispatch + dispatch,
         "held_by_goal": goal_held,
@@ -620,6 +660,12 @@ def main(argv: list[str] | None = None) -> None:
         help="with --may-code: check again every 5 minutes while an overlap holds it",
     )
     parser.add_argument(
+        "--reviewing",
+        type=claimed_list,
+        default=[],
+        help="comma-separated issues whose PR has a reviewer at work (S-2.29)",
+    )
+    parser.add_argument(
         "--may-evals",
         type=int,
         metavar="N",
@@ -651,6 +697,9 @@ def main(argv: list[str] | None = None) -> None:
         [(follow_ups.issue_number(c), c.get("body") or "") for c in comments],
         sprint_evals.end_of_sprint_issues(files),
     )
+    shas = pipeline_shas(CACHE)
+    billing = billing_flag.current(CACHE)
+    follow = follow_ups.collect(issues, comments, pulls)
     result = state(
         nodes,
         sprint,
@@ -665,14 +714,42 @@ def main(argv: list[str] | None = None) -> None:
         evals,
         escalated_issues(comments),
         sprint_milestone(repo, nodes, sprint),
+        reviewer_routes(issues, comments),
+        lambda entry: review_marks.review_on_head(
+            review_marks.reviews_of(repo, entry["pr"]), entry["head_sha"]
+        ),
+        review_queue.skipped_heads(comments),
+        set(args.reviewing),
+        billing is not None,
+        {task["issue"] for task in follow["follow_ups"]},
     )
-    result |= pipeline_shas(CACHE)
-    result["billing_flag"] = billing_flag.current(CACHE)
-    result |= follow_ups.collect(issues, comments, pulls)
+    result |= shas
+    result["billing_flag"] = billing
+    result |= follow
     if args.spec:
         warning = {"path": None, "line": None, "message": unread}
         result["spec_gaps"] = [warning] if unread else spec_gaps(nodes, files)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def reviewer_routes(issues: list[dict], comments: list[dict]) -> Callable[[dict], dict]:
+    """route_of for state(): merge_route.route() over the comments already read.
+
+    A spec PR with several proposals goes to Dolev: the guard wants one issue, as in
+    dev-spec step 9 (S-2.29).
+    """
+    by_number = {i["number"]: i for i in issues}
+
+    def route_of(entry: dict) -> dict:
+        numbers = entry.get("numbers") or [entry["number"]]
+        if len(numbers) > 1:
+            return {"route": "dolev", "line": review_queue.MANY_PROPOSALS}
+        number = entry["number"]
+        issue = by_number.get(number) or {"number": number, "labels": []}
+        own = [c for c in comments if follow_ups.issue_number(c) == number]
+        return route(issue, own, spec=entry.get("kind") == "spec")
+
+    return route_of
 
 
 def print_may_evals(

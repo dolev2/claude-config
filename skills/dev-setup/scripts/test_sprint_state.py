@@ -16,6 +16,7 @@ import billing_flag  # noqa: E402
 import follow_ups  # noqa: E402
 import issue_body  # noqa: E402
 import pipeline_shas  # noqa: E402
+import review_marks  # noqa: E402
 import sprint_github  # noqa: E402
 
 
@@ -98,6 +99,21 @@ def run(
         evals=set(evals),
         escalated=set(escalated),
     )
+
+
+REVIEW_KEYS = {
+    "route",
+    "route_line",
+    "review",
+    "reviewer_skipped",
+    "window",
+    "window_line",
+}
+
+
+def without_review_keys(rows):
+    """The merge_queue rows as they were before S-2.29 added the reviewer's keys."""
+    return [{k: v for k, v in row.items() if k not in REVIEW_KEYS} for row in rows]
 
 
 def clean(pr):
@@ -314,7 +330,7 @@ def test_merge_queue_carries_the_pr_head_and_its_checks():
     result = run(
         node(1, "in-review", prs=[40]), node(2, "in-review"), status_of=status_of
     )
-    assert result["merge_queue"] == [
+    assert without_review_keys(result["merge_queue"]) == [
         {
             "number": 1,
             "pr": 40,
@@ -480,6 +496,7 @@ def fake_github(monkeypatch, nodes, comments=()):
     monkeypatch.setattr(sprint_state, "spec_prs", lambda repo, number: [])
     monkeypatch.setattr(sprint_state, "pr_status", lambda repo, pr: clean(pr))
     monkeypatch.setattr(sprint_state, "pr_files", lambda repo, number: set())
+    monkeypatch.setattr(review_marks, "reviews_of", lambda repo, pr: [])
     monkeypatch.setattr(
         follow_ups, "fetch", lambda repo, sprint: ([], list(comments), [])
     )
@@ -531,6 +548,8 @@ def test_main_adds_the_follow_ups_and_keeps_the_other_keys(
         "blocked",
         "waiting_dolev",
         "merge_queue",
+        "review_open",
+        "reviewer_active",
         "umbrellas",
         "on_hold",
         "paused",
@@ -810,7 +829,7 @@ def test_a_spec_pr_ready_for_review_is_in_the_merge_queue():
     )
     assert [p["stage"] for p in result["proposals"]] == ["review", "questions"]
     assert result["dispatch"] == []
-    assert result["merge_queue"] == [
+    assert without_review_keys(result["merge_queue"]) == [
         {
             "number": 3,
             "numbers": [3],
@@ -1110,3 +1129,61 @@ def test_without_the_milestone_no_issue_is_held():
     result = run_goal(goal_node(1), milestone=None)
     assert numbers(result["dispatch"]) == [1]
     assert result["held_by_goal"] == []
+
+
+def test_main_marks_each_entry_with_its_route_and_opens_one_reviewer(
+    tmp_path, monkeypatch, capsys
+):
+    # S-2.29: with no comment on #2, its PR goes to the reviewer; #1 costs money.
+    monkeypatch.setattr(pipeline_shas, "PIPELINE_URL", str(tmp_path / "missing"))
+    monkeypatch.setattr(sprint_state, "CACHE", tmp_path / "cache.git")
+    nodes = [node(1, "in-review", prs=[40]), node(2, "in-review", prs=[41])]
+    fake_github(monkeypatch, nodes)
+    issues = [
+        {"number": 1, "labels": [{"name": "costs-money"}]},
+        {"number": 2, "labels": []},
+    ]
+    handoff = lambda n: {  # noqa: E731
+        "issue_url": f"https://api.github.com/repos/acme/widgets/issues/{n}",
+        "body": "#### משימות המשך\n\nאין משימות המשך",
+    }
+    monkeypatch.setattr(
+        follow_ups, "fetch", lambda repo, sprint: (issues, [handoff(1), handoff(2)], [])
+    )
+    sprint_state.main([])
+    result = json.loads(capsys.readouterr().out)
+    queue = {q["number"]: q for q in result["merge_queue"]}
+    assert (queue[1]["route"], queue[1]["window"]) == ("dolev", True)
+    assert (queue[2]["route"], queue[2]["window"]) == ("reviewer", False)
+    assert result["review_open"] == [{"number": 2, "pr": 41}]
+    assert result["reviewer_active"] is False
+
+
+def test_main_reviewing_closes_review_open_and_reads_the_marks(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(pipeline_shas, "PIPELINE_URL", str(tmp_path / "missing"))
+    monkeypatch.setattr(sprint_state, "CACHE", tmp_path / "cache.git")
+    handoff = {
+        "issue_url": "https://api.github.com/repos/acme/widgets/issues/2",
+        "body": "#### משימות המשך\n\nאין משימות המשך",
+    }
+    fake_github(monkeypatch, [node(2, "in-review", prs=[41])], [handoff])
+    review = {
+        "commit_id": "sha41",
+        "body": f"סוקר לפני מיזוג\nלא ברור\n{review_marks.MARKS['dolev']}",
+        "html_url": "https://x/r",
+    }
+    monkeypatch.setattr(review_marks, "reviews_of", lambda repo, pr: [review])
+    sprint_state.main(["--reviewing", "5"])
+    result = json.loads(capsys.readouterr().out)
+    assert result["review_open"] == [] and result["reviewer_active"] is True
+    assert result["merge_queue"][0]["window"] is True
+    assert "לא ברור" in result["merge_queue"][0]["window_line"]
+
+
+def test_reviewing_flag_rejects_a_bad_value(monkeypatch):
+    fake_github(monkeypatch, [])
+    with pytest.raises(SystemExit) as raised:
+        sprint_state.main(["--reviewing", "x"])
+    assert raised.value.code == 2
