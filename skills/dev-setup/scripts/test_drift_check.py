@@ -265,3 +265,71 @@ def test_fix_prints_the_move(repo, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert f"removed {OLD_COPY}" in out
     assert "old copy" not in out
+
+
+def write_section(repo, body, name="CLAUDE.md"):
+    path = repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"# repo\n\n## הרמה לסקירה\n{body}\n\n## אחר\n- פקודה: `x.ps1`\n", "utf-8"
+    )
+
+
+def review_lines(repo):
+    return [
+        g for g in drift_check.gaps(repo, set(drift_check.LABELS)) if "review app" in g
+    ]
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "scripts/review-app.ps1",
+        "powershell -ExecutionPolicy Bypass -File scripts/x.ps1",
+        "scripts\\start.cmd",
+        "CMD /c start.bat",
+    ],
+)
+def test_a_windows_only_review_app_command_is_one_report_line(repo, command):
+    write_section(repo, f"- פקודה: `{command}` (רצה מהשורש)")
+    assert review_lines(repo) == [
+        f"report review app command is Windows-only: {command} "
+        "(S-4.22: open a task in the repo)"
+    ]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "- פקודה: `scripts/review-app.sh`",
+        "- פקודה: `scripts/review-app.sh`\n- פקודה ב-Windows: `scripts/review-app.ps1`",
+        "- פקודה: `scripts/review-app.ps1`\n- פקודה: `npm run dev`",
+        "אין אפליקציה.",
+        "- פורטים: `5173`",
+    ],
+)
+def test_a_command_that_runs_on_linux_or_no_command_is_no_gap(repo, body):
+    write_section(repo, body)
+    assert review_lines(repo) == []
+
+
+def test_no_file_and_no_section_are_no_gap(repo):
+    assert review_lines(repo) == []
+    (repo / "CLAUDE.md").write_text("# repo\n- פקודה: `a.ps1`\n", "utf-8")
+    assert review_lines(repo) == []
+
+
+def test_the_section_in_dot_claude_is_read(repo):
+    write_section(repo, "- פקודה: `a.ps1`", ".claude/CLAUDE.md")
+    assert len(review_lines(repo)) == 1
+
+
+def test_fix_leaves_the_review_app_line_and_main_prints_it(repo, monkeypatch, capsys):
+    write_section(repo, "- פקודה: `a.ps1`")
+    before = (repo / "CLAUDE.md").read_text("utf-8")
+    monkeypatch.setattr(drift_check, "current_repo", lambda: "acme/widgets")
+    monkeypatch.setattr(drift_check, "label_names", lambda r: set(drift_check.LABELS))
+    monkeypatch.setattr(drift_check, "repo_root", lambda: repo)
+    assert drift_check.main(["--fix"]) == 0
+    assert (repo / "CLAUDE.md").read_text("utf-8") == before
+    assert "Windows-only: a.ps1" in capsys.readouterr().out

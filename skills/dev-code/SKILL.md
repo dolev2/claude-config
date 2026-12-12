@@ -254,10 +254,13 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
       user experience / cleanup), and one sentence on why. On a repair round it reviews the
       whole diff of the PR.
     - **The app for review**, from the worktree, as `reference/review-app.md` says:
-      the command, ports and URL come from the repo's `CLAUDE.md`. Its outcome is one of: a
+      the command, ports and URL come from the repo's `CLAUDE.md`: `פקודה` in a cloud session,
+      `פקודה ב-Windows` (else `פקודה`) on a computer. In a cloud session where every command is
+      Windows-only, no app starts, and the hand-off carries the fixed line of `review-app.md`
+      ("מתי מדלגים", S-4.22). Its outcome is one of: a
       link to the PR's app (started now, or already running from this branch), a link with a
       warning that names who holds the port, or a line saying why there is no link (the repo
-      has no app, CI, the command is Windows-only in a cloud session, the app failed to start).
+      has no app, CI, every command is Windows-only in a cloud session, the app failed to start).
       In a cloud session it runs inside the session: report its port with `report_preview_port`. A failure
       here does not block the hand-off: say so in it.
 

@@ -24,7 +24,8 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 `ready: True`, `missing_files: []`, `lint: []`, `netlify: []` and `drift: []` means it is
 installed and up to date: say so and stop. `ready: True` with a non-empty `drift` is a repo
 installed in an older version (S-1.87): fix what copies fix as `reference/drift.md` says, and
-take its `report` lines (the spec-first order, forms not checked) to step 8 and step 3.
+take its `report` lines to step 8 (the spec-first order), step 3 (forms not checked) and
+step 6 (the review app section: a command that runs on Windows only is offered as a task in that repo, not fixed here, S-4.22).
 Otherwise note what is missing; only that gets added. A repo that has the pipeline but a
 non-empty `lint` goes through the lint parts of steps 1, 3 and 6 only. Never overwrite an existing workflow, script or
 issue form: show the diff against the template and ask.
@@ -204,7 +205,10 @@ Add a short section to the repo's `CLAUDE.md` (create the file only if Dolev agr
 Then the "הרמה לסקירה" section, in the format of `reference/review-app.md`: ask Dolev
 for the command, the ports with the variable that moves each one, and the URL, or write
 `אין אפליקציה.` when the repo has nothing to run. `dev-code` uses it to hand a PR over for
-review with a link to the running app.
+review with a link to the running app. When the command Dolev gives is Windows-only
+(`.ps1`, `.cmd`), also ask for one that runs on Linux (`פקודה`, the one a cloud session runs)
+and write both, the Windows one as `פקודה ב-Windows`. Without it, write the section with the
+Windows command and offer, in the summary, a task in the repo for the Linux one (S-4.22).
 
 Keep `CLAUDE.md` to what is specific to this repo: where its layers and shared components
 live, where its design tokens come from, its glossary, its commands. The code rules in
