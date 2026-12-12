@@ -25,7 +25,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 installed and up to date: say so and stop. `ready: True` with a non-empty `drift` is a repo
 installed in an older version (S-1.87): fix what copies fix as `reference/drift.md` says, and
 take its `report` lines to step 8 (the spec-first order), step 3 (forms not checked) and
-step 6 (a review app command that runs on Windows only, S-4.22).
+step 6 (the review app section: a command that runs on Windows only is offered as a task in that repo, not fixed here, S-4.22).
 Otherwise note what is missing; only that gets added. A repo that has the pipeline but a
 non-empty `lint` goes through the lint parts of steps 1, 3 and 6 only. Never overwrite an existing workflow, script or
 issue form: show the diff against the template and ask.
