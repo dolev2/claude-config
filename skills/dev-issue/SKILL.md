@@ -125,7 +125,7 @@ the issue's "מה רוצים" advances most directly: `מטרה בספרינט: 
 the goal's words as the description has them. That line, or no line at all: never a line
 without a goal number, such as "לא מתאימה למטרות הספרינט" (S-1.89). A bug copies the line of
 the task in its "משימה קשורה" field, with the bug's sprint name, into its "הקשר / קישורים"
-section (no such line to copy: pick a goal as for any issue). When no goal fits, Dolev decides in the question window (in a list that agrees
+section (no such line to copy: pick a goal as for any issue). When no goal fits, Dolev decides in the question window, with the options for the issue's kind (a bug and a `process` task are never offered another sprint) (in a list that agrees
 first, step 1 item 2, inside that same question); with no window (Dolev not in the chat, or a list that opens
 with no question, S-1.66), or a milestone with no
 numbered list, the issue opens with no line, and the report of step 5 says so. All the

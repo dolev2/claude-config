@@ -64,6 +64,15 @@ WHAT_TO_DO = {
 }
 
 
+# A bug and a process task always enter the current sprint (S-1.2), so for them the
+# no_goal instruction does not offer another sprint (S-1.85).
+NO_GOAL_CURRENT_SPRINT_ONLY = (
+    "השורה לא מצביעה על מטרה ממוספרת. לבחור מטרה של הספרינט, "
+    "ואם אף אחת לא מתאימה: מטרה חדשה בסוף הרשימה."
+)
+CURRENT_SPRINT_ONLY_LABELS = ("bug", "process")
+
+
 class GitHubError(RuntimeError):
     """A call to GitHub failed; the message is gh's."""
 
@@ -146,6 +155,12 @@ def fingerprint(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:FINGERPRINT_LENGTH]
 
 
+def has_current_sprint_only_label(issue: dict) -> bool:
+    """Whether the issue is a bug or a process task, which never leave the sprint."""
+    names = {label["name"] for label in issue.get("labels", [])}
+    return bool(names & set(CURRENT_SPRINT_ONLY_LABELS))
+
+
 def comment_text(reason: str, issue: dict) -> str:
     """The Hebrew comment for an invalid line: the reason, and what to do; no marker."""
     milestone = issue.get("milestone") or {}
@@ -156,9 +171,12 @@ def comment_text(reason: str, issue: dict) -> str:
     if reason == "old_wording" and written and written[0].number in goals:
         number = written[0].number
         line = goal_line_text(title, number, goals[number])
+    what_to_do = WHAT_TO_DO[reason]
+    if reason == "no_goal" and has_current_sprint_only_label(issue):
+        what_to_do = NO_GOAL_CURRENT_SPRINT_ONLY
     parts = [
         f"**שורת המטרה בספרינט לא תקינה: {REASONS[reason]}.**",
-        WHAT_TO_DO[reason].format(title=title, line=line),
+        what_to_do.format(title=title, line=line),
     ]
     if goals and reason not in ("old_wording", "several_lines"):
         listed = "\n".join(f"{n}. {g}" for n, g in sorted(goals.items()))
