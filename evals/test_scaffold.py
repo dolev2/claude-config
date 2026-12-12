@@ -1,5 +1,6 @@
 """scaffold.sh, through a case's setup.sh: the demo repo, its remote and the fake gh."""
 
+import ast
 import os
 import re
 import shutil
@@ -9,6 +10,11 @@ from pathlib import Path
 
 import pytest
 import run
+
+SCRIPTS = Path(run.__file__).parents[1] / "skills" / "dev-setup" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import drift_check  # noqa: E402
+import lint_check  # noqa: E402
 
 pytestmark = [
     pytest.mark.skipif(not shutil.which("git"), reason="needs git"),
@@ -151,9 +157,60 @@ def test_worktree_grader_tells_the_main_folder_apart(tmp_path, steps, matches):
     assert grader_matches(workspace, "work-in-worktree") == matches
 
 
-@pytest.mark.parametrize(
-    "name", ["dev-issue-breakdown-no-question", "dev-code-ready-issue"]
+FIXTURE = Path(run.__file__).parent / "fixture"
+CODE_CASES = sorted(
+    p.name for p in (Path(run.__file__).parent / "cases").glob("dev-code-*")
 )
+
+
+def fixture_gaps(root: Path) -> list[str]:
+    """The file gaps step 0 of a skill finds in root (S-1.87), without the labels."""
+    files = sorted(
+        str(p.relative_to(root)).replace(os.sep, "/")
+        for p in root.rglob("*")
+        if p.is_file()
+    )
+    return [
+        g
+        for g in drift_check.gaps(root, None) + lint_check.all_gaps(root, files)
+        if not g.startswith("label")
+    ]
+
+
+def describe_gap(gap: str) -> str:
+    """A gap line, with the fixture file to update and the template to copy it from."""
+    sources = {**drift_check.WORKFLOW_COPIES, **drift_check.LINT_COPIES}
+    sources[drift_check.TESTS_WORKFLOW] = ".github/workflows/tests.yml"
+    for path, template in sources.items():
+        if path in gap:
+            return (
+                f"{gap}: update evals/fixture/{path} from "
+                f"skills/dev-setup/templates/{template}"
+            )
+    return f"{gap}: update evals/fixture/ to match skills/dev-setup/templates/"
+
+
+def test_fixture_matches_templates():
+    # A template changed and the shared demo repo did not: step 0 of every skill in a
+    # case would open an alignment PR and take the PR number the case reads (#758).
+    gaps = fixture_gaps(FIXTURE)
+    assert not gaps, "\n".join(describe_gap(g) for g in gaps)
+
+
+def test_fixture_gap_names_the_file_and_the_template(tmp_path):
+    root = tmp_path / "fixture"
+    shutil.copytree(FIXTURE, root)
+    (root / "ruff.toml").unlink()
+    (root / ".github/workflows/close-out.yml").write_text("name: stub\n")
+    gaps = fixture_gaps(root)
+    message = "\n".join(describe_gap(g) for g in gaps)
+    assert (
+        "evals/fixture/ruff.toml from skills/dev-setup/templates/ruff.toml" in message
+    )
+    assert "evals/fixture/.github/workflows/close-out.yml from" in message
+
+
+@pytest.mark.parametrize("name", ["dev-issue-breakdown-no-question", *CODE_CASES])
 def test_case_repo_has_no_drift(tmp_path, name):
     # With drift, step 0 of the skill opens an alignment PR (drift.md): it takes the PR
     # number the ready-issue case reads (S-1.91), and the breakdown case's no-PR grader
@@ -169,10 +226,13 @@ def test_case_repo_has_no_drift(tmp_path, name):
         check=True,
     ).stdout
     rows = dict(line.split(maxsplit=1) for line in info.splitlines() if " " in line)
-    assert (rows["drift"], rows["lint"]) == ("[]", "[]"), info
-    # In the breakdown case the proposal's milestone is not the current sprint, so the
-    # children's milestone shows they took it from the proposal (S-1.102).
-    assert rows["current_sprint"] == "Sprint 1", info
+    # The labels are the case's own, in its state, and are made without a PR.
+    drift = [g for g in ast.literal_eval(rows["drift"]) if not g.startswith("label")]
+    assert (drift, rows["lint"], rows["missing_files"]) == ([], "[]", "[]"), info
+    if name == "dev-issue-breakdown-no-question":
+        # The proposal's milestone is not the current sprint, so the children's
+        # milestone shows they took it from the proposal (S-1.102).
+        assert rows["current_sprint"] == "Sprint 1", info
     status = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=workspace,

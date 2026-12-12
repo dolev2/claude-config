@@ -1,4 +1,38 @@
-# stub for the evals: the open-questions gate does not run here
-name: gate
-on: workflow_dispatch
-jobs: {}
+name: Open questions gate
+
+# Warns when an issue reaches `status:in-review` (or `status:done`) with a question still
+# unanswered. In-review is the last stop before the merge (claude-config #108).
+# The gate itself is shared: dolev2/claude-config, skills/dev-setup/actions/open-questions-gate.
+# claude-config is public, so the action resolves from any repo with no access setting.
+# If it ever turns private, this run fails on "Unable to resolve action".
+#
+# Why `edited` is here too: the fix for a warning is ticking a checkbox in the body, and
+# that must clear the label without a second label event.
+
+on:
+  issues:
+    types: [labeled, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to check
+        required: true
+
+permissions:
+  # No checkout, so no `contents: read`: the gate reads and writes issues through `gh` only.
+  issues: write
+
+concurrency:
+  group: open-questions-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # @main on purpose: a fix to the gate reaches every repo without touching it.
+      - uses: dolev2/claude-config/skills/dev-setup/actions/open-questions-gate@main
+        with:
+          issue: ${{ github.event.issue.number || inputs.issue }}
+          # The default token is enough: this job only reads and writes issues.
+          token: ${{ secrets.GITHUB_TOKEN }}
