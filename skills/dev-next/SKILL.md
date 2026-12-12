@@ -36,7 +36,13 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
 
 ## Steps
 
-1. Rank the whole sprint:
+1. First close the parents that are done (S-1.108): a parent of the current sprint whose
+   sub-issues are all closed, in any way, closes by itself, and each line it prints is said to
+   Dolev before the choice. Exit 1: one line that the check did not run, and go on.
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py"
+   ```
+   Then rank the whole sprint:
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/rank_issues.py"
    ```

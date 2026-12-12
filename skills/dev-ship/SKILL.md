@@ -380,16 +380,15 @@ and offer no update: `dev-setup` moves the `אפיון:` lines itself.
 4. **Nothing to update** (`no spec changes`, or only the proposal's own parts): the offer
    below, as for any merge, after the report of item 1.
 
-**A code PR that closed a child** (pipeline repos only): read the parent of each issue it
-closed, and the parent's sub-issues (`reference/specs.md`, "סגירת ההורה"):
+**A code PR that closed a child** (pipeline repos only): one script reads the parent of each
+issue the PR closed, and closes a parent whose children are all closed, with a comment that lists
+them (`reference/specs.md`, "סגירת ההורה"):
 ```bash
-gh api repos/{owner}/{repo}/issues/<I> --jq .parent_issue_url
-python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/issues/<parent>/sub_issues" --field number --field state
+python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py" --child <I> [<I> ...]
 ```
-No parent (`null`): nothing to do. The parent's number is the last segment of the url. Every sub-issue closed: a comment on the parent that lists
-its children, then close it as completed
-(`gh api -X PATCH repos/{owner}/{repo}/issues/<parent> -f state=closed -f state_reason=completed`),
-and a line in the report. One still open: nothing to do.
+Each line it prints (`#<parent> <title>: נסגר כ"הושלם"` or `כ"לא מתוכנן"`) goes into the report. No
+output: no parent closed (a child with no parent, a child still open, a parent already closed,
+a parent of another repo). Exit 1: say so in the report and go on.
 
 Otherwise, follow `reference/after-merge.md`: pick the next issue the way `dev-next` does, without routing it,
 and offer it as a session card whose opening prompt is `תחקור את #<N>` or `תקודד את #<N>`.

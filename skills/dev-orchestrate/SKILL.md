@@ -117,7 +117,15 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    The active ones' `issue:<N>` tags are the claimed list, and only they count toward the 3.
    In local mode the children are found by session name instead of tags, with the app's
    `list_sessions` (`reference/orchestrate-local.md`, "פתיחת בן במחשב", item 4).
-2. **The sprint.**
+2. **The sprint.** First close the parents that are done (S-1.108), before the picture is
+   built: a parent whose sub-issues are all closed no longer counts as an umbrella
+   (`rank_issues.py`), and `sprint_proposals.py` would read it as an approved proposal that
+   waits for a spec child.
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py"
+   ```
+   Each line it prints is a line in this check's summary (step 7), like the `spec_gaps`. Exit 1:
+   a summary line that it did not run; the check goes on.
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --spec --claimed <N,...>
    ```
