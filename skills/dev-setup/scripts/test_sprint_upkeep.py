@@ -51,7 +51,8 @@ def run():
     ("labels", "reason", "expected"),
     [
         (("task", "status:in-review"), "completed", True),
-        (("task", "status:backlog"), None, True),
+        (("task", "status:backlog"), None, False),
+        (("decision",), "completed", True),
         (("task", "status:done"), "completed", False),
         (("task", "status:in-review"), "not_planned", False),
         (("task",), "completed", False),
@@ -98,6 +99,22 @@ def test_a_github_failure_exits_1(github, monkeypatch):
 
     monkeypatch.setattr(sprint_upkeep, "guard", broken)
     assert run() == 1
+
+
+def test_lines_before_a_failure_are_printed(github, monkeypatch, capsys):
+    github["open"] = [issue(2), issue(7)]
+    github["guard"] = {2: "#2: wrong_goal, labelled and commented"}
+
+    def guard_then_fail(repo, number):
+        if number == 7:
+            raise sprint_upkeep.GitHubError("boom")
+        return github["guard"][number]
+
+    monkeypatch.setattr(sprint_upkeep, "guard", guard_then_fail)
+    assert run() == 1
+    assert capsys.readouterr().out == (
+        "מטרת הספרינט: #2: wrong_goal, labelled and commented\n"
+    )
 
 
 def test_bad_arguments_exit_2():

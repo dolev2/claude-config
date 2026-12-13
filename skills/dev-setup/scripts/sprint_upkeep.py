@@ -7,7 +7,7 @@ GitHub Actions (S-1.113): they may not run while the account's billing is blocke
 
 Two jobs, the same rules as the workflows they back up:
 1. An issue of the sprint closed as "completed" that still has another status label
-   (closed by hand, with no merge) gets status:done, as the close-out action gives it.
+   (closed by hand, with no merge) gets status:done, by the close-out action's rule.
 2. Every open issue of the sprint goes through the sprint-goal guard (S-6.2), as
    sprint-goal-guard.yml does on each change. The guard's own rules keep a second run
    quiet: a label already right stays, and the same reason gets no second comment.
@@ -19,6 +19,7 @@ read or not written (the lines before it still hold), 2 is bad arguments.
 
 import argparse
 import sys
+from collections.abc import Iterator
 
 from close_parents import DONE_LABEL, mark_done, status_labels
 from gh_rest import api_list, current_repo
@@ -40,37 +41,48 @@ def sprint_milestone(open_issues: list[dict]) -> int | None:
 
 
 def needs_done(issue: dict) -> bool:
-    """Whether a closed issue was completed but still carries another status label."""
-    labels = status_labels(issue)
+    """Whether a closed issue was completed but still carries an earlier status.
+
+    The rule of the close-out action (`actions/close-out/close_out.py`,
+    `needs_done_label`): closed as completed, a pipeline issue (a status:* label or
+    `decision`), and no status:done yet.
+    """
+    names = [label["name"] for label in issue.get("labels", [])]
+    is_pipeline_issue = "decision" in names or bool(status_labels(issue))
     return (
         "pull_request" not in issue
-        and (issue.get("state_reason") or "completed") == "completed"
-        and bool(labels)
-        and DONE_LABEL not in labels
+        and (issue.get("state_reason") or "").lower() == "completed"
+        and is_pipeline_issue
+        and DONE_LABEL not in names
     )
 
 
-def close_out(repo: str, milestone: int) -> list[str]:
-    """Give status:done to the sprint's completed issues that lack it; their lines."""
+def close_out(repo: str, milestone: int) -> Iterator[str]:
+    """Give status:done to the sprint's completed issues that lack it.
+
+    Yields each issue's line right after its write, so a later failure still leaves
+    the lines of what already changed.
+    """
     closed = api_list(f"repos/{repo}/issues?milestone={milestone}&state=closed")
-    lines = []
     for issue in sorted(closed, key=lambda item: item["number"]):
         if needs_done(issue):
             mark_done(repo, issue)
-            lines.append(f"#{issue['number']} {issue['title']}: קיבל {DONE_LABEL}")
-    return lines
+            yield f"#{issue['number']} {issue['title']}: קיבל {DONE_LABEL}"
 
 
-def guard_goals(repo: str, open_issues: list[dict], milestone: int) -> list[str]:
-    """Run the goal guard on each open issue of the sprint; the lines that changed."""
+def guard_goals(repo: str, open_issues: list[dict], milestone: int) -> Iterator[str]:
+    """Run the goal guard on each open issue of the sprint; yield each line that
+    changed something, right after that issue's run."""
     numbers = sorted(
         issue["number"]
         for issue in open_issues
         if "pull_request" not in issue
         and (issue.get("milestone") or {}).get("number") == milestone
     )
-    lines = [guard(repo, number) for number in numbers]
-    return [line for line in lines if not line.endswith(QUIET_ENDINGS)]
+    for number in numbers:
+        line = guard(repo, number)
+        if not line.endswith(QUIET_ENDINGS):
+            yield line
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -89,9 +101,9 @@ def main(argv: list[str] | None = None) -> int:
         if milestone is None:
             return 0
         for line in close_out(repo, milestone):
-            print(line)
+            print(line, flush=True)
         for line in guard_goals(repo, open_issues, milestone):
-            print(f"מטרת הספרינט: {line}")
+            print(f"מטרת הספרינט: {line}", flush=True)
     except (SystemExit, GitHubError) as stop:
         print(getattr(stop, "code", None) or stop, file=sys.stderr)
         return 1
