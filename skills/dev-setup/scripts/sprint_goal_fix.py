@@ -22,9 +22,11 @@ Prints a JSON list, one object per issue: {number, reason, action, ...}. The act
 
 The rule itself is goal_line.check (S-6.1). The script writes only the goal line, in the
 issue's context section: every other character of the body stays, so a Plan, a status or
-a section a person wrote does not change (issue_body.with_goal_line). It never moves the
-label: the edit runs the guard (S-6.2), which takes it off. Before each write the issue
-is read again and checked again, like the guard does before it deletes.
+a section a person wrote does not change (issue_body.with_goal_line). It never puts the
+label on: the guard does (S-6.2). Before each write the issue is read again and checked
+again, like the guard does before it deletes. A line that is valid once written takes
+the label off here too, so the issue is free at once, with or without the workflow
+(S-1.113).
 
 --goal K needs exactly one issue, open, in an open sprint whose description has goal K;
 otherwise it exits 2 with no write. Exit 0 otherwise; 1 when a call to GitHub failed on
@@ -35,6 +37,7 @@ import argparse
 import json
 import sys
 
+import sprint_goal_guard
 from gh_rest import current_repo, open_issue_nodes
 from goal_line import check, goal_line_text, is_sprint, issue_number, sprint_goals
 from issue_body import goal_lines, with_goal_line
@@ -91,6 +94,8 @@ def write_line(repo: str, issue: dict, line: str) -> dict | None:
     if body is None:
         return classify(fresh) | {"action": "no_context"}
     call("PATCH", f"repos/{repo}/issues/{number}", {"body": body})
+    if check(body, fresh.get("milestone")).valid:
+        sprint_goal_guard.remove_label(repo, fresh)
     return None
 
 

@@ -14,12 +14,13 @@ def child(number, state="closed", reason="completed"):
     }
 
 
-def parent_issue(number, milestone="W1", total=2):
+def parent_issue(number, milestone="W1", total=2, labels=("task", "status:backlog")):
     """An open parent as the issue list shows it."""
     return {
         "number": number,
         "title": f"parent {number}",
         "state": "open",
+        "labels": [{"name": name} for name in labels],
         "milestone": {"number": 1, "title": milestone, "state": "open"},
         "sub_issues_summary": {"total": total},
     }
@@ -70,7 +71,7 @@ def test_a_done_parent_closes_with_a_comment_that_lists_its_children(github, cap
     github["single"] = {5: parent_issue(5)}
     github["children"] = {5: [child(7, reason="not_planned"), child(6)]}
     assert run() == 0
-    comment, close = github["writes"]
+    comment, close, *_labels = github["writes"]
     body = comment[1][-1]
     assert body.index("1. #6 child 6: הושלם") < body.index("2. #7 child 7: לא מתוכנן")
     assert close == (
@@ -86,7 +87,32 @@ def test_all_children_cancelled_closes_the_parent_as_not_planned(github, capsys)
     github["children"] = {5: [child(6, reason="duplicate")]}
     run()
     assert github["writes"][1][1][-1] == "state_reason=not_planned"
+    assert len(github["writes"]) == 2, "a cancelled parent keeps its status label"
     assert capsys.readouterr().out == '#5 parent 5: נסגר כ"לא מתוכנן"\n'
+
+
+def test_a_completed_parent_gets_status_done_without_any_workflow(github):
+    labels = ("task", "status:backlog", "needs:sprint-goal")
+    github["issues"] = [parent_issue(5, labels=labels)]
+    github["single"] = {5: parent_issue(5, labels=labels)}
+    github["children"] = {5: [child(6)]}
+    assert run() == 0
+    assert github["writes"][2:] == [
+        ("repos/acme/widgets/issues/5/labels/status:backlog", ("-X", "DELETE")),
+        (
+            "repos/acme/widgets/issues/5/labels",
+            ("-X", "POST", "-f", "labels[]=status:done"),
+        ),
+    ]
+
+
+def test_a_parent_already_labelled_done_gets_no_label_write(github):
+    labels = ("task", "status:done")
+    github["issues"] = [parent_issue(5, labels=labels)]
+    github["single"] = {5: parent_issue(5, labels=labels)}
+    github["children"] = {5: [child(6)]}
+    run()
+    assert len(github["writes"]) == 2
 
 
 def test_an_open_child_leaves_the_parent_alone_and_silent(github, capsys):
@@ -108,7 +134,7 @@ def test_only_current_sprint_parents_with_children_are_read(github):
     github["children"] = {5: [child(6)]}
     assert close_parents.parents_of_sprint("acme/widgets") == [5]
     assert run() == 0
-    assert len(github["writes"]) == 2
+    assert len(github["writes"]) == 4  # comment, close, two label writes
 
 
 def test_child_mode_closes_the_parent_in_any_milestone(github, capsys):

@@ -40,9 +40,13 @@ class FakeGitHub:
         self.failing = set()
         self.concurrent = {}  # number -> body a person writes after the first read
         self.reads = {}
+        self.labels_removed = []
 
     def __call__(self, method, path, data=None):
-        number = int(path.split("/issues/")[1])
+        number = int(path.split("/issues/")[1].split("/")[0])
+        if "/labels/" in path:
+            self.labels_removed.append(number)
+            return None
         if number in self.failing:
             raise GitHubError(f"HTTP 502 on #{number}")
         issue = self.issues[number]
@@ -61,6 +65,7 @@ def github(monkeypatch):
     def make(*issues):
         fake = FakeGitHub(*issues)
         monkeypatch.setattr(fix, "call", fake)
+        monkeypatch.setattr(fix.sprint_goal_guard, "call", fake)
         return fake
 
     return make
@@ -158,6 +163,12 @@ def test_goal_writes_the_chosen_goal_as_the_one_line(github):
     written = fake.issues[7]["body"]
     assert written.count("מטרה בספרינט") == 1
     assert "מטרה בספרינט: ייצוב · 1. לוח מהיר." in written
+
+
+def test_a_written_valid_line_takes_the_label_off_without_the_workflow(github):
+    fake = github(issue(text=body("מטרה בספרינט: ייצוב · 9. ישנה.")))
+    fix.write_goal("o/r", 7, 2)
+    assert fake.labels_removed == [7]
 
 
 def test_goal_changes_only_the_goal_line(github):
