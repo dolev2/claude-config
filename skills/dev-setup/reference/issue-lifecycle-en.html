@@ -178,26 +178,45 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
 <section aria-labelledby="map-h">
   <h2 id="map-h">State map</h2>
   <p>Each box is a <code>status:*</code> label. The lane says who has the issue: Dolev, Claude, or no one (closed). The tag at the bottom of the box says which skill works on that state.</p>
-  <p>There is no owner label: the status alone says who has the issue. <code>in-review</code> shows twice, because a PR that does not go to Dolev is with the pre-merge reviewer. It is the same label.</p>
-  <p>The spec is written while the proposal is still in <code>backlog</code>: <code>dev-spec</code> writes it as a PR, and after the merge the proposal goes on to planning in the same issue, or becomes the parent of a child per part. It has no new label.</p>
+  <p>There is no owner label: the status alone says who has the issue. Two labels show twice: <code>in-review</code>, because a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>, because a parent keeps the label while its children are at work.</p>
+  <p>A proposal waits in <code>backlog</code> for its spec, which <code>dev-spec</code> writes as a PR. After the merge, with one part, the same issue goes on to planning and becomes a task. With several parts, the issue becomes a parent, and each part gets a child: a new task in <code>explore</code>.</p>
+  <p>A task opens straight in <code>explore</code> only when an open spec part already waits for it. A bug always opens straight. The parent closes when its last child closes, and gets <code>done</code>. When every child was cancelled, it closes as "not planned" and keeps <code>backlog</code>.</p>
   <p><code>dev-next</code> picks the next task, and <code>dev-orchestrate</code> runs the whole sprint through the same states.</p>
   <div class="panel">
-    <svg viewBox="0 0 1180 460" role="img" aria-label="State map of an issue: who has it, and which skill works on it" style="direction:ltr">
+    <svg viewBox="0 0 1376 460" role="img" aria-label="State map of an issue: who has it, and which skill works on it" style="direction:ltr">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
         </marker>
       </defs>
-      <rect x="4" y="10" width="1172" height="140" rx="10" class="lane-bg human"/>
-      <text x="1164" y="34" text-anchor="end" class="lane-t human">With Dolev</text>
-      <rect x="4" y="160" width="1172" height="140" rx="10" class="lane-bg claude"/>
-      <text x="1164" y="184" text-anchor="end" class="lane-t claude">With Claude</text>
-      <rect x="4" y="310" width="1172" height="140" rx="10" class="lane-bg auto"/>
-      <text x="1164" y="334" text-anchor="end" class="lane-t auto">Closed: with no one</text>
+      <rect x="4" y="10" width="1368" height="140" rx="10" class="lane-bg human"/>
+      <text x="1360" y="34" text-anchor="end" class="lane-t human">With Dolev</text>
+      <rect x="4" y="160" width="1368" height="140" rx="10" class="lane-bg claude"/>
+      <text x="1360" y="184" text-anchor="end" class="lane-t claude">With Claude</text>
+      <rect x="4" y="310" width="1368" height="140" rx="10" class="lane-bg auto"/>
+      <text x="1180" y="334" text-anchor="end" class="lane-t auto">Closed: with no one</text>
+      <!-- column 0: the parent -->
+      <rect x="20" y="200" width="160" height="80" rx="8" class="n-human"/>
+      <text x="100" y="222" text-anchor="middle" class="m">backlog</text>
+      <text x="100" y="241" text-anchor="middle" class="s">Parent: children at work</text>
+      <rect x="61" y="251" width="79" height="20" rx="10" class="chip"/>
+      <text x="100" y="265" text-anchor="middle" class="chip-t">dev-issue</text>
+      <rect x="20" y="350" width="160" height="80" rx="8" class="n-auto"/>
+      <text x="100" y="372" text-anchor="middle" class="m">done</text>
+      <text x="100" y="391" text-anchor="middle" class="s">Parent: last child closed</text>
+      <rect x="64" y="401" width="72" height="20" rx="10" class="chip"/>
+      <text x="100" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
+      <line x1="226" y1="132" x2="150" y2="198" class="edge" marker-end="url(#ah)"/>
+      <text x="172" y="160" text-anchor="end" class="s">Many parts</text>
+      <line x1="182" y1="217" x2="264" y2="217" class="edge" marker-end="url(#ah)"/>
+      <text x="223" y="244" text-anchor="middle" class="s">Child per part</text>
+      <line x1="100" y1="282" x2="100" y2="346" class="edge" marker-end="url(#ah)"/>
+      <text x="108" y="330" text-anchor="start" class="s">Last child closed</text>
+      <g transform="translate(196 0)">
       <!-- with Dolev -->
       <rect x="20" y="50" width="160" height="80" rx="8" class="n-human"/>
       <text x="100" y="72" text-anchor="middle" class="m">backlog</text>
-      <text x="100" y="91" text-anchor="middle" class="s">Proposal, or a parent</text>
+      <text x="100" y="91" text-anchor="middle" class="s">Proposal, awaits spec</text>
       <rect x="22" y="101" width="156" height="20" rx="10" class="chip"/>
       <text x="100" y="115" text-anchor="middle" class="chip-t">dev-issue · dev-spec</text>
       <rect x="216" y="50" width="160" height="80" rx="8" class="n-human"/>
@@ -239,11 +258,6 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <rect x="848" y="251" width="72" height="20" rx="10" class="chip"/>
       <text x="884" y="265" text-anchor="middle" class="chip-t">dev-code</text>
       <!-- closed -->
-      <rect x="20" y="350" width="160" height="80" rx="8" class="n-auto"/>
-      <text x="100" y="372" text-anchor="middle" class="m">parent</text>
-      <text x="100" y="391" text-anchor="middle" class="s">Closes with last child</text>
-      <rect x="64" y="401" width="72" height="20" rx="10" class="chip"/>
-      <text x="100" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1000" y="350" width="160" height="80" rx="8" class="n-auto"/>
       <text x="1080" y="372" text-anchor="middle" class="m">done</text>
       <text x="1080" y="391" text-anchor="middle" class="s">Merged, issue closed</text>
@@ -251,16 +265,14 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="1080" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
       <!-- edges -->
       <line x1="150" y1="132" x2="226" y2="198" class="edge" marker-end="url(#ah)"/>
-      <text x="190" y="188" text-anchor="end" class="s">Spec merged</text>
-      <path d="M30 130 V346" class="edge-gate" marker-end="url(#ah)"/>
-      <text x="38" y="330" text-anchor="start" class="s">Last child closed</text>
+      <text x="190" y="188" text-anchor="end" class="s">One part</text>
       <line x1="276" y1="198" x2="276" y2="134" class="edge" marker-end="url(#ah)"/>
       <text x="270" y="172" text-anchor="end" class="s">Question</text>
       <line x1="316" y1="132" x2="316" y2="196" class="edge" marker-end="url(#ah)"/>
       <text x="322" y="172" text-anchor="start" class="s">Answer</text>
       <line x1="132" y1="217" x2="212" y2="217" class="edge" marker-end="url(#ah)"/>
       <path d="M100 276 V296 H470 V284" class="edge" marker-end="url(#ah)"/>
-      <text x="150" y="282" text-anchor="start" class="s">A bug skips planning</text>
+      <text x="150" y="292" text-anchor="start" class="s">A bug skips planning</text>
       <line x1="378" y1="240" x2="408" y2="240" class="edge" marker-end="url(#ah)"/>
       <line x1="556" y1="198" x2="604" y2="134" class="edge" marker-end="url(#ah)"/>
       <line x1="574" y1="240" x2="604" y2="240" class="edge" marker-end="url(#ah)"/>
@@ -276,6 +288,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="790" y="62" text-anchor="start" class="s">Dolev approves: dev-ship merges</text>
       <path d="M688 282 V390 H996" class="edge" marker-end="url(#ah)"/>
       <text x="700" y="382" text-anchor="start" class="s">Approved: the reviewer merges</text>
+      </g>
     </svg>
   </div>
 </section>
