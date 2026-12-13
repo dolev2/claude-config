@@ -189,6 +189,11 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    same time, in one Bash command with a log and an exit code per suite (`reference/tests.md`). After a fix for a failure here, only the lint and the full suite
    of the area the fix touched run again.
 
+   **The size warning**, after the full run, so it never waits on the CI (S-1.113):
+   `python "$HOME/.claude/skills/dev-setup/scripts/size_check.py" --base origin/<default>`
+   (in claude-config, from the repo: `skills/dev-setup/scripts/size_check.py`). It never
+   fails; each warning it prints is a line in the hand-off, with its questions.
+
    **The same stage's tests failing twice (S-1.105, case 1), or a bug the review agent of
    step 10 found that the first fix did not close (case 2):** escalate. Write one comment on
    the issue, `<!-- escalation: <stage> <reason> -->` (the stage `code`, the reason in a

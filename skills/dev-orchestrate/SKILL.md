@@ -128,7 +128,13 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py"
    ```
    Each line it prints is a line in this check's summary (step 7), like the `spec_gaps`. Exit 1:
-   a summary line that it did not run; the check goes on.
+   a summary line that it did not run; the check goes on. Then the workflows' jobs on the
+   sprint, so no label waits on GitHub Actions (S-1.113): `done` for an issue closed by hand,
+   and the sprint-goal guard on every open issue, before `held_by_goal` is read:
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/sprint_upkeep.py"
+   ```
+   Its lines and its exit 1 go into the summary the same way.
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/sprint_state.py" --spec --claimed <N,...>
    ```
@@ -369,7 +375,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `evals_run <sha>` once the end-of-sprint evals run passed, S-2.30): the next check compares against it,
    and step 3 reads `since` and `expect` from it. In local mode it ends with
    `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
-   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `close_parents.py` lines of step 2 (one per parent closed) and the `spec_gaps` lines come right
+   and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `close_parents.py` and `sprint_upkeep.py` lines of step 2 (one per issue changed) and the `spec_gaps` lines come right
    above it, one per gap, and so do its `follow_up_gaps`, "#N: <message>",
    only for an issue whose hand-off step 3 already verified. Each `merge_queue` entry with
    `declined` gets a line of its own in every check, "#N: המיזוג נדחה, מחכה לתיקון או לבקשה מוקלדת",
@@ -402,7 +408,8 @@ of each check lives in its owner file: this section only says when it runs and w
       `sprint_goal_fix.py <N> --goal <K>`. No goal fits: the question goes into step 5's window.
       What Dolev chose: a new goal is written first at the end of the milestone's description
       (`PATCH` with `--input`, `cloud.md`), then `--goal`; another sprint replaces the
-      milestone, then `--goal`. Never the label: the edit runs the guard, which removes it.
+      milestone, then `--goal`. Never the label: a valid line written by the script takes it off
+      itself (S-1.113).
    2. `sprint_goals`: write a numbered list of goals from the sprint's issues and put it in
       step 5's window. After the yes: `PATCH` the description (the cloud adds its signature,
       and the summary says so), and run the script again on those issues, now case 2.

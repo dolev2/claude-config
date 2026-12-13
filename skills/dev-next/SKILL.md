@@ -42,6 +42,12 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py"
    ```
+   Then the workflows' jobs on the sprint, so no label waits on GitHub Actions (S-1.113):
+   `done` for an issue closed by hand, and the sprint-goal guard on every open issue. Its
+   lines are said the same way, and so is its exit 1.
+   ```bash
+   python "$HOME/.claude/skills/dev-setup/scripts/sprint_upkeep.py"
+   ```
    Then rank the whole sprint:
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/rank_issues.py"
