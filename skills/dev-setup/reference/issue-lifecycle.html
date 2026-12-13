@@ -53,6 +53,12 @@ svg text { font-family: var(--font-body); fill: var(--ink); }
 svg .m { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
 svg .s { font-size: 12px; fill: var(--muted); }
 svg .lane { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
+.lane-bg { stroke: none; opacity: 0.35; }
+.lane-bg.human { fill: var(--human-fill); } .lane-bg.claude { fill: var(--claude-fill); } .lane-bg.auto { fill: var(--auto-fill); }
+svg .lane-t { font-size: 13px; font-weight: 600; }
+svg .lane-t.human { fill: var(--human); } svg .lane-t.claude { fill: var(--claude); } svg .lane-t.auto { fill: var(--auto); }
+.chip { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
 .n-human { fill: var(--human-fill); stroke: var(--human); stroke-width: 1.5; }
 .n-claude { fill: var(--claude-fill); stroke: var(--claude); stroke-width: 1.5; }
 .n-auto { fill: var(--auto-fill); stroke: var(--auto); stroke-width: 1.5; }
@@ -171,117 +177,105 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
 
 <section aria-labelledby="map-h">
   <h2 id="map-h">מפת המצבים</h2>
-  <p>כל קופסה היא תווית <code>status:*</code>. הצבע אומר של מי התור.</p>
-  <p>אין תווית בעלים: הסטטוס לבדו אומר של מי התור.</p>
-  <p>השורה העליונה היא האפיון, לפני התכנון: הצעה בבקלוג, אפיון כ-PR, ומיזוג אחד. אחריו ההצעה ממשיכה באותו issue: לתכנון, או כהורה של ילד לכל חלק. אין לה תווית חדשה.</p>
+  <p>כל קופסה היא תווית <code>status:*</code>. הנתיב אומר אצל מי ה-issue: אצל דולב, אצל Claude, או סגור. התגית בתחתית הקופסה אומרת איזה סקיל עובד על המצב הזה.</p>
+  <p>אין תווית בעלים: הסטטוס לבדו אומר אצל מי ה-issue. <code>in-review</code> מופיע פעמיים, כי ‏PR שלא הולך לדולב נמצא אצל הסוקר שלפני המיזוג. זו אותה תווית.</p>
+  <p>האפיון נכתב כשההצעה עוד ב-<code>backlog</code>: <code>dev-spec</code> כותב אותו כ-PR, ואחרי המיזוג ההצעה עוברת לתכנון באותו issue, או הופכת להורה של ילד לכל חלק. אין לה תווית חדשה.</p>
+  <p>את המשימה הבאה בוחר <code>dev-next</code>, ו-<code>dev-orchestrate</code> מריץ את כל הספרינט דרך אותם מצבים.</p>
   <div class="panel">
-    <svg viewBox="0 0 1180 420" role="img" aria-label="מפת מעברים בין תוויות הסטטוס של issue" style="direction:ltr">
+    <svg viewBox="0 0 1180 460" role="img" aria-label="מפת המצבים של issue: אצל מי הוא, ואיזה סקיל עובד עליו" style="direction:ltr">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
         </marker>
       </defs>
-
-      <!-- spec row: proposal > spec PR > one merge > the same issue, or a parent of children, before planning -->
-      <text x="20" y="20" class="zone-t">לפני התכנון: אפיון</text>
-      <rect x="20" y="30" width="180" height="62" rx="8" class="n-human"/>
-      <text x="110" y="56" text-anchor="middle" class="m">backlog</text>
-      <text x="110" y="76" text-anchor="middle" class="s">הצעה. דולב מבקש אפיון</text>
-      <line x1="202" y1="61" x2="256" y2="61" class="edge" marker-end="url(#ah)"/>
-      <rect x="260" y="30" width="200" height="62" rx="8" class="n-claude"/>
-      <text x="360" y="56" text-anchor="middle" class="m">dev-spec</text>
-      <text x="360" y="76" text-anchor="middle" class="s">כותב את קובץ האפיון</text>
-      <line x1="462" y1="61" x2="516" y2="61" class="edge" marker-end="url(#ah)"/>
-      <rect x="520" y="30" width="200" height="62" rx="8" class="n-human"/>
-      <text x="620" y="56" text-anchor="middle" class="m">merge</text>
-      <text x="620" y="76" text-anchor="middle" class="s">ההחלטה, מיזוג אחד</text>
-      <line x1="722" y1="61" x2="776" y2="61" class="edge" marker-end="url(#ah)"/>
-      <rect x="780" y="30" width="220" height="62" rx="8" class="n-claude"/>
-      <text x="890" y="56" text-anchor="middle" class="m">dev-ship</text>
-      <text x="890" y="76" text-anchor="middle" class="s">אותו issue, או ילדים</text>
-      <line x1="1002" y1="61" x2="1046" y2="61" class="edge" marker-end="url(#ah)"/>
-      <rect x="1050" y="30" width="120" height="62" rx="8" class="n-auto"/>
-      <text x="1110" y="56" text-anchor="middle" class="m">parent</text>
-      <text x="1110" y="76" text-anchor="middle" class="s">נסגר עם הילד האחרון</text>
-      <path d="M890 94 V114 H62 V144" class="edge" marker-end="url(#ah)"/>
-      <text x="476" y="107" text-anchor="middle" class="s">ההצעה, או כל ילד, נכנסים לתכנון עם שורת אפיון</text>
-
-      <g transform="translate(0,120)">
-
-      <!-- entry pills -->
-      <rect x="24" y="28" width="76" height="28" rx="14" class="n-auto"/>
-      <text x="62" y="47" text-anchor="middle" class="m">task</text>
-      <line x1="62" y1="58" x2="62" y2="116" class="edge" marker-end="url(#ah)"/>
-      <rect x="482" y="28" width="76" height="28" rx="14" class="n-auto"/>
-      <text x="520" y="47" text-anchor="middle" class="m">bug</text>
-      <line x1="520" y1="58" x2="520" y2="116" class="edge" marker-end="url(#ah)"/>
-      <text x="568" y="47" text-anchor="start" class="s">באג מדלג על התכנון</text>
-
-      <!-- plan-questions (above) -->
-      <rect x="130" y="14" width="170" height="62" rx="8" class="n-human"/>
-      <text x="215" y="40" text-anchor="middle" class="m">plan-questions</text>
-      <text x="215" y="60" text-anchor="middle" class="s">שאלה לדולב, הוא עונה</text>
-      <line x1="140" y1="118" x2="150" y2="80" class="edge" marker-start="url(#ah)" marker-end="url(#ah)"/>
-      <path d="M262 118 Q213 90 170 118" class="edge" marker-end="url(#ah)"/>
-      <text x="300" y="102" text-anchor="start" class="s">תשובה: חזרה לתכנון, ואז הקוד</text>
-
-      <!-- main row, left to right -->
-      <rect x="20" y="120" width="370" height="62" rx="8" class="n-claude"/>
-      <text x="205" y="146" text-anchor="middle" class="m">explore</text>
-      <text x="205" y="166" text-anchor="middle" class="s">ממתין לתכנון. תוכנית בלי שאלה: הקוד מתחיל מיד</text>
-
-      <line x1="392" y1="151" x2="436" y2="151" class="edge" marker-end="url(#ah)"/>
-      <rect x="440" y="120" width="160" height="62" rx="8" class="n-claude"/>
-      <text x="520" y="146" text-anchor="middle" class="m">ready-to-execute</text>
-      <text x="520" y="166" text-anchor="middle" class="s">מוכן לביצוע, בלי אישור</text>
-
-      <line x1="602" y1="151" x2="646" y2="151" class="edge" marker-end="url(#ah)"/>
-      <rect x="650" y="120" width="160" height="62" rx="8" class="n-human"/>
-      <text x="730" y="146" text-anchor="middle" class="m">in-review</text>
-      <text x="730" y="166" text-anchor="middle" class="s">דולב, או הסוקר, סוקרים</text>
-
-      <line x1="812" y1="151" x2="856" y2="151" class="edge" marker-end="url(#ah)"/>
-      <rect x="860" y="120" width="160" height="62" rx="8" class="n-claude"/>
-      <text x="940" y="146" text-anchor="middle" class="m">done</text>
-      <text x="940" y="166" text-anchor="middle" class="s">מוזג</text>
-
-      <line x1="1022" y1="151" x2="1066" y2="151" class="edge" marker-end="url(#ah)"/>
-      <rect x="1070" y="120" width="100" height="62" rx="8" class="n-auto"/>
-      <text x="1120" y="146" text-anchor="middle" class="m">closed</text>
-      <text x="1120" y="166" text-anchor="middle" class="s">Closes #N</text>
-
-      <!-- pre-merge reviewer (above done) -->
-      <rect x="890" y="10" width="220" height="62" rx="8" class="n-claude"/>
-      <text x="1000" y="36" text-anchor="middle" class="m">dev-merge-review</text>
-      <text x="1000" y="56" text-anchor="middle" class="s">סוקר לפני מיזוג: ממזג, מחזיר, או לדולב</text>
-      <path d="M790 118 V41 H886" class="edge" marker-end="url(#ah)"/>
-      <text x="798" y="34" text-anchor="start" class="s">לא לדולב</text>
-      <line x1="960" y1="74" x2="960" y2="116" class="edge" marker-end="url(#ah)"/>
-      <text x="968" y="100" text-anchor="start" class="s">אושר: ממזג</text>
-
-      <!-- needs-repair (below review) -->
-      <rect x="650" y="230" width="160" height="62" rx="8" class="n-claude"/>
-      <text x="730" y="256" text-anchor="middle" class="m">needs-repair</text>
-      <text x="730" y="276" text-anchor="middle" class="s">חזר לתיקון</text>
-      <line x1="750" y1="184" x2="750" y2="226" class="edge" marker-end="url(#ah)"/>
-      <line x1="710" y1="228" x2="710" y2="186" class="edge" marker-end="url(#ah)"/>
-      <text x="758" y="212" text-anchor="start" class="s">נדרש תיקון</text>
-      <text x="702" y="212" text-anchor="end" class="s">תוקן</text>
-
-      <!-- open-questions gate on in-review -->
-      <line x1="800" y1="184" x2="880" y2="226" class="edge-gate" marker-end="url(#ah)"/>
-      <rect x="850" y="230" width="180" height="62" rx="8" class="n-gate"/>
-      <text x="940" y="256" text-anchor="middle" class="m">open-questions-gate</text>
-      <text x="940" y="276" text-anchor="middle" class="s">תיבה לא מסומנת? מתריע</text>
-
-      <!-- skill brackets -->
-      <path d="M20 196 V204 H390 V196" class="bracket"/>
-      <text x="205" y="222" text-anchor="middle" class="m" style="fill:var(--claude)">dev-plan</text>
-      <path d="M440 196 V204 H600 V196" class="bracket"/>
-      <text x="520" y="222" text-anchor="middle" class="m" style="fill:var(--claude)">dev-code</text>
-      <path d="M860 196 V204 H1170 V196" class="bracket"/>
-      <text x="1100" y="222" text-anchor="middle" class="m" style="fill:var(--claude)">dev-ship</text>
-      </g>
+      <rect x="4" y="10" width="1172" height="140" rx="10" class="lane-bg human"/>
+      <text x="1164" y="34" text-anchor="end" class="lane-t human">⁧אצל דולב⁩</text>
+      <rect x="4" y="160" width="1172" height="140" rx="10" class="lane-bg claude"/>
+      <text x="1164" y="184" text-anchor="end" class="lane-t claude">⁧אצל Claude⁩</text>
+      <rect x="4" y="310" width="1172" height="140" rx="10" class="lane-bg auto"/>
+      <text x="1164" y="334" text-anchor="end" class="lane-t auto">⁧סגור: אצל אף אחד⁩</text>
+      <!-- with Dolev -->
+      <rect x="20" y="50" width="160" height="80" rx="8" class="n-human"/>
+      <text x="100" y="72" text-anchor="middle" class="m">backlog</text>
+      <text x="100" y="91" text-anchor="middle" class="s">⁧הצעה, או הורה⁩</text>
+      <rect x="22" y="101" width="156" height="20" rx="10" class="chip"/>
+      <text x="100" y="115" text-anchor="middle" class="chip-t">dev-issue · dev-spec</text>
+      <rect x="216" y="50" width="160" height="80" rx="8" class="n-human"/>
+      <text x="296" y="72" text-anchor="middle" class="m">plan-questions</text>
+      <text x="296" y="91" text-anchor="middle" class="s">⁧שאלה, דולב עונה⁩</text>
+      <rect x="260" y="101" width="72" height="20" rx="10" class="chip"/>
+      <text x="296" y="115" text-anchor="middle" class="chip-t">dev-plan</text>
+      <rect x="412" y="50" width="160" height="80" rx="8" class="n-gate"/>
+      <text x="492" y="72" text-anchor="middle" class="m">open-questions-gate</text>
+      <text x="492" y="91" text-anchor="middle" class="s">⁧תיבה לא מסומנת: מתריע⁩</text>
+      <rect x="608" y="50" width="160" height="80" rx="8" class="n-human"/>
+      <text x="688" y="72" text-anchor="middle" class="m">in-review</text>
+      <text x="688" y="91" text-anchor="middle" class="s">⁧סוקר, ומאשר מיזוג⁩</text>
+      <rect x="652" y="101" width="72" height="20" rx="10" class="chip"/>
+      <text x="688" y="115" text-anchor="middle" class="chip-t">dev-ship</text>
+      <!-- with Claude -->
+      <rect x="70" y="205" width="60" height="24" rx="12" class="n-auto"/>
+      <text x="100" y="222" text-anchor="middle" class="m">task</text>
+      <rect x="70" y="250" width="60" height="24" rx="12" class="n-auto"/>
+      <text x="100" y="267" text-anchor="middle" class="m">bug</text>
+      <rect x="216" y="200" width="160" height="80" rx="8" class="n-claude"/>
+      <text x="296" y="222" text-anchor="middle" class="m">explore</text>
+      <text x="296" y="241" text-anchor="middle" class="s">⁧ממתין לתכנון⁩</text>
+      <rect x="260" y="251" width="72" height="20" rx="10" class="chip"/>
+      <text x="296" y="265" text-anchor="middle" class="chip-t">dev-plan</text>
+      <rect x="412" y="200" width="160" height="80" rx="8" class="n-claude"/>
+      <text x="492" y="222" text-anchor="middle" class="m">ready-to-execute</text>
+      <text x="492" y="241" text-anchor="middle" class="s">⁧תוכנית בלי שאלה⁩</text>
+      <rect x="456" y="251" width="72" height="20" rx="10" class="chip"/>
+      <text x="492" y="265" text-anchor="middle" class="chip-t">dev-code</text>
+      <rect x="608" y="200" width="160" height="80" rx="8" class="n-claude"/>
+      <text x="688" y="222" text-anchor="middle" class="m">in-review</text>
+      <text x="688" y="241" text-anchor="middle" class="s">⁧סוקר לפני מיזוג⁩</text>
+      <rect x="624" y="251" width="128" height="20" rx="10" class="chip"/>
+      <text x="688" y="265" text-anchor="middle" class="chip-t">dev-merge-review</text>
+      <rect x="804" y="200" width="160" height="80" rx="8" class="n-claude"/>
+      <text x="884" y="222" text-anchor="middle" class="m">needs-repair</text>
+      <text x="884" y="241" text-anchor="middle" class="s">⁧חזר לתיקון⁩</text>
+      <rect x="848" y="251" width="72" height="20" rx="10" class="chip"/>
+      <text x="884" y="265" text-anchor="middle" class="chip-t">dev-code</text>
+      <!-- closed -->
+      <rect x="20" y="350" width="160" height="80" rx="8" class="n-auto"/>
+      <text x="100" y="372" text-anchor="middle" class="m">parent</text>
+      <text x="100" y="391" text-anchor="middle" class="s">⁧נסגר עם הילד האחרון⁩</text>
+      <rect x="64" y="401" width="72" height="20" rx="10" class="chip"/>
+      <text x="100" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="1000" y="350" width="160" height="80" rx="8" class="n-auto"/>
+      <text x="1080" y="372" text-anchor="middle" class="m">done</text>
+      <text x="1080" y="391" text-anchor="middle" class="s">⁧מוזג, ה-issue נסגר⁩</text>
+      <rect x="1044" y="401" width="72" height="20" rx="10" class="chip"/>
+      <text x="1080" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
+      <!-- edges -->
+      <line x1="150" y1="132" x2="226" y2="198" class="edge" marker-end="url(#ah)"/>
+      <text x="190" y="188" text-anchor="end" class="s">⁧האפיון מוזג⁩</text>
+      <path d="M30 130 V346" class="edge-gate" marker-end="url(#ah)"/>
+      <text x="38" y="330" text-anchor="start" class="s">⁧הילד האחרון נסגר⁩</text>
+      <line x1="276" y1="198" x2="276" y2="134" class="edge" marker-end="url(#ah)"/>
+      <text x="270" y="172" text-anchor="end" class="s">⁧שאלה⁩</text>
+      <line x1="316" y1="132" x2="316" y2="196" class="edge" marker-end="url(#ah)"/>
+      <text x="322" y="172" text-anchor="start" class="s">⁧תשובה⁩</text>
+      <line x1="132" y1="217" x2="212" y2="217" class="edge" marker-end="url(#ah)"/>
+      <path d="M100 276 V296 H470 V284" class="edge" marker-end="url(#ah)"/>
+      <text x="150" y="282" text-anchor="start" class="s">⁧באג מדלג על התכנון⁩</text>
+      <line x1="378" y1="240" x2="408" y2="240" class="edge" marker-end="url(#ah)"/>
+      <line x1="556" y1="198" x2="604" y2="134" class="edge" marker-end="url(#ah)"/>
+      <line x1="574" y1="240" x2="604" y2="240" class="edge" marker-end="url(#ah)"/>
+      <line x1="668" y1="198" x2="668" y2="134" class="edge" marker-end="url(#ah)"/>
+      <text x="662" y="172" text-anchor="end" class="s">⁧לדולב⁩</text>
+      <line x1="770" y1="240" x2="800" y2="240" class="edge" marker-end="url(#ah)"/>
+      <line x1="760" y1="132" x2="828" y2="196" class="edge" marker-end="url(#ah)"/>
+      <text x="784" y="178" text-anchor="end" class="s">⁧נדרש תיקון⁩</text>
+      <line x1="852" y1="198" x2="782" y2="134" class="edge" marker-end="url(#ah)"/>
+      <text x="836" y="158" text-anchor="start" class="s">⁧תוקן⁩</text>
+      <line x1="606" y1="90" x2="576" y2="90" class="edge-gate" marker-end="url(#ah)"/>
+      <path d="M770 70 H1080 V346" class="edge" marker-end="url(#ah)"/>
+      <text x="790" y="62" text-anchor="start" class="s">⁧דולב מאשר: dev-ship ממזג⁩</text>
+      <path d="M688 282 V390 H996" class="edge" marker-end="url(#ah)"/>
+      <text x="700" y="382" text-anchor="start" class="s">⁧אושר: הסוקר ממזג⁩</text>
     </svg>
   </div>
 </section>
