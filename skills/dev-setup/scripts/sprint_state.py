@@ -90,8 +90,8 @@ The keys:
     reviewer_active  true while --reviewing is not empty: no merge in the window
     on_hold          costs-money, until Dolev approves the expense
     paused           Claude's turn, but labelled `paused`: only Dolev pauses and resumes
-                     an issue (S-1.3). Not in on_hold, which work_status.py reads as
-                     "costs money", even with costs-money too (as in rank_issues.py)
+                     an issue (S-1.3). Not in on_hold, which is "costs money",
+                     even with costs-money too (as in rank_issues.py)
     findings         audit_sprint.py's findings, as data
     pipeline_sha     the last commit on the pipeline's main that touched what is read
                      from disk on every use (pipeline_shas.py): when it moves, the

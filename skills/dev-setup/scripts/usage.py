@@ -86,7 +86,6 @@ SKILL_STAGES = {
     "dev-orchestrate": "orchestrator",
     "dev-next": "short",
     "dev-issue": "short",
-    "status": "short",
 }
 REVIEW_RE = re.compile(r"review|reviewer|סוקר|סקירת|לסקור", re.IGNORECASE)
 COMMAND_RE = re.compile(r"<command-name>/?([\w:-]+)</command-name>")

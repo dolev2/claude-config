@@ -13,7 +13,6 @@ says they have any.
 Every full list is read through `api_list`, page by page through `page=`, never with
 `gh api --paginate`: that follows GitHub's next links, which name the repository by
 id (`repositories/<id>/...`), and the cloud proxy refuses those (HTTP 403, #418).
-A read of the 100 updated last (`recent_done`) is one `api` page on purpose.
 """
 
 import json
@@ -133,26 +132,6 @@ def api_list(path: str, key: str | None = None) -> list:
     return found
 
 
-def latest_done(issues: list[dict], count: int = 5) -> list[dict]:
-    """The `count` issues closed last, newest first, from a REST list of closed issues.
-
-    REST cannot sort issues by when they closed, only by when they were updated, so
-    the caller reads a page sorted by update and this picks by `closed_at`.
-    """
-    closed = [i for i in issues if i.get("closed_at") and "pull_request" not in i]
-    return sorted(closed, key=lambda i: i["closed_at"], reverse=True)[:count]
-
-
-def recent_done(repo: str, count: int = 5) -> list[dict]:
-    """The last `count` issues that reached status:done, newest first (S-1.41)."""
-    # One page on purpose: the 100 updated last hold the last done, not a full list.
-    page = api(
-        f"repos/{repo}/issues?state=closed&labels=status:done"
-        "&sort=updated&direction=desc&per_page=100"
-    )
-    return latest_done(page, count)
-
-
 def other_repo(repo: str, repository_url: str | None) -> str | None:
     """owner/name from the end of `repository_url`, or None when it is `repo` itself."""
     if not repository_url:
@@ -166,8 +145,8 @@ def refs(repo: str, items: list[dict]) -> dict:
 
     A reference to an issue of another repo also carries its `repository` (owner/name):
     its number alone would read as the issue of `repo` with that number (#164).
-    A closed one also carries its `stateReason`, so a closed sprint's graph can tell a
-    done blocker from a cancelled one (S-1.74).
+    A closed one also carries its `stateReason`, so a closed sprint's graph in
+    dolev-hub can tell a done blocker from a cancelled one.
     """
     nodes = []
     for item in items:
