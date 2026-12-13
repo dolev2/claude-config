@@ -18,7 +18,6 @@
 | `merge` | מיזוג | `dev-ship` | `sonnet` | `low` |
 | `orchestrate` | המתזמר | `dev-orchestrate` | `opus` | `medium` |
 | `next` | בחירת המשימה הבאה | `dev-next` | `sonnet` | `low` |
-| `status` | הסקירה | `status` | `haiku` | `low` |
 | `search` | סוכן חיפוש שסקיל פותח | | `haiku` | `low` |
 
 1. **המודל הוא משפחה** (`opus`, `sonnet`, `haiku`): שם הקיצור תמיד מצביע על הגרסה העדכנית שלה, ולכן גרסה חדשה לא משנה את הטבלה.

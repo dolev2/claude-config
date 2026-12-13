@@ -80,13 +80,6 @@ def anchored(text: str) -> list[tuple[int, str, str]]:
     ]
 
 
-def part_anchors(text: str) -> dict[str, str]:
-    """{part id: the anchor of its heading}, to link to a part from /status (S-1.41)."""
-    return {
-        part[1]: slug for _, name, slug in anchored(text) if (part := PART.match(name))
-    }
-
-
 def issue_links(repo: str, numbers: tuple[int, ...]) -> str:
     """Links to the issues of `repo`, comma separated: [#N](https://github.com/...)."""
     return ", ".join(

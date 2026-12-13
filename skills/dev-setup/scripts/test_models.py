@@ -58,7 +58,6 @@ def test_parse_table_reads_only_the_model_table():
         ("merge", "sonnet", "low"),
         ("orchestrate", "opus", "medium"),
         ("next", "sonnet", "low"),
-        ("status", "haiku", "low"),
         ("search", "haiku", "low"),
     ],
 )
@@ -174,7 +173,7 @@ def run(*args: str) -> subprocess.CompletedProcess:
 
 
 def test_cli_row_child_session_and_unknown():
-    row = run("row", "status")
+    row = run("row", "search")
     assert row.returncode == 0
     assert json.loads(row.stdout)["model"] == "haiku"
     assert json.loads(run("child", "explore").stdout) == {

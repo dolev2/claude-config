@@ -16,7 +16,7 @@ docs/decisions/378-billing-flag-on-a-branch.md.
     python "$S/billing_flag.py" check --sha <sha>      # billing <url> | not-billing
 
 `status` prints `unknown`, with a warning on stderr, when git could not read the flag,
-and exits 0, so a status view never fails on it; <run> is `-` when there is none.
+and exits 0, so a view of the work never fails on it; <run> is `-` when there is none.
 `on` and `off` print the status line after the write. `check` turns the flag on
 (source "auto") when a check of the commit failed for billing (sprint_github.py). A
 write that failed (no push rights, as in a cloud session of another repo) prints
@@ -124,7 +124,7 @@ def status_line(flag: dict) -> str:
 
 
 def notice(flag: dict) -> str:
-    """The line Dolev sees in the status view and the orchestrator's opening picture."""
+    """The line Dolev sees in dolev-hub and the orchestrator's opening picture."""
     auto = flag.get("source") == "auto" and flag.get("run")
     how = f"נדלק לבד בריצה {flag['run']}" if auto else "הודלק ביד"
     return NOTICE.format(date=(flag.get("since") or "")[:10], how=how)

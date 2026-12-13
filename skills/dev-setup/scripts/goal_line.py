@@ -8,8 +8,8 @@ Prints one JSON object per issue, a list: {number, valid, reason, label}. reason
 of REASONS' keys, or null when the line is valid. A closed issue is left out of the
 list, and the command exits 2: the spec checks open issues only.
 
-check() is the rule itself, with no network: the guards of S-6.2 and S-6.3, the skills,
-`status` and dolev-hub all read the line through it, and none keeps a rule of its own.
+check() is the rule itself, with no network: the guards of S-6.2 and S-6.3, the skills
+and dolev-hub all read the line through it, and none keeps a rule of its own.
 A line is valid only when its name, number and wording are the milestone's as they are
 now; an old name is never accepted by its number.
 """
