@@ -11,7 +11,9 @@ One session runs the sprint end to end. The children do the work through the nor
 pipeline; this session decides what runs, checks what they did on GitHub, and is the only one
 that talks to Dolev and the only one that merges.
 
-**Where it runs** (S-2.19), checked before anything else: a cloud session
+**Where it runs** (S-2.19), checked before anything else. A thread of a Claude project (the
+`message_coordinator` tool is in the session) does not start: the sprint runs from the project's
+chat (`reference/orchestrate-project.md`, S-2.31), so it says so in one line and stops. Otherwise, a cloud session
 (`CLAUDE_CODE_REMOTE=true`) runs as below. Otherwise, the app's session tools decide, as
 `reference/orchestrate-local.md` says ("איפה המתזמר רץ"): with them, local mode, where that file
 says what differs; without them (a plain terminal), its fixed line, and stop.
