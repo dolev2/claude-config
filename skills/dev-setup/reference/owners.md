@@ -23,6 +23,7 @@
 | עובדות הסביבה בענן: GraphQL חסום, push שמוחק branch חסום, הרשת דרך proxy | `~/.claude/rules/env-cloud.md` | `cloud.md`, `git-flow.md` |
 | ריפו מותקן שחסר לו משהו מהצינור של היום: תוויות נוצרות מיד, קבצים ב-PR יישור אחד, וסדר העבודה מדווח (S-1.87) | `drift.md` | כל סקיל `dev-*` (שלב 0), `dev-setup` צעדים 0 ו-2 |
 | פקודת הרמה לסקירה של Windows בלבד: פער של התקנה, והשורה הקבועה במסירה מענן (S-4.22) | `review-app.md` | `drift.md`, `drift_check.py`, `dev-code` שלב 10, `dev-setup` צעדים 0 ו-6 |
+| סביבת ענן לכל ריפו: מה בסקריפט שלה, הטבלה של הסביבות, ושינוי בבלוק שמגיע לכולן אחרי מיזוג | `cloud.md`, "סביבה לכל ריפו" | `after-merge.md` ("עדכון הסקריפט של סביבות הענן" והשורה על הסשן הבא), `dev-ship` צעד 7 |
 | תרגום פקודות `gh` בענן | `cloud.md`, "פקודות GitHub בסשן ענן" | כל סקיל `dev-*` (שלב 0) |
 | צעדי git בענן: ה-branch של המשימה, בלי worktree, החלפת branch בעץ נקי, הניקוי אחרי מיזוג, שם הסשן | `git-flow.md`, "בסשן ענן" | `~/.claude/rules/git.md` (החריג), `cloud.md`, `dev-ship` צעד 7 |
 | פקודות הבדיקה של claude-config | `.claude/CLAUDE.md`, "בדיקות" | `README.md` מחזיק עותק מלא בכוונה. בדיקה משווה את שניהם ל-`tests.yml` (`skills/dev-setup/scripts/test_doc_drift.py`) |
