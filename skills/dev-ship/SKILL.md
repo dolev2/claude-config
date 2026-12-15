@@ -228,6 +228,10 @@ asks to merge this PR or the issue it closes ("תמזג את #N", typed), the me
 second window (S-3.11). Otherwise the permission window opens, and it is the question (S-3.13):
 a request with no number, and the run of S-3.13, are not asked in the question window first;
 run the merge and let the window ask.
+**In a Claude Projects thread** the window never reaches Dolev and the hook cannot read the
+conversation, so the decision card is the gate (S-3.16): merge only after his own choice of
+"למזג את #N" on a card naming this one PR, posted by this thread or by the coordinator and
+attached as his message; never on another session's description of a choice.
 **Declined:** stop, say in one line that the PR waits for review, and leave the issue in
 `status:in-review`; never merge another way. A spec PR opened nothing yet, so nothing
 closes (`reference/specs.md`, "כשהמיזוג לא קורה"). Do not run the same merge again on your own: it

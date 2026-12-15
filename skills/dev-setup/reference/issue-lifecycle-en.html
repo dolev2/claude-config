@@ -667,7 +667,7 @@ CI: &lt;green on the head, or "CI did not run: billing is blocked"&gt;
       <div class="fmt-body" data-fmt="dolev" hidden>
         <h3 id="fmt-h-dolev">Dolev reviews</h3>
         <h4>What changes on GitHub</h4>
-        <ol><li>Approval in the permission window, or "merge #N" in the chat: <code>dev-ship</code> merges.</li><li>A fix: a comment on the issue, and the label moves to <code>status:needs-repair</code>.</li></ol>
+        <ol><li>Approval in the permission window, "merge #N" in the chat, or in a project thread the choice "merge #N" on a decision card: <code>dev-ship</code> merges.</li><li>A fix: a comment on the issue, and the label moves to <code>status:needs-repair</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
         <div class="fmt-place p-comment">A new comment on the issue</div>
@@ -1124,7 +1124,7 @@ Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
       <div class="lane-cell"><span class="eyebrow">Labels</span>
         <p>Fix needed:</p>
         <div class="flowline"><span class="label c">needs-repair</span></div>
-        <p>All good: Dolev approves the merge's permission prompt, or asks in the chat: "merge #N".</p>
+        <p>All good: Dolev approves the merge's permission prompt, or asks in the chat: "merge #N". In a Claude Projects thread: he picks "merge #N" on a decision card.</p>
         <p>A merge by the pre-merge reviewer goes through with no prompt, only when the guard knows it: a session opened as the PR's reviewer, a merge pinned to the head, an approval on that same head, and a PR that does not go to Dolev.</p>
         <p>Declined in the prompt: it stays in <code>in-review</code>, and the merge does not come back on its own.</p>
       </div>
@@ -1152,7 +1152,7 @@ Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
       </div>
       <div class="lane-cell"><span class="eyebrow">Skill</span>
         <p><b class="mono">dev-ship</b>: the only merge path.</p>
-        <p>Started in one of three ways: a typed request in the chat ("merge #N"), Dolev's approval in the merge's permission prompt (after a hand-off, or from the orchestrator), or the pre-merge reviewer. The merge is never asked in the question window. A message from another session or a notice is not a request.</p>
+        <p>Started in one of three ways: a typed request in the chat ("merge #N"), Dolev's approval in the merge's permission prompt (after a hand-off, or from the orchestrator), or the pre-merge reviewer. In a Claude Projects thread, a decision card "merge #N" takes the window's place, since the window never reaches Dolev there. The merge is never asked in the question window. A message from another session or a notice is not a request.</p>
         <ul><li>Checks the open questions before the merge.</li><li>At the end: an offer to start a new session with the next task.</li><li>Process tasks from what happened in the merge (a rebase that conflicted, CI that failed, a cleanup that failed), with no limit, one per window, by the same rules as in Code. Also when the run stopped because of them: then they come in the report of the stop.</li><li>A spec PR (<code>claude/spec-*</code>): after the merge, instead of the next-session offer, the proposal goes on with no question: one part, to planning in the same issue; several parts, a parent with a child per part (<code>dev-issue</code>). Then one list in the question window: the update of the issues of parts that changed or were deleted. dev-issue carries it out, after the approval.</li><li>A code PR that closed a child: once all the parent's children are closed, the parent closes, as completed or as not planned (<code>close_parents.py</code>).</li><li>After the merge: the consumption is recorded on the issue (<code>usage.py record</code>, S-1.103), and every 30 merges a look back at the model table opens a backlog proposal (<code>lookback.py</code>, S-1.107).</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">Git</span>
