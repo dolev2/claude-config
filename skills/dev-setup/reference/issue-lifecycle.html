@@ -187,7 +187,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">מפת המצבים</h2>
   <p>שני תרשימים: אחד למשימה ואחד לבאג. כל עמודה היא תווית <code>status:*</code>, מהעמודה "התחלה" ועד <code>done</code>.</p>
   <p>בכל קופסה שתי תגיות. התגית הצבעונית למעלה אומרת אצל מי ה-issue: דולב, Claude, או סגור. התגית בתחתית אומרת איזה סקיל עובד על השלב.</p>
-  <p>סטטוס עם שני שלבים מקבל שתי קופסאות באותה עמודה. כך <code>in-review</code>: ‏PR שלא הולך לדולב נמצא אצל הסוקר שלפני המיזוג, ו-<code>backlog</code>: הורה שומר על התווית בזמן שהילדים שלו בעבודה.</p>
+  <p>סטטוס עם שני שלבים מקבל שתי קופסאות באותה עמודה. כך <code>in-review</code>: ‏PR שלא הולך לדולב נמצא אצל הסוקר שלפני המיזוג, ו-<code>backlog</code>: הורה שומר על התווית בזמן שהילדים שלו בעבודה. ‏PR שיש לו סיבה ללכת לדולב עובר ישר לדולב, בלי הסוקר.</p>
   <p>משימה מתחילה כהצעה ב-<code>backlog</code>, ו-<code>dev-spec</code> כותב לה אפיון כ-PR. אחרי המיזוג, כשיש חלק אחד, אותו issue עובר לתכנון. כשיש כמה חלקים, ה-issue הופך להורה, ולכל חלק נפתח ילד ב-<code>explore</code>. משימה נפתחת ישר ב-<code>explore</code> רק כשחלק פתוח באפיון כבר מחכה לה.</p>
   <p>ההורה נסגר כשהילד האחרון נסגר, ומקבל <code>done</code>. כשכל הילדים בוטלו, הוא נסגר כ"לא מתוכנן" ושומר על <code>backlog</code>.</p>
   <p>הקופסה האדומה היא אזהרה ולא סטטוס: תיבה לא מסומנת ב-PR. את המשימה הבאה בוחר <code>dev-next</code>, ו-<code>dev-orchestrate</code> מריץ את כל הספרינט דרך אותם מצבים.</p>
@@ -281,7 +281,9 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="92" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="95" y="257" width="52" height="18" rx="9" class="wtag auto"/>
       <text x="121" y="270" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      <path d="M509 89 L506 89 L506 181 L479 181" class="edge" marker-end="url(#ah-task)"/>
+      <path d="M509 85 L479 85" class="edge" marker-end="url(#ah-task)"/>
+      <text x="492" y="65" text-anchor="middle" class="s"><tspan x="492" dy="0">⁧ישר⁩</tspan><tspan x="492" dy="14">⁧לדולב⁩</tspan></text>
+      <path d="M509 103 L506 103 L506 181 L479 181" class="edge" marker-end="url(#ah-task)"/>
       <path d="M442 162 L442 131" class="edge" marker-end="url(#ah-task)"/>
       <text x="448" y="146" text-anchor="start" class="s">⁧לדולב⁩</text>
       <path d="M349 89 L159 89" class="edge" marker-end="url(#ah-task)"/>
@@ -380,7 +382,9 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="618" y="138" text-anchor="start" class="s">⁧מוחק או משנה חוזה⁩</text>
       <path d="M669 205 L592 205 L592 124" class="edge" marker-end="url(#ah-bug)"/>
       <text x="663" y="220" text-anchor="end" class="s">⁧תוכנית מלאה⁩</text>
-      <path d="M509 89 L506 89 L506 181 L479 181" class="edge" marker-end="url(#ah-bug)"/>
+      <path d="M509 85 L479 85" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="492" y="65" text-anchor="middle" class="s"><tspan x="492" dy="0">⁧ישר⁩</tspan><tspan x="492" dy="14">⁧לדולב⁩</tspan></text>
+      <path d="M509 103 L506 103 L506 181 L479 181" class="edge" marker-end="url(#ah-bug)"/>
       <path d="M442 162 L442 131" class="edge" marker-end="url(#ah-bug)"/>
       <text x="448" y="146" text-anchor="start" class="s">⁧לדולב⁩</text>
       <path d="M349 89 L159 89" class="edge" marker-end="url(#ah-bug)"/>

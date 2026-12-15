@@ -187,7 +187,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">State map</h2>
   <p>Two maps: one for a task and one for a bug. Each column is a <code>status:*</code> label, from the "Start" column to <code>done</code>.</p>
   <p>Each box has two tags. The colored tag on top says who has the issue: Dolev, Claude, or no one (closed). The tag at the bottom says which skill works on the step.</p>
-  <p>A status with two steps gets two boxes in the same column. So <code>in-review</code>: a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>: a parent keeps the label while its children are at work.</p>
+  <p>A status with two steps gets two boxes in the same column. So <code>in-review</code>: a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>: a parent keeps the label while its children are at work. A PR with a reason to go to Dolev goes straight to Dolev, with no reviewer.</p>
   <p>A task starts as a proposal in <code>backlog</code>, and <code>dev-spec</code> writes its spec as a PR. After the merge, with one part, the same issue goes on to planning. With several parts, the issue becomes a parent, and each part gets a child in <code>explore</code>. A task opens straight in <code>explore</code> only when an open spec part already waits for it.</p>
   <p>The parent closes when its last child closes, and gets <code>done</code>. When every child was cancelled, it closes as "not planned" and keeps <code>backlog</code>.</p>
   <p>The red box is a warning, not a status: an unchecked box in the PR. <code>dev-next</code> picks the next task, and <code>dev-orchestrate</code> runs the whole sprint through the same states.</p>
@@ -281,7 +281,9 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="1212" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1157" y="257" width="58" height="18" rx="9" class="wtag auto"/>
       <text x="1186" y="270" text-anchor="middle" class="wtag-t">Closed</text>
-      <path d="M795 89 L798 89 L798 181 L825 181" class="edge" marker-end="url(#ah-task)"/>
+      <path d="M795 85 L825 85" class="edge" marker-end="url(#ah-task)"/>
+      <text x="812" y="65" text-anchor="middle" class="s">Direct</text>
+      <path d="M795 103 L798 103 L798 181 L825 181" class="edge" marker-end="url(#ah-task)"/>
       <path d="M862 162 L862 131" class="edge" marker-end="url(#ah-task)"/>
       <text x="856" y="146" text-anchor="end" class="s">To Dolev</text>
       <path d="M955 89 L1145 89" class="edge" marker-end="url(#ah-task)"/>
@@ -380,7 +382,9 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="366" y="138" text-anchor="end" class="s">Deletes or changes a contract</text>
       <path d="M315 205 L392 205 L392 124" class="edge" marker-end="url(#ah-bug)"/>
       <text x="321" y="220" text-anchor="start" class="s">Full plan written</text>
-      <path d="M475 89 L478 89 L478 181 L505 181" class="edge" marker-end="url(#ah-bug)"/>
+      <path d="M475 85 L505 85" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="492" y="65" text-anchor="middle" class="s">Direct</text>
+      <path d="M475 103 L478 103 L478 181 L505 181" class="edge" marker-end="url(#ah-bug)"/>
       <path d="M542 162 L542 131" class="edge" marker-end="url(#ah-bug)"/>
       <text x="536" y="146" text-anchor="end" class="s">To Dolev</text>
       <path d="M635 89 L825 89" class="edge" marker-end="url(#ah-bug)"/>
