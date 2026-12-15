@@ -328,6 +328,10 @@ the folder the work happened in, and never in the shared folder unless item 4 al
 like claude-config's "חייו של issue" pages or a repo's `docs/erd.html`): when the PR touched
 it, republish it after the cleanup, before step 8, as `reference/after-merge.md` says.
 
+**The cloud setup-script block** (claude-config's `reference/cloud.md`): when the PR touched
+it, update the script of every environment in its "סביבה לכל ריפו" table after the cleanup,
+before step 8, as `reference/after-merge.md` ("עדכון הסקריפט של סביבות הענן") says.
+
 ## Step 8: Offer a session for the next issue (pipeline repos only)
 
 Only after the merge and the cleanup both succeeded.
