@@ -49,3 +49,8 @@ jobs:
       # A skill and the held-out eval set never change in one PR (#183).
       - if: github.event_name == 'pull_request'
         run: python .github/holdout_check.py --base origin/${{ github.base_ref }}
+
+      # What each skill loads, against its budget (S-7.1): a table in the run's summary,
+      # and a failure only for a skill already trimmed (enforced) that went over it.
+      - if: github.event_name == 'pull_request'
+        run: python skills/dev-setup/scripts/load_budget.py --base origin/${{ github.base_ref }}

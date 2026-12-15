@@ -74,6 +74,7 @@ python -m ruff format --check .
 python skills/dev-setup/scripts/file_guide_check.py
 python -m pytest skills/dev-setup/scripts hooks evals
 python .github/holdout_check.py
+python skills/dev-setup/scripts/load_budget.py
 ```
 בסביבה נקייה: קודם `pip install pytest ruff==0.17.2`.
 
