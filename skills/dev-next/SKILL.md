@@ -1,6 +1,6 @@
 ---
 name: dev-next
-description: Picks the next issue to work on in the current repo — the first open issue of the current sprint (milestone) in its order (bugs, tasks Dolev labelled priority:high, process tasks, the sub-issues of an umbrella that has started, then the rest; in each group the one fewest sprint issues wait on through "Blocked by" links), never one Dolev paused — and routes it to dev-plan or dev-code by its status, or says plainly when it is waiting for Dolev. Use in any of Dolev's repos whenever he says "let's work on the next task", "בוא נעבוד על המשימה הבאה", "מה הבא", "what's next", or asks what is blocking the sprint. Also use it when he asks to review or fix the order of the sprint ("תבדוק את סדר הספרינט", "review the sprint order"): a full review of the sprint's "Blocked by" links that proposes links to add or remove and issues to merge. Works in any repo that has the pipeline labels; if the repo has its own repo-specific next-issue skill, use that instead.
+description: Picks the next issue to work on in the current repo — the first open issue of the current sprint (milestone) in its order (bugs, tasks Dolev labelled priority:high, process tasks, the sub-issues of an umbrella that has started, then the rest; in each group the one fewest sprint issues wait on through "Blocked by" links), never one Dolev paused — and routes it to dev-plan or dev-code by its status, or says plainly when it is waiting for Dolev. Use in any of Dolev's repos whenever he says "let's work on the next task", "בוא נעבוד על המשימה הבאה", "מה הבא", "what's next", or asks what is blocking the sprint. A request to review or fix the order of the sprint ("תבדוק את סדר הספרינט") is dev-sprint-plan's, not this skill's. Works in any repo that has the pipeline labels; if the repo has its own repo-specific next-issue skill, use that instead.
 model: sonnet
 effort: low
 ---
@@ -30,8 +30,7 @@ ranking rule and why this skill ranks without status tiers, while the phases put
 tier first. In both, a `bug` comes before any new task, then `priority:high` issues (a bug with it stays a bug, S-1.62), then `process` issues, then the sub-issues
 of an umbrella that has started, then the rest, and in each group the lowest weight comes first
 (a repair, `needs-repair`, stays first in the phases; there `priority:high` also goes above the tier, like a bug). Why: a topic is finished before the next (S-1.3).
-Its sub-section "בדיקת הסדר" holds what the audit below finds, and the rule for merging.
-The review of the sprint order edits issue bodies, so it also reads `issue-body.md` there.
+Its sub-section "בדיקת הסדר" holds what the audit below finds.
 Asking Dolev for his step in the question window (step 4) follows `chat-decisions.md`.
 
 ## Steps
@@ -77,8 +76,8 @@ Asking Dolev for his step in the question window (step 4) follows `chat-decision
 
    Mention each finding to Dolev in one line, before routing. A finding about the issue you
    pick (a `MENTION` of something it may need, an `OUTSIDE` blocker) comes first: it can mean
-   the issue is not really next. Fix nothing here; findings are signals, and the fixes are the
-   full review below, on his request. `(no findings)`: say nothing.
+   the issue is not really next. Fix nothing here; findings are signals, and the fixes are
+   `dev-sprint-plan`'s, on his request (S-1.114). `(no findings)`: say nothing.
 
 2. Pick the first row, top down, that (after "Before routing"):
    - has no `BLOCKED by`. A blocked issue is never the next one. What blocks it can stand
@@ -168,31 +167,6 @@ its owner file.
    6. `changed`, `no_context` or `not_open` in the script's answer: nothing was written. Say so in
       the report and leave the issue marked.
 
-## Review of the sprint order
-
-On Dolev's request only, instead of the steps above. It picks no issue.
-
-1. Read the sprint in one pass:
-   ```bash
-   python "$HOME/.claude/skills/dev-setup/scripts/audit_sprint.py" --json
-   ```
-   Each issue's goal, the files its Plan lists, its open blockers, whether it has a PR, its
-   parent (`#N`, `owner/name#N` for one in another repo, or `null`), and the findings. Open
-   the full body of an issue only where the goal is not enough to judge.
-2. Judge every pair that could depend on each other, not only the findings: does one need
-   something the other delivers before it can start? Judge each finding too:
-   - `MENTION`: a dependency, or only a reference?
-   - `OVERLAP`: a collision risk, never a link by itself. When it says `merge-candidate`,
-     check whether both together are still one PR that can be reviewed on its own; if so,
-     propose merging them.
-   - `LINE-MISMATCH`, `OUTSIDE`, `CYCLE`: which link is wrong.
-3. Show the proposals as one table: the change (add a link, remove a link, merge), the
-   issues with their titles, and why, in one line each. Ask with the questions tool which to
-   apply (multiple choice, the ones you recommend first).
-4. Apply only what he chose: a link and the `תלוי ב:` line together (`reference/dependencies.md`); a merge through `dev-issue`'s rules, the surviving issue's body taking the
-   other's goal and its Plan sent back to `status:explore`. Then run `rank_issues.py` again
-   and show what moved.
-
 ## Golden rules
 
 - One issue per run of this skill, handed to one phase (`reference/git-flow.md`).
@@ -201,4 +175,4 @@ On Dolev's request only, instead of the steps above. It picks no issue.
 - Never take Dolev's step for him because it is the bottleneck. Report it, or ask him in the
   question window and do only what he chose there.
 - The ranking lives in `rank_issues.py`. Do not re-derive it by hand.
-- A link, a removed link or a merge from the review is applied only after Dolev chose it.
+- A request to review the sprint order goes to `dev-sprint-plan` (S-1.114).
