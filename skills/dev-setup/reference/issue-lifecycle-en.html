@@ -63,6 +63,14 @@ svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude
 .n-claude { fill: var(--claude-fill); stroke: var(--claude); stroke-width: 1.5; }
 .n-auto { fill: var(--auto-fill); stroke: var(--auto); stroke-width: 1.5; }
 .n-gate { fill: var(--gate-fill); stroke: var(--gate); stroke-width: 1.5; }
+svg .col-m { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--ink); }
+svg .col-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
+.col-bg { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.col-bg.start { fill: none; stroke-dasharray: 4 4; }
+.n-start { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.wtag { stroke-width: 1.2; } .wtag.human { fill: var(--human); stroke: var(--human); } .wtag.claude { fill: var(--claude); stroke: var(--claude); } .wtag.auto { fill: var(--auto); stroke: var(--auto); }
+svg .wtag-t { font-size: 11px; font-weight: 700; fill: var(--surface); }
+.map-h3 { margin: 20px 0 8px; }
 .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 .edge-gate { stroke: var(--gate); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
 .bracket { stroke: var(--line); stroke-width: 2; fill: none; }
@@ -177,118 +185,214 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
 
 <section aria-labelledby="map-h">
   <h2 id="map-h">State map</h2>
-  <p>Each box is a <code>status:*</code> label. The lane says who has the issue: Dolev, Claude, or no one (closed). The tag at the bottom of the box says which skill works on that state.</p>
-  <p>There is no owner label: the status alone says who has the issue. Two labels show twice: <code>in-review</code>, because a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>, because a parent keeps the label while its children are at work.</p>
-  <p>A proposal waits in <code>backlog</code> for its spec, which <code>dev-spec</code> writes as a PR. After the merge, with one part, the same issue goes on to planning and becomes a task. With several parts, the issue becomes a parent, and each part gets a child: a new task in <code>explore</code>.</p>
-  <p>A task opens straight in <code>explore</code> only when an open spec part already waits for it. A bug always opens straight. The parent closes when its last child closes, and gets <code>done</code>. When every child was cancelled, it closes as "not planned" and keeps <code>backlog</code>.</p>
-  <p><code>dev-next</code> picks the next task, and <code>dev-orchestrate</code> runs the whole sprint through the same states.</p>
+  <p>Two maps: one for a task and one for a bug. Each column is a <code>status:*</code> label, from the "Start" column to <code>done</code>.</p>
+  <p>Each box has two tags. The colored tag on top says who has the issue: Dolev, Claude, or no one (closed). The tag at the bottom says which skill works on the step.</p>
+  <p>A status with two steps gets two boxes in the same column. So <code>in-review</code>: a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>: a parent keeps the label while its children are at work.</p>
+  <p>A task starts as a proposal in <code>backlog</code>, and <code>dev-spec</code> writes its spec as a PR. After the merge, with one part, the same issue goes on to planning. With several parts, the issue becomes a parent, and each part gets a child in <code>explore</code>. A task opens straight in <code>explore</code> only when an open spec part already waits for it.</p>
+  <p>The parent closes when its last child closes, and gets <code>done</code>. When every child was cancelled, it closes as "not planned" and keeps <code>backlog</code>.</p>
+  <p>The red box is a warning, not a status: an unchecked box in the PR. <code>dev-next</code> picks the next task, and <code>dev-orchestrate</code> runs the whole sprint through the same states.</p>
+  <h3 class="map-h3">Life of a task</h3>
   <div class="panel">
-    <svg viewBox="0 0 1376 460" role="img" aria-label="State map of an issue: who has it, and which skill works on it" style="direction:ltr">
+    <svg viewBox="0 0 1304 372" role="img" aria-label="Life of a task: a column per status, and in each box who has it and which skill works on it" style="direction:ltr; max-width:1304px">
       <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker id="ah-task" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
         </marker>
       </defs>
-      <rect x="4" y="10" width="1368" height="140" rx="10" class="lane-bg human"/>
-      <text x="1360" y="34" text-anchor="end" class="lane-t human">With Dolev</text>
-      <rect x="4" y="160" width="1368" height="140" rx="10" class="lane-bg claude"/>
-      <text x="1360" y="184" text-anchor="end" class="lane-t claude">With Claude</text>
-      <rect x="4" y="310" width="1368" height="140" rx="10" class="lane-bg auto"/>
-      <text x="1180" y="334" text-anchor="end" class="lane-t auto">Closed: with no one</text>
-      <!-- column 0: the parent -->
-      <rect x="20" y="200" width="160" height="80" rx="8" class="n-human"/>
-      <text x="100" y="222" text-anchor="middle" class="m">backlog</text>
-      <text x="100" y="241" text-anchor="middle" class="s">Parent: children at work</text>
-      <rect x="61" y="251" width="79" height="20" rx="10" class="chip"/>
-      <text x="100" y="265" text-anchor="middle" class="chip-t">dev-issue</text>
-      <rect x="20" y="350" width="160" height="80" rx="8" class="n-auto"/>
-      <text x="100" y="372" text-anchor="middle" class="m">done</text>
-      <text x="100" y="391" text-anchor="middle" class="s">Parent: last child closed</text>
-      <rect x="64" y="401" width="72" height="20" rx="10" class="chip"/>
-      <text x="100" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
-      <line x1="226" y1="132" x2="150" y2="198" class="edge" marker-end="url(#ah)"/>
-      <text x="172" y="160" text-anchor="end" class="s">Many parts</text>
-      <line x1="182" y1="217" x2="264" y2="217" class="edge" marker-end="url(#ah)"/>
-      <text x="223" y="244" text-anchor="middle" class="s">Child per part</text>
-      <line x1="100" y1="282" x2="100" y2="346" class="edge" marker-end="url(#ah)"/>
-      <text x="108" y="330" text-anchor="start" class="s">Last child closed</text>
-      <g transform="translate(196 0)">
-      <!-- with Dolev -->
-      <rect x="20" y="50" width="160" height="80" rx="8" class="n-human"/>
-      <text x="100" y="72" text-anchor="middle" class="m">backlog</text>
-      <text x="100" y="91" text-anchor="middle" class="s">Proposal, awaits spec</text>
-      <rect x="22" y="101" width="156" height="20" rx="10" class="chip"/>
-      <text x="100" y="115" text-anchor="middle" class="chip-t">dev-issue · dev-spec</text>
-      <rect x="216" y="50" width="160" height="80" rx="8" class="n-human"/>
-      <text x="296" y="72" text-anchor="middle" class="m">plan-questions</text>
-      <text x="296" y="91" text-anchor="middle" class="s">Dolev answers a question</text>
-      <rect x="260" y="101" width="72" height="20" rx="10" class="chip"/>
-      <text x="296" y="115" text-anchor="middle" class="chip-t">dev-plan</text>
-      <rect x="412" y="50" width="160" height="80" rx="8" class="n-gate"/>
-      <text x="492" y="72" text-anchor="middle" class="m">open-questions-gate</text>
-      <text x="492" y="91" text-anchor="middle" class="s">Unchecked box: warns</text>
-      <rect x="608" y="50" width="160" height="80" rx="8" class="n-human"/>
-      <text x="688" y="72" text-anchor="middle" class="m">in-review</text>
-      <text x="688" y="91" text-anchor="middle" class="s">Reviews, approves merge</text>
-      <rect x="652" y="101" width="72" height="20" rx="10" class="chip"/>
-      <text x="688" y="115" text-anchor="middle" class="chip-t">dev-ship</text>
-      <!-- with Claude -->
-      <rect x="70" y="205" width="60" height="24" rx="12" class="n-auto"/>
-      <text x="100" y="222" text-anchor="middle" class="m">task</text>
-      <rect x="70" y="250" width="60" height="24" rx="12" class="n-auto"/>
-      <text x="100" y="267" text-anchor="middle" class="m">bug</text>
-      <rect x="216" y="200" width="160" height="80" rx="8" class="n-claude"/>
-      <text x="296" y="222" text-anchor="middle" class="m">explore</text>
-      <text x="296" y="241" text-anchor="middle" class="s">Waiting for a plan</text>
-      <rect x="260" y="251" width="72" height="20" rx="10" class="chip"/>
-      <text x="296" y="265" text-anchor="middle" class="chip-t">dev-plan</text>
-      <rect x="412" y="200" width="160" height="80" rx="8" class="n-claude"/>
-      <text x="492" y="222" text-anchor="middle" class="m">ready-to-execute</text>
-      <text x="492" y="241" text-anchor="middle" class="s">Planned, no question</text>
-      <rect x="456" y="251" width="72" height="20" rx="10" class="chip"/>
-      <text x="492" y="265" text-anchor="middle" class="chip-t">dev-code</text>
-      <rect x="608" y="200" width="160" height="80" rx="8" class="n-claude"/>
-      <text x="688" y="222" text-anchor="middle" class="m">in-review</text>
-      <text x="688" y="241" text-anchor="middle" class="s">Pre-merge reviewer</text>
-      <rect x="624" y="251" width="128" height="20" rx="10" class="chip"/>
-      <text x="688" y="265" text-anchor="middle" class="chip-t">dev-merge-review</text>
-      <rect x="804" y="200" width="160" height="80" rx="8" class="n-claude"/>
-      <text x="884" y="222" text-anchor="middle" class="m">needs-repair</text>
-      <text x="884" y="241" text-anchor="middle" class="s">Sent back for a fix</text>
-      <rect x="848" y="251" width="72" height="20" rx="10" class="chip"/>
-      <text x="884" y="265" text-anchor="middle" class="chip-t">dev-code</text>
-      <!-- closed -->
-      <rect x="1000" y="350" width="160" height="80" rx="8" class="n-auto"/>
-      <text x="1080" y="372" text-anchor="middle" class="m">done</text>
-      <text x="1080" y="391" text-anchor="middle" class="s">Merged, issue closed</text>
-      <rect x="1044" y="401" width="72" height="20" rx="10" class="chip"/>
-      <text x="1080" y="415" text-anchor="middle" class="chip-t">dev-ship</text>
-      <!-- edges -->
-      <line x1="150" y1="132" x2="226" y2="198" class="edge" marker-end="url(#ah)"/>
-      <text x="190" y="188" text-anchor="end" class="s">One part</text>
-      <line x1="276" y1="198" x2="276" y2="134" class="edge" marker-end="url(#ah)"/>
-      <text x="270" y="172" text-anchor="end" class="s">Question</text>
-      <line x1="316" y1="132" x2="316" y2="196" class="edge" marker-end="url(#ah)"/>
-      <text x="322" y="172" text-anchor="start" class="s">Answer</text>
-      <line x1="132" y1="217" x2="212" y2="217" class="edge" marker-end="url(#ah)"/>
-      <path d="M100 276 V296 H470 V284" class="edge" marker-end="url(#ah)"/>
-      <text x="150" y="292" text-anchor="start" class="s">A bug skips planning</text>
-      <line x1="378" y1="240" x2="408" y2="240" class="edge" marker-end="url(#ah)"/>
-      <line x1="556" y1="198" x2="604" y2="134" class="edge" marker-end="url(#ah)"/>
-      <line x1="574" y1="240" x2="604" y2="240" class="edge" marker-end="url(#ah)"/>
-      <line x1="668" y1="198" x2="668" y2="134" class="edge" marker-end="url(#ah)"/>
-      <text x="662" y="172" text-anchor="end" class="s">To Dolev</text>
-      <line x1="770" y1="240" x2="800" y2="240" class="edge" marker-end="url(#ah)"/>
-      <line x1="760" y1="132" x2="828" y2="196" class="edge" marker-end="url(#ah)"/>
-      <text x="784" y="178" text-anchor="end" class="s">Fix needed</text>
-      <line x1="852" y1="198" x2="782" y2="134" class="edge" marker-end="url(#ah)"/>
-      <text x="836" y="158" text-anchor="start" class="s">Fixed</text>
-      <line x1="606" y1="90" x2="576" y2="90" class="edge-gate" marker-end="url(#ah)"/>
-      <path d="M770 70 H1080 V346" class="edge" marker-end="url(#ah)"/>
-      <text x="790" y="62" text-anchor="start" class="s">Dolev approves: dev-ship merges</text>
-      <path d="M688 282 V390 H996" class="edge" marker-end="url(#ah)"/>
-      <text x="700" y="382" text-anchor="start" class="s">Approved: the reviewer merges</text>
-      </g>
+      <rect x="15" y="6" width="154" height="360" rx="10" class="col-bg start"/>
+      <text x="92" y="30" text-anchor="middle" class="col-t">Start</text>
+      <rect x="175" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="252" y="30" text-anchor="middle" class="col-m">backlog</text>
+      <rect x="335" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="412" y="30" text-anchor="middle" class="col-m">explore</text>
+      <rect x="495" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="572" y="30" text-anchor="middle" class="col-m">plan-questions</text>
+      <rect x="655" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="732" y="30" text-anchor="middle" class="col-m">ready-to-execute</text>
+      <rect x="815" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="892" y="30" text-anchor="middle" class="col-m">in-review</text>
+      <rect x="975" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="1052" y="30" text-anchor="middle" class="col-m">needs-repair</text>
+      <rect x="1135" y="6" width="154" height="360" rx="10" class="col-bg"/>
+      <text x="1212" y="30" text-anchor="middle" class="col-m">done</text>
+      <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
+      <text x="92" y="83" text-anchor="middle" class="s">A proposal opens</text>
+      <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
+      <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
+      <rect x="189" y="58" width="126" height="62" rx="8" class="n-human"/>
+      <text x="252" y="83" text-anchor="middle" class="s">Awaits its spec</text>
+      <rect x="217" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="252" y="106" text-anchor="middle" class="chip-t">dev-spec</text>
+      <rect x="197" y="49" width="51" height="18" rx="9" class="wtag human"/>
+      <text x="222" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
+      <rect x="189" y="266" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="252" y="291" text-anchor="middle" class="s">Parent waits</text>
+      <rect x="214" y="301" width="77" height="19" rx="9" class="chip"/>
+      <text x="252" y="314" text-anchor="middle" class="chip-t">dev-issue</text>
+      <rect x="197" y="257" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="226" y="270" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="412" y="83" text-anchor="middle" class="s">Waiting for a plan</text>
+      <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="412" y="106" text-anchor="middle" class="chip-t">dev-plan</text>
+      <rect x="357" y="49" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="386" y="62" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="509" y="162" width="126" height="62" rx="8" class="n-human"/>
+      <text x="572" y="187" text-anchor="middle" class="s">Dolev answers</text>
+      <rect x="537" y="197" width="70" height="19" rx="9" class="chip"/>
+      <text x="572" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
+      <rect x="517" y="153" width="51" height="18" rx="9" class="wtag human"/>
+      <text x="542" y="166" text-anchor="middle" class="wtag-t">Dolev</text>
+      <rect x="669" y="58" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="732" y="83" text-anchor="middle" class="s">Planned, no question</text>
+      <rect x="697" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="732" y="106" text-anchor="middle" class="chip-t">dev-code</text>
+      <rect x="677" y="49" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="706" y="62" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="829" y="58" width="126" height="62" rx="8" class="n-human"/>
+      <text x="892" y="83" text-anchor="middle" class="s">Approves the merge</text>
+      <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="837" y="49" width="51" height="18" rx="9" class="wtag human"/>
+      <text x="862" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
+      <rect x="829" y="162" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="892" y="187" text-anchor="middle" class="s">Pre-merge review</text>
+      <rect x="829" y="197" width="126" height="19" rx="9" class="chip"/>
+      <text x="892" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
+      <rect x="837" y="153" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="866" y="166" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="829" y="266" width="126" height="62" rx="8" class="n-gate"/>
+      <text x="892" y="291" text-anchor="middle" class="s">Unchecked box: warns</text>
+      <rect x="989" y="266" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="1052" y="291" text-anchor="middle" class="s">Sent back for a fix</text>
+      <rect x="1017" y="301" width="70" height="19" rx="9" class="chip"/>
+      <text x="1052" y="314" text-anchor="middle" class="chip-t">dev-code</text>
+      <rect x="997" y="257" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="1026" y="270" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="1149" y="58" width="126" height="62" rx="8" class="n-auto"/>
+      <text x="1212" y="83" text-anchor="middle" class="s">Merged, issue closed</text>
+      <rect x="1177" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="1212" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="1157" y="49" width="58" height="18" rx="9" class="wtag auto"/>
+      <text x="1186" y="62" text-anchor="middle" class="wtag-t">Closed</text>
+      <rect x="1149" y="266" width="126" height="62" rx="8" class="n-auto"/>
+      <text x="1212" y="291" text-anchor="middle" class="s">Parent closed</text>
+      <rect x="1177" y="301" width="70" height="19" rx="9" class="chip"/>
+      <text x="1212" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="1157" y="257" width="58" height="18" rx="9" class="wtag auto"/>
+      <text x="1186" y="270" text-anchor="middle" class="wtag-t">Closed</text>
+      <path d="M795 89 L798 89 L798 181 L825 181" class="edge" marker-end="url(#ah-task)"/>
+      <path d="M862 162 L862 131" class="edge" marker-end="url(#ah-task)"/>
+      <text x="856" y="146" text-anchor="end" class="s">To Dolev</text>
+      <path d="M955 89 L1145 89" class="edge" marker-end="url(#ah-task)"/>
+      <text x="1052" y="67" text-anchor="middle" class="s"><tspan x="1052" dy="0">Dolev approves:</tspan><tspan x="1052" dy="14">dev-ship merges</tspan></text>
+      <path d="M955 197 L1069 197 L1069 262" class="edge" marker-end="url(#ah-task)"/>
+      <text x="1063" y="248" text-anchor="end" class="s">Fix needed</text>
+      <path d="M1087 266 L1087 215 L959 215" class="edge" marker-end="url(#ah-task)"/>
+      <text x="972" y="230" text-anchor="middle" class="s">Fixed</text>
+      <path d="M955 105 L1105 105 L1105 262" class="edge" marker-end="url(#ah-task)"/>
+      <path d="M955 179 L1192 179 L1192 124" class="edge" marker-end="url(#ah-task)"/>
+      <text x="1077" y="173" text-anchor="middle" class="s">Approved: the reviewer merges</text>
+      <path d="M852 266 L852 228" class="edge-gate" marker-end="url(#ah-task)"/>
+      <path d="M155 89 L185 89" class="edge" marker-end="url(#ah-task)"/>
+      <path d="M315 89 L345 89" class="edge" marker-end="url(#ah-task)"/>
+      <text x="332" y="67" text-anchor="middle" class="s"><tspan x="332" dy="0">One</tspan><tspan x="332" dy="14">part</tspan></text>
+      <path d="M252 120 L252 255" class="edge" marker-end="url(#ah-task)"/>
+      <text x="258" y="198" text-anchor="start" class="s">Many parts</text>
+      <path d="M315 297 L382 297 L382 124" class="edge" marker-end="url(#ah-task)"/>
+      <text x="321" y="291" text-anchor="start" class="s">Child per part</text>
+      <path d="M252 328 L252 350 L1212 350 L1212 332" class="edge" marker-end="url(#ah-task)"/>
+      <text x="732" y="345" text-anchor="middle" class="s">Last child closed</text>
+      <path d="M442 120 L442 183 L505 183" class="edge" marker-end="url(#ah-task)"/>
+      <text x="448" y="176" text-anchor="start" class="s">Question</text>
+      <path d="M509 205 L462 205 L462 124" class="edge" marker-end="url(#ah-task)"/>
+      <text x="468" y="150" text-anchor="start" class="s">Answer</text>
+      <path d="M475 89 L665 89" class="edge" marker-end="url(#ah-task)"/>
+      <text x="572" y="83" text-anchor="middle" class="s">No question</text>
+    </svg>
+  </div>
+  <h3 class="map-h3">Life of a bug</h3>
+  <p>A bug opens straight in <code>ready-to-execute</code>, and <code>dev-code</code> writes it a short plan. A bug that deletes or changes a contract goes back to a full plan in <code>explore</code>.</p>
+  <div class="panel">
+    <svg viewBox="0 0 984 330" role="img" aria-label="Life of a bug: a column per status, and in each box who has it and which skill works on it" style="direction:ltr; max-width:984px">
+      <defs>
+        <marker id="ah-bug" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
+        </marker>
+      </defs>
+      <rect x="15" y="6" width="154" height="318" rx="10" class="col-bg start"/>
+      <text x="92" y="30" text-anchor="middle" class="col-t">Start</text>
+      <rect x="175" y="6" width="154" height="318" rx="10" class="col-bg"/>
+      <text x="252" y="30" text-anchor="middle" class="col-m">explore</text>
+      <rect x="335" y="6" width="154" height="318" rx="10" class="col-bg"/>
+      <text x="412" y="30" text-anchor="middle" class="col-m">ready-to-execute</text>
+      <rect x="495" y="6" width="154" height="318" rx="10" class="col-bg"/>
+      <text x="572" y="30" text-anchor="middle" class="col-m">in-review</text>
+      <rect x="655" y="6" width="154" height="318" rx="10" class="col-bg"/>
+      <text x="732" y="30" text-anchor="middle" class="col-m">needs-repair</text>
+      <rect x="815" y="6" width="154" height="318" rx="10" class="col-bg"/>
+      <text x="892" y="30" text-anchor="middle" class="col-m">done</text>
+      <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
+      <text x="92" y="83" text-anchor="middle" class="s">A bug opens</text>
+      <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
+      <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
+      <rect x="189" y="162" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="252" y="187" text-anchor="middle" class="s">Full plan</text>
+      <rect x="217" y="197" width="70" height="19" rx="9" class="chip"/>
+      <text x="252" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
+      <rect x="197" y="153" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="226" y="166" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="412" y="83" text-anchor="middle" class="s">Short plan</text>
+      <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="412" y="106" text-anchor="middle" class="chip-t">dev-code</text>
+      <rect x="357" y="49" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="386" y="62" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="509" y="58" width="126" height="62" rx="8" class="n-human"/>
+      <text x="572" y="83" text-anchor="middle" class="s">Approves the merge</text>
+      <rect x="537" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="572" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="517" y="49" width="51" height="18" rx="9" class="wtag human"/>
+      <text x="542" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
+      <rect x="509" y="162" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="572" y="187" text-anchor="middle" class="s">Pre-merge review</text>
+      <rect x="509" y="197" width="126" height="19" rx="9" class="chip"/>
+      <text x="572" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
+      <rect x="517" y="153" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="546" y="166" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="509" y="266" width="126" height="62" rx="8" class="n-gate"/>
+      <text x="572" y="291" text-anchor="middle" class="s">Unchecked box: warns</text>
+      <rect x="669" y="266" width="126" height="62" rx="8" class="n-claude"/>
+      <text x="732" y="291" text-anchor="middle" class="s">Sent back for a fix</text>
+      <rect x="697" y="301" width="70" height="19" rx="9" class="chip"/>
+      <text x="732" y="314" text-anchor="middle" class="chip-t">dev-code</text>
+      <rect x="677" y="257" width="58" height="18" rx="9" class="wtag claude"/>
+      <text x="706" y="270" text-anchor="middle" class="wtag-t">Claude</text>
+      <rect x="829" y="58" width="126" height="62" rx="8" class="n-auto"/>
+      <text x="892" y="83" text-anchor="middle" class="s">Merged, issue closed</text>
+      <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
+      <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
+      <rect x="837" y="49" width="58" height="18" rx="9" class="wtag auto"/>
+      <text x="866" y="62" text-anchor="middle" class="wtag-t">Closed</text>
+      <path d="M155 89 L345 89" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="252" y="83" text-anchor="middle" class="s">Straight to code</text>
+      <path d="M372 120 L372 183 L319 183" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="366" y="138" text-anchor="end" class="s">Deletes or changes a contract</text>
+      <path d="M315 205 L392 205 L392 124" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="321" y="220" text-anchor="start" class="s">Full plan written</text>
+      <path d="M475 89 L478 89 L478 181 L505 181" class="edge" marker-end="url(#ah-bug)"/>
+      <path d="M542 162 L542 131" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="536" y="146" text-anchor="end" class="s">To Dolev</text>
+      <path d="M635 89 L825 89" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="732" y="67" text-anchor="middle" class="s"><tspan x="732" dy="0">Dolev approves:</tspan><tspan x="732" dy="14">dev-ship merges</tspan></text>
+      <path d="M635 197 L749 197 L749 262" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="743" y="248" text-anchor="end" class="s">Fix needed</text>
+      <path d="M767 266 L767 215 L639 215" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="652" y="230" text-anchor="middle" class="s">Fixed</text>
+      <path d="M635 105 L785 105 L785 262" class="edge" marker-end="url(#ah-bug)"/>
+      <path d="M635 179 L872 179 L872 124" class="edge" marker-end="url(#ah-bug)"/>
+      <text x="757" y="173" text-anchor="middle" class="s">Approved: the reviewer merges</text>
+      <path d="M532 266 L532 228" class="edge-gate" marker-end="url(#ah-bug)"/>
     </svg>
   </div>
 </section>
