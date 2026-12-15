@@ -88,6 +88,11 @@ svg .fmt-i { font-family: var(--font-mono); font-size: 11px; font-weight: 700; f
 .fmt-dlg h4 { margin: 18px 0 6px; font-size: 13px; color: var(--muted); }
 .fmt-dlg ol, .fmt-dlg ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.65; }
 .fmt-note { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.fmt-place { display: inline-block; margin: 10px 0 4px; padding: 2px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1.2px solid; }
+.fmt-place.p-body, .fmt-place.p-new { color: var(--claude); background: var(--claude-fill); }
+.fmt-place.p-comment, .fmt-place.p-review { color: var(--human); background: var(--human-fill); }
+.fmt-place.p-pr, .fmt-place.p-file { color: var(--ink); background: var(--code-bg); }
+.fmt-place.p-labels { color: var(--muted); background: var(--bg); }
 .fmt-dlg pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono);
   font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; }
 .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
@@ -507,6 +512,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>issue חדש בטופס המשימה.</li><li>תוויות: <code>task</code>, <code>area:*</code> ו-<code>status:backlog</code>.</li><li>milestone: <code>Triage</code>, או הספרינט שדולב בחר.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-new">issue חדש: הגוף</div>
         <pre>### בשורה אחת
 &lt;מה אפשר לעשות כשזה גמור, במשפט אחד&gt;
 
@@ -531,19 +537,22 @@ _אין שאלות פתוחות._</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>PR בשם "אפיון: &lt;הנושא&gt;", עם פרק או חלקים בקובץ האפיון.</li><li>תגובה ב-issue עם הקישור ל-PR ושורת "מודלים".</li><li>התווית לא משתנה: <code>status:backlog</code> עד המיזוג.</li></ol>
         <h4>התבנית, בקיצור</h4>
-        <pre>גוף ה-PR:
-&lt;הנושא, בשורה אחת&gt;
+        <div class="fmt-place p-pr">גוף ה-PR</div>
+        <pre>&lt;הנושא, בשורה אחת&gt;
 - S-&lt;n&gt;.&lt;m&gt; · &lt;שם החלק&gt;
 
 ### שאלות פתוחות
 - [ ] &lt;שאלה, האפשרויות וההמלצה&gt;
 
-Refs #&lt;N&gt;
-
-החלק בקובץ האפיון:
+Refs #&lt;N&gt;</pre>
+        <div class="fmt-place p-file">קובץ בריפו</div>
+        <pre>docs/specs/&lt;repo&gt;.md
 ### S-&lt;n&gt;.&lt;m&gt; · &lt;שם החלק&gt;
 **מצב:** פתוח (#&lt;N&gt;)
 &lt;מה הוא עושה ולמי, מה רואים בכל מצב, ומה בחוץ&gt;</pre>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
+        <pre>PR האפיון: &lt;קישור&gt;
+מודלים: &lt;השורה של usage.py models&gt;</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">ה-PR של האפיון</a>: <code>skills/dev-setup/reference/specs.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/docs/specs/README.md" target="_blank" rel="noopener">הפורמט של חלק</a>: <code>docs/specs/README.md</code></li></ul>
       </div>
@@ -552,6 +561,7 @@ Refs #&lt;N&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>ילד לכל חלק, עם שורת "אפיון:" לחלק שלו, מחובר כ-sub-issue.</li><li>"מה רוצים" של ההורה הופך לצ'קליסט של הילדים.</li><li>ההורה נשאר <code>status:backlog</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>### מה רוצים
 - [ ] #&lt;A&gt; &lt;שם החלק הראשון&gt;
 - [ ] #&lt;B&gt; &lt;שם החלק השני&gt;
@@ -567,6 +577,7 @@ Refs #&lt;N&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>הסעיף Plan בגוף ה-issue, בגרסה המקוצרת: ה"מה" כבר באפיון.</li><li>בלי שאלה: התווית עוברת ל-<code>status:ready-to-execute</code>, והקוד מתחיל מיד.</li><li>עם שאלה: התווית עוברת ל-<code>status:plan-questions</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>### Plan
 **Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
 
@@ -590,11 +601,14 @@ Refs #&lt;N&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>תיבה לא מסומנת בסעיף "שאלות פתוחות" שבגוף ה-issue.</li><li>דולב עונה בתגובה. Claude מסמן את התיבה, מעדכן את ה-Plan ומוסיף שורה ליומן.</li><li>שאלה שנענתה מסומנת, ולא נמחקת.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>### שאלות פתוחות
 - [ ] &lt;השאלה&gt;
   - &lt;אפשרות א&gt; (מומלץ)
   - &lt;אפשרות ב&gt;
 - [x] &lt;שאלה שנענתה&gt; — הוחלט: &lt;התשובה&gt;. &lt;תאריך&gt;</pre>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
+        <pre>&lt;התשובה של דולב לשאלה&gt;</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">שאלות פתוחות</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
       </div>
@@ -603,6 +617,11 @@ Refs #&lt;N&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>PR עם <code>Closes #&lt;N&gt;</code>.</li><li>תגובת מסירה ב-issue.</li><li>התווית עוברת ל-<code>status:in-review</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-pr">גוף ה-PR</div>
+        <pre>&lt;מה ה-PR עושה&gt;
+
+Closes #&lt;N&gt;</pre>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
         <pre>&lt;מה השתנה, מה נבדק, ומה כדאי לבדוק&gt;
 סקירת קוד: &lt;כמה ממצאים, מה תוקן, ומה לא ולמה&gt;
 מודלים: &lt;השורה של usage.py models&gt;
@@ -615,6 +634,8 @@ CI: &lt;ירוק על ה-head, או "ה-CI לא רץ: החיוב חסום"&gt;
 (או: אין משימות המשך)
 
 &lt;הצעד הבא: מי ממזג&gt;</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>status:ready-to-execute → status:in-review</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-code/SKILL.md" target="_blank" rel="noopener">dev-code, צעד 11</a>: <code>skills/dev-code/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">משימות המשך</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
       </div>
@@ -623,11 +644,16 @@ CI: &lt;ירוק על ה-head, או "ה-CI לא רץ: החיוב חסום"&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>סקירה אחת על ה-PR, שנפתחת בכותרת "סוקר לפני מיזוג".</li><li>תקין: הסוקר ממזג בעצמו.</li><li>לתיקון: התווית עוברת ל-<code>status:needs-repair</code>, ותגובה ב-issue מפנה לסקירה.</li><li>לדולב: התווית לא זזה, ותגובה ב-issue נותנת את הסיבה בשורה אחת.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-review">סקירה על ה-PR</div>
         <pre>סוקר לפני מיזוג
 &lt;התוצאה: תקין / לתיקון / לדולב&gt;
 &lt;מה נבדק: התוכנית, החלק באפיון, ה-diff, ה-CI&gt;
 - &lt;ממצא&gt;: `&lt;קובץ&gt;`, &lt;הסיבה&gt;
 &lt;!-- pre-merge-review: approved | repair | dolev --&gt;</pre>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
+        <pre>לתיקון או לדולב: &lt;התוצאה והסיבה, בשורה אחת, עם קישור לסקירה&gt;</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>לתיקון: status:in-review → status:needs-repair</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-merge-review/SKILL.md" target="_blank" rel="noopener">dev-merge-review</a>: <code>skills/dev-merge-review/SKILL.md</code></li></ul>
       </div>
@@ -636,8 +662,10 @@ CI: &lt;ירוק על ה-head, או "ה-CI לא רץ: החיוב חסום"&gt;
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>אישור בחלון ההרשאה, או "תמזג את #N" בצ'אט: <code>dev-ship</code> ממזג.</li><li>בקשת תיקון: תגובה ב-issue, והתווית עוברת ל-<code>status:needs-repair</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
-        <pre>&lt;תגובה של דולב: מה לתקן, ולמה&gt;
-status:in-review → status:needs-repair</pre>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
+        <pre>&lt;מה לתקן, ולמה&gt;</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>status:in-review → status:needs-repair</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener">מה הולך לדולב</a>: <code>skills/dev-setup/reference/pipeline.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
       </div>
@@ -646,6 +674,7 @@ status:in-review → status:needs-repair</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>בדיקה ב-GitHub שקוראת את סעיף "שאלות פתוחות" כשה-issue ב-<code>in-review</code> או ב-<code>done</code>.</li><li>תיבה לא מסומנת: הבדיקה מתריעה. היא לא חוסמת את המיזוג.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>### שאלות פתוחות
 - [ ] &lt;שאלה שלא נענתה&gt;   ← מתריע
 - [x] &lt;שאלה שנענתה&gt;       ← עובר</pre>
@@ -657,12 +686,15 @@ status:in-review → status:needs-repair</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>commits חדשים על אותו branch ואותו PR.</li><li>תגובת מסירה של סבב תיקון: לכל שינוי, לאיזו נקודה הוא עונה.</li><li>התווית חוזרת ל-<code>status:in-review</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
         <pre>- &lt;הנקודה של דולב או של הסוקר&gt; → &lt;מה השתנה&gt;
 סקירת קוד: &lt;...&gt;
 מודלים: &lt;usage.py models --repair&gt;
 
 #### משימות המשך
 &lt;כמו במסירה הקודמת, מילה במילה&gt;</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>status:needs-repair → status:in-review</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-code/SKILL.md" target="_blank" rel="noopener">dev-code, צעד 11</a>: <code>skills/dev-code/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">משימות המשך</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
       </div>
@@ -671,11 +703,12 @@ status:in-review → status:needs-repair</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>ה-PR ממוזג ב-squash, וה-issue נסגר מ-<code>Closes</code>.</li><li>התווית עוברת מ-<code>status:in-review</code> ל-<code>status:done</code>.</li><li>במשימה: שורת המצב של החלק באפיון הופכת ל-Done, באותו PR.</li><li>ה-branch נמחק.</li></ol>
         <h4>התבנית, בקיצור</h4>
-        <pre>באפיון, באותו PR:
-**מצב:** Done (#&lt;N&gt;)
-
-בתוויות:
-status:in-review → status:done</pre>
+        <div class="fmt-place p-file">קובץ בריפו</div>
+        <pre>docs/specs/&lt;repo&gt;.md, באותו PR:
+**מצב:** Done (#&lt;N&gt;)</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>status:in-review → status:done
+ה-issue נסגר</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/after-merge.md" target="_blank" rel="noopener">אחרי המיזוג</a>: <code>skills/dev-setup/reference/after-merge.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
       </div>
@@ -684,9 +717,9 @@ status:in-review → status:done</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>כשהילד האחרון נסגר, בכל דרך, ההורה נסגר ומקבל <code>status:done</code>.</li><li>כשכל הילדים בוטלו, ההורה נסגר כ"לא מתוכנן" ושומר על <code>status:backlog</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
-        <pre>### מה רוצים
-- [x] #&lt;A&gt; &lt;שם החלק הראשון&gt;
-- [x] #&lt;B&gt; &lt;שם החלק השני&gt;</pre>
+        <div class="fmt-place p-labels">תוויות ומצב</div>
+        <pre>status:backlog → status:done
+ה-issue של ההורה נסגר</pre>
         <h4>הפורמט המלא</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">סגירת ההורה</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
       </div>
@@ -695,6 +728,7 @@ status:in-review → status:done</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>issue חדש בטופס הבאג.</li><li>תוויות: <code>bug</code>, <code>area:*</code> ו-<code>status:ready-to-execute</code>.</li><li>milestone: תמיד הספרינט הנוכחי.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-new">issue חדש: הגוף</div>
         <pre>### בשורה אחת
 &lt;מה הבאג שובר&gt;
 
@@ -718,6 +752,7 @@ status:in-review → status:done</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>באג שמוחק או משנה חוזה חוזר ל-<code>status:explore</code>.</li><li>הסעיף Plan נכתב בגרסה המלאה, כי אין חלק באפיון שעונה על ה"מה".</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>### Plan
 **Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
 
@@ -739,6 +774,7 @@ status:in-review → status:done</pre>
         <h4>מה משתנה ב-GitHub</h4>
         <ol><li>הסעיף Plan, בגרסה של באג, נכתב לפני הקוד.</li><li>אחריו: PR ותגובת מסירה, כמו במשימה.</li><li>התווית עוברת ל-<code>status:in-review</code>.</li></ol>
         <h4>התבנית, בקיצור</h4>
+        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
         <pre>#### בקצרה
 - **מסלול:** באג, ישר לביצוע
 - **הבעיה:** &lt;מה קורה, במילים של המשתמש&gt;
