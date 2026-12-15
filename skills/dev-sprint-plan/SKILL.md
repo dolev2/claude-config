@@ -60,11 +60,23 @@ a question or a line in the report.
    no issue serves, a vague goal, two goals that overlap, and an issue whose goal line is not
    valid (`goal_line.py`). No numbered list: propose one from the issues (as
    `sprint_goal_fix.py` case 3), and run the other checks against it, saying so.
-2. **The dependencies.** Judge every existing link: does the blocked issue really need what
-   the blocker delivers? Then every pair with no link: does one need what the other delivers
-   before it can start? Judge each finding of `audit_sprint.py` as `dependencies.md`,
-   "בדיקת הסדר", says (`MENTION`, `OVERLAP`, `LINE-MISMATCH`, `OUTSIDE`, `CYCLE`). Shared
-   files alone are never a link. Propose links to add and to remove.
+2. **The dependencies,** by the pipeline's own rule, never one of this skill's:
+   `dependencies.md`, "תלויות": link only when the work itself cannot start until the other
+   issue closes; a person's missing detail is an open question, not a link; shared files alone
+   are never a link ("בדיקת הסדר").
+   1. **Every existing link:** does the rule hold? A link where it does not: propose removing it.
+   2. **Every issue, both ways** (S-1.84, as `dev-issue` step 4 asks at opening): what must
+      close before it can start, and what cannot start before it closes. Go issue by issue
+      through the whole sprint, not only through the script's findings. An issue that builds
+      on what another delivers is a link: a test scenario on the review of its skill, a review
+      on the spec it reads, a Plan on a decision issue. Propose each missing link, with that
+      reason in one line.
+   3. **The findings of `audit_sprint.py`**, judged as "בדיקת הסדר" says (`MENTION`,
+      `OVERLAP`, `LINE-MISMATCH`, `OUTSIDE`, `CYCLE`).
+   4. **The order** (S-1.3): the `rank_issues.py` order as it is, and the order once every
+      proposed link is in (the same rule by hand, `dependencies.md`, "סדר בתוך הספרינט": a
+      blocked issue waits, the weight is how many issues wait on it), each issue with its
+      blockers. Both go into the report.
 3. **Contradictions.** Two issues that ask for opposite things, or an issue that contradicts
    a done part of the spec or a rule in `~/.claude/rules/` or an owner doc. A contradiction is
    a question for Dolev, never a fix of either side.
@@ -90,6 +102,7 @@ a question or a line in the report.
 One message, in Hebrew, by the global rules (`~/.claude/CLAUDE.md`): the sprint and its goals
 first, then a short section per check, in the order above. A check with no finding is one line,
 "תקין". Each issue is a link with its title.
+The dependencies section always shows both orders of check 2.4, also when no link is proposed.
 
 Then the proposals, when Dolev is in the chat (the one test of `chat-decisions.md`, S-1.70):
 `AskUserQuestion`, one question per check that has proposals, multiple choice, the ones you
