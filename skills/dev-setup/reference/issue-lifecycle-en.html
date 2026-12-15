@@ -88,6 +88,11 @@ svg .fmt-i { font-family: var(--font-mono); font-size: 11px; font-weight: 700; f
 .fmt-dlg h4 { margin: 18px 0 6px; font-size: 13px; color: var(--muted); }
 .fmt-dlg ol, .fmt-dlg ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.65; }
 .fmt-note { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.fmt-place { display: inline-block; margin: 10px 0 4px; padding: 2px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1.2px solid; }
+.fmt-place.p-body, .fmt-place.p-new { color: var(--claude); background: var(--claude-fill); }
+.fmt-place.p-comment, .fmt-place.p-review { color: var(--human); background: var(--human-fill); }
+.fmt-place.p-pr, .fmt-place.p-file { color: var(--ink); background: var(--code-bg); }
+.fmt-place.p-labels { color: var(--muted); background: var(--bg); }
 .fmt-dlg pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono);
   font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; }
 .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
@@ -508,6 +513,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <ol><li>A new issue in the task form.</li><li>Labels: <code>task</code>, <code>area:*</code> and <code>status:backlog</code>.</li><li>Milestone: <code>Triage</code>, or the sprint Dolev chose.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-new">New issue: its body</div>
         <pre>### In one line
 &lt;what can be done once it is finished, in one sentence&gt;
 
@@ -533,19 +539,22 @@ _No open questions._</pre>
         <ol><li>A PR named "Spec: &lt;the topic&gt;", with a chapter or parts in the spec file.</li><li>A comment on the issue with the PR link and a "Models" line.</li><li>The label does not change: <code>status:backlog</code> until the merge.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <pre>The PR body:
-&lt;the topic, in one line&gt;
+        <div class="fmt-place p-pr">The PR body</div>
+        <pre>&lt;the topic, in one line&gt;
 - S-&lt;n&gt;.&lt;m&gt; · &lt;part name&gt;
 
 ### Open questions
 - [ ] &lt;question, the options and the recommendation&gt;
 
-Refs #&lt;N&gt;
-
-The part in the spec file:
+Refs #&lt;N&gt;</pre>
+        <div class="fmt-place p-file">A file in the repo</div>
+        <pre>docs/specs/&lt;repo&gt;.md
 ### S-&lt;n&gt;.&lt;m&gt; · &lt;part name&gt;
 **Status:** open (#&lt;N&gt;)
 &lt;what it does and for whom, what is seen in each state, and what is out&gt;</pre>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
+        <pre>The spec PR: &lt;link&gt;
+Models: &lt;the line from usage.py models&gt;</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">The spec PR</a>: <code>skills/dev-setup/reference/specs.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/docs/specs/README.md" target="_blank" rel="noopener">The format of a part</a>: <code>docs/specs/README.md</code></li></ul>
       </div>
@@ -555,6 +564,7 @@ The part in the spec file:
         <ol><li>A child per part, with an "Spec:" line for its own part, attached as a sub-issue.</li><li>The parent's "What we want" becomes a checklist of the children.</li><li>The parent keeps <code>status:backlog</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>### What we want
 - [ ] #&lt;A&gt; &lt;first part name&gt;
 - [ ] #&lt;B&gt; &lt;second part name&gt;
@@ -571,6 +581,7 @@ Spec: docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;, S-&lt;n&gt;.&lt;k&gt;</p
         <ol><li>The Plan section in the issue body, in its short form: the "what" is already in the spec.</li><li>No question: the label moves to <code>status:ready-to-execute</code>, and the code starts at once.</li><li>A question: the label moves to <code>status:plan-questions</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>### Plan
 **Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
 
@@ -595,11 +606,14 @@ Spec: docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;, S-&lt;n&gt;.&lt;k&gt;</p
         <ol><li>An unchecked box in the "Open questions" section of the issue body.</li><li>Dolev answers in a comment. Claude checks the box, updates the Plan and adds a log line.</li><li>An answered question is checked, never deleted.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>### Open questions
 - [ ] &lt;the question&gt;
   - &lt;option A&gt; (recommended)
   - &lt;option B&gt;
 - [x] &lt;answered question&gt; — decided: &lt;the answer&gt;. &lt;date&gt;</pre>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
+        <pre>&lt;Dolev's answer to the question&gt;</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">Open questions</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
       </div>
@@ -609,6 +623,11 @@ Spec: docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;, S-&lt;n&gt;.&lt;k&gt;</p
         <ol><li>A PR with <code>Closes #&lt;N&gt;</code>.</li><li>A hand-off comment on the issue.</li><li>The label moves to <code>status:in-review</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-pr">The PR body</div>
+        <pre>&lt;what the PR does&gt;
+
+Closes #&lt;N&gt;</pre>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
         <pre>&lt;what changed, what was tested, and what to look at&gt;
 Code review: &lt;how many findings, what was fixed, and what not and why&gt;
 Models: &lt;the line from usage.py models&gt;
@@ -621,6 +640,8 @@ CI: &lt;green on the head, or "CI did not run: billing is blocked"&gt;
 (or: no follow-up tasks)
 
 &lt;the next step: who merges&gt;</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>status:ready-to-execute → status:in-review</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-code/SKILL.md" target="_blank" rel="noopener">dev-code, step 11</a>: <code>skills/dev-code/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">Follow-up tasks</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
       </div>
@@ -630,11 +651,16 @@ CI: &lt;green on the head, or "CI did not run: billing is blocked"&gt;
         <ol><li>One review on the PR, opening with the heading "Pre-merge reviewer".</li><li>Right: the reviewer merges it.</li><li>For a fix: the label moves to <code>status:needs-repair</code>, and a comment on the issue points to the review.</li><li>To Dolev: the label stays, and a comment on the issue gives the reason in one line.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-review">A review on the PR</div>
         <pre>Pre-merge reviewer
 &lt;the result: right / for a fix / to Dolev&gt;
 &lt;what was checked: the plan, the spec part, the diff, CI&gt;
 - &lt;finding&gt;: `&lt;file&gt;`, &lt;the reason&gt;
 &lt;!-- pre-merge-review: approved | repair | dolev --&gt;</pre>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
+        <pre>For a fix or to Dolev: &lt;the result and the reason, in one line, with a link to the review&gt;</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>For a fix: status:in-review → status:needs-repair</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-merge-review/SKILL.md" target="_blank" rel="noopener">dev-merge-review</a>: <code>skills/dev-merge-review/SKILL.md</code></li></ul>
       </div>
@@ -644,8 +670,10 @@ CI: &lt;green on the head, or "CI did not run: billing is blocked"&gt;
         <ol><li>Approval in the permission window, or "merge #N" in the chat: <code>dev-ship</code> merges.</li><li>A fix: a comment on the issue, and the label moves to <code>status:needs-repair</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <pre>&lt;Dolev's comment: what to fix, and why&gt;
-status:in-review → status:needs-repair</pre>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
+        <pre>&lt;what to fix, and why&gt;</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>status:in-review → status:needs-repair</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener">What goes to Dolev</a>: <code>skills/dev-setup/reference/pipeline.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
       </div>
@@ -655,6 +683,7 @@ status:in-review → status:needs-repair</pre>
         <ol><li>A GitHub check that reads the "Open questions" section when the issue is in <code>in-review</code> or <code>done</code>.</li><li>An unchecked box: the check warns. It does not block the merge.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>### Open questions
 - [ ] &lt;unanswered question&gt;   ← warns
 - [x] &lt;answered question&gt;     ← passes</pre>
@@ -667,12 +696,15 @@ status:in-review → status:needs-repair</pre>
         <ol><li>New commits on the same branch and the same PR.</li><li>A repair-round hand-off comment: for each change, which point it answers.</li><li>The label goes back to <code>status:in-review</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-comment">A new comment on the issue</div>
         <pre>- &lt;Dolev's or the reviewer's point&gt; → &lt;what changed&gt;
 Code review: &lt;...&gt;
 Models: &lt;usage.py models --repair&gt;
 
 #### Follow-up tasks
 &lt;as in the previous hand-off, word for word&gt;</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>status:needs-repair → status:in-review</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-code/SKILL.md" target="_blank" rel="noopener">dev-code, step 11</a>: <code>skills/dev-code/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">Follow-up tasks</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
       </div>
@@ -682,11 +714,12 @@ Models: &lt;usage.py models --repair&gt;
         <ol><li>The PR is squash-merged, and <code>Closes</code> closes the issue.</li><li>The label moves from <code>status:in-review</code> to <code>status:done</code>.</li><li>For a task: the part's status line in the spec becomes Done, in the same PR.</li><li>The branch is deleted.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <pre>In the spec, in the same PR:
-**Status:** Done (#&lt;N&gt;)
-
-In the labels:
-status:in-review → status:done</pre>
+        <div class="fmt-place p-file">A file in the repo</div>
+        <pre>docs/specs/&lt;repo&gt;.md, in the same PR:
+**Status:** Done (#&lt;N&gt;)</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>status:in-review → status:done
+The issue closes</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/after-merge.md" target="_blank" rel="noopener">After the merge</a>: <code>skills/dev-setup/reference/after-merge.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
       </div>
@@ -696,9 +729,9 @@ status:in-review → status:done</pre>
         <ol><li>When the last child closes, in any way, the parent closes and gets <code>status:done</code>.</li><li>When every child was cancelled, the parent closes as "not planned" and keeps <code>status:backlog</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <pre>### What we want
-- [x] #&lt;A&gt; &lt;first part name&gt;
-- [x] #&lt;B&gt; &lt;second part name&gt;</pre>
+        <div class="fmt-place p-labels">Labels and state</div>
+        <pre>status:backlog → status:done
+The parent issue closes</pre>
         <h4>The full format</h4>
         <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">Closing the parent</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
       </div>
@@ -708,6 +741,7 @@ status:in-review → status:done</pre>
         <ol><li>A new issue in the bug form.</li><li>Labels: <code>bug</code>, <code>area:*</code> and <code>status:ready-to-execute</code>.</li><li>Milestone: always the current sprint.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-new">New issue: its body</div>
         <pre>### In one line
 &lt;what the bug breaks&gt;
 
@@ -732,6 +766,7 @@ Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
         <ol><li>A bug that deletes or changes a contract goes back to <code>status:explore</code>.</li><li>The Plan section is written in full, since no spec part answers the "what".</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>### Plan
 **Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
 
@@ -754,6 +789,7 @@ Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
         <ol><li>The Plan section, in its bug form, is written before the code.</li><li>Then: a PR and a hand-off comment, as for a task.</li><li>The label moves to <code>status:in-review</code>.</li></ol>
         <h4>The format, in short</h4>
         <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
+        <div class="fmt-place p-body">An edit of the issue body</div>
         <pre>#### In short
 - **Route:** bug, straight to code
 - **The problem:** &lt;what happens, in the user's words&gt;
