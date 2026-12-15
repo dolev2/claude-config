@@ -1,0 +1,46 @@
+{
+  "base": {
+    "budget": 19456,
+    "enforced": false
+  },
+  "dev-code": {
+    "budget": 116736,
+    "enforced": false
+  },
+  "dev-issue": {
+    "budget": 74752,
+    "enforced": false
+  },
+  "dev-merge-review": {
+    "budget": 22528,
+    "enforced": false
+  },
+  "dev-next": {
+    "budget": 55296,
+    "enforced": false
+  },
+  "dev-orchestrate": {
+    "budget": 133120,
+    "enforced": false
+  },
+  "dev-plan": {
+    "budget": 96256,
+    "enforced": false
+  },
+  "dev-setup": {
+    "budget": 28672,
+    "enforced": false
+  },
+  "dev-ship": {
+    "budget": 33792,
+    "enforced": false
+  },
+  "dev-spec": {
+    "budget": 104448,
+    "enforced": false
+  },
+  "dev-sprint-plan": {
+    "budget": 73728,
+    "enforced": false
+  }
+}
