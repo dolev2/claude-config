@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-next-pick-and-route
+description: "A free bug is picked over a blocked bug that ranks first and a plain task, and is routed to planning by its status (S-1.120)."
+tags: [dev-next]
+context:
+  scaffold_script: setup.sh
