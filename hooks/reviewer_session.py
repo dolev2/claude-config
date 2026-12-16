@@ -1,9 +1,10 @@
 """Who the pre-merge reviewer is, read from the session's transcript (S-3.15, #727).
 
-The reviewer session (S-1.99) is opened with a prompt whose first line is
-`<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->`. A session cannot write a line
-before its own first one, so a code session cannot turn into a reviewer midway: only
-the first `user` row of the transcript is read. A session whose transcript shows a push
+The reviewer session (S-1.99) is opened with a prompt with a line
+`<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->`. A session cannot add a line to its
+opening, so a code session cannot turn into a reviewer midway: only the first
+OPENING_ROWS `user` rows of the transcript are read (in a project thread the first rows
+are system context). A session whose transcript shows a push
 (`git push`, or an MCP tool that writes files to GitHub) is no longer a reviewer: it
 wrote code in the PR.
 
@@ -22,28 +23,34 @@ from shell_commands import SHELL_TOOLS, git_subcommand
 from shell_split import split_subcommands
 
 APPROVAL_MARK = "<!-- pre-merge-review: approved -->"
-OPENING = re.compile(r"\A\s*<!--\s*pre-merge-reviewer:\s*([^/\s]+/[^#\s]+)#(\d+)\s*-->")
+OPENING = re.compile(
+    r"^[ \t]*<!--\s*pre-merge-reviewer:\s*([^/\s]+/[^#\s]+)#(\d+)\s*-->", re.MULTILINE
+)
+# In a Claude project thread the first rows are system context, and the reviewer's
+# opening message comes after them: the line is looked for in the first few user rows.
+OPENING_ROWS = 5
 # MCP tools that write files or commits to GitHub, under any server name.
 MCP_WRITE_TOOLS = ("__push_files", "__create_or_update_file", "__delete_file")
 
 
-def first_user_text(rows: list[dict]) -> str | None:
-    """The text of the first `user` row; None when it has no text."""
-    for row in rows:
-        if row.get("type") != "user":
-            continue
-        content = (row.get("message") or {}).get("content")
-        if isinstance(content, str):
-            return content
-        if isinstance(content, list):
-            parts = [
-                part.get("text", "")
-                for part in content
-                if isinstance(part, dict) and part.get("type") == "text"
-            ]
-            return "\n".join(parts)
-        return None
-    return None
+def row_text(row: dict) -> str:
+    """The text of a `user` row; empty when it has none."""
+    content = (row.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        )
+    return ""
+
+
+def opening_texts(rows: list[dict]) -> list[str]:
+    """The texts of the first OPENING_ROWS `user` rows."""
+    users = [row for row in rows if row.get("type") == "user"]
+    return [row_text(row) for row in users[:OPENING_ROWS]]
 
 
 def pushes(row: dict) -> bool:
@@ -94,8 +101,7 @@ def reviewer_of(transcript_path: object) -> tuple[str, int] | None:
     rows = read_rows(transcript_path)
     if not rows:
         return None
-    text = first_user_text(rows)
-    match = OPENING.match(text) if text else None
+    match = next((m for t in opening_texts(rows) if (m := OPENING.search(t))), None)
     if match is None or any(pushes(row) for row in rows):
         return None
     return match.group(1), int(match.group(2))
