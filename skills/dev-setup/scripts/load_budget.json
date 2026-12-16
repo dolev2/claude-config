@@ -41,6 +41,6 @@
   },
   "dev-sprint-plan": {
     "budget": 73728,
-    "enforced": false
+    "enforced": true
   }
 }
