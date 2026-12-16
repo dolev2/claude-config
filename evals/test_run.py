@@ -26,6 +26,12 @@ ALL = list(run.SKILLS)
         (["skills/dev-ship/SKILL.md"], ["dev-ship"], []),
         (["skills/dev-plan/SKILL.md", "README.md"], ["dev-plan"], []),
         (["skills/dev-setup/reference/pipeline.md"], ALL, []),
+        # dev-setup's folder is the pipeline's shared home: only its SKILL.md selects
+        # its cases (S-1.125), and a script, an action or a template selects nothing.
+        (["skills/dev-setup/SKILL.md"], ["dev-setup"], []),
+        (["skills/dev-setup/scripts/drift_check.py"], [], []),
+        (["skills/dev-setup/actions/close-out/action.yml"], [], []),
+        (["skills/dev-setup/templates/ruff.toml"], [], []),
         (["hooks/x.py", "rules/git.md"], [], []),
         (["skills/dev-issue/SKILL.md"], ["dev-issue"], []),
         (["skills/dev-merge-review/SKILL.md"], ["dev-merge-review"], []),
@@ -1074,7 +1080,7 @@ def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(run.subprocess, "run", fake)
-    code = run.main(["--all", "--work-dir", str(tmp_path), "--case", "dev-[sp]*"])
+    code = run.main(["--all", "--work-dir", str(tmp_path), "--case", "dev-[ps][hl]*"])
     assert code == 0
     assert sorted(seen) == [("opus", "high"), ("sonnet", "low")]
     out = capsys.readouterr().out

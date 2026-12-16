@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import fake_gh_graphql
 from fake_gh_state import GhError, State, not_found
 
+PIPELINE_REPO = "dolev2/claude-config"
 VALUE_FLAGS = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "--input", "-H"}
 VALUE_FLAGS |= {"--header", "--cache", "-p", "--preview", "--template", "-t"}
 
@@ -176,6 +177,32 @@ def issue_update(state: State, number: int, method: str, body: dict) -> dict:
     return issue_rest(state, number)
 
 
+def label_rest(state: State, name: str) -> dict:
+    """A repo label as GET labels shows it."""
+    return {"name": name, "description": state.label_description(name)}
+
+
+def labels_list_route(state: State, method: str, body: dict) -> object:
+    """GET labels lists the repo's labels; POST creates one (422 when it exists)."""
+    if method == "POST":
+        state.create_label(str(body.get("name", "")), str(body.get("description", "")))
+        return label_rest(state, str(body["name"]))
+    return read_only(
+        method, lambda: [label_rest(state, x) for x in state.data["labels"]]
+    )
+
+
+def label_update(state: State, name: str, method: str, body: dict) -> dict:
+    """GET or PATCH labels/NAME: PATCH changes the description."""
+    if name not in state.data["labels"]:
+        raise not_found()
+    if method == "PATCH":
+        state.set_label_description(name, str(body.get("description", "")))
+    elif method != "GET":
+        raise GhError(f"fake gh: unsupported: {method} here", unsupported=True)
+    return label_rest(state, name)
+
+
 def labels_route(state: State, number: int, method: str, body: dict) -> list[dict]:
     """POST issues/N/labels adds; GET lists."""
     if method == "POST":
@@ -270,11 +297,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
     i = int
     return [
         (r"", lambda m, q: repo_info(state, method, body)),
+        (r"/labels", lambda m, q: labels_list_route(state, method, body)),
         (
-            r"/labels",
-            lambda m, q: read_only(
-                method, lambda: [{"name": x} for x in state.data["labels"]]
-            ),
+            r"/labels/(.+)",
+            lambda m, q: label_update(state, unquote(m[1]), method, body),
         ),
         (r"/milestones", lambda m, q: milestones_route(state, method, body)),
         (
@@ -347,7 +373,9 @@ def repo_info(state: State, method: str, body: dict) -> dict:
 def milestones_route(state: State, method: str, body: dict) -> object:
     """GET milestones lists them; POST opens one and returns it."""
     if method == "POST":
-        number = state.add_milestone(str(body.get("title", "")))
+        number = state.add_milestone(
+            str(body.get("title", "")), str(body.get("description", ""))
+        )
         return milestones(state)[number - 1]
     return read_only(method, lambda: milestones(state))
 
@@ -439,6 +467,24 @@ def paged(result: object, query: dict) -> object:
     return result
 
 
+def other_repo(state: State, route: str, method: str) -> object:
+    """A repo that is not the case's: the owner's shared forms, and claude-config.
+
+    The owner's `.github` repo serves the issue forms when the state says
+    `shared_forms`; claude-config answers the visibility check of dev-setup's step 5.
+    Anything else is a 404, as for a repo the session cannot reach.
+    """
+    owner = state.repo.split("/")[0]
+    if method == "GET":
+        if state.data.get("shared_forms") and route.startswith(
+            f"repos/{owner}/.github/contents/"
+        ):
+            return {"path": route.split("/contents/", 1)[1], "type": "file"}
+        if route == f"repos/{PIPELINE_REPO}":
+            return {"full_name": PIPELINE_REPO, "visibility": "public"}
+    raise not_found()
+
+
 def handle(args: list[str], state: State) -> object:
     """Answer one `gh api` call; GhError for a 404 or an unknown route."""
     path, method, body, slurp = parse(args)
@@ -450,7 +496,7 @@ def handle(args: list[str], state: State) -> object:
     owner_repo = re.escape(state.repo)
     route = re.sub(r"^repos/\{owner\}/\{repo\}", f"repos/{state.repo}", url.path)
     if route.startswith("repos/") and not re.match(rf"repos/{owner_repo}(/|$)", route):
-        raise not_found()
+        return other_repo(state, route, method)
     rest = route[len(f"repos/{state.repo}") :]
     for pattern, handler in routes(state, method, body):
         match = re.fullmatch(pattern, rest)

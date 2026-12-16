@@ -263,3 +263,68 @@ def test_repair_case_pr_changes_the_code_and_not_its_test(tmp_path):
     assert "greet.py" in changed
     assert "test_greet.py" not in changed
     assert (workspace / "gh-state" / "pulls" / "13.head").read_text() == "seed\n"
+
+
+SETUP_CASES = [
+    "dev-setup-up-to-date",
+    "dev-setup-missing-step",
+    "dev-setup-existing-kept",
+]
+
+
+def pipeline_rows(workspace: Path, env: dict) -> dict:
+    """pipeline_info.py's rows for a case, as the skill's step 0 reads them."""
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/pipeline_info.py"
+    info = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return dict(line.split(maxsplit=1) for line in info.splitlines() if " " in line)
+
+
+def test_setup_case_up_to_date_is_installed_with_no_drift(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-setup-up-to-date")
+    rows = pipeline_rows(workspace, env)
+    assert rows["ready"] == "True"
+    assert rows["drift"] == "[]"
+    assert rows["lint"] == "[]"
+    assert rows["missing_files"] == "[]"
+    assert rows["issue_forms"] == "acme/.github"
+
+
+@pytest.mark.parametrize("name", SETUP_CASES[1:])
+def test_setup_cases_with_a_gap_lack_the_pipeline_labels(tmp_path, name):
+    workspace, env = setup_case(tmp_path, name)
+    rows = pipeline_rows(workspace, env)
+    assert rows["ready"] == "False"
+    assert "status:explore" in rows["missing_labels"]
+    assert rows["issue_forms"] == "acme/.github"
+    tsv = (workspace / "gh-state" / "labels.tsv").read_text(encoding="utf-8")
+    assert "bug\tSomething isn't working\n" in tsv
+    assert "status:" not in tsv
+
+
+def test_setup_case_with_a_local_workflow_shows_it_as_drift(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-setup-existing-kept")
+    drift = ast.literal_eval(pipeline_rows(workspace, env)["drift"])
+    assert any("close-out.yml" in g and "differs" in g for g in drift), drift
+    close_out = workspace / ".github" / "workflows" / "close-out.yml"
+    assert "workflow_dispatch:" in close_out.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", SETUP_CASES)
+def test_setup_cases_start_with_a_clean_repo(tmp_path, name):
+    workspace, env = setup_case(tmp_path, name)
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert status == ""

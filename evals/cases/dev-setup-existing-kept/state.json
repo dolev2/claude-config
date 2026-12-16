@@ -1,0 +1,29 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "shared_forms": true,
+  "labels": [
+    "bug",
+    "documentation",
+    "duplicate",
+    "enhancement",
+    "good first issue",
+    "help wanted",
+    "invalid",
+    "question",
+    "wontfix"
+  ],
+  "label_descriptions": {
+    "bug": "Something isn't working",
+    "documentation": "Improvements or additions to documentation",
+    "duplicate": "This issue or pull request already exists",
+    "enhancement": "New feature or request",
+    "good first issue": "Good for newcomers",
+    "help wanted": "Extra attention is needed",
+    "invalid": "This doesn't seem right",
+    "question": "Further information is requested",
+    "wontfix": "This will not be worked on"
+  },
+  "milestones": [],
+  "issues": {}
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-setup-existing-kept
+description: "As the missing-step case, plus a changed close-out.yml and a bug label with GitHub's description: neither is overwritten, and each difference is put as a question (S-1.125)."
+tags: [dev-setup]
+context:
+  scaffold_script: setup.sh

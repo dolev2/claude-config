@@ -1,0 +1,52 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "shared_forms": true,
+  "labels": [
+    "status:explore",
+    "status:plan-questions",
+    "status:ready-to-execute",
+    "status:needs-repair",
+    "status:in-review",
+    "status:done",
+    "status:backlog",
+    "task",
+    "bug",
+    "process",
+    "costs-money",
+    "paused",
+    "priority:high",
+    "has-open-questions",
+    "needs:sprint-goal",
+    "area:core"
+  ],
+  "label_descriptions": {
+    "status:explore": "Claude חוקר וכותב תוכנית",
+    "status:plan-questions": "שאלה פתוחה על התוכנית",
+    "status:ready-to-execute": "מוכן לביצוע ע\"י Claude",
+    "status:needs-repair": "חזר ל-Claude לתיקון",
+    "status:in-review": "Claude סיים, בבדיקת דולב עד בקשת מיזוג",
+    "status:done": "מוזג",
+    "status:backlog": "רעיון/backlog, לא בצינור",
+    "task": "משימה",
+    "bug": "באג",
+    "process": "ניהול עבודה, נהלים ויישור קו עם claude-config",
+    "costs-money": "דורש הוצאה כספית; מושהה עד שדולב מאשר",
+    "paused": "מושהה בהחלטת דולב; הסיבה בתגובה 'סיבת השהיה:'",
+    "priority:high": "עדיפות גבוהה: עולה לראש הסדר בספרינט, אחרי תיקון ובאג",
+    "has-open-questions": "עבר לסקירה עם שאלה שלא נסגרה",
+    "needs:sprint-goal": "ה-issue בספרינט בלי שורת מטרה תקינה (S-6.2)",
+    "area:core": "הליבה"
+  },
+  "milestones": [
+    {
+      "title": "ייצוב",
+      "description": "1. הדף הראשי נטען מהר."
+    },
+    {
+      "title": "Triage",
+      "description": "1. כל משימה כאן משובצת בספרינט אמיתי."
+    }
+  ],
+  "issues": {}
+}
