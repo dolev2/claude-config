@@ -185,13 +185,18 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
     Go on to step 11 only when the agent has returned, the user-experience check is done, and
     CI is green on the last push (`reference/wait-ci.md`, "מתי ממשיכים למסירה").
 
-11. Hand off: **the whole procedure is `reference/handoff.md`**, in this order:
-    1. The label to `status:in-review`, then the comment on the issue (its lines, the follow-up tasks, the next step).
-    2. Record the consumption (`usage.py record <N>`).
-    3. Bring the result to Dolev: the link to the PR's changes first, the screenshots, the `.md` diff blocks.
-    4. **When Dolev is in the chat** (`reference/chat-decisions.md`; an orchestrator's child never passes it): the follow-up tasks first, one per question window.
-    5. Then the merge: `merge_route.py <N>` returning `reviewer` opens the pre-merge reviewer; otherwise the message before the window and `dev-ship`, whose permission window is the merge question.
-       When `dev-ship` does not run, the comment and the chat message are the hand-off.
+11. Hand off: **the whole procedure is `reference/handoff.md`**. First, in its order: the label
+    to `status:in-review` and the comment on the issue (its lines, the follow-up tasks, the next
+    step); the consumption record (`usage.py record <N>`); the result to Dolev (the link to the
+    PR's changes first, the screenshots, the `.md` diff blocks).
+
+    **Then, when Dolev is in the chat** (`reference/chat-decisions.md`; an orchestrator's child
+    never passes it), the items of `handoff.md` section 5, numbered as there:
+    1. The follow-up tasks, one per question window.
+    2. `merge_route.py <N>` returns `reviewer`: open the pre-merge reviewer (`create_session`, the fixed two-line prompt).
+    3. Otherwise the merge: the message of item 4, then `dev-ship`, whose permission window is the merge question. Never asked in the question window.
+    4. The message before the window.
+    5. When `dev-ship` does not run, the comment and the chat message are the hand-off.
     6. A fix he asks for in words: back to `status:needs-repair`, and a repair round in this session.
 
 12. **Unless the merge went through, keep the worktree until it**: the review app runs from it.
