@@ -24,8 +24,8 @@
 |---|---|
 | `bin/gh` | הפקודה `gh` שהתרחיש רואה, ומפנה ל-`fake_gh.py`. |
 | `fake_gh.py` | ה-gh המדומה: עונה על הפקודות של הצינור מקובץ מצב, ורושם כל קריאה בשביל הבודקים. |
-| `fake_gh_state.py` | המצב של GitHub המדומה: issues, תוויות ו-PRים (כולל הסקירות שלהם), בקובץ JSON אחד לכל תרחיש. |
-| `fake_gh_rest.py` | התשובות של `gh api` ב-REST. |
+| `fake_gh_state.py` | המצב של GitHub המדומה: issues, תוויות עם תיאור (`label_descriptions`, ו-`labels.tsv` לבודקים) ו-PRים (כולל הסקירות שלהם), בקובץ JSON אחד לכל תרחיש. |
+| `fake_gh_rest.py` | התשובות של `gh api` ב-REST, כולל יצירה ועריכה של תוויות, הטפסים המשותפים של `<owner>/.github` (`shared_forms`) והבדיקה של claude-config. |
 | `fake_gh_graphql.py` | התשובה לשאילתת ה-GraphQL היחידה שהצינור מריץ: תתי-ה-issues והחוסמים של issue. |
 
 ### התיקיות

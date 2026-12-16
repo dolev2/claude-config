@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-setup-missing-step
+description: "A repo with no pipeline labels: the skill shows what it will add and asks, and nothing is written before the answer (S-1.125)."
+tags: [dev-setup]
+context:
+  scaffold_script: setup.sh

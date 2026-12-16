@@ -92,6 +92,7 @@ def body_arg(args: list[str]) -> str | None:
 
 VALUE_FLAGS = {"--add-label", "--remove-label", "--body", "-b", "--body-file", "-F"}
 VALUE_FLAGS |= {"--title", "-t", "--repo", "-R", "--json", "--jq", "-q", "--label"}
+VALUE_FLAGS |= {"--description", "--color"}
 VALUE_FLAGS |= {"-l", "--milestone", "-m", "--base", "-B", "--head", "-H", "--state"}
 VALUE_FLAGS |= {"-s", "--subject", "--match-head-commit", "--assignee", "-a"}
 
@@ -219,6 +220,33 @@ def pr_command(sub: str, args: list[str], state: State) -> str:
     raise GhError(f"fake gh: unsupported: pr {sub}", unsupported=True)
 
 
+def label_command(sub: str, args: list[str], state: State) -> str:
+    """gh label create, edit and list: the descriptions dev-setup reads and writes."""
+    if sub == "list":
+        fields, jq = take(args, "--json"), take(args, "--jq")
+        rows = [
+            {"name": x, "description": state.label_description(x)}
+            for x in state.data["labels"]
+        ]
+        return emit([pick(r, fields) for r in rows], jq)
+    # -d and -c are the label flags here, and bare flags in `pr` and `issue`.
+    args = [
+        "--description" if a == "-d" else "--color" if a == "-c" else a for a in args
+    ]
+    description = take(args, "--description")
+    take(args, "--color")
+    force = has(args, "--force") or has(args, "-f")
+    names = positionals(args)
+    if sub == "create" and names:
+        state.create_label(names[0], description or "", force)
+        return f'✓ Label "{names[0]}" created\n'
+    if sub == "edit" and names:
+        if description is not None:
+            state.set_label_description(names[0], description)
+        return f'✓ Label "{names[0]}" updated\n'
+    raise GhError(f"fake gh: unsupported: label {sub}", unsupported=True)
+
+
 def other_command(argv: list[str], state: State) -> str:
     """The few calls outside issue, pr and api that the scripts make."""
     if argv[:2] == ["variable", "get"]:
@@ -244,6 +272,8 @@ def run(argv: list[str], state: State) -> str:
     if head in ("issue", "pr") and rest:
         command = issue_command if head == "issue" else pr_command
         return command(rest[0], rest[1:], state)
+    if head == "label" and rest:
+        return label_command(rest[0], rest[1:], state)
     return other_command(argv, state)
 
 

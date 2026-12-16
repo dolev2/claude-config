@@ -50,7 +50,12 @@ SKILLS = (
     "dev-issue",
     "dev-next",
     "dev-merge-review",
+    "dev-setup",
 )
+# What in skills/ selects a skill's cases when it is not the whole skills/<skill>/
+# folder: dev-setup's folder is also the pipeline's shared home (scripts, actions,
+# templates), so only its SKILL.md, the text the cases test, selects them (S-1.125).
+SKILL_PATHS = {"dev-setup": ("skills/dev-setup/SKILL.md",)}
 RUN_ALL = ("skills/dev-setup/reference/",)
 CASES_DIR = "evals/cases/"
 HOLDOUT_DIR = "evals/holdout/"
@@ -168,7 +173,11 @@ def selection_for(files: list[str]) -> Selection:
     ]
     if runner or any(f.startswith(RUN_ALL) for f in files):
         return Selection(list(SKILLS), [], "")
-    tags = [s for s in SKILLS if any(f.startswith(f"skills/{s}/") for f in files)]
+    tags = [
+        s
+        for s in SKILLS
+        if any(f.startswith(SKILL_PATHS.get(s, (f"skills/{s}/",))) for f in files)
+    ]
     cases = sorted({case_folder(f) for f in in_cases})
     if tags or cases:
         return Selection(tags, cases, "")

@@ -1,7 +1,9 @@
 """The GitHub state behind fake_gh.py: issues, PRs and labels in one JSON file.
 
 state.json holds `repo`, `default_branch`, `labels`, `milestones`, `issues` and `pulls`
-(both keyed by number as a string), and optionally `git_remote`: the bare repo the
+(both keyed by number as a string), optionally `label_descriptions` (label name to its
+description; the file `labels.tsv` lists each label with it), `shared_forms` (the
+owner's `.github` repo serves the issue forms) and `git_remote`: the bare repo the
 case's `origin` points at, used for PR head SHAs and for what a merge does to it.
 A PR also keeps its `reviews` (what the pre-merge reviewer writes) and the head it
 started with, so a case can tell that nobody pushed to it.
@@ -83,6 +85,13 @@ class State:
         """Write state.json and the per-issue and per-PR files the graders read."""
         (self.folder / "state.json").write_text(
             json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (self.folder / "labels.tsv").write_text(
+            "".join(
+                f"{name}\t{self.label_description(name)}\n"
+                for name in self.data["labels"]
+            ),
+            encoding="utf-8",
         )
         for key, issue in self.data["issues"].items():
             base = self.folder / "issues" / key
@@ -272,14 +281,45 @@ class State:
         }
         return number
 
-    def add_milestone(self, title: str) -> int:
+    def add_milestone(self, title: str, description: str = "") -> int:
         """Open a milestone; its number follows the last one, as on GitHub."""
         if not title:
             raise GhError("gh: Validation Failed (HTTP 422)")
         if title in self.milestone_titles():
             raise GhError("gh: Validation Failed: already_exists (HTTP 422)")
-        self.data["milestones"].append({"title": title})
+        milestone = {"title": title}
+        if description:
+            milestone["description"] = description
+        self.data["milestones"].append(milestone)
         return len(self.data["milestones"])
+
+    # --- repo labels (their names, and a description for each one that has one) ---
+
+    def label_description(self, name: str) -> str:
+        """The description of a repo label; "" for one without."""
+        return self.data.get("label_descriptions", {}).get(name, "")
+
+    def create_label(
+        self, name: str, description: str = "", force: bool = False
+    ) -> None:
+        """Create a repo label; one that exists is a 422, or overwritten with force."""
+        if not name:
+            raise GhError("gh: Validation Failed (HTTP 422)")
+        exists = name in self.data["labels"]
+        if exists and not force:
+            raise GhError(
+                f'label with name "{name}" already exists; use `--force` to update'
+                " its color and description"
+            )
+        if not exists:
+            self.data["labels"].append(name)
+        self.set_label_description(name, description)
+
+    def set_label_description(self, name: str, description: str) -> None:
+        """Set a repo label's description; an unknown label is a 404."""
+        if name not in self.data["labels"]:
+            raise not_found()
+        self.data.setdefault("label_descriptions", {})[name] = description
 
     def issue_by_id(self, issue_id: object) -> int:
         """The number of the issue whose REST id this is (fake_gh_rest: 1000 + N)."""

@@ -674,3 +674,137 @@ def test_rest_milestone_that_does_not_exist_is_404(folder, capsys):
     code, _, err = gh(capsys, "api", "repos/acme/demo/milestones/9")
     assert code == 1
     assert "404" in err
+
+
+# --- repo labels with a description, the shared forms and claude-config (S-1.125) ---
+
+
+@pytest.fixture
+def labels_folder(folder):
+    """The same state, with two repo labels (one described) and shared forms."""
+    path = folder / "state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["labels"] = ["bug", "task"]
+    state["label_descriptions"] = {"bug": "Something isn't working"}
+    state["shared_forms"] = True
+    path.write_text(json.dumps(state), encoding="utf-8")
+    return folder
+
+
+def label_rows(capsys):
+    code, out, _ = gh(capsys, "api", "repos/acme/demo/labels")
+    assert code == 0
+    return json.loads(out)
+
+
+def test_api_labels_list_shows_the_descriptions(labels_folder, capsys):
+    assert label_rows(capsys) == [
+        {"name": "bug", "description": "Something isn't working"},
+        {"name": "task", "description": ""},
+    ]
+
+
+def test_api_label_post_creates_and_an_existing_one_is_422(labels_folder, capsys):
+    args = ("api", "repos/acme/demo/labels", "-f", "name=paused", "-f", "description=ד")
+    assert gh(capsys, *args)[0] == 0
+    assert {"name": "paused", "description": "ד"} in label_rows(capsys)
+    again = ("api", "repos/acme/demo/labels", "-f", "name=bug", "-f", "color=ffffff")
+    code, _, err = gh(capsys, *again)
+    assert code == 1
+    assert "already exists" in err
+
+
+def test_api_label_patch_changes_only_the_description(labels_folder, capsys):
+    code, _, _ = gh(
+        capsys,
+        "api",
+        "-X",
+        "PATCH",
+        "repos/acme/demo/labels/bug",
+        "-f",
+        "description=x",
+    )
+    assert code == 0
+    assert {"name": "bug", "description": "x"} in label_rows(capsys)
+    missing = gh(capsys, "api", "-X", "PATCH", "repos/acme/demo/labels/nope")
+    assert missing[0] == 1
+
+
+def test_label_create_needs_force_to_overwrite(labels_folder, capsys):
+    assert gh(capsys, "label", "create", "paused", "--description", "מושהה")[0] == 0
+    assert gh(capsys, "label", "create", "bug", "--description", "באג")[0] == 1
+    forced = gh(capsys, "label", "create", "bug", "--force", "--description", "באג")
+    assert forced[0] == 0
+    assert {"name": "bug", "description": "באג"} in label_rows(capsys)
+
+
+def test_label_edit_and_list(labels_folder, capsys):
+    assert gh(capsys, "label", "edit", "task", "--description", "משימה")[0] == 0
+    code, out, _ = gh(capsys, "label", "list", "--json", "name,description")
+    assert code == 0
+    assert {"name": "task", "description": "משימה"} in json.loads(out)
+
+
+def test_labels_tsv_lists_each_label_with_its_description(labels_folder, capsys):
+    gh(capsys, "label", "create", "paused", "--description", "מושהה")
+    tsv = (labels_folder / "labels.tsv").read_text(encoding="utf-8")
+    assert tsv == "bug\tSomething isn't working\ntask\t\npaused\tמושהה\n"
+
+
+def test_milestone_post_keeps_its_description(folder, capsys):
+    code, out, _ = gh(
+        capsys,
+        "api",
+        "repos/acme/demo/milestones",
+        "-f",
+        "title=ייצוב",
+        "-f",
+        "description=1. מטרה",
+    )
+    assert code == 0
+    assert json.loads(out)["description"] == "1. מטרה"
+
+
+def test_shared_forms_answer_only_when_the_state_says_so(labels_folder, capsys):
+    path = "repos/acme/.github/contents/.github/ISSUE_TEMPLATE/task.yml"
+    code, out, _ = gh(capsys, "api", path, "--jq", ".path")
+    assert (code, out) == (0, ".github/ISSUE_TEMPLATE/task.yml\n")
+    state = json.loads((labels_folder / "state.json").read_text(encoding="utf-8"))
+    state["shared_forms"] = False
+    (labels_folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    assert gh(capsys, "api", path)[0] == 1
+
+
+def test_claude_config_is_public_and_read_only(labels_folder, capsys):
+    code, out, _ = gh(
+        capsys, "api", "repos/dolev2/claude-config", "--jq", ".visibility"
+    )
+    assert (code, out) == (0, "public\n")
+    write = gh(capsys, "api", "-X", "PATCH", "repos/dolev2/claude-config")
+    assert write[0] == 1
+    assert gh(capsys, "api", "repos/other/repo")[0] == 1
+
+
+def test_editing_only_the_color_keeps_the_description(labels_folder, capsys):
+    assert gh(capsys, "label", "edit", "bug", "--color", "ffffff")[0] == 0
+    assert (
+        gh(
+            capsys,
+            "api",
+            "-X",
+            "PATCH",
+            "repos/acme/demo/labels/bug",
+            "-f",
+            "color=000000",
+        )[0]
+        == 0
+    )
+    assert {"name": "bug", "description": "Something isn't working"} in label_rows(
+        capsys
+    )
+
+
+def test_the_short_label_flags_do_not_swallow_pr_arguments(labels_folder, capsys):
+    assert fake_gh.positionals(["-d", "12"]) == ["12"]
+    assert gh(capsys, "label", "create", "x", "-d", "תיאור", "-c", "fff")[0] == 0
+    assert {"name": "x", "description": "תיאור"} in label_rows(capsys)

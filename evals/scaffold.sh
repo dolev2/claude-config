@@ -36,6 +36,15 @@ on_branch() {
   git checkout -q main
 }
 
+# The demo repo as one that gets the issue forms from its owner's shared .github repo, as
+# Dolev's repos do (S-1.125): without its own .github/ISSUE_TEMPLATE, `pipeline_info.py`
+# reads `issue_forms` as `acme/.github`, and dev-setup's step 3 has nothing to ask about it.
+shared_forms() {
+  git rm -rq .github/ISSUE_TEMPLATE
+  git commit -q -m "הטפסים מהריפו המשותף"
+  git push -q origin main 2>/dev/null
+}
+
 # The work of issue #12 (an empty name greets a stranger), with its spec part marked Done.
 empty_name_change() {
   python3 - <<'PY'
