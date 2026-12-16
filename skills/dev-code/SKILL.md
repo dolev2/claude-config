@@ -159,7 +159,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
       row `code-review` (`models.py row code-review`; `reference/models.md`). Its brief holds
       the full Plan, the spec part, `<sha>`, the diff command `git diff origin/<default>...<sha>`,
       and pointers to the repo's `CLAUDE.md` and `~/.claude/rules/`. Its rules: read only;
-      never edit a file or run a command that writes; return a list of findings, each with
+      never edit a file or run a command that writes (commit, push, install, `gh issue edit`, `gh pr comment`); return a list of findings, each with
       file and line, a kind (bug / departs from the Plan / departs from the user experience /
       cleanup), and one sentence on why. On a repair round it reviews the whole diff of the PR.
     - **The app for review**, from the worktree, as `reference/review-app.md` says (command,
@@ -168,7 +168,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
       say so in it.
 
     **Once the app is up, check the user experience yourself**, as `reference/ux.md` says:
-      walk the Plan's "חוויית משתמש" section in the built-in browser at desktop and phone
+      walk the Plan's "חוויית משתמש" section (none: what the spec part says the user sees) in the built-in browser at desktop and phone
       width; in a cloud session, a headless Playwright script at 1280 and 375. Finish with the
       hand-off screenshots as files (`reference/ux.md`, "צילומים למסירה"). A gap inside the
       Plan is fixed like a review finding; one outside it is a product follow-up task
