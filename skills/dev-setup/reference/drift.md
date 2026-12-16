@@ -32,7 +32,7 @@
    4. חוזרים לתיקייה של המשימה, שלא זזה מה-branch שלה, וממשיכים. ה-worktree של היישור נשאר עד המיזוג שלו, כמו כל worktree (`git-flow.md`).
 3. **`report`:** לא נוגעים. שורה בדוח של השלב, עם ההצעה להריץ `dev-setup` (צעד 8 לסדר העבודה).
    `report review app command is Windows-only`: לא `dev-setup`, אלא הצעה בדוח לפתוח בריפו משימת `process` (`dev-issue`) לפקודה שרצה ב-Linux. השלב לא פותח אותה לבד.\
-   `report issue forms not checked`: הטפסים נקראים בדרך של `dev-issue` ("Read first"), ולא נחשבים חסרים.
+   `report issue forms not checked`: הטפסים נקראים בדרך של `dev-issue` (צעד 2), ולא נחשבים חסרים.
 
 ## מה דולב רואה
 - **בדוח של השלב:** שורה לתוויות שנוצרו, הקישור ל-PR של היישור, ושורה לכל `report`.

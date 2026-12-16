@@ -12,7 +12,7 @@
 
 | הכלל | הבעלים | מי מפנה אליו |
 |---|---|---|
-| פירוק ופיצול נפתחים בלי שאלת אישור, ומה נשאר שאלה (S-1.66) | `specs.md`, "אחרי המיזוג" | `dev-issue` צעד 1 ו"פירוק אפיון", `dev-ship` צעד 8, `dev-orchestrate` צעד 4, `orchestrate.md` ("באג, קישור או פיצול שבן מצא"), `orchestrate-spec.md` סעיף 7 |
+| פירוק ופיצול נפתחים בלי שאלת אישור, ומה נשאר שאלה (S-1.66) | `specs.md`, "אחרי המיזוג" | `dev-issue` צעד 1, `spec-breakdown.md`, `dev-ship` צעד 8, `dev-orchestrate` צעד 4, `orchestrate.md` ("באג, קישור או פיצול שבן מצא"), `orchestrate-spec.md` סעיף 7 |
 | סוכן קורא מהאפיון רק את החלקים של המשימה, שורת "בריפו:" שלהם ותלות ישירה, ולא את כל הקובץ (S-7.5) | `specs.md`, "קריאת האפיון" | `issue-body.md` ("לפני שנוגעים"), `dev-plan` צעד 2, `dev-code` צעד 3, `dev-merge-review` שלב 2, `dev-spec` צעדים 2 ו-3, `spec_part.py` |
 | הורה נסגר כשהילד האחרון שלו נסגר, בכל דרך (S-1.108) | `specs.md`, "סגירת ההורה" | `dev-ship` צעד 8, `dev-orchestrate` צעד 2, `dev-next` צעד 1, `close_parents.py`, `dependencies.md`, התרשים ושני העמודים |
 | issue אחד לכל חייו: PR האפיון כותב את מספר ההצעה, אחרי המיזוג ההצעה עוברת לתכנון או הופכת להורה, החסימות לא זזות, ההורה נסגר עם הילד האחרון, ומשימה קטנה ב-PR אחד (S-1.102) | `specs.md`, "ה-PR של האפיון", "משימה קטנה" ו"אחרי המיזוג" | `dev-spec` צעדים 4, 7, 8 ו-8b, `dev-ship` צעד 8, `dev-issue` ("פירוק אפיון"), `dev-code` צעד 5 (סימון Done), `dev-orchestrate` צעדים 4 ו-6, `orchestrate-spec.md` סעיף 7, `sprint_proposals.py`, `spec_open_lines.py`, `dependencies.md`, התרשים ושני העמודים |
@@ -29,7 +29,7 @@
 | משימה קטנה: אפיון וקוד ב-PR אחד, מצב נדיר של `dev-spec` | `spec-small-task.md` | `dev-spec` שלב 8b |
 | תוכנית שחוזרת: דולב ענה על השאלות, או שהחלק באפיון השתנה | `plan-revision.md` | `dev-plan` צעדים 2 ו-7 |
 | בן של מתזמר אחרי התוכנית: הבדיקה לפני הקוד | `plan-child-before-code.md` | `dev-plan` צעד 8 |
-| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md`, `plan-revision.md`, `plan-child-before-code.md` |
+| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md`, `plan-revision.md`, `plan-child-before-code.md`, `spec-breakdown.md`, `spec-change-update.md` |
 | עובדות הסביבה בענן: GraphQL חסום, push שמוחק branch חסום, הרשת דרך proxy | `~/.claude/env/cloud.md` | `cloud.md`, `git-flow.md` |
 | ריפו מותקן שחסר לו משהו מהצינור של היום: תוויות נוצרות מיד, קבצים ב-PR יישור אחד, וסדר העבודה מדווח (S-1.87) | `drift.md` | כל סקיל `dev-*` (שלב 0), `dev-setup` צעדים 0 ו-2 |
 | פקודת הרמה לסקירה של Windows בלבד: פער של התקנה, והשורה הקבועה במסירה מענן (S-4.22) | `review-app.md` | `drift.md`, `drift_check.py`, `dev-code` שלב 10, `dev-setup` צעדים 0 ו-6 |
