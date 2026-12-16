@@ -25,7 +25,7 @@
   },
   "dev-plan": {
     "budget": 96256,
-    "enforced": false
+    "enforced": true
   },
   "dev-setup": {
     "budget": 28672,

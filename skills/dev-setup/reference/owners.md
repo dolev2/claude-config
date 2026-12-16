@@ -27,7 +27,9 @@
 | המסירה של PR לדולב: התווית, התגובה ושורותיה, רישום הצריכה, הודעת הצ'אט, משימות ההמשך, הסוקר שלפני המיזוג וההרצה של S-3.13 | `handoff.md` | `dev-code` שלב 11, `dev-spec` שלב 9 |
 | באג בלי Plan: ארבעת הצעדים לפני הקוד | `bug-without-plan.md` | `dev-code` שלב 3 |
 | משימה קטנה: אפיון וקוד ב-PR אחד, מצב נדיר של `dev-spec` | `spec-small-task.md` | `dev-spec` שלב 8b |
-| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md` |
+| תוכנית שחוזרת: דולב ענה על השאלות, או שהחלק באפיון השתנה | `plan-revision.md` | `dev-plan` צעדים 2 ו-7 |
+| בן של מתזמר אחרי התוכנית: הבדיקה לפני הקוד | `plan-child-before-code.md` | `dev-plan` צעד 8 |
+| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md`, `plan-revision.md`, `plan-child-before-code.md` |
 | עובדות הסביבה בענן: GraphQL חסום, push שמוחק branch חסום, הרשת דרך proxy | `~/.claude/env/cloud.md` | `cloud.md`, `git-flow.md` |
 | ריפו מותקן שחסר לו משהו מהצינור של היום: תוויות נוצרות מיד, קבצים ב-PR יישור אחד, וסדר העבודה מדווח (S-1.87) | `drift.md` | כל סקיל `dev-*` (שלב 0), `dev-setup` צעדים 0 ו-2 |
 | פקודת הרמה לסקירה של Windows בלבד: פער של התקנה, והשורה הקבועה במסירה מענן (S-4.22) | `review-app.md` | `drift.md`, `drift_check.py`, `dev-code` שלב 10, `dev-setup` צעדים 0 ו-6 |
@@ -60,7 +62,7 @@
 | ספרינט מפרויקט של Claude, הפיילוט: התמונה משרשור, חוזה השרשור, המיזוג, וההוראות שהמתאם מקבל בהוראות הפרויקט (S-2.31) | `orchestrate-project.md` | `dev-orchestrate` (Where it runs), `chat-decisions.md` (המבחן של S-1.70) |
 | הצריכה של כל שלב: הרישום בסוף כל שלב, נקודת ההתחלה, הדוח, והמתזמר והסקילים הקצרים לפי תקופה (S-1.103) | `usage.md` | `dev-spec` צעד 9, `dev-plan` צעד 8, `dev-code` צעד 11, `dev-ship` צעד 6, `usage.py` |
 | המודל ורמת המאמץ של כל שלב: הטבלה, השדות בראש הסקילים כהעתק שלה, הבן, הסוכנים והמתזמר (S-1.104) | `models.md` | הראש של הסקילים `dev-spec`, `dev-plan`, `dev-code`, `dev-ship`, `dev-orchestrate` ו-`dev-next` (העתק שנשמר בבדיקה, `test_models.py`), `dev-code` שלבים 10–11, `dev-spec` צעד 9, `dev-orchestrate` (Start וצעדים 1, 2 ו-4), `orchestrate.md` ("פתיחת בן" ו"מצב בן"), `orchestrate-local.md` ("פתיחת בן במחשב"), `dev-plan` ו-`dev-code` שלב 3 (סוכן חיפוש), `usage.md`, `sprint_state.py`, `sprint_proposals.py` |
-| ערכים שהצינור עובד לפיהם (בנים במקביל, שער ה-WIP, ריצת התכנון, ההמתנה לחפיפה, תקרות העלות והמדידה): הטבלה, והעתקים שלה שנשמרים בבדיקה (S-1.112) | `params.md` | `dev-plan` צעדים 1 ו-8, `dev-code` שלב 1, `dev-orchestrate` צעד 4, `orchestrate.md` ו-`git-flow.md` (בלי מספר), `sprint_state.py`, `lookback.py`, `usage.py`, `evals/run.py`, ההעתקים ב-`COPIES` של `params.py` |
+| ערכים שהצינור עובד לפיהם (בנים במקביל, שער ה-WIP, ריצת התכנון, ההמתנה לחפיפה, תקרות העלות והמדידה): הטבלה, והעתקים שלה שנשמרים בבדיקה (S-1.112) | `params.md` | `dev-plan` צעדים 1 ו-8, `plan-child-before-code.md`, `dev-code` שלב 1, `dev-orchestrate` צעד 4, `orchestrate.md` ו-`git-flow.md` (בלי מספר), `sprint_state.py`, `lookback.py`, `usage.py`, `evals/run.py`, ההעתקים ב-`COPIES` של `params.py` |
 | שינוי ב-dolev2/.github לא נעשה מסשן ענן: התוכנית כותבת אותו מראש כצעד של דולב עם קישורים, והמסירה לא חוזרת עליו (S-4.20) | `cloud.md`, "שינוי ב-dolev2/.github" | `issue-body.md` ("פירוט טכני") |
 
 **עותק מכוון** מסומן בטבלה, ונשמר בבדיקה ולא ביד (`skills/dev-setup/scripts/test_doc_drift.py`, שבודקת גם ששני העמודים "חייו של issue" באותו מבנה, ושכל קובץ `.md` וכל סקיל שהמפה מונה קיימים). היום יש שלושה: פקודות הבדיקה ב-`README.md`, והשדות `model` ו-`effort` בראש הסקילים, שנשמרים ב-`test_models.py`, והעתקי הפרמטרים של `params.md`, שנשמרים ב-`params.py check` (`test_params.py`).
