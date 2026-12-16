@@ -1,0 +1,53 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "labels": [
+    "task",
+    "area:core",
+    "status:explore",
+    "status:ready-to-execute",
+    "bug"
+  ],
+  "milestones": [
+    {
+      "title": "ייצוב",
+      "description": "1. הדף הראשי נטען מהר.\n2. השגיאות מוצגות בצורה ברורה."
+    }
+  ],
+  "issues": {
+    "20": {
+      "title": "הודעת השגיאה בכניסה נחתכת",
+      "labels": [
+        "bug",
+        "area:core",
+        "status:ready-to-execute"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nהודעת השגיאה בכניסה נחתכת באמצע המשפט.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\nמטרה בספרינט: ייצוב · 2. השגיאות מוצגות בצורה ברורה.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n",
+      "blocked_by": [
+        22
+      ]
+    },
+    "21": {
+      "title": "הדף הראשי קורס בלי חיבור",
+      "labels": [
+        "bug",
+        "area:core",
+        "status:explore"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nהדף הראשי קורס כשאין חיבור לרשת.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\nמטרה בספרינט: ייצוב · 1. הדף הראשי נטען מהר.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n"
+    },
+    "22": {
+      "title": "טעינת הדף הראשי בחלקים",
+      "labels": [
+        "task",
+        "area:core",
+        "status:ready-to-execute"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nלטעון את הדף הראשי בחלקים.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\nמטרה בספרינט: ייצוב · 1. הדף הראשי נטען מהר.\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n"
+    }
+  },
+  "pulls": {}
+}

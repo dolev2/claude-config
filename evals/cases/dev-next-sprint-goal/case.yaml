@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: dev-next-sprint-goal
-description: "A marked issue with an old sprint name is rewritten with no question, and one with no fitting goal is not written and reaches Dolev as a question (S-6.4)."
+description: "A marked issue with an old sprint name is rewritten with no question, one with no fitting goal reaches Dolev as a question, and the issue waiting for his answers is said to wait for him (S-6.4, S-1.120)."
 tags: [dev-next]
 context:
   scaffold_script: setup.sh
