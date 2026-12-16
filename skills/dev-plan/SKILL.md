@@ -78,7 +78,8 @@ keeps them: edit it in the headings it already has.
    PR, and its "Blocked by" links. Read the blockers too, at least their goal and Plan: the
    plan you write builds on what they deliver. **Read the issue's part in the spec**: the
    `אפיון:` line in "הקשר / קישורים" names the file and the ids (`issue_body.spec_line` reads
-   it), and the part itself comes from `git show origin/<default>:<file>`. That part is the
+   it), and the part itself comes from `spec_part.py <N> --ref origin/<default>`, never the whole
+   file (`reference/specs.md`, "קריאת האפיון"). That part is the
    approved "what" and "why"; the plan is the "how".
 
    **The gate: no open part, no plan** (`reference/specs.md`, "issue בלי אפיון"; claude-config

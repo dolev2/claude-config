@@ -21,7 +21,7 @@ python "$S/gh_list.py" "repos/{owner}/{repo}/issues/<N>/comments" --field user.l
    כל רשימה נקראת ב-`gh_list.py`, כדי שתהיה שלמה גם בענן (S-5.10, `cloud.md`).
 2. **ה-PR המקושר**: סעיף Development, או ב-timeline שלמעלה: שורת `cross-referenced` שיש לה `pull_request` היא PR שמפנה ל-issue.
 3. **התלויות**: `dependencies.md`.
-4. **החלק באפיון**: שורת `אפיון:` בסעיף "הקשר / קישורים" (הקובץ והמזהה), והחלק עצמו מ-`origin/<default>` (`specs.md`).
+4. **החלק באפיון**: שורת `אפיון:` בסעיף "הקשר / קישורים" (הקובץ והמזהה), והחלק עצמו מ-`origin/<default>`, בפקודה `spec_part.py`, ולא הקובץ כולו (`specs.md`, "קריאת האפיון").
 
 ## סעיף ה-Plan: איפה הוא גר ואיך מעדכנים אותו
 
