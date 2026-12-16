@@ -81,8 +81,9 @@ a question or a line in the report.
    the whole file. A contradiction is a question for Dolev, never a fix of either side.
 4. **The Triage.** Every open issue in `Triage`, against the sprint's goals. One that serves a
    goal directly: propose moving it in, with the goal it serves.
-5. **The structure.** Read the task form the repo's issues follow (`issue_forms`) and
-   `reference/specs.md`, "issue בלי אפיון" and "באג". Every issue against the repo's template
+5. **The structure.** Read the task form the repo's issues follow (`issue_forms`),
+   `reference/pipeline.md`, "אוצר המילים" (the labels), and `reference/specs.md`,
+   "issue בלי אפיון" and "באג". Every issue against the repo's template
    (`reference/issue-body.md`): the sections
    of its kind, a `status:*` label and its kind's labels (`dev-issue`, step 3), an `area:*`
    label, the `אפיון:` line where the issue needs one (`specs.md`, "issue בלי אפיון"), the goal
