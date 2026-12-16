@@ -151,7 +151,7 @@ def test_issue_without_a_spec_line_exits_one(repo, capsys, monkeypatch):
 
 def test_unreadable_issue_exits_two(repo, capsys, monkeypatch):
     def boom(path):
-        raise RuntimeError("HTTP 404")
+        sys.exit("HTTP 404")  # what gh_rest really does
 
     monkeypatch.setattr(gh_rest, "api", boom)
     code, _, err = run(repo, "5", "--repo", "a/b", capsys=capsys)
@@ -183,3 +183,26 @@ def test_the_script_runs_from_the_command_line(repo):
         encoding="utf-8",
     )
     assert done.returncode == 0 and "טקסט של רביעי." in done.stdout
+
+
+def test_a_repeated_id_prints_once_and_a_chapter_keeps_its_title(repo, capsys):
+    _, out, _ = run(repo, PATH, "S-1.4", "S-1.4", capsys=capsys)
+    assert out.count("טקסט של רביעי.") == 1
+    _, out, _ = run(repo, PATH, "--contents", "--chapter", "2", capsys=capsys)
+    assert "## פרק 2 · שני" in out
+
+
+def test_a_comma_list_of_dependencies(tmp_path, capsys):
+    spec = SPEC.replace(
+        "תלוי ב-S-1.4 (המטרות)", "**תלוי ב-S-1.4, S-2.1.**\nתלוי ב-S-1.4 (המטרות)"
+    )
+    (tmp_path / "docs/specs").mkdir(parents=True)
+    (tmp_path / PATH).write_text(spec, encoding="utf-8")
+    for args in (
+        ["init", "-q", "-b", "main"],
+        ["add", "."],
+        ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+    ):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True)
+    _, out, _ = run(tmp_path, PATH, "S-1.3", capsys=capsys)
+    assert "טקסט של חמישי." in out and "טקסט של רביעי." in out

@@ -147,7 +147,7 @@ def contents_output(root: Path, ref: str, path: str, chapter: str | None) -> str
             if number > start and LEVEL_2.match(line):
                 end = number - 1
                 break
-        out += ["", f"## פרק {chapter}  ({path}:{start})", *lines[start:end]]
+        out += ["", f"{lines[start - 1]}  ({path}:{start})", *lines[start:end]]
     return "\n".join(out) + "\n"
 
 
@@ -155,7 +155,7 @@ def issue_ids(number: int, repo: str | None) -> tuple[str, list[str]]:
     """(file, ids) from the spec line of issue `number`."""
     try:
         issue = gh_rest.api(f"repos/{repo or gh_rest.current_repo()}/issues/{number}")
-    except Exception as error:  # noqa: BLE001 - any gh failure is a failed read
+    except (Exception, SystemExit) as error:  # noqa: BLE001 - gh_rest exits on failure
         raise ReadFailedError(f"cannot read issue #{number}: {error}") from error
     found = spec_check.issue_spec({"body": issue.get("body") or ""})
     if found is None:
@@ -199,7 +199,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise ReadFailedError(
                     "give a spec file and ids like S-7.5, or an issue number"
                 )
-            print(parts_output(root, args.ref, first, rest), end="")
+            print(
+                parts_output(root, args.ref, first, list(dict.fromkeys(rest))), end=""
+            )
     except NothingToReadError as error:
         print(f"nothing to read: {error}", file=sys.stderr)
         return 1

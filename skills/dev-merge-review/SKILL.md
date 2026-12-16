@@ -37,7 +37,7 @@ A gate that fails: result 3 below (to Dolev), no merge.
 
 ## Step 2: Read, and nothing else
 
-1. **A task's PR:** the diff (`git diff origin/<default>...<sha>`), the PR body, the CI state, the Plan in the issue body, the hand-off comment, and the part named on the issue's `אפיון:` line, read with `spec_part.py <I> --ref origin/<default>` (`reference/specs.md`, "קריאת האפיון").
+1. **A task's PR:** the diff (`git diff origin/<default>...<sha>`), the PR body, the CI state, the Plan in the issue body, the hand-off comment, and the part named on the issue's `אפיון:` line, read with `python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <I> --ref origin/<default>` (`reference/specs.md`, "קריאת האפיון").
 2. **A spec PR:** the issue, every comment on it, and Dolev's decisions in the PR body.
 
 ## Step 3: Check

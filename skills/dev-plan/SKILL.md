@@ -78,7 +78,7 @@ keeps them: edit it in the headings it already has.
    PR, and its "Blocked by" links. Read the blockers too, at least their goal and Plan: the
    plan you write builds on what they deliver. **Read the issue's part in the spec**: the
    `אפיון:` line in "הקשר / קישורים" names the file and the ids (`issue_body.spec_line` reads
-   it), and the part itself comes from `spec_part.py <N> --ref origin/<default>`, never the whole
+   it), and the part itself comes from `python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <N> --ref origin/<default>`, never the whole
    file (`reference/specs.md`, "קריאת האפיון"). That part is the
    approved "what" and "why"; the plan is the "how".
 
