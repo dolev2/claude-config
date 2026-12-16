@@ -39,7 +39,7 @@ The body headings come from the task and bug forms, read from where `issue_forms
 
    **A named issue labelled `paused`:** before anything else, even the blocked check, ask the
    question of `reference/chat-decisions.md`, "משימה מושהית שדולב ביקש במספר" (the reason:
-   `pause_reason.py <N>`), unless it was already asked for this request.
+   `pause_reason.py <N>`), unless it was already asked for this request. "לא להתחיל": the chat line of rule 4 there, and stop. No window: write the question and stop (rule 6 there).
 
    **Skip blocked issues.** Take rows top down, without `BLOCKED by`, and name each row you
    skipped, with its open blockers, in the summary. Do not relabel it. If every row is blocked,
@@ -53,8 +53,8 @@ The body headings come from the task and bug forms, read from where `issue_forms
    issue to `status:explore` (in the chat with you: move it yourself and go on).
 
 2. For each issue, **read the whole thread first** (`reference/issue-body.md`, "לפני שנוגעים ב-issue"):
-   body, every comment, sub-issues, linked PR, and its "Blocked by" links, with the Plan of each
-   blocker: the plan you write builds on what it delivers. **Read the issue's part in the spec**
+   body, every comment, sub-issues, linked PR, and its "Blocked by" links, with at least the goal
+   and Plan of each blocker: the plan you write builds on what it delivers. **Read the issue's part in the spec**
    (`reference/specs.md`, "קריאת האפיון"):
    ```bash
    python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <N> --ref origin/<default>
@@ -106,6 +106,8 @@ The body headings come from the task and bug forms, read from where `issue_forms
    ("סעיף ה-Plan", "עריכת הגוף") and the heading level the repo's issues use. **Read the body
    fresh right before the edit**, keep the human-written sections byte-identical, write the file
    with LF line endings, then `gh issue edit <N> --body-file <file>` and verify.
+
+   **An issue coming back for a revision whose plan predates this format gets it in the same edit.**
 
    **An issue with a spec line gets the short Plan:** "בקצרה" (`- **אפיון:**`, `- **איפה באפיון:**`,
    "החלטות שמחכות לדולב"), then "פירוט טכני". No "חוויית משתמש": the part holds it.
@@ -194,7 +196,8 @@ The body headings come from the task and bug forms, read from where `issue_forms
    **This skill runs as a subagent** (`context: fork`: the plan runs on Opus, and the code must
    not). Two things follow:
    1. **The question window** is the calling session's: end the summary with the open
-      questions, each with its options and your recommendation.
+      questions, each with its options and your recommendation, and the calling session asks
+      them if Dolev is in the chat.
    2. **The code is not started here.** End the summary with a block `המשך לקוד:`, one line per
       issue that moved to `status:ready-to-execute` (number, branch, in the order of
       `rank_issues.py`) or that waits (blocked, costs money) with the reason.
