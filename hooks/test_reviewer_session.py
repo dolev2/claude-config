@@ -1,4 +1,4 @@
-"""reviewer_session.py: the reviewer is the session whose first line says so."""
+"""reviewer_session.py: the reviewer is the session whose opening rows say so."""
 
 import json
 from pathlib import Path
@@ -33,13 +33,32 @@ def test_opening_in_a_text_part_counts(tmp_path):
     assert reviewer_of(transcript(tmp_path, [row])) == ("dolev2/claude-config", 5)
 
 
-def test_mark_in_a_later_message_is_not_a_reviewer(tmp_path):
-    rows = [user("תממש"), user(OPENING)]
+def test_opening_after_system_context_rows_counts(tmp_path):
+    """A project thread starts with system context; the opening comes after it."""
+    rows = [user("<session-context>...</session-context>"), user("wake"), user(OPENING)]
+    assert reviewer_of(transcript(tmp_path, rows)) == ("dolev2/claude-config", 5)
+
+
+def test_opening_in_the_middle_of_a_relay_counts(tmp_path):
+    relay = "<note>\n" + OPENING + "\n</note>"
+    rows = [user("context"), user(relay)]
+    assert reviewer_of(transcript(tmp_path, rows)) == ("dolev2/claude-config", 5)
+
+
+def test_escaped_opening_in_a_relay_counts(tmp_path):
+    escaped = OPENING.replace("<", "&lt;").replace(">", "&gt;")
+    rows = [user("context"), user("<note>\n" + escaped + "\n</note>")]
+    assert reviewer_of(transcript(tmp_path, rows)) == ("dolev2/claude-config", 5)
+
+
+def test_mark_quoted_inside_a_sentence_is_not_a_reviewer(tmp_path):
+    rows = [user("תממש. הסימון הוא " + OPENING)]
     assert reviewer_of(transcript(tmp_path, rows)) is None
 
 
-def test_mark_not_on_first_line_is_not_a_reviewer(tmp_path):
-    assert reviewer_of(transcript(tmp_path, [user("שלום\n" + OPENING)])) is None
+def test_mark_in_a_late_message_is_not_a_reviewer(tmp_path):
+    rows = [user("תממש")] * 5 + [user(OPENING)]
+    assert reviewer_of(transcript(tmp_path, rows)) is None
 
 
 def test_missing_or_broken_transcript(tmp_path):

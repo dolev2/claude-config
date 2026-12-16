@@ -1,6 +1,6 @@
 ---
 name: dev-merge-review
-description: Pre-merge reviewer of Dolev's pipeline (S-1.99) — a separate session, opened only for one ready PR, that reads it against its issue's Plan and its spec part, merges it itself when everything is right, sends it back to repair with the reason, or passes it to Dolev. Use only in a session whose first line is `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->` and that was opened by dev-code or dev-spec at the end of a hand-off. Never writes code and never pushes.
+description: Pre-merge reviewer of Dolev's pipeline (S-1.99) — a separate session, opened only for one ready PR, that reads it against its issue's Plan and its spec part, merges it itself when everything is right, sends it back to repair with the reason, or passes it to Dolev. Use only in a session whose opening message has the line `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->` and that was opened by dev-code or dev-spec at the end of a hand-off. Never writes code and never pushes.
 model: opus
 effort: high
 ---
@@ -13,7 +13,7 @@ The rule of its model: `models.py row merge-review` (`reference/models.md`).
 
 ## Step 0: Entry
 
-1. **The first line of the session** is `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->` (`hooks/reviewer_session.py`). Without it: say so in one line and stop. The merge guard would not know a merge of this session (S-3.15).
+1. **A line of the session's opening messages** (one of the first 5 user messages, at the start of a line; in a project thread the first is system context) is `<!-- pre-merge-reviewer: <owner>/<repo>#<PR> -->` (`hooks/reviewer_session.py`). Without it: say so in one line and stop. The merge guard would not know a merge of this session (S-3.15).
 2. In a cloud session, every `gh` command goes through `reference/cloud.md`.
 3. Read in `$HOME/.claude/skills/dev-setup/reference/`: `pipeline.md` ("מה הולך לדולב"), `issue-body.md`, `specs.md`, `tests.md`, `git-flow.md`. Then the repo's `CLAUDE.md`.
 4. Note `<default>` from `pipeline_info.py`, and the PR's head: `gh api repos/<repo>/pulls/<PR> --jq .head.sha` (`<sha>`).
