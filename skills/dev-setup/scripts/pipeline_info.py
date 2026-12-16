@@ -156,7 +156,7 @@ def drift(root: Path | None, labels: set[str] | None, forms: str | None) -> list
     """The drift lines (drift_check.py), and the checks this session cannot answer.
 
     A check that cannot answer is never "fine" (S-1.87): forms read as FORMS_UNKNOWN
-    say "not checked", and the step reads them another way (dev-issue, "Read first").
+    say "not checked", and the step reads them another way (dev-issue, step 2).
     """
     lines = drift_gaps(root, labels)
     if labels is None:

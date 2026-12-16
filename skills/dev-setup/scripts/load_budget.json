@@ -9,7 +9,7 @@
   },
   "dev-issue": {
     "budget": 74752,
-    "enforced": false
+    "enforced": true
   },
   "dev-merge-review": {
     "budget": 22528,
