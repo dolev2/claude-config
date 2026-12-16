@@ -45,6 +45,12 @@ def test_opening_in_the_middle_of_a_relay_counts(tmp_path):
     assert reviewer_of(transcript(tmp_path, rows)) == ("dolev2/claude-config", 5)
 
 
+def test_escaped_opening_in_a_relay_counts(tmp_path):
+    escaped = OPENING.replace("<", "&lt;").replace(">", "&gt;")
+    rows = [user("context"), user("<note>\n" + escaped + "\n</note>")]
+    assert reviewer_of(transcript(tmp_path, rows)) == ("dolev2/claude-config", 5)
+
+
 def test_mark_quoted_inside_a_sentence_is_not_a_reviewer(tmp_path):
     rows = [user("תממש. הסימון הוא " + OPENING)]
     assert reviewer_of(transcript(tmp_path, rows)) is None

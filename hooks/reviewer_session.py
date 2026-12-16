@@ -24,8 +24,11 @@ from shell_split import split_subcommands
 
 APPROVAL_MARK = "<!-- pre-merge-review: approved -->"
 OPENING = re.compile(
-    r"^[ \t]*<!--\s*pre-merge-reviewer:\s*([^/\s]+/[^#\s]+)#(\d+)\s*-->", re.MULTILINE
+    r"^[ \t]*(?:<|&lt;)!--\s*pre-merge-reviewer:\s*([^/\s]+/[^#\s]+)#(\d+)"
+    r"\s*--(?:>|&gt;)",
+    re.MULTILINE,
 )
+# The line may come HTML-escaped (`&lt;!-- ... --&gt;`) when a relay carries it.
 # In a Claude project thread the first rows are system context, and the reviewer's
 # opening message comes after them: the line is looked for in the first few user rows.
 OPENING_ROWS = 5
