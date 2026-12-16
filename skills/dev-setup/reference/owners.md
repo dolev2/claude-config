@@ -23,10 +23,11 @@
 | המבחן של "דולב בצ'אט": `AskUserQuestion` בין הכלים של הסשן, בן של מתזמר לא עובר, ומה קורה כשלא עובר (S-1.70) | `chat-decisions.md`, "המבחן של 'דולב בצ'אט'" | `chat-decisions.md` כללים 5 ו-7, `dev-code` שלב 11, `dev-spec` צעדים 5 ו-9, `dev-plan` צעדים 7–8, `dev-ship` ("Relationship to dev-code" וצעד 8), `dev-next` צעד 4, `dev-issue` ("פירוק אפיון"), `follow-ups.md`, `specs.md`, `pipeline.md` |
 | הבסיס שנטען בכל סשן: כלל סביבה נטען רק בסביבה שלו (hook), כלל של סוג קבצים לפי `paths:`, והפרטים שיצאו מהכללים (S-7.3) | `base-details.md` | `rules/`, `env/`, `hooks/env_rules.py`, `load_budget.py` |
 | צעד 0 של סקילי `dev-*`: מה עושים עם הפלט של `pipeline_info.py` | `orient.md` | כל סקיל `dev-*` (שלב 0) |
-| ההמתנה ל-CI אחרי דחיפה: `wait_ci.py`, מה כל תוצאה אומרת, דגל החיוב, CI אדום ואדום בבן של המתזמר, ומתי ממשיכים | `wait-ci.md` | `dev-code` שלב 10 |
-| המסירה של PR לדולב: התווית, התגובה ושורותיה, רישום הצריכה, הודעת הצ'אט, משימות ההמשך, הסוקר שלפני המיזוג וההרצה של S-3.13 | `handoff.md` | `dev-code` שלב 11 |
+| ההמתנה ל-CI אחרי דחיפה: `wait_ci.py`, מה כל תוצאה אומרת, דגל החיוב, CI אדום ואדום בבן של המתזמר, ומתי ממשיכים | `wait-ci.md` | `dev-code` שלב 10, `dev-spec` שלב 8 |
+| המסירה של PR לדולב: התווית, התגובה ושורותיה, רישום הצריכה, הודעת הצ'אט, משימות ההמשך, הסוקר שלפני המיזוג וההרצה של S-3.13 | `handoff.md` | `dev-code` שלב 11, `dev-spec` שלב 9 |
 | באג בלי Plan: ארבעת הצעדים לפני הקוד | `bug-without-plan.md` | `dev-code` שלב 3 |
-| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md` |
+| משימה קטנה: אפיון וקוד ב-PR אחד, מצב נדיר של `dev-spec` | `spec-small-task.md` | `dev-spec` שלב 8b |
+| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md` |
 | עובדות הסביבה בענן: GraphQL חסום, push שמוחק branch חסום, הרשת דרך proxy | `~/.claude/env/cloud.md` | `cloud.md`, `git-flow.md` |
 | ריפו מותקן שחסר לו משהו מהצינור של היום: תוויות נוצרות מיד, קבצים ב-PR יישור אחד, וסדר העבודה מדווח (S-1.87) | `drift.md` | כל סקיל `dev-*` (שלב 0), `dev-setup` צעדים 0 ו-2 |
 | פקודת הרמה לסקירה של Windows בלבד: פער של התקנה, והשורה הקבועה במסירה מענן (S-4.22) | `review-app.md` | `drift.md`, `drift_check.py`, `dev-code` שלב 10, `dev-setup` צעדים 0 ו-6 |
