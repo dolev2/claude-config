@@ -4,7 +4,7 @@ Wired in settings.json for the Write, Edit and MultiEdit tools (claude-config#63
 by python3 or python, whichever exists, from $HOME/.claude/hooks/.
 
 Windows PowerShell 5.1 reads a .ps1 without a BOM in the local code page, and Hebrew in
-it turns to gibberish (rules/env-windows.md). The BOM does no harm to PowerShell 7.
+it turns to gibberish (env/windows.md). The BOM does no harm to PowerShell 7.
 
 The tool already wrote the file, so there is nothing to block: the hook always exits 0,
 and on any error it leaves the file as it was.

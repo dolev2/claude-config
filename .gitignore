@@ -13,6 +13,7 @@
 /skills/synced/
 /skills/session-start-hook/
 !/rules/
+!/env/
 !/docs/
 !/settings.json
 !/hooks/

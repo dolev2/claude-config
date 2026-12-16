@@ -1,11 +1,11 @@
 # סביבת העבודה: סשן ענן
 
 הכללים האלה חלים רק בסשן ענן של Claude Code. מזהים אותו לפי `CLAUDE_CODE_REMOTE=true` בסביבה.
-במחשב של דולב חל `env-windows.md`. הסעיף שלו "מה חייב לעבוד גם מחוץ ל-Windows" חל על שתי הסביבות.
+במחשב של דולב חל `env/windows.md`. הכלל "מה חייב לעבוד גם מחוץ ל-Windows" (`rules/code-general.md`) חל על שתי הסביבות.
 ההגדרה של סביבת הענן, והטבלה של פקודות GitHub: `skills/dev-setup/reference/cloud.md`.
 
 ## המחשב
-- **Linux, בלי PowerShell.** כללי ה-PowerShell, Edge ו-Word COM של `env-windows.md` לא חלים כאן.
+- **Linux, בלי PowerShell.** כללי ה-PowerShell, Edge ו-Word COM של `env/windows.md` לא חלים כאן.
 - **פלט Python בעברית עובד בלי הגדרה:** הקידוד הוא UTF-8 כברירת מחדל.
 - **מותקנים** (נבדק ב-6.11.2026):
   1. `node`.

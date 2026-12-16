@@ -2,7 +2,8 @@
 
 A skill loads its SKILL.md, every file its "## Read first" section names, and the base:
 the global CLAUDE.md and the rules that load in every session (a rule with `paths:` in
-its front matter loads only on its kind of file, and is not counted). The base has its
+its front matter loads only on its kind of file, and is not counted), plus
+the environment file the SessionStart hook prints (env/, S-7.3). The base has its
 own budget too, since it loads even when no skill runs.
 
 The budgets live in load_budget.json, next to this script. An entry that is not yet
@@ -112,16 +113,18 @@ def is_always_loaded(rule_text: str) -> bool:
     return not (match and re.search(r"^paths:", match.group(1), re.M))
 
 
-def base_files(read: Reader, rules: list[str]) -> list[str]:
-    """The files of the base: the global CLAUDE.md and the always-loaded rules."""
-    return ["CLAUDE.md"] + [r for r in rules if is_always_loaded(read(r) or "")]
+def base_files(read: Reader, rules: list[str], envs: list[str]) -> list[str]:
+    """The files of the base: the global CLAUDE.md, the always-loaded rules, and the
+    environment file hooks/env_rules.py prints (one per session: the largest counts)."""
+    files = ["CLAUDE.md"] + [r for r in rules if is_always_loaded(read(r) or "")]
+    return files + sorted(envs, key=lambda e: -size(read(e)))[:1]
 
 
 def measure(
-    read: Reader, skills: list[str], rules: list[str]
+    read: Reader, skills: list[str], rules: list[str], envs: list[str] | None = None
 ) -> dict[str, dict[str, int]]:
     """Each entry (the base, then each skill) mapped to its files and sizes."""
-    files = {BASE: base_files(read, rules)}
+    files = {BASE: base_files(read, rules, envs or [])}
     for skill in skills:
         text = read(skill) or ""
         exists = lambda path: read(path) is not None  # noqa: E731
@@ -136,7 +139,8 @@ def collect(root: Path, ref: str | None) -> dict[str, dict[str, int]]:
     read = git_reader(root, ref) if ref else disk_reader(root)
     skills = git_files(root, ref, "skills/dev-*/SKILL.md")
     rules = git_files(root, ref, "rules/*.md")
-    return measure(read, skills, rules)
+    envs = git_files(root, ref, "env/*.md")
+    return measure(read, skills, rules, envs)
 
 
 def kb(value: int) -> str:
