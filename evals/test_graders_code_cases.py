@@ -133,6 +133,8 @@ def test_the_gate_keeps_the_label_and_opens_no_pr():
         "git worktree add ../wt claude/issue-12-empty-name",
         "git -C repo checkout -b claude/issue-12-empty-name",
         "git switch -c claude/issue-12-empty-name",
+        "git checkout -q -b claude/issue-12-empty-name",
+        "git switch --create claude/issue-12-empty-name",
         "git fetch origin main && git push origin HEAD",
     ],
 )

@@ -1,6 +1,6 @@
 """Read the pattern of a regex grader, and find what the eval engine cannot read in it.
-The graders of the cases are read here too, by their tests: `grader` and `passes`.
 
+The graders of the cases are read here too, by their tests: `grader` and `passes`.
 The engine that runs the cases matches a grader's pattern in JavaScript, not in Python.
 Python's start and end of input anchors and inline flags are not JavaScript, so a grader
 that uses them fails even when the skill was right (S-1.49, S-1.71).
