@@ -1,13 +1,14 @@
 ---
 name: dev-sprint-plan
-description: Plans a sprint before work starts in it, in the current repo — reads the sprint's goals, the logic of its "Blocked by" links and the links it lacks, contradictions, the Triage issues that belong in it, the structure of every issue, the gaps, issues to merge or split, and issues that belong in another sprint — then shows one report and asks Dolev which proposals to apply, and applies only what he chose. Use in any of Dolev's repos whenever he says "תתכנן את הספרינט", "בוא נתכנן את הספרינט <שם>", "plan the sprint", or asks to review or fix the order of the sprint ("תבדוק את סדר הספרינט", "review the sprint order"). Works on the sprint he names, also when it is not the current one. Not for picking the next issue (dev-next) or for planning one issue (dev-plan). Works in any repo that has the pipeline labels.
+description: Plans a sprint before work starts in it, in the current repo — reads the sprint's goals, the logic of its "Blocked by" links and the links it lacks, contradictions, the Triage issues that belong in it, the structure of every issue, the gaps, issues to merge or split, and issues that belong in another sprint — then shows one report and asks Dolev which proposals to apply, applies only what he chose, then explains the sprint and every change it made and asks him before starting the orchestrator on it. Use in any of Dolev's repos whenever he says "תתכנן את הספרינט", "בוא נתכנן את הספרינט <שם>", "plan the sprint", or asks to review or fix the order of the sprint ("תבדוק את סדר הספרינט", "review the sprint order"). Works on the sprint he names, also when it is not the current one. Not for picking the next issue (dev-next) or for planning one issue (dev-plan). Works in any repo that has the pipeline labels.
 ---
 
 # Plan a sprint
 
 Before a sprint runs: its goals are clear, its issues are in the right shape and the right
 order, and nothing in it belongs elsewhere (S-1.114). This skill **reports and proposes**; it
-changes nothing until Dolev chooses in the question window. It writes no spec, no Plan and no
+changes nothing until Dolev chooses in the question window, and it starts the orchestrator only
+on his "כן" at the end (step 5). It writes no spec, no Plan and no
 code, and it never merges.
 
 ## Step 0: Orient
@@ -130,10 +131,32 @@ His choice in the window is his decision (`chat-decisions.md`), also for moving 
 Then run `rank_issues.py --milestone "<sprint>"` again, and report what was applied, a link to
 every issue that changed, and the new order.
 
+## Step 5: Explain the sprint, then ask before the orchestrator
+
+Always, also when Dolev chose nothing or there were no proposals (S-1.114, "מה דולב רואה",
+items 4 and 5). One message, in Hebrew, by the global rules:
+1. **The sprint in plain words:** what it is about, its goals, how many issues, which runs
+   first and what comes after it (the `rank_issues.py` order of step 4), and what waits for
+   Dolev before it starts (an answer, a review, a merge).
+2. **What this run did on GitHub:** every change of step 4, one line each with its link: an
+   issue opened, a link added or removed, an issue moved, a goal added, a label or line fixed, a
+   merge or a split. Nothing changed: one line that says so.
+
+Then one question, when Dolev is in the chat (`chat-decisions.md`, S-1.70): "להריץ את המתזמר על
+הספרינט?". Recommend running it, unless an open question of his blocks the first issue; then
+recommend "לא עכשיו".
+1. **"כן":** invoke `dev-orchestrate` in this session. It decides by itself where it can run
+   (a project thread, the cloud, the desktop: its "Where it runs").
+2. **"לא עכשיו":** nothing starts and nothing changes.
+3. **The sprint is not `current_sprint`:** no question, since the orchestrator runs only the
+   current sprint; one line says so.
+4. **The test fails:** the summary and the question are text, and nothing starts.
+
 ## Golden rules
 
 - Nothing changes before Dolev's choice in the question window: no link, milestone, body or goal.
 - Never touch an issue in review or repair beyond a line in the report.
 - Never pick or start an issue: the next issue is `dev-next`'s, its Plan `dev-plan`'s.
+- Never start the orchestrator without Dolev's "כן" to the question of step 5.
 - A contradiction is a question, never a quiet fix of one side.
 - Each change follows its owner file; this skill holds no rule of its own about links, goals or issue bodies.
