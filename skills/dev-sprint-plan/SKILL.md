@@ -6,7 +6,7 @@ description: Plans a sprint before work starts in it, in the current repo — re
 # Plan a sprint
 
 Before a sprint runs: its goals are clear, its issues are in the right shape and the right
-order, and nothing in it belongs elsewhere (S-1.114). This skill **reports and proposes**; it
+order, and nothing in it belongs elsewhere. This skill **reports and proposes**; it
 changes nothing until Dolev chooses in the question window, and it starts the orchestrator only
 on his "כן" at the end (step 5). It writes no spec, no Plan and no
 code, and it never merges.
@@ -17,24 +17,21 @@ code, and it never merges.
 python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 ```
 
-- `ready` is `False`? Offer `dev-setup` and stop.
-- `drift` (or `lint`) not empty? Fix it as `reference/drift.md` says, then go on (S-1.87).
-- In a cloud session (`CLAUDE_CODE_REMOTE=true`), run every `gh` command below through the table in `reference/cloud.md`.
+Then read `reference/orient.md` (what to do with the output; `reference/` is
+`$HOME/.claude/skills/dev-setup/reference/`). In a cloud session (`CLAUDE_CODE_REMOTE=true`),
+run every `gh` command below through the table in `reference/cloud.md`.
+
+Each step and check below names the file and section it needs, in `reference/`. Read it when
+you reach it, not before. The repo's **`CLAUDE.md`** is read before check 1.
+
 - **The sprint:** the milestone Dolev named (naming it is his scope, `reference/pipeline.md`,
   "ספרינטים"), else `current_sprint`. `Triage` is never the sprint planned here (check 4 reads
   it as a source). A name no open milestone has: say so, list the open milestones, and stop.
   Below, `<sprint>` is its title, always in quotes on a command line.
 
-## Read first
-
-In **`$HOME/.claude/skills/dev-setup/reference/`**: `pipeline.md` (the labels, "ספרינטים" and
-"מטרות הספרינט"), `dependencies.md` (links, merging and splitting, "בדיקת הסדר"),
-`issue-body.md` (the body's sections, editing a body), `specs.md` ("issue בלי אפיון", "באג")
-and `chat-decisions.md` (the question window, and the one test of "Dolev in the chat",
-S-1.70). Then the repo's `CLAUDE.md` and its spec (`docs/specs/<repo>.md` on
-`origin/<default>`), and the task form the repo's issues follow (`issue_forms`).
-
 ## Step 1: Read the sprint in one pass
+
+The sprint scope and its goals: `reference/pipeline.md`, "ספרינטים".
 
 ```bash
 S="$HOME/.claude/skills/dev-setup/scripts"
@@ -47,7 +44,7 @@ python "$S/goal_line.py" <every open issue of the sprint>
 ```
 
 The full bodies come from the issues lists. Open comments, sub-issues and linked PRs only
-where the body is not enough to judge (`reference/issue-body.md`). An issue in `status:in-review`
+where the body is not enough to judge (`reference/issue-body.md`, "לפני שנוגעים ב-issue"). An issue in `status:in-review`
 or `status:needs-repair` is already in the works: it gets findings, never a proposal to merge,
 split or move it.
 
@@ -57,7 +54,7 @@ Run them in this order. Each finding names the issues with their titles and says
 line. A finding is a proposal only where Claude can apply it after a yes (step 4); the rest is
 a question or a line in the report.
 
-1. **The goals.** The milestone's numbered list (`pipeline.md`, "מטרות הספרינט"). Find: a goal
+1. **The goals.** The milestone's numbered list (`reference/pipeline.md`, "מטרות הספרינט"). Find: a goal
    no issue serves, a vague goal, two goals that overlap, and an issue whose goal line is not
    valid (`goal_line.py`). No numbered list: propose one from the issues (as
    `sprint_goal_fix.py` case 3), and run the other checks against it, saying so.
@@ -66,7 +63,7 @@ a question or a line in the report.
    issue closes; a person's missing detail is an open question, not a link; shared files alone
    are never a link ("בדיקת הסדר").
    1. **Every existing link:** does the rule hold? A link where it does not: propose removing it.
-   2. **Every issue, both ways** (S-1.84, as `dev-issue` step 4 asks at opening): what must
+   2. **Every issue, both ways** (as `dev-issue` step 4 asks at opening): what must
       close before it can start, and what cannot start before it closes. Go issue by issue
       through the whole sprint, not only through the script's findings. An issue that builds
       on what another delivers is a link: a test scenario on the review of its skill, a review
@@ -74,16 +71,19 @@ a question or a line in the report.
       reason in one line.
    3. **The findings of `audit_sprint.py`**, judged as "בדיקת הסדר" says (`MENTION`,
       `OVERLAP`, `LINE-MISMATCH`, `OUTSIDE`, `CYCLE`).
-   4. **The order** (S-1.3): the `rank_issues.py` order as it is, and the order once every
+   4. **The order:** the `rank_issues.py` order as it is, and the order once every
       proposed link is in (the same rule by hand, `dependencies.md`, "סדר בתוך הספרינט": a
       blocked issue waits, the weight is how many issues wait on it), each issue with its
       blockers. Both go into the report.
 3. **Contradictions.** Two issues that ask for opposite things, or an issue that contradicts
-   a done part of the spec or a rule in `~/.claude/rules/` or an owner doc. A contradiction is
-   a question for Dolev, never a fix of either side.
+   a done part of the spec or a rule in `~/.claude/rules/` or an owner doc. Read the spec only
+   in the parts the issues name (`reference/specs.md`, "קריאת האפיון"; `spec_part.py`), never
+   the whole file. A contradiction is a question for Dolev, never a fix of either side.
 4. **The Triage.** Every open issue in `Triage`, against the sprint's goals. One that serves a
    goal directly: propose moving it in, with the goal it serves.
-5. **The structure.** Every issue against the repo's template (`issue-body.md`): the sections
+5. **The structure.** Read the task form the repo's issues follow (`issue_forms`) and
+   `reference/specs.md`, "issue בלי אפיון" and "באג". Every issue against the repo's template
+   (`reference/issue-body.md`): the sections
    of its kind, a `status:*` label and its kind's labels (`dev-issue`, step 3), an `area:*`
    label, the `אפיון:` line where the issue needs one (`specs.md`, "issue בלי אפיון"), the goal
    line, and a `תלוי ב:` line that matches the links. Propose the fix for what Claude may
@@ -105,7 +105,7 @@ first, then a short section per check, in the order above. A check with no findi
 "תקין". Each issue is a link with its title.
 The dependencies section always shows both orders of check 2.4, also when no link is proposed.
 
-Then the proposals, when Dolev is in the chat (the one test of `chat-decisions.md`, S-1.70):
+Then the proposals, when Dolev is in the chat (the test of `reference/chat-decisions.md`, "המבחן של 'דולב בצ'אט'"):
 `AskUserQuestion`, one question per check that has proposals, multiple choice, the ones you
 recommend first with "(מומלץ)", each option the change and its issues in one line. More than
 four questions: another window after his answer, never a filtered list. A contradiction (check
@@ -114,7 +114,7 @@ in the report, with your recommendation, and nothing changes.
 
 ## Step 4: Apply only what he chose
 
-His choice in the window is his decision (`chat-decisions.md`), also for moving an issue out of
+His choice in the window is his decision (`reference/chat-decisions.md`), also for moving an issue out of
 `Triage`. Apply each by its owner:
 
 1. **A link added or removed:** the link and the `תלוי ב:` line together (`dependencies.md`).
