@@ -1,13 +1,12 @@
 # סביבת העבודה: Windows
 
 הכללים האלה נכונים לכל ריפו במחשב של דולב (Windows 11). בסשן ענן חל `env/cloud.md` במקומם.
-ה-hook `hooks/env_rules.py` טוען את הקובץ שמתאים לסשן. מה חייב לעבוד גם מחוץ ל-Windows: `rules/code-general.md`.
-`CLAUDE.md` של ריפו מוסיף רק את מה שספציפי לו (גרסת Python, החבילות, נתיבי הסקריפטים שלו), ולא חוזר עליהם.
+מה חייב לעבוד גם מחוץ ל-Windows: `rules/code-general.md`.
 
 ## עברית בפלט
 - **`PYTHONIOENCODING=utf-8` חובה כשמריצים Python שמדפיס עברית.**
-  בלי זה ה-console של Windows נופל ב-`UnicodeEncodeError` או מדפיס סימני שאלה.
-  בסשן של Claude Code הוא כבר מוגדר (`env` ב-`settings.json`). מגדירים אותו ידנית רק מחוץ לסשן, למשל בטרמינל או ב-Task Scheduler.
+  בלי זה ה-console נופל ב-`UnicodeEncodeError` או מדפיס סימני שאלה.
+  בסשן של Claude Code הוא כבר מוגדר (`settings.json`). מגדירים ידנית רק מחוץ לסשן (טרמינל, Task Scheduler).
 
 ## סקריפטי PowerShell
 - **קובץ `.ps1` עם עברית נשמר כ-UTF-8 עם BOM.**
