@@ -166,7 +166,7 @@ The repo's **`CLAUDE.md`** (its sources of truth, its glossary, its rules about 
 
 8b. **A small task:** one proposal alone, with one part that deletes nothing and changes no
    contract, by the judgement of this run, decided before step 6. Not in an orchestrator's
-   child. Then `reference/spec-small-task.md` replaces steps 6 to 9: read it.
+   child. Then read `reference/spec-small-task.md`: it changes the branch of step 6, adds the Plan and the code before step 7, and changes the hand-off of step 9. The other steps run as written.
 
 9. **Hand off** with `reference/handoff.md`, section by section, and these differences:
    1. **The label:** a task (the second kind) moves to Dolev's turn (section 1: `status:ready-to-execute` or `status:needs-repair` → `status:in-review`). A proposal keeps `status:backlog`; the `Refs` line already links the PR to it.
