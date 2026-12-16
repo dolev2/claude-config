@@ -6,29 +6,14 @@ grader, so a red run says which one (S-1.91).
 """
 
 import json
-import re
-from pathlib import Path
 
+import graders
 import pytest
-from graders import regex_pattern
-
-GRADERS = Path(__file__).parent / "cases" / "dev-code-ready-issue" / "graders"
-
-
-def grader(name: str) -> tuple[re.Pattern, str]:
-    """The grader's regex, and its match rule ("" when it only has to match)."""
-    path = GRADERS / f"{name}.md"
-    text = path.read_text(encoding="utf-8")
-    rule = re.search(r'^match: "([^"]+)"', text, re.MULTILINE)
-    return re.compile(regex_pattern(path)), rule.group(1) if rule else ""
 
 
 def passes(name: str, content: str) -> bool:
-    """Whether the grader passes on the content, as the engine counts it."""
-    pattern, rule = grader(name)
-    if rule.startswith("count:"):
-        return len(pattern.findall(content)) == int(rule.split(":")[1])
-    return bool(pattern.search(content))
+    """Whether the ready-issue case's grader passes on the content."""
+    return graders.passes("dev-code-ready-issue", name, content)
 
 
 def pull(body: str, head: str = "claude/issue-12-empty-name") -> dict:
