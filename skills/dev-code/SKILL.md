@@ -77,7 +77,9 @@ Then the repo's **`CLAUDE.md`**: its working rules and its test commands.
    every sub-issue. A `needs-repair` issue carries the reason in the newest comments; a
    sub-issue labelled `bug` is part of the same work and is fixed on the same branch unless it
    clearly stands alone. Also read what is already on the branch and in any open PR, and the
-   part the issue's `אפיון:` line names (`git show origin/<default>:<file>`): the approved
+   part the issue's `אפיון:` line names (`python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <N> --ref origin/<default>`; a bug with
+   no short plan yet: `python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <file> <S-x.y> --ref origin/<default>`, with the ids of
+   the related task's line; `reference/specs.md`, "קריאת האפיון"): the approved
    "what" the code delivers.
    A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
    row `search` (`reference/models.md`, S-1.104).

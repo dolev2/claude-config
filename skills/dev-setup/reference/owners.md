@@ -13,6 +13,7 @@
 | הכלל | הבעלים | מי מפנה אליו |
 |---|---|---|
 | פירוק ופיצול נפתחים בלי שאלת אישור, ומה נשאר שאלה (S-1.66) | `specs.md`, "אחרי המיזוג" | `dev-issue` צעד 1 ו"פירוק אפיון", `dev-ship` צעד 8, `dev-orchestrate` צעד 4, `orchestrate.md` ("באג, קישור או פיצול שבן מצא"), `orchestrate-spec.md` סעיף 7 |
+| סוכן קורא מהאפיון רק את החלקים של המשימה, שורת "בריפו:" שלהם ותלות ישירה, ולא את כל הקובץ (S-7.5) | `specs.md`, "קריאת האפיון" | `issue-body.md` ("לפני שנוגעים"), `dev-plan` צעד 2, `dev-code` צעד 3, `dev-merge-review` שלב 2, `dev-spec` צעדים 2 ו-3, `spec_part.py` |
 | הורה נסגר כשהילד האחרון שלו נסגר, בכל דרך (S-1.108) | `specs.md`, "סגירת ההורה" | `dev-ship` צעד 8, `dev-orchestrate` צעד 2, `dev-next` צעד 1, `close_parents.py`, `dependencies.md`, התרשים ושני העמודים |
 | issue אחד לכל חייו: PR האפיון כותב את מספר ההצעה, אחרי המיזוג ההצעה עוברת לתכנון או הופכת להורה, החסימות לא זזות, ההורה נסגר עם הילד האחרון, ומשימה קטנה ב-PR אחד (S-1.102) | `specs.md`, "ה-PR של האפיון", "משימה קטנה" ו"אחרי המיזוג" | `dev-spec` צעדים 4, 7, 8 ו-8b, `dev-ship` צעד 8, `dev-issue` ("פירוק אפיון"), `dev-code` צעד 5 (סימון Done), `dev-orchestrate` צעדים 4 ו-6, `orchestrate-spec.md` סעיף 7, `sprint_proposals.py`, `spec_open_lines.py`, `dependencies.md`, התרשים ושני העמודים |
 | היקף הספרינט: סריקה לא יוצאת מה-milestone הנוכחי, issue שדולב נקב בשמו מותר, Claude לא משייך milestone (חוץ מבאג ו-`process` בפתיחה, פירוק מהמתזמר, ו-milestone בלי מקור בפירוק או בפיצול שנפתחים בלי שאלה) | `pipeline.md`, "ספרינטים" | `dev-plan`, `dev-code`, `dev-next`, `dev-issue` |

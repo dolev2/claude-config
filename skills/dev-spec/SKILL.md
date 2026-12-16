@@ -62,15 +62,16 @@ every run.
    ```bash
    git fetch origin <default>
    git ls-tree --name-only origin/<default> docs/specs/
-   git show origin/<default>:docs/specs/<repo>.md
+   python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" docs/specs/<repo>.md --contents --ref origin/<default>
    ```
+   The table of contents is read, not the whole file (`reference/specs.md`, "קריאת האפיון").
    Follow `CLAUDE.md` to the requirements sources, and check the open issues of the same topic,
    so a part never repeats what an open issue already owns.
 
 3. **Pick the chapter.** A repo has one spec, `docs/specs/<repo>.md` (`<repo>` without the
    owner), and each topic is a chapter in it, `## פרק <n> · <name>`; `<n>` is the first number
    of every id in the chapter.
-   - **The topic already has a chapter:** add parts to it. Each new part takes the next number
+   - **The topic already has a chapter:** read it with `spec_part.py docs/specs/<repo>.md --contents --chapter <n> --ref origin/<default>`, and add parts to it. A change to a Done part reads it with `spec_part.py docs/specs/<repo>.md <S-x.y> --ref origin/<default>`. Each new part takes the next number
      never used in that chapter, including in the file's history (a number that was used never
      returns). The ids ever used in a part heading (a mention such as "תלוי ב-S-1.2" is no use):
      ```bash
