@@ -92,7 +92,7 @@ def body_arg(args: list[str]) -> str | None:
 
 VALUE_FLAGS = {"--add-label", "--remove-label", "--body", "-b", "--body-file", "-F"}
 VALUE_FLAGS |= {"--title", "-t", "--repo", "-R", "--json", "--jq", "-q", "--label"}
-VALUE_FLAGS |= {"--description", "-d", "--color", "-c"}
+VALUE_FLAGS |= {"--description", "--color"}
 VALUE_FLAGS |= {"-l", "--milestone", "-m", "--base", "-B", "--head", "-H", "--state"}
 VALUE_FLAGS |= {"-s", "--subject", "--match-head-commit", "--assignee", "-a"}
 
@@ -229,16 +229,20 @@ def label_command(sub: str, args: list[str], state: State) -> str:
             for x in state.data["labels"]
         ]
         return emit([pick(r, fields) for r in rows], jq)
-    description = take(args, "--description") or take(args, "-d") or ""
+    # -d and -c are the label flags here, and bare flags in `pr` and `issue`.
+    args = [
+        "--description" if a == "-d" else "--color" if a == "-c" else a for a in args
+    ]
+    description = take(args, "--description")
     take(args, "--color")
-    take(args, "-c")
     force = has(args, "--force") or has(args, "-f")
     names = positionals(args)
     if sub == "create" and names:
-        state.create_label(names[0], description, force)
+        state.create_label(names[0], description or "", force)
         return f'✓ Label "{names[0]}" created\n'
     if sub == "edit" and names:
-        state.set_label_description(names[0], description)
+        if description is not None:
+            state.set_label_description(names[0], description)
         return f'✓ Label "{names[0]}" updated\n'
     raise GhError(f"fake gh: unsupported: label {sub}", unsupported=True)
 

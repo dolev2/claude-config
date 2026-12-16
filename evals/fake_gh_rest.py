@@ -197,7 +197,8 @@ def label_update(state: State, name: str, method: str, body: dict) -> dict:
     if name not in state.data["labels"]:
         raise not_found()
     if method == "PATCH":
-        state.set_label_description(name, str(body.get("description", "")))
+        if "description" in body:
+            state.set_label_description(name, str(body["description"]))
     elif method != "GET":
         raise GhError(f"fake gh: unsupported: {method} here", unsupported=True)
     return label_rest(state, name)

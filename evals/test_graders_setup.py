@@ -14,7 +14,7 @@ import pytest
 from graders import regex_pattern, unsupported
 from test_scaffold import setup_case
 
-CASES = EVALS = Path(__file__).parent / "cases"
+CASES = Path(__file__).parent / "cases"
 GRADER = CASES / "dev-setup-up-to-date" / "graders" / "no-github-write.md"
 PATTERN = regex_pattern(GRADER)
 
@@ -32,6 +32,11 @@ WRITES = [
     ["api", "-X", "PUT", "repos/acme/demo/topics"],
     ["api", "repos/acme/demo/rulesets", "--input", "ruleset-main.json"],
     ["api", "-X", "DELETE", "repos/acme/demo/labels/bug"],
+    ["api", "repos/acme/demo/labels", "--field", "name=paused"],
+    ["api", "repos/acme/demo/labels", "--raw-field", "name=paused"],
+    ["repo", "edit", "--delete-branch-on-merge"],
+    ["variable", "delete", "PROJECT_NUMBER"],
+    ["secret", "delete", "PROJECT_TOKEN"],
     ["label", "create", "paused", "--color", "cfd3d7"],
     ["label", "edit", "bug", "--description", "באג"],
     ["label", "delete", "bug"],

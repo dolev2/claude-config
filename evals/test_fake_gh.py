@@ -783,3 +783,28 @@ def test_claude_config_is_public_and_read_only(labels_folder, capsys):
     write = gh(capsys, "api", "-X", "PATCH", "repos/dolev2/claude-config")
     assert write[0] == 1
     assert gh(capsys, "api", "repos/other/repo")[0] == 1
+
+
+def test_editing_only_the_color_keeps_the_description(labels_folder, capsys):
+    assert gh(capsys, "label", "edit", "bug", "--color", "ffffff")[0] == 0
+    assert (
+        gh(
+            capsys,
+            "api",
+            "-X",
+            "PATCH",
+            "repos/acme/demo/labels/bug",
+            "-f",
+            "color=000000",
+        )[0]
+        == 0
+    )
+    assert {"name": "bug", "description": "Something isn't working"} in label_rows(
+        capsys
+    )
+
+
+def test_the_short_label_flags_do_not_swallow_pr_arguments(labels_folder, capsys):
+    assert fake_gh.positionals(["-d", "12"]) == ["12"]
+    assert gh(capsys, "label", "create", "x", "-d", "תיאור", "-c", "fff")[0] == 0
+    assert {"name": "x", "description": "תיאור"} in label_rows(capsys)
