@@ -23,6 +23,8 @@ def repo(tmp_path: Path) -> Path:
     """A small tree: a base, two rules (one by paths), and one skill with Read first."""
     write(tmp_path, "CLAUDE.md", "a" * 100)
     write(tmp_path, "rules/always.md", "b" * 50)
+    write(tmp_path, "env/cloud.md", "f" * 20)
+    write(tmp_path, "env/windows.md", "g" * 70)
     write(tmp_path, "rules/python.md", "---\npaths:\n  - '**/*.py'\n---\n" + "c" * 500)
     write(tmp_path, "skills/dev-setup/reference/pipeline.md", "d" * 200)
     write(tmp_path, "docs/specs/README.md", "e" * 30)
@@ -41,8 +43,12 @@ def measured(root: Path) -> dict[str, dict[str, int]]:
     return load_budget.collect(root, None)
 
 
-def test_base_counts_only_always_loaded_rules(repo: Path) -> None:
-    assert measured(repo)["base"] == {"CLAUDE.md": 100, "rules/always.md": 50}
+def test_base_counts_always_loaded_rules_and_the_largest_env_file(repo: Path) -> None:
+    assert measured(repo)["base"] == {
+        "CLAUDE.md": 100,
+        "rules/always.md": 50,
+        "env/windows.md": 70,
+    }
 
 
 def test_skill_counts_read_first_files_and_the_base(repo: Path) -> None:
@@ -53,6 +59,7 @@ def test_skill_counts_read_first_files_and_the_base(repo: Path) -> None:
         "docs/specs/README.md",
         "CLAUDE.md",
         "rules/always.md",
+        "env/windows.md",
     }
 
 
@@ -137,3 +144,11 @@ def test_repo_budget_file_covers_every_skill() -> None:
     root = load_budget.ROOT
     budgets = json.loads((root / load_budget.BUDGET_FILE).read_text(encoding="utf-8"))
     assert set(budgets) == set(load_budget.collect(root, None))
+
+
+def test_repo_base_is_enforced_and_inside_its_budget() -> None:
+    root = load_budget.ROOT
+    budgets = json.loads((root / load_budget.BUDGET_FILE).read_text(encoding="utf-8"))
+    base = budgets[load_budget.BASE]
+    total = sum(load_budget.collect(root, None)[load_budget.BASE].values())
+    assert base["enforced"] and total <= base["budget"]

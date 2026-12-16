@@ -3,6 +3,10 @@
     "PYTHONIOENCODING": "utf-8",
     "DISABLE_TELEMETRY": "1"
   },
+  "claudeMdExcludes": [
+    "**/claude-config/CLAUDE.md",
+    "**/.claude/worktrees/*/CLAUDE.md"
+  ],
   "permissions": {
     "allow": [
       "mcp__github__get_me",
@@ -44,6 +48,11 @@
             "type": "command",
             "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/cloud_refresh.py\"",
             "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "\"$(command -v python3 || command -v python)\" \"$HOME/.claude/hooks/env_rules.py\"",
+            "timeout": 10
           }
         ]
       }

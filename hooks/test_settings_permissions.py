@@ -152,3 +152,24 @@ def test_stale_orchestrator_guard_is_wired():
     }
     assert hook_matchers(settings, "PostToolUse", script) == {"mcp__.*__create_session"}
     assert hook_matchers(settings, "Stop", script) == {""}
+
+
+def test_env_rules_hook_runs_at_session_start_after_the_refresh() -> None:
+    settings = json.loads(SETTINGS.read_text(encoding="utf-8"))
+    commands = [
+        hook["command"]
+        for group in settings["hooks"]["SessionStart"]
+        for hook in group["hooks"]
+    ]
+    refresh = next(i for i, c in enumerate(commands) if "cloud_refresh.py" in c)
+    env = next(i for i, c in enumerate(commands) if "env_rules.py" in c)
+    assert refresh < env
+
+
+def test_claude_md_excludes_never_cover_the_global_file() -> None:
+    settings = json.loads(SETTINGS.read_text(encoding="utf-8"))
+    patterns = settings["claudeMdExcludes"]
+    assert patterns
+    for pattern in patterns:
+        assert not pattern.endswith("/.claude/CLAUDE.md")
+        assert "claude-config" in pattern or "worktrees" in pattern

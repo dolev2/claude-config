@@ -178,9 +178,9 @@ REPO=https://github.com/dolev2/claude-config
 4. **ביצוע בסשן במחשב, עם גישה לריפו:** הסשן משנה את הריפו בעצמו. התוכנית כותבת את הצעד בכל זאת, כי ייתכן שבן של מתזמר יבצע אותה בענן.
 
 ## מה עוד שונה בסשן ענן
-GraphQL חסום (עובדות הסביבה: `rules/env-cloud.md`): הסקריפטים קוראים רק דרך REST (claude-config #138), והסקילים עובדים דרך הטבלה בסעיף "פקודות GitHub בסשן ענן".
+GraphQL חסום (עובדות הסביבה: `env/cloud.md`): הסקריפטים קוראים רק דרך REST (claude-config #138), והסקילים עובדים דרך הטבלה בסעיף "פקודות GitHub בסשן ענן".
 
 ה-branch, ה-worktree, הניקוי אחרי מיזוג ושם הסשן: `git-flow.md`, הסעיף "בסשן ענן" (claude-config #134).
 
-כללי Windows ב-`rules/env-windows.md` לא חלים בענן, חוץ מהסעיף "מה חייב לעבוד גם מחוץ ל-Windows". מה מותקן בענן, ומה נשאר למחשב: `rules/env-cloud.md` (claude-config #136).
+כללי Windows ב-`env/windows.md` לא חלים בענן, חוץ מהסעיף "מה חייב לעבוד גם מחוץ ל-Windows". מה מותקן בענן, ומה נשאר למחשב: `env/cloud.md` (claude-config #136).
 הבדיקה הוויזואלית בענן היא צילומי מסך ב-Playwright (`ux.md`), והאפליקציה לסקירה עולה בתוך הסשן (`review-app.md`).
