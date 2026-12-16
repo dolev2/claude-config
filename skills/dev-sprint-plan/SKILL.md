@@ -135,8 +135,7 @@ every issue that changed, and the new order.
 
 ## Step 5: Explain the sprint, then ask before the orchestrator
 
-Always, also when Dolev chose nothing or there were no proposals (S-1.114, "מה דולב רואה",
-items 4 and 5). One message, in Hebrew, by the global rules:
+Always, also when Dolev chose nothing or there were no proposals ("מה דולב רואה", items 4 and 5, in the spec). One message, in Hebrew, by the global rules:
 1. **The sprint in plain words:** what it is about, its goals, how many issues, which runs
    first and what comes after it (the `rank_issues.py` order of step 4), and what waits for
    Dolev before it starts (an answer, a review, a merge).
@@ -144,7 +143,7 @@ items 4 and 5). One message, in Hebrew, by the global rules:
    issue opened, a link added or removed, an issue moved, a goal added, a label or line fixed, a
    merge or a split. Nothing changed: one line that says so.
 
-Then one question, when Dolev is in the chat (`chat-decisions.md`, S-1.70): "להריץ את המתזמר על
+Then one question, when Dolev is in the chat (`reference/chat-decisions.md`, "המבחן של 'דולב בצ'אט'"): "להריץ את המתזמר על
 הספרינט?". Recommend running it, unless an open question of his blocks the first issue; then
 recommend "לא עכשיו".
 1. **"כן":** invoke `dev-orchestrate` in this session. It decides by itself where it can run
