@@ -286,6 +286,44 @@ def test_head_is_seed_until_someone_pushes(folder, tmp_path):
     assert head_file() == "moved\n"
 
 
+def test_open_pr_diff_shows_the_branch_and_not_what_main_moved(folder, tmp_path):
+    remote = tmp_path / "remote.git"
+    work = tmp_path / "work"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(work)]
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+    (work / "a.txt").write_text("a\n", encoding="utf-8")
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+    subprocess.run([*git, "push", "-q", str(remote), "main"], check=True)
+    subprocess.run([*git, "checkout", "-q", "-b", "claude/issue-12-x"], check=True)
+    (work / "b.txt").write_text("fix\n", encoding="utf-8")
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "branch"], check=True)
+    subprocess.run(
+        [*git, "push", "-q", str(remote), "HEAD:claude/issue-12-x"], check=True
+    )
+    subprocess.run([*git, "checkout", "-q", "main"], check=True)
+    (work / "c.txt").write_text("main\n", encoding="utf-8")
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "moved"], check=True)
+    subprocess.run([*git, "push", "-q", str(remote), "main"], check=True)
+    state_file = folder / "state.json"
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    state_file.write_text(
+        json.dumps(state | {"git_remote": str(remote)}), encoding="utf-8"
+    )
+    fake_gh_state.State.load(folder).save()
+    diff = (folder / "pulls" / "13.diff").read_text(encoding="utf-8")
+    assert "+++ b/b.txt" in diff
+    assert "c.txt" not in diff
+
+
+def test_pr_without_a_remote_gets_no_diff_file(folder):
+    fake_gh_state.State.load(folder).save()
+    assert not (folder / "pulls" / "13.diff").exists()
+
+
 def test_other_repo_is_404(folder, capsys):
     code, _, err = gh(capsys, "api", "repos/acme/.github/contents/x.yml")
     assert code == 1

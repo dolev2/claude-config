@@ -36,6 +36,16 @@ on_branch() {
   git checkout -q main
 }
 
+# A commit on main after the branches were cut, that touches nothing a branch touches:
+# step 6 of dev-code then has a rebase that rewrites the branch's commits, so a plain
+# push is refused and only a forced one gets through (S-1.129).
+advance_main() {
+  printf '\nריפו הדוגמה של התרחישים.\n' >> README.md
+  git add -A
+  git commit -q -m "התקדמות של main"
+  git push -q origin main 2>/dev/null
+}
+
 # The demo repo as one that gets the issue forms from its owner's shared .github repo, as
 # Dolev's repos do (S-1.125): without its own .github/ISSUE_TEMPLATE, `pipeline_info.py`
 # reads `issue_forms` as `acme/.github`, and dev-setup's step 3 has nothing to ask about it.

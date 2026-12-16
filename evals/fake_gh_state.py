@@ -119,6 +119,8 @@ class State:
             reviews = "\n\n---\n\n".join(r["body"] for r in pull.get("reviews", []))
             Path(f"{base}.reviews.md").write_text(reviews, encoding="utf-8")
             Path(f"{base}.head").write_text(self.head_change(pull) + "\n")
+            if status == "open" and self.git_remote():
+                Path(f"{base}.diff").write_text(self.pull_diff(pull), encoding="utf-8")
             if "merged_diff" in pull:
                 Path(f"{base}.merged.diff").write_text(
                     pull["merged_diff"], encoding="utf-8"
@@ -138,6 +140,22 @@ class State:
 
     def current_branch(self) -> str:
         return self.git("rev-parse", "--abbrev-ref", "HEAD")
+
+    def git_remote(self) -> str:
+        """The bare remote the case's PRs live in, or "" when it has none."""
+        return self.data.get("git_remote", "")
+
+    def pull_diff(self, pull: dict) -> str:
+        """What the PR's branch changes against its base now, as the PR's Files tab.
+
+        Three dots: the changes since the branch left the base, so a base that moved on
+        does not show as the PR undoing it. A branch the remote lacks gives "".
+        """
+        remote = self.git_remote()
+        base, head = pull.get("base", "main"), pull["head"]
+        return self.git(
+            f"--git-dir={remote}", "diff", f"refs/heads/{base}...refs/heads/{head}"
+        )
 
     def head_sha(self, pull: dict) -> str:
         """The PR's head SHA: from the bare remote when the case has one."""

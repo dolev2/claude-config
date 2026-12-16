@@ -1,4 +1,5 @@
 """Read the pattern of a regex grader, and find what the eval engine cannot read in it.
+The graders of the cases are read here too, by their tests: `grader` and `passes`.
 
 The engine that runs the cases matches a grader's pattern in JavaScript, not in Python.
 Python's start and end of input anchors and inline flags are not JavaScript, so a grader
@@ -7,6 +8,8 @@ that uses them fails even when the skill was right (S-1.49, S-1.71).
 
 import re
 from pathlib import Path
+
+EVALS = Path(__file__).parent
 
 PATTERN_LINE = "pattern: '"
 
@@ -62,3 +65,19 @@ def unsupported(pattern: str) -> list[str]:
         )
         finds.append(f"inline flag ({group}: write {fixes}")
     return finds
+
+
+def grader(case: str, name: str) -> tuple[re.Pattern, str]:
+    """A case's regex grader, and its match rule ("" when it only has to match)."""
+    path = EVALS / "cases" / case / "graders" / f"{name}.md"
+    text = path.read_text(encoding="utf-8")
+    rule = re.search(r'^match: "([^"]+)"', text, re.MULTILINE)
+    return re.compile(regex_pattern(path)), rule.group(1) if rule else ""
+
+
+def passes(case: str, name: str, content: str) -> bool:
+    """Whether the case's grader passes on the content, as the engine counts it."""
+    pattern, rule = grader(case, name)
+    if rule.startswith("count:"):
+        return len(pattern.findall(content)) == int(rule.split(":")[1])
+    return bool(pattern.search(content))
