@@ -37,7 +37,7 @@
   },
   "dev-spec": {
     "budget": 104448,
-    "enforced": false
+    "enforced": true
   },
   "dev-sprint-plan": {
     "budget": 73728,
