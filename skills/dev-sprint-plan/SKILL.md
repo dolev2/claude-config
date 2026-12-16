@@ -118,6 +118,8 @@ in the report, with your recommendation, and nothing changes.
 His choice in the window is his decision (`reference/chat-decisions.md`), also for moving an issue out of
 `Triage`. Apply each by its owner:
 
+Every edit of an issue body follows `reference/issue-body.md`, "עריכת הגוף" (read the body fresh first).
+
 1. **A link added or removed:** the link and the `תלוי ב:` line together (`dependencies.md`).
 2. **A move into or out of the sprint:** the milestone, then the goal line rewritten for the
    new sprint, or deleted for `Triage` (`pipeline.md`, "מטרות הספרינט", item 3).
