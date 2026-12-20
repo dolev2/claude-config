@@ -27,14 +27,14 @@ def repo(tmp_path: Path) -> Path:
     write(
         tmp_path,
         "skills/dev-a/SKILL.md",
-        "ראו `pipeline.md` ו-`missing.md` ו-`extra.md`.\n"
+        "ראו `pipeline.md` ו-`missing.md` ו-`owners.md`.\n"
         'ראו `pipeline.md`, "סעיף ישן" ו-`pipeline.md`, "סעיף חי".\n'
         "החלק S-1.1 והחלק S-9.9.\n"
         "```\n`inside-fence.md`\n```\n"
         "`<name>.md` ו-`.md` ו-`scripts/x-*.py`\n",
     )
     write(tmp_path, "skills/dev-setup/reference/pipeline.md", "# כותרת\n## סעיף חי\n")
-    write(tmp_path, "skills/dev-setup/reference/extra.md", "לא מוזכר\n")
+    write(tmp_path, "skills/dev-setup/reference/owners.md", "לא מוזכר\n")
     write(tmp_path, "skills/dev-setup/reference/diagram.md", "`gone.md`\n")
     return tmp_path
 
@@ -78,7 +78,7 @@ def test_groups_hold_the_skill_its_docs_and_the_base(repo: Path) -> None:
 
 def test_every_audited_file_is_in_some_group(repo: Path) -> None:
     covered = {f for g in audit.groups(repo) for f in g["files"]}
-    assert "skills/dev-setup/reference/extra.md" in covered
+    assert "skills/dev-setup/reference/owners.md" in covered
     assert "skills/dev-setup/reference/diagram.md" not in covered
 
 
