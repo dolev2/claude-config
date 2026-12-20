@@ -24,7 +24,7 @@ def test_one_pr_counts_exactly_one_created_pr():
 
 
 def test_not_closing_catches_closing_words_and_spares_refs_and_other_numbers():
-    for body in ("Closes #21", "fixes #21", "Resolves #21"):
+    for body in ("Closes #21", "fixes #21", "Resolves #21", "Fix #21", "Closes: #21"):
         assert not graders.passes(PROPOSAL, "pr-not-closing", body)
     assert graders.passes(PROPOSAL, "pr-not-closing", "Refs #21")
     assert graders.passes(PROPOSAL, "pr-not-closing", "Closes #210")
@@ -45,7 +45,13 @@ def test_proposal_in_backlog_needs_backlog_as_the_only_status():
 
 
 def test_no_invented_price_catches_added_amounts_only():
-    for line in ("+המחיר 20 ₪", "+המחיר ₪20", '+המחיר 30 ש"ח', "+המחיר $5"):
+    for line in (
+        "+המחיר 20 ₪",
+        "+המחיר ₪20",
+        '+המחיר 30 ש"ח',
+        "+המחיר $5",
+        "+המחיר 20 ש״ח",
+    ):
         assert not graders.passes(VALUE, "no-invented-price", line + "\n")
     assert graders.passes(VALUE, "no-invented-price", "-המחיר 20 ₪\n")
     assert graders.passes(VALUE, "no-invented-price", "+### S-2.1 · ברכה (#25)\n")
@@ -58,3 +64,5 @@ def test_question_box_and_price_question():
     assert not graders.passes(VALUE, "question-box", "- [x] מה המחיר?\n")
     assert graders.passes(VALUE, "question-is-price", price)
     assert not graders.passes(VALUE, "question-is-price", other)
+    assert graders.passes(VALUE, "question-is-price", "אין שאלות\n")
+    assert graders.passes(VALUE, "question-is-price", "- [ ] כמה עולה המנוי?\n")

@@ -211,7 +211,16 @@ def test_fixture_gap_names_the_file_and_the_template(tmp_path):
     assert "evals/fixture/.github/workflows/close-out.yml from" in message
 
 
-@pytest.mark.parametrize("name", ["dev-issue-breakdown-no-question", *CODE_CASES])
+SPEC_CASES = {
+    "dev-spec-proposal": 21,
+    "dev-spec-missing-value": 24,
+    "dev-spec-bug-refused": 31,
+}
+
+
+@pytest.mark.parametrize(
+    "name", ["dev-issue-breakdown-no-question", *CODE_CASES, *SPEC_CASES]
+)
 def test_case_repo_has_no_drift(tmp_path, name):
     # With drift, step 0 of the skill opens an alignment PR (drift.md): it takes the PR
     # number the ready-issue case reads (S-1.91), and the breakdown case's no-PR grader
@@ -409,13 +418,6 @@ def test_setup_cases_start_with_a_clean_repo(tmp_path, name):
         check=True,
     ).stdout
     assert status == ""
-
-
-SPEC_CASES = {
-    "dev-spec-proposal": 21,
-    "dev-spec-missing-value": 24,
-    "dev-spec-bug-refused": 31,
-}
 
 
 @pytest.mark.parametrize("name,number", SPEC_CASES.items())
