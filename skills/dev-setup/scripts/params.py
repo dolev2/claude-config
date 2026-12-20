@@ -57,34 +57,18 @@ COPIES: dict[str, list[tuple[str, str, int]]] = {
     "children": [
         ("skills/dev-orchestrate/SKILL.md", r"up to (\d+) at a time", 0),
         (f"{SKILLS}/diagram.md", r"עד (\d+) במקביל, לכל ריפו", 0),
-        (f"{SKILLS}/issue-lifecycle.html", r"עד (\d+) בנים פעילים לכל ריפו", 0),
-        (
-            f"{SKILLS}/issue-lifecycle-en.html",
-            r"Up to (\d+) active children per repo",
-            0,
-        ),
         (f"{SKILLS}/orchestrate-local.md", r"ועד (\d+) בנים רצים עליו במקביל", 0),
         (SPEC, r"עד (\d+) בנים פעילים לכל ריפו: בן שמתכנן", 0),
         (SPEC, r"ועד (\d+) בנים רצים עליו במקביל", 0),
         (SPEC, r"ועד (\d+) בנים פעילים לכל ריפו \(S-2\.1\)", 0),
     ],
     "wip-limit": [
-        (f"{SKILLS}/issue-lifecycle.html", r"(\d+) ומעלה ממתינות לסקירה", 0),
-        (
-            f"{SKILLS}/issue-lifecycle-en.html",
-            r"with (\d+) or more waiting for review",
-            0,
-        ),
         (f"{SKILLS}/diagram.md", r"(\d+) או יותר ממתינים", 0),
     ],
     "plan-batch": [
         (f"{SKILLS}/diagram.md", r"עד (\d+) פריטים בכל ריצה", 0),
-        (f"{SKILLS}/issue-lifecycle.html", r"עד (\d+) issues בריצה", 0),
-        (f"{SKILLS}/issue-lifecycle-en.html", r"up to (\d+) issues per run", 0),
     ],
     "overlap-wait": [
-        (f"{SKILLS}/issue-lifecycle.html", r"והוא מחכה לסופה, עד (\d+) דקות", 0),
-        (f"{SKILLS}/issue-lifecycle-en.html", r"to end, up to (\d+) minutes", 0),
         (SPEC, r"עד (\d+) דקות, ואז ממשיך לקוד", 0),
     ],
     "escalation-share": [

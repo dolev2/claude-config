@@ -42,7 +42,7 @@ How to split a task, when that is the request:
 ```bash
 gh api repos/<owner>/.github/contents/.github/ISSUE_TEMPLATE/task.yml -H "Accept: application/vnd.github.raw"
 ```
-(`bug.yml` next to it.) `unknown (no access from this session)` is not a place: read the forms from a read-only clone instead, which the session's git proxy serves for a public repo without attaching it: `git clone --depth 1 https://github.com/<owner>/.github <scratchpad>/owner-github`.
+(`bug.yml` next to it.) `unknown (no access from this session)` is not a place: `reference/setup.md`, "טפסי ה-issues: עותק אחד ב-dolev2/.github", says how to read the forms from a read-only clone.
 Edit bodies as `reference/issue-body.md`, "עריכת הגוף", says.
 
 Exactly the sections of the task form (`task.yml`), in its order and with

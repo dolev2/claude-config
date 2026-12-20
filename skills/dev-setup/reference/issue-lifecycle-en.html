@@ -50,12 +50,8 @@ section { display: grid; gap: 14px; }
 
 /* SVG styling through tokens */
 svg text { font-family: var(--font-body); fill: var(--ink); }
-svg .m { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
 svg .s { font-size: 12px; fill: var(--muted); }
-svg .lane { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
-.lane-bg { stroke: none; opacity: 0.35; }
 .lane-bg.human { fill: var(--human-fill); } .lane-bg.claude { fill: var(--claude-fill); } .lane-bg.auto { fill: var(--auto-fill); }
-svg .lane-t { font-size: 13px; font-weight: 600; }
 svg .lane-t.human { fill: var(--human); } svg .lane-t.claude { fill: var(--claude); } svg .lane-t.auto { fill: var(--auto); }
 .chip { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
 svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
@@ -71,64 +67,11 @@ svg .col-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
 .wtag { stroke-width: 1.2; } .wtag.human { fill: var(--human); stroke: var(--human); } .wtag.claude { fill: var(--claude); stroke: var(--claude); } .wtag.auto { fill: var(--auto); stroke: var(--auto); }
 svg .wtag-t { font-size: 11px; font-weight: 700; fill: var(--surface); }
 .map-h3 { margin: 20px 0 8px; }
-.has-fmt { cursor: pointer; }
-.has-fmt:focus { outline: none; }
-.has-fmt:focus-visible > rect:first-of-type, .has-fmt:hover > rect:first-of-type { stroke-width: 2.6; }
-.fmt-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
-svg .fmt-i { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--muted); }
-.has-fmt:hover .fmt-dot, .has-fmt:focus-visible .fmt-dot { fill: var(--ink); stroke: var(--ink); }
-.has-fmt:hover .fmt-i, .has-fmt:focus-visible .fmt-i { fill: var(--surface); }
-.fmt-k { display: inline-block; width: 15px; height: 15px; line-height: 13px; text-align: center; border: 1.2px solid var(--muted); border-radius: 50%; font: 700 11px var(--font-mono); color: var(--muted); }
-.fmt-dlg { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 100vw); max-width: 100vw; height: 100%; max-height: 100%; padding: 0;
-  border: none; border-inline-start: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: -8px 0 24px rgb(0 0 0 / 0.18); }
-.fmt-dlg::backdrop { background: rgb(0 0 0 / 0.35); }
-.fmt-in { padding: 20px 22px 32px; }
-.fmt-x { float: inline-end; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
-.fmt-dlg h3 { margin: 4px 0 12px; font-size: 19px; }
-.fmt-dlg h4 { margin: 18px 0 6px; font-size: 13px; color: var(--muted); }
-.fmt-dlg ol, .fmt-dlg ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.65; }
-.fmt-note { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
-.fmt-place { display: inline-block; margin: 10px 0 4px; padding: 2px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1.2px solid; }
-.fmt-place.p-body, .fmt-place.p-new { color: var(--claude); background: var(--claude-fill); }
-.fmt-place.p-comment, .fmt-place.p-review { color: var(--human); background: var(--human-fill); }
-.fmt-place.p-pr, .fmt-place.p-file { color: var(--ink); background: var(--code-bg); }
-.fmt-place.p-labels { color: var(--muted); background: var(--bg); }
-.fmt-dlg pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono);
-  font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; }
 .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 .edge-gate { stroke: var(--gate); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
-.bracket { stroke: var(--line); stroke-width: 2; fill: none; }
 .arrowhead { fill: var(--muted); }
-.main-line { stroke: var(--ink); stroke-width: 3; fill: none; }
-.branch-line { stroke: var(--claude); stroke-width: 3; fill: none; }
-.faded { stroke: var(--claude); stroke-width: 2; fill: none; stroke-dasharray: 4 5; opacity: 0.6; }
-.c-main { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
-.c-branch { fill: var(--surface); stroke: var(--claude); stroke-width: 2.5; }
-.c-merge { fill: var(--auto); stroke: var(--auto); stroke-width: 2.5; }
-.wt-box { fill: var(--claude-fill); stroke: var(--claude); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.55; }
-.badge { fill: var(--ink); }
-.badge-t { fill: var(--surface); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
-.zone { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
-svg .zone-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
-svg .mono-s { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
-.arrowhead-ink { fill: var(--ink); }
-.io { stroke: var(--ink); stroke-width: 1.8; fill: none; }
-.io-force { stroke: var(--gate); stroke-width: 2.2; fill: none; }
-.agent-line { stroke: var(--claude); stroke-width: 2; fill: none; opacity: 0.75; }
-.c-agent { fill: var(--surface); stroke: var(--claude); stroke-width: 2; }
-svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
-.keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 16px; font-size: 13px; color: var(--muted); }
-.keys li { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.keys svg { flex: none; }
-.keys b { color: var(--ink); font-weight: 500; }
 
 /* git steps under the graph */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; min-width: 0; }
-.steps .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--surface);
-  font-family: var(--font-mono); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
-.steps b { display: block; }
-.steps code { word-break: break-all; }
 
 /* Stage ledger */
 .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; }
@@ -152,10 +95,6 @@ svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--clau
 .arrow { color: var(--muted); padding: 0 4px; }
 .flowline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.rule .enf { font-size: 12px; color: var(--muted); }
-.rule .enf.hook { color: var(--gate); }
 .owner { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-inline-start: 6px; max-width: 100%; }
 .owner code { word-break: break-word; }
 .rule .owner { justify-self: start; margin-inline-start: 0; }
@@ -169,26 +108,12 @@ svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--clau
 @media (max-width: 400px) { .rules { grid-template-columns: 1fr; } }
 a { color: var(--claude); }
 a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
-.where { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
-.where th, .where td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; }
-.where th { color: var(--muted); font-weight: 600; font-size: 13px; }
-.where code { white-space: nowrap; }
-.life { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: life; }
-.life li { counter-increment: life; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid; font-size: 14px; min-width: 0; }
-.life li::before { content: counter(life); font-size: 12px; font-weight: 600; color: var(--muted); }
-.life li p { margin: 0; }
 .life li.human { background: var(--human-fill); border-color: var(--human); }
 .life li.claude { background: var(--claude-fill); border-color: var(--claude); }
 .life li.auto { background: var(--auto-fill); border-color: var(--auto); }
 .life li.gate { background: var(--gate-fill); border-color: var(--gate); }
-.life li strong { font-weight: 600; }
 @media (max-width: 860px) { .life { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .life { grid-template-columns: minmax(0, 1fr); } }
-.keeps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; font-size: 14px; }
-.keeps div { padding: 10px 12px; border-radius: 8px; border: 1.5px solid; }
-.keeps .kept { background: var(--auto-fill); border-color: var(--auto); }
-.keeps .lost { background: var(--gate-fill); border-color: var(--gate); }
-.keeps p { margin: 0; }
 @media (max-width: 480px) { .keeps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
@@ -211,7 +136,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">State map</h2>
   <p>Two maps: one for a task and one for a bug. Each column is a <code>status:*</code> label, from the "Start" column to <code>done</code>.</p>
   <p>Each box has two tags. The colored tag on top says who has the issue: Dolev, Claude, or no one (closed). The tag at the bottom says which skill works on the step.</p>
-  <p>Click a box with an <span class="fmt-k">i</span> to see what the step writes on GitHub, and in what format.</p>
+  <p>What each step writes on GitHub, and in what format: <span class="owner">the full rule: <code>issue-body.md</code></span></p>
   <p>A status with two steps gets two boxes in the same column. So <code>in-review</code>: a PR that does not go to Dolev is with the pre-merge reviewer, and <code>backlog</code>: a parent keeps the label while its children are at work. A PR with a reason to go to Dolev goes straight to Dolev, with no reviewer.</p>
   <p>A task starts as a proposal in <code>backlog</code>, and <code>dev-spec</code> writes its spec as a PR. After the merge, with one part, the same issue goes on to planning. With several parts, the issue becomes a parent, and each part gets a child in <code>explore</code>. A task opens straight in <code>explore</code> only when an open spec part already waits for it.</p>
   <p>The parent closes when its last child closes, and gets <code>done</code>. When every child was cancelled, it closes as "not planned" and keeps <code>backlog</code>.</p>
@@ -240,119 +165,95 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="1052" y="30" text-anchor="middle" class="col-m">needs-repair</text>
       <rect x="1135" y="6" width="154" height="360" rx="10" class="col-bg"/>
       <text x="1212" y="30" text-anchor="middle" class="col-m">done</text>
-      <g class="has-fmt" data-fmt="proposal" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A proposal opens">
+      <g>
       <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
       <text x="92" y="83" text-anchor="middle" class="s">A proposal opens</text>
       <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
       <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      <circle cx="139" cy="58" r="8" class="fmt-dot"/>
-      <text x="139" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="spec" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The spec is written">
+      <g>
       <rect x="189" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="252" y="83" text-anchor="middle" class="s">Awaits its spec</text>
       <rect x="217" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="252" y="106" text-anchor="middle" class="chip-t">dev-spec</text>
       <rect x="197" y="49" width="51" height="18" rx="9" class="wtag human"/>
       <text x="222" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
-      <circle cx="299" cy="58" r="8" class="fmt-dot"/>
-      <text x="299" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="parent" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Parent waits">
+      <g>
       <rect x="189" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="252" y="291" text-anchor="middle" class="s">Parent waits</text>
       <rect x="214" y="301" width="77" height="19" rx="9" class="chip"/>
       <text x="252" y="314" text-anchor="middle" class="chip-t">dev-issue</text>
       <rect x="197" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="226" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="299" cy="266" r="8" class="fmt-dot"/>
-      <text x="299" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The plan is written">
+      <g>
       <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="412" y="83" text-anchor="middle" class="s">Waiting for a plan</text>
       <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="412" y="106" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="357" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="386" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="459" cy="58" r="8" class="fmt-dot"/>
-      <text x="459" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="questions" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A question for Dolev">
+      <g>
       <rect x="509" y="162" width="126" height="62" rx="8" class="n-human"/>
       <text x="572" y="187" text-anchor="middle" class="s">Dolev answers</text>
       <rect x="537" y="197" width="70" height="19" rx="9" class="chip"/>
       <text x="572" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="517" y="153" width="51" height="18" rx="9" class="wtag human"/>
       <text x="542" y="166" text-anchor="middle" class="wtag-t">Dolev</text>
-      <circle cx="619" cy="162" r="8" class="fmt-dot"/>
-      <text x="619" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="handoff" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The code is written: hand-off">
+      <g>
       <rect x="669" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="732" y="83" text-anchor="middle" class="s">Planned, no question</text>
       <rect x="697" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="732" y="106" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="677" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="706" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="779" cy="58" r="8" class="fmt-dot"/>
-      <text x="779" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="dolev" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Dolev reviews">
+      <g>
       <rect x="829" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="892" y="83" text-anchor="middle" class="s">Approves the merge</text>
       <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="837" y="49" width="51" height="18" rx="9" class="wtag human"/>
       <text x="862" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
-      <circle cx="939" cy="58" r="8" class="fmt-dot"/>
-      <text x="939" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="review" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The pre-merge reviewer">
+      <g>
       <rect x="829" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="892" y="187" text-anchor="middle" class="s">Pre-merge review</text>
       <rect x="829" y="197" width="126" height="19" rx="9" class="chip"/>
       <text x="892" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
       <rect x="837" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="866" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="939" cy="162" r="8" class="fmt-dot"/>
-      <text x="939" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="gate" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The open-questions gate">
+      <g>
       <rect x="829" y="266" width="126" height="62" rx="8" class="n-gate"/>
       <text x="892" y="291" text-anchor="middle" class="s">Unchecked box: warns</text>
-      <circle cx="939" cy="266" r="8" class="fmt-dot"/>
-      <text x="939" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="repair" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A repair round">
+      <g>
       <rect x="989" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="1052" y="291" text-anchor="middle" class="s">Sent back for a fix</text>
       <rect x="1017" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="1052" y="314" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="997" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="1026" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="1099" cy="266" r="8" class="fmt-dot"/>
-      <text x="1099" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Merged and closed">
+      <g>
       <rect x="1149" y="58" width="126" height="62" rx="8" class="n-auto"/>
       <text x="1212" y="83" text-anchor="middle" class="s">Merged, issue closed</text>
       <rect x="1177" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="1212" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1157" y="49" width="58" height="18" rx="9" class="wtag auto"/>
       <text x="1186" y="62" text-anchor="middle" class="wtag-t">Closed</text>
-      <circle cx="1259" cy="58" r="8" class="fmt-dot"/>
-      <text x="1259" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="parent_done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The parent closes">
+      <g>
       <rect x="1149" y="266" width="126" height="62" rx="8" class="n-auto"/>
       <text x="1212" y="291" text-anchor="middle" class="s">Parent closed</text>
       <rect x="1177" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="1212" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1157" y="257" width="58" height="18" rx="9" class="wtag auto"/>
       <text x="1186" y="270" text-anchor="middle" class="wtag-t">Closed</text>
-      <circle cx="1259" cy="266" r="8" class="fmt-dot"/>
-      <text x="1259" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
       <path d="M795 85 L825 85" class="edge" marker-end="url(#ah-task)"/>
       <text x="812" y="65" text-anchor="middle" class="s">Direct</text>
@@ -407,79 +308,63 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="732" y="30" text-anchor="middle" class="col-m">needs-repair</text>
       <rect x="815" y="6" width="154" height="318" rx="10" class="col-bg"/>
       <text x="892" y="30" text-anchor="middle" class="col-m">done</text>
-      <g class="has-fmt" data-fmt="bug" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A bug opens">
+      <g>
       <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
       <text x="92" y="83" text-anchor="middle" class="s">A bug opens</text>
       <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
       <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      <circle cx="139" cy="58" r="8" class="fmt-dot"/>
-      <text x="139" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="full_plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A full plan for a bug">
+      <g>
       <rect x="189" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="252" y="187" text-anchor="middle" class="s">Full plan</text>
       <rect x="217" y="197" width="70" height="19" rx="9" class="chip"/>
       <text x="252" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="197" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="226" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="299" cy="162" r="8" class="fmt-dot"/>
-      <text x="299" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="bug_plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A short plan for a bug">
+      <g>
       <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="412" y="83" text-anchor="middle" class="s">Short plan</text>
       <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="412" y="106" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="357" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="386" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="459" cy="58" r="8" class="fmt-dot"/>
-      <text x="459" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="dolev" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Dolev reviews">
+      <g>
       <rect x="509" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="572" y="83" text-anchor="middle" class="s">Approves the merge</text>
       <rect x="537" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="572" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="517" y="49" width="51" height="18" rx="9" class="wtag human"/>
       <text x="542" y="62" text-anchor="middle" class="wtag-t">Dolev</text>
-      <circle cx="619" cy="58" r="8" class="fmt-dot"/>
-      <text x="619" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="review" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The pre-merge reviewer">
+      <g>
       <rect x="509" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="572" y="187" text-anchor="middle" class="s">Pre-merge review</text>
       <rect x="509" y="197" width="126" height="19" rx="9" class="chip"/>
       <text x="572" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
       <rect x="517" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="546" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="619" cy="162" r="8" class="fmt-dot"/>
-      <text x="619" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="gate" tabindex="0" role="button" aria-haspopup="dialog" aria-label="The open-questions gate">
+      <g>
       <rect x="509" y="266" width="126" height="62" rx="8" class="n-gate"/>
       <text x="572" y="291" text-anchor="middle" class="s">Unchecked box: warns</text>
-      <circle cx="619" cy="266" r="8" class="fmt-dot"/>
-      <text x="619" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="repair" tabindex="0" role="button" aria-haspopup="dialog" aria-label="A repair round">
+      <g>
       <rect x="669" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="732" y="291" text-anchor="middle" class="s">Sent back for a fix</text>
       <rect x="697" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="732" y="314" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="677" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="706" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="779" cy="266" r="8" class="fmt-dot"/>
-      <text x="779" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Merged and closed">
+      <g>
       <rect x="829" y="58" width="126" height="62" rx="8" class="n-auto"/>
       <text x="892" y="83" text-anchor="middle" class="s">Merged, issue closed</text>
       <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="837" y="49" width="58" height="18" rx="9" class="wtag auto"/>
       <text x="866" y="62" text-anchor="middle" class="wtag-t">Closed</text>
-      <circle cx="939" cy="58" r="8" class="fmt-dot"/>
-      <text x="939" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
       <path d="M155 89 L345 89" class="edge" marker-end="url(#ah-bug)"/>
       <text x="252" y="83" text-anchor="middle" class="s">Straight to code</text>
@@ -504,476 +389,6 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <path d="M532 266 L532 228" class="edge-gate" marker-end="url(#ah-bug)"/>
     </svg>
   </div>
-  <dialog id="fmt-dlg" class="fmt-dlg" dir="ltr">
-    <div class="fmt-in">
-      <button type="button" class="fmt-x" aria-label="Close">×</button>
-      <div class="fmt-body" data-fmt="proposal" hidden>
-        <h3 id="fmt-h-proposal">A proposal opens</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A new issue in the task form.</li><li>Labels: <code>task</code>, <code>area:*</code> and <code>status:backlog</code>.</li><li>Milestone: <code>Triage</code>, or the sprint Dolev chose.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-new">New issue: its body</div>
-        <pre>### In one line
-&lt;what can be done once it is finished, in one sentence&gt;
-
-### What we want
-&lt;what should happen, and why&gt;
-*Check:* &lt;how Dolev will know it works&gt;
-
-### Context / links
-&lt;where the proposal came from&gt;
-
----
-### Plan
-_No plan yet._
-
-### Open questions
-_No open questions._</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, step 2</a>: <code>skills/dev-issue/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">Follow-up tasks</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="spec" hidden>
-        <h3 id="fmt-h-spec">The spec is written</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A PR named "Spec: &lt;the topic&gt;", with a chapter or parts in the spec file.</li><li>A comment on the issue with the PR link and a "Models" line.</li><li>The label does not change: <code>status:backlog</code> until the merge.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-pr">The PR body</div>
-        <pre>&lt;the topic, in one line&gt;
-- S-&lt;n&gt;.&lt;m&gt; · &lt;part name&gt;
-
-### Open questions
-- [ ] &lt;question, the options and the recommendation&gt;
-
-Refs #&lt;N&gt;</pre>
-        <div class="fmt-place p-file">A file in the repo</div>
-        <pre>docs/specs/&lt;repo&gt;.md
-### S-&lt;n&gt;.&lt;m&gt; · &lt;part name&gt;
-**Status:** open (#&lt;N&gt;)
-&lt;what it does and for whom, what is seen in each state, and what is out&gt;</pre>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>The spec PR: &lt;link&gt;
-Models: &lt;the line from usage.py models&gt;</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">The spec PR</a>: <code>skills/dev-setup/reference/specs.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/docs/specs/README.md" target="_blank" rel="noopener">The format of a part</a>: <code>docs/specs/README.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="parent" hidden>
-        <h3 id="fmt-h-parent">Parent waits</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A child per part, with an "Spec:" line for its own part, attached as a sub-issue.</li><li>The parent's "What we want" becomes a checklist of the children.</li><li>The parent keeps <code>status:backlog</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>### What we want
-- [ ] #&lt;A&gt; &lt;first part name&gt;
-- [ ] #&lt;B&gt; &lt;second part name&gt;
-Out of scope: &lt;what, and where&gt;
-
-### Context / links
-Spec: docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;, S-&lt;n&gt;.&lt;k&gt;</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, "breaking down a spec"</a>: <code>skills/dev-issue/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">After the merge</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="plan" hidden>
-        <h3 id="fmt-h-plan">The plan is written</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>The Plan section in the issue body, in its short form: the "what" is already in the spec.</li><li>No question: the label moves to <code>status:ready-to-execute</code>, and the code starts at once.</li><li>A question: the label moves to <code>status:plan-questions</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>### Plan
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### In short
-- **Spec:** &lt;file&gt; &lt;id&gt; · &lt;part name&gt;
-- **Where in the spec:** &lt;3–5 sentences: the chapter, the problem, what comes before and after&gt;
-- **Decisions waiting for Dolev:** &lt;"questions 1–2 below", or "none"&gt;
-
-#### Technical detail
-##### The approach
-##### Files expected to change
-##### Tests
-
-#### Plan change log
-- &lt;date&gt;: first written.</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">The Plan section</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="questions" hidden>
-        <h3 id="fmt-h-questions">A question for Dolev</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>An unchecked box in the "Open questions" section of the issue body.</li><li>Dolev answers in a comment. Claude checks the box, updates the Plan and adds a log line.</li><li>An answered question is checked, never deleted.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>### Open questions
-- [ ] &lt;the question&gt;
-  - &lt;option A&gt; (recommended)
-  - &lt;option B&gt;
-- [x] &lt;answered question&gt; — decided: &lt;the answer&gt;. &lt;date&gt;</pre>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>&lt;Dolev's answer to the question&gt;</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">Open questions</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="handoff" hidden>
-        <h3 id="fmt-h-handoff">The code is written: hand-off</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A PR with <code>Closes #&lt;N&gt;</code>.</li><li>A hand-off comment on the issue.</li><li>The label moves to <code>status:in-review</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-pr">The PR body</div>
-        <pre>&lt;what the PR does&gt;
-
-Closes #&lt;N&gt;</pre>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>&lt;what changed, what was tested, and what to look at&gt;
-Code review: &lt;how many findings, what was fixed, and what not and why&gt;
-Models: &lt;the line from usage.py models&gt;
-User experience: &lt;what was checked, and at which widths&gt;
-CI: &lt;green on the head, or "CI did not run: billing is blocked"&gt;
-
-#### Follow-up tasks
-1. **Product:** &lt;what&gt;\
-   Why not in the plan: &lt;...&gt;
-(or: no follow-up tasks)
-
-&lt;the next step: who merges&gt;</pre>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>status:ready-to-execute → status:in-review</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/handoff.md" target="_blank" rel="noopener">The hand-off: handoff.md</a>: <code>skills/dev-setup/reference/handoff.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">Follow-up tasks</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="review" hidden>
-        <h3 id="fmt-h-review">The pre-merge reviewer</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>One review on the PR, opening with the heading "Pre-merge reviewer".</li><li>Right: the reviewer merges it.</li><li>For a fix: the label moves to <code>status:needs-repair</code>, and a comment on the issue points to the review.</li><li>To Dolev: the label stays, and a comment on the issue gives the reason in one line.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-review">A review on the PR</div>
-        <pre>Pre-merge reviewer
-&lt;the result: right / for a fix / to Dolev&gt;
-&lt;what was checked: the plan, the spec part, the diff, CI&gt;
-- &lt;finding&gt;: `&lt;file&gt;`, &lt;the reason&gt;
-&lt;!-- pre-merge-review: approved | repair | dolev --&gt;</pre>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>For a fix or to Dolev: &lt;the result and the reason, in one line, with a link to the review&gt;</pre>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>For a fix: status:in-review → status:needs-repair</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-merge-review/SKILL.md" target="_blank" rel="noopener">dev-merge-review</a>: <code>skills/dev-merge-review/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="dolev" hidden>
-        <h3 id="fmt-h-dolev">Dolev reviews</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>Approval in the permission window, "merge #N" in the chat, or in a project thread the choice "merge #N" on a decision card: <code>dev-ship</code> merges.</li><li>A fix: a comment on the issue, and the label moves to <code>status:needs-repair</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>&lt;what to fix, and why&gt;</pre>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>status:in-review → status:needs-repair</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener">What goes to Dolev</a>: <code>skills/dev-setup/reference/pipeline.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="gate" hidden>
-        <h3 id="fmt-h-gate">The open-questions gate</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A GitHub check that reads the "Open questions" section when the issue is in <code>in-review</code> or <code>done</code>.</li><li>An unchecked box: the check warns. It does not block the merge.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>### Open questions
-- [ ] &lt;unanswered question&gt;   ← warns
-- [x] &lt;answered question&gt;     ← passes</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/setup.md" target="_blank" rel="noopener">The workflows</a>: <code>skills/dev-setup/reference/setup.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="repair" hidden>
-        <h3 id="fmt-h-repair">A repair round</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>New commits on the same branch and the same PR.</li><li>A repair-round hand-off comment: for each change, which point it answers.</li><li>The label goes back to <code>status:in-review</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-comment">A new comment on the issue</div>
-        <pre>- &lt;Dolev's or the reviewer's point&gt; → &lt;what changed&gt;
-Code review: &lt;...&gt;
-Models: &lt;usage.py models --repair&gt;
-
-#### Follow-up tasks
-&lt;as in the previous hand-off, word for word&gt;</pre>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>status:needs-repair → status:in-review</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/handoff.md" target="_blank" rel="noopener">The hand-off: handoff.md</a>: <code>skills/dev-setup/reference/handoff.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">Follow-up tasks</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="done" hidden>
-        <h3 id="fmt-h-done">Merged and closed</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>The PR is squash-merged, and <code>Closes</code> closes the issue.</li><li>The label moves from <code>status:in-review</code> to <code>status:done</code>.</li><li>For a task: the part's status line in the spec becomes Done, in the same PR.</li><li>The branch is deleted.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-file">A file in the repo</div>
-        <pre>docs/specs/&lt;repo&gt;.md, in the same PR:
-**Status:** Done (#&lt;N&gt;)</pre>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>status:in-review → status:done
-The issue closes</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/after-merge.md" target="_blank" rel="noopener">After the merge</a>: <code>skills/dev-setup/reference/after-merge.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="parent_done" hidden>
-        <h3 id="fmt-h-parent_done">The parent closes</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>When the last child closes, in any way, the parent closes and gets <code>status:done</code>.</li><li>When every child was cancelled, the parent closes as "not planned" and keeps <code>status:backlog</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-labels">Labels and state</div>
-        <pre>status:backlog → status:done
-The parent issue closes</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">Closing the parent</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="bug" hidden>
-        <h3 id="fmt-h-bug">A bug opens</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A new issue in the bug form.</li><li>Labels: <code>bug</code>, <code>area:*</code> and <code>status:ready-to-execute</code>.</li><li>Milestone: always the current sprint.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-new">New issue: its body</div>
-        <pre>### In one line
-&lt;what the bug breaks&gt;
-
-### Related task
-#&lt;N&gt;
-
-### What happens
-### What should have happened
-
-### Context / links
-Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
-
----
-### Plan
-### Open questions</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, step 2</a>: <code>skills/dev-issue/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="full_plan" hidden>
-        <h3 id="fmt-h-full_plan">A full plan for a bug</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>A bug that deletes or changes a contract goes back to <code>status:explore</code>.</li><li>The Plan section is written in full, since no spec part answers the "what".</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>### Plan
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### In short
-- **The problem:** &lt;what does not work, and for whom&gt;
-- **What will change:** &lt;in the user's words&gt;
-- **What is out, and where:** &lt;...&gt;
-- **Where in the spec:** &lt;the done part the bug breaks&gt;
-- **Decisions waiting for Dolev:** &lt;...&gt;
-
-#### User experience
-#### Technical detail
-#### Plan change log</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">The Plan section</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="bug_plan" hidden>
-        <h3 id="fmt-h-bug_plan">A short plan for a bug</h3>
-        <h4>What changes on GitHub</h4>
-        <ol><li>The Plan section, in its bug form, is written before the code.</li><li>Then: a PR and a hand-off comment, as for a task.</li><li>The label moves to <code>status:in-review</code>.</li></ol>
-        <h4>The format, in short</h4>
-        <p class="fmt-note">The real headings are in Hebrew. This shows what each one means.</p>
-        <div class="fmt-place p-body">An edit of the issue body</div>
-        <pre>#### In short
-- **Route:** bug, straight to code
-- **The problem:** &lt;what happens, in the user's words&gt;
-- **The fix:** &lt;one line&gt;
-- **Spec:** &lt;the part the bug breaks&gt;
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### User experience
-#### Technical detail
-##### Files expected to change
-##### Tests   ← always: a test that reproduces the bug
-
-#### Plan change log
-- &lt;date&gt;: written in dev-code, a bug with no planning.</pre>
-        <h4>The full format</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">A short plan for a bug</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-    </div>
-  </dialog>
-<script>
-(() => {
-  const d = document.getElementById('fmt-dlg');
-  if (!d || !d.showModal) return;
-  const open = (k) => {
-    d.querySelectorAll('.fmt-body').forEach((b) => { b.hidden = b.dataset.fmt !== k; });
-    d.setAttribute('aria-labelledby', 'fmt-h-' + k);
-    d.showModal();
-  };
-  document.querySelectorAll('.has-fmt').forEach((g) => {
-    g.addEventListener('click', () => open(g.dataset.fmt));
-    g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.fmt); }
-    });
-  });
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.querySelector('.fmt-x').addEventListener('click', () => d.close());
-})();
-</script>
-</section>
-
-<section aria-labelledby="git-h">
-  <h2 id="git-h">What happens in git</h2>
-  <p>The branch is born on the remote during planning, written in a separate worktree, updated with rebase, and lands in main as a squash.</p>
-  <p>The main folder never switches branches.</p>
-  <p>A spec has a branch of its own, <code>claude/spec-&lt;slug&gt;</code>, and takes the same path to the squash, without the planning stage. The PR of a proposal says <code>Refs #N</code>, so the merge does not close the proposal. Several proposals are written in one PR, with a <code>Refs</code> line for each, and after the merge each goes on in its own issue; a task whose deliverable is a spec says <code>Closes #N</code>, like any task.</p>
-  <ul class="keys">
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="main-line"/></svg><span><b>main</b>: the repo's main line</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="branch-line"/><circle cx="20" cy="7" r="4" class="c-branch"/></svg><span><b>branch</b>: a chain of commits. Each circle is a commit</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="faded"/></svg><span><b>dashed branch</b>: empty, or commits replaced by a rebase</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><rect x="2" y="1" width="36" height="12" rx="3" class="wt-box"/><line x1="6" y1="7" x2="34" y2="7" class="branch-line"/></svg><span><b>dashed frame</b>: a worktree, meaning a folder on your computer. The line inside is the branch open in it</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" class="io" marker-end="url(#ah3)"/></svg><span><b>black arrow</b>: commits move, between GitHub and your computer or between branches</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" class="io-force" marker-end="url(#ah3)"/></svg><span><b>red arrow</b>: a forced push</span></li>
-  </ul>
-  <div class="panel">
-    <svg viewBox="0 0 1100 474" role="img" aria-label="Timeline of an issue's branch, on GitHub and on your computer">
-      <defs>
-        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
-        </marker>
-        <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead-ink"/>
-        </marker>
-      </defs>
-
-      <rect x="4" y="6" width="1092" height="166" rx="10" class="zone"/>
-      <text x="18" y="26" class="zone-t">GitHub</text>
-      <rect x="4" y="186" width="1092" height="282" rx="10" class="zone"/>
-      <text x="18" y="206" class="zone-t">On your computer</text>
-      <rect x="30" y="232" width="960" height="40" rx="6" class="wt-box"/>
-
-      <text x="40" y="50" class="lane">origin/main</text>
-      <text x="40" y="134" class="lane">claude/issue-42-slug</text>
-      <text x="40" y="248" class="lane">claude/issue-42-slug</text>
-      <text x="40" y="264" class="mono-s">worktree</text>
-      <text x="104" y="264" class="s">of the main session</text>
-      <text x="290" y="306" text-anchor="end" class="s">Agent A</text>
-      <text x="290" y="322" text-anchor="end" class="mono-s">worktree A</text>
-      <text x="290" y="356" text-anchor="end" class="s">Agent B</text>
-      <text x="290" y="372" text-anchor="end" class="mono-s">worktree B</text>
-
-      <line x1="40" y1="60" x2="1080" y2="60" class="main-line"/>
-      <circle cx="70" cy="60" r="8" class="c-main"/>
-      <circle cx="140" cy="60" r="8" class="c-main"/>
-      <circle cx="420" cy="60" r="8" class="c-main"/>
-      <circle cx="560" cy="60" r="8" class="c-main"/>
-      <text x="420" y="44" text-anchor="middle" class="s">Another session merged</text>
-      <text x="560" y="44" text-anchor="middle" class="s">One more merge</text>
-
-      <path d="M140 68 C 170 130, 180 130, 200 130" class="faded"/>
-      <line x1="200" y1="130" x2="740" y2="130" class="faded"/>
-      <circle cx="200" cy="130" r="7" class="c-branch" style="stroke-dasharray:3 3"/>
-      <text x="470" y="122" text-anchor="middle" class="s">Empty until the first push</text>
-      <line x1="740" y1="130" x2="910" y2="130" class="branch-line"/>
-      <circle cx="745" cy="130" r="7" class="c-branch"/>
-      <circle cx="775" cy="130" r="7" class="c-branch"/>
-      <text x="790" y="114" text-anchor="start" class="mono-s">PR</text>
-      <circle cx="885" cy="130" r="7" class="c-branch"/>
-      <text x="950" y="136" class="m" style="fill:var(--gate)">✕</text>
-      <text x="966" y="140" class="s">Deleted</text>
-
-      <path d="M910 130 C 950 130, 965 75, 978 66" class="branch-line" marker-end="url(#ah2)"/>
-      <circle cx="990" cy="60" r="10" class="c-merge"/>
-      <text x="990" y="40" text-anchor="middle" class="m">squash merge</text>
-
-      <line x1="260" y1="138" x2="260" y2="240" class="io" marker-end="url(#ah3)"/>
-      <text x="270" y="210" class="mono-s">fetch +</text>
-      <text x="270" y="226" class="mono-s">worktree add</text>
-
-      <line x1="260" y1="250" x2="870" y2="250" class="branch-line"/>
-      <line x1="870" y1="250" x2="990" y2="250" class="faded"/>
-      <text x="1000" y="256" class="m" style="fill:var(--gate)">✕</text>
-      <text x="1006" y="280" text-anchor="middle" class="mono-s">worktree remove</text>
-
-      <rect x="332" y="292" width="110" height="46" rx="6" class="wt-box"/>
-      <rect x="332" y="342" width="110" height="46" rx="6" class="wt-box"/>
-      <text x="387" y="332" text-anchor="middle" class="branch-t">issue-42-slug-A</text>
-      <text x="387" y="382" text-anchor="middle" class="branch-t">issue-42-slug-B</text>
-      <path d="M300 250 C 320 310, 330 310, 340 310" class="agent-line"/>
-      <line x1="340" y1="310" x2="430" y2="310" class="agent-line"/>
-      <circle cx="360" cy="310" r="6" class="c-agent"/>
-      <circle cx="410" cy="310" r="6" class="c-agent"/>
-      <path d="M300 250 C 320 360, 330 360, 340 360" class="agent-line"/>
-      <line x1="340" y1="360" x2="430" y2="360" class="agent-line"/>
-      <circle cx="365" cy="360" r="6" class="c-agent"/>
-      <circle cx="415" cy="360" r="6" class="c-agent"/>
-      <text x="320" y="406" text-anchor="end" class="s">Never pushed anywhere</text>
-      <line x1="432" y1="310" x2="486" y2="258" class="io" marker-end="url(#ah3)"/>
-      <line x1="432" y1="360" x2="516" y2="260" class="io" marker-end="url(#ah3)"/>
-      <text x="458" y="402" class="mono-s">cherry-pick</text>
-
-      <circle cx="495" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <circle cx="525" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <line x1="560" y1="68" x2="626" y2="240" class="io" stroke-dasharray="5 4" marker-end="url(#ah3)"/>
-      <text x="600" y="200" text-anchor="end" class="mono-s">fetch + rebase</text>
-      <circle cx="645" cy="250" r="7" class="c-branch"/>
-      <circle cx="670" cy="250" r="7" class="c-branch"/>
-      <circle cx="695" cy="250" r="7" class="c-branch"/>
-      <text x="610" y="284" text-anchor="middle" class="s">Same changes,</text>
-      <text x="610" y="300" text-anchor="middle" class="s">new IDs</text>
-
-      <line x1="720" y1="242" x2="720" y2="140" class="io" marker-end="url(#ah3)"/>
-      <text x="728" y="176" class="mono-s">push</text>
-
-      <circle cx="820" cy="250" r="7" class="c-branch"/>
-      <text x="820" y="284" text-anchor="middle" class="s">Fix round</text>
-      <line x1="860" y1="242" x2="860" y2="140" class="io-force" marker-end="url(#ah3)"/>
-      <text x="868" y="216" class="mono-s" style="fill:var(--gate)">push --force-with-lease</text>
-
-      <line x1="387" y1="388" x2="387" y2="424" class="io-force" stroke-dasharray="4 3"/>
-      <text x="387" y="436" text-anchor="middle" class="m" style="fill:var(--gate)">✕</text>
-      <text x="374" y="430" text-anchor="end" class="mono-s">README.md</text>
-      <text x="374" y="446" text-anchor="end" class="s">Outside its part: blocked</text>
-      <path d="M398 452 H555 V262" class="io" stroke-dasharray="5 4" marker-end="url(#ah3)"/>
-      <text x="476" y="446" text-anchor="middle" class="s">Request in report</text>
-      <circle cx="555" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <text x="565" y="330" class="s">Main session</text>
-      <text x="565" y="346" class="s">applies the request</text>
-
-      <g>
-        <circle cx="224" cy="98" r="11" class="badge"/><text x="224" y="102" text-anchor="middle" class="badge-t">1</text>
-        <circle cx="242" cy="160" r="11" class="badge"/><text x="242" y="164" text-anchor="middle" class="badge-t">2</text>
-        <circle cx="300" cy="284" r="11" class="badge"/><text x="300" y="288" text-anchor="middle" class="badge-t">3</text>
-        <circle cx="574" cy="150" r="11" class="badge"/><text x="574" y="154" text-anchor="middle" class="badge-t">6</text>
-        <circle cx="704" cy="196" r="11" class="badge"/><text x="704" y="200" text-anchor="middle" class="badge-t">7</text>
-        <circle cx="844" cy="196" r="11" class="badge"/><text x="844" y="200" text-anchor="middle" class="badge-t">8</text>
-        <circle cx="1040" cy="92" r="11" class="badge"/><text x="1040" y="96" text-anchor="middle" class="badge-t">9</text>
-        <circle cx="1060" cy="250" r="11" class="badge"/><text x="1060" y="254" text-anchor="middle" class="badge-t">10</text>
-        <circle cx="466" cy="294" r="11" class="badge"/><text x="466" y="298" text-anchor="middle" class="badge-t">5</text>
-        <circle cx="412" cy="426" r="11" class="badge"/><text x="412" y="430" text-anchor="middle" class="badge-t">4</text>
-      </g>
-    </svg>
-  </div>
-  <ol class="steps">
-    <li><span class="num">1</span><div><b>dev-plan creates the branch on GitHub</b>No checkout: the branch exists only on GitHub, and the folder on your computer stays on main.<br>It is empty: it points at the same commit as main.<br><code>git push origin origin/main:refs/heads/claude/issue-42-slug</code></div></li>
-    <li><span class="num">2</span><div><b>dev-code pulls it into a worktree</b>A separate folder on your computer, just for this issue.<br>First, fetch the issue's branch from GitHub:<br><code>git fetch origin claude/issue-42-slug</code><br>Then create a local branch and a folder from it, in one command:<br><code>git worktree add ../worktrees/&lt;repo&gt;-issue-42 -B claude/issue-42-slug origin/claude/issue-42-slug</code><br>In a cloud session there is no worktree: the session's clone is its own, so <code>git checkout -B</code> runs directly in it.</div></li>
-    <li><span class="num">3</span><div><b>Parallel agents, only when the plan splits the work</b>Each agent works in its own folder (a temporary worktree), with its own temporary branch. Commit only, no push.<br>All worktrees share one commit store, so the agent's commits reach the main session without GitHub.</div></li>
-    <li><span class="num">4</span><div><b>A file outside the agent's part</b>An agent that wants to change a file outside its part, such as <code>README.md</code>, is blocked and writes the change as a request in its report. It does not bypass the block with a shell command or a script, even when the block looks wrong to it (enforced on edit: <code>guard_parallel_parts.py</code>, #82).<br>The main session applies the request in step 5, after combining.<br>No split: no agents. The main session writes alone, directly in the worktree, and skips to step 6.</div></li>
-    <li><span class="num">5</span><div><b>Combine: the main session gathers the work</b>For each agent: <code>git diff --name-only</code>, and a check that it touched only its own prefixes from the plan.<br>Then <code>git cherry-pick</code> from the agent's branch into the issue's local branch. Agent A first, then agent B.<br>Conflict: <code>git cherry-pick --abort</code>, and stop.<br>After combining: the main session applies the requests from the reports, then deletes the temporary worktrees and branches.</div></li>
-    <li><span class="num">6</span><div><b>Update against main, before the tests</b>This time fetch main, not the issue's branch:<br><code>git fetch origin main</code><br><code>git rebase origin/main</code><br>The commits are rebuilt on top of the latest main, with new IDs.<br>A conflict only in a spec's table of contents: <code>toc_rebase.py</code> rewrites it, and the work goes on.<br>Any other conflict: <code>git rebase --abort</code>, a comment on the issue, and no PR.</div></li>
-    <li><span class="num">7</span><div><b>Full test run, first push and PR</b>Lint, then every package, once, in parallel.<br>A plain push is enough: GitHub has no commits yet to overwrite.<br><code>gh pr create</code> with <code>Closes #42</code>, then CI, a review agent and the review app, where the user experience is checked.<br>CI is waited for with <code>wait_ci.py</code> in the background. Red CI: fix it and wait again. A red PR is never handed over.<br>CI that GitHub failed with its billing message turns the billing flag on (<code>billing</code>), and no test is fixed.<br>While the flag is on (<code>billing-flag</code>), CI is not waited for: the hand-off rests on the local checks, and the hand-off comment says CI did not run because billing is blocked.<br><code>Closes #42</code> only links the PR to the issue. The issue closes on its own only when the PR is merged, in step 9.</div></li>
-    <li><span class="num">8</span><div><b>Fix round, if needed</b>In the same worktree, and rebase again.<br>The rebase rebuilt commits that are already on GitHub, so a forced push is needed:<br><code>git push --force-with-lease</code><br>It refuses if someone else pushed in the meantime, for example an edit in the GitHub UI.</div></li>
-    <li><span class="num">9</span><div><b>Squash merge, with the approval of Dolev or of the pre-merge reviewer</b><code>gh pr checks --watch --fail-fast</code><br><code>gh pr merge --squash</code><br>In a cloud session: the GitHub MCP tool <code>merge_pull_request</code>.<br>A request from Dolev in his last message ("merge #N") goes through with no second prompt. Without one, an approval prompt pops up, whichever way the merge runs.<br>After a hand-off with green CI, Claude runs the merge without asking, and the approval prompt is the question. Declined: the PR stays in review.<br>A PR that does not go to Dolev (<code>merge_route.py</code> returns <code>reviewer</code>): instead of the merge, a pre-merge reviewer session opens, and it merges on its own, with no prompt, when the guard knows it.<br>The branch on GitHub deletes itself, through the repo's Automatically delete head branches setting.</div></li>
-    <li><span class="num">10</span><div><b>Cleanup on your computer</b>Stop the review app and delete the <code>.env</code> files it copied into the worktree, then <code>git worktree remove</code>.<br>Run <code>git fetch --prune</code>, and <code>git pull --ff-only</code> in the main folder, only when it is on main and clean. Then delete the local branch.<br>In a cloud session there is no worktree to remove: <code>git checkout --detach origin/main</code>, then delete the local branch.</div></li>
-  </ol>
 </section>
 
 <section aria-labelledby="stages-h">
@@ -1163,76 +578,16 @@ Sprint goal: &lt;sprint&gt; · &lt;n&gt;. &lt;the goal&gt;
   </article>
 </section>
 
-<section aria-labelledby="where-h">
-  <h2 id="where-h">Computer or cloud</h2>
-  <p>Every stage runs both on Dolev's computer and in a cloud session. The table says what is different in the cloud, and what stays on the computer.</p>
-  <p><span class="owner">The full rules: <code>env/cloud.md</code> · <code>cloud.md</code> · <code>git-flow.md</code>, "in a cloud session"</span></p>
-  <div class="panel">
-  <table class="where">
-    <thead><tr><th>Stage</th><th>On the computer</th><th>In the cloud</th><th>What is different in the cloud</th></tr></thead>
-    <tbody>
-      <tr><td>Settings</td><td>The <code>~/.claude</code> folder</td><td>Yes</td><td>The environment's setup script copies <code>main</code>, and <code>cloud_refresh.py</code> updates it in every session.</td></tr>
-      <tr><td>Plan (<code>dev-plan</code>)</td><td>Yes</td><td>Yes</td><td>GitHub commands through REST only, by the table in <code>cloud.md</code>.</td></tr>
-      <tr><td>Spec (<code>dev-spec</code>)</td><td>Yes</td><td>Yes</td><td>A PR like any PR. It runs when Dolev asks, or from an orchestrator's child for a backlog proposal Dolev put in the sprint's milestone.</td></tr>
-      <tr><td>Execute (<code>dev-code</code>)</td><td>In a worktree</td><td>No worktree</td><td>The task branch in the session's own clone. The name, <code>&lt;repo&gt;: &lt;branch&gt;</code>, is set with <code>set_session_title</code>, and CI wakes the session through <code>wait_ci.py</code> in the background. PR events (<code>subscribe_pr_activity</code>) go only to the session that merges.</td></tr>
-      <tr><td>Review app and user-experience check</td><td>A localhost link and the built-in browser</td><td>Inside the session</td><td>Playwright screenshots at 1280 and 375 wide. A Windows-only command: the check stays on the computer.</td></tr>
-      <tr><td>Merge (<code>dev-ship</code>)</td><td><code>gh pr merge</code></td><td>The GitHub MCP tool</td><td>No prompt when Dolev asked in his last message, an approval prompt without a request, in both. After a hand-off, the prompt is the merge question. The pre-merge reviewer opens through <code>create_session</code> in the cloud, and in the orchestrator on the computer through the app's <code>start_session</code>. A computer session with no orchestrator opens no reviewer, and the PR goes to Dolev. Cleanup: <code>git checkout --detach origin/main</code>.</td></tr>
-      <tr><td>The orchestrator (<code>dev-orchestrate</code>)</td><td>In the app, not in a terminal</td><td>Yes</td><td>Child sessions in parallel, followed on GitHub: a background watch of their issues, PR events and a fallback check. On the computer: it stays on for the whole sprint, and an orchestrator that must be replaced stops and gives Dolev a prompt instead of an automatic hand-off. The section below.</td></tr>
-      <tr><td>Publishing this page</td><td>Yes</td><td>When the Artifact tool is available</td><td>Not available: tell Dolev the publish is pending.</td></tr>
-      <tr><td>Taking an old board off, and pipeline setup (<code>dev-setup</code>)</td><td>Yes</td><td>No</td><td>Blocked even over REST (claude-config #140).</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <h3 id="life-h">The life of a cloud session</h3>
-  <p>The environment is the recipe: network, variables, secrets and a setup script, saved in the account. The container is the temporary machine built from it.</p>
-  <p>The conversation is kept on the server. The container is deleted when the session is idle, and built again when you come back to it.</p>
-  <div class="panel">
-  <ol class="life" aria-labelledby="life-h">
-    <li class="human"><strong>Send</strong><p>Dolev picks an environment, a repo and a branch, and sends a message.</p></li>
-    <li class="auto"><strong>New container</strong><p>A clean machine. The environment's network rules (proxy), variables and secrets take effect.</p></li>
-    <li class="auto"><strong>Clone</strong><p>The session's repo is cloned into the container.</p></li>
-    <li class="gate"><strong>Setup script</strong><p>Copies claude-config's <code>main</code> into <code>~/.claude</code>.</p><p>A failing script stops the session, so this one never fails (#132).</p></li>
-    <li class="claude"><strong>Claude Code starts</strong><p><code>cloud_refresh.py</code> pulls <code>main</code>, and <code>CLAUDE.md</code>, the rules and the skills load.</p></li>
-    <li class="claude"><strong>Work</strong><p>Plan or execute, commit and push. Only what is pushed is kept.</p></li>
-    <li class="gate"><strong>Idle time</strong><p>The container is deleted, with every file in it.</p></li>
-    <li class="human"><strong>Return or archive</strong><p>Return to the session: a new container, from step 2. The conversation continues.</p><p>Archive: the conversation stays read-only.</p></li>
-  </ol>
-  <div class="keeps">
-    <div class="kept"><p><strong>Kept:</strong> the conversation, the environment settings, and what was pushed to GitHub.</p></div>
-    <div class="lost"><p><strong>Gone:</strong> files that were not pushed, and tools installed by hand in the session.</p></div>
-  </div>
-  </div>
-  <h3 id="orch-h">The orchestrator: a whole sprint from one session</h3>
-  <p>In a cloud session, or in a desktop session in the Claude app that can open sessions beside it, and only when Dolev writes "run the sprint". In a plain terminal it does not start, and says why. The skill: <code>dev-orchestrate</code>. <span class="owner">The full contract: <code>orchestrate.md</code> · On the computer: <code>orchestrate-local.md</code></span></p>
-  <p>The children go through the same pipeline as above. The orchestrator remembers nothing between checks: every check rebuilds the picture from GitHub and the sessions' tags.</p>
-  <div class="panel">
-  <ol class="life" aria-labelledby="orch-h">
-    <li class="human"><strong>Start</strong><p>Dolev asks. On the computer, a line says the orchestrator runs on the computer, which must stay on and connected for the whole sprint. The orchestrator shows what opens now, what waits on a blocker, and what waits for him, and a line per approved proposal with its stage: waiting for a spec child, writing, questions, spec to review, or its spec merged and it goes on. A backlog issue that an open spec part already names is at that stage: it gets no spec child, and the orchestrator sends it to planning, or breaks it into children, with no question.</p></li>
-    <li class="claude"><strong>Check</strong><p><code>sprint_state.py</code> says what is ready for a child, what waits on a shared file, and what is ready to merge.</p><p>An issue labelled <code>needs:sprint-goal</code> whose line is still not valid is not sent to a child: it is in <code>held_by_goal</code>. Before opening, the orchestrator completes the line (S-6.4), and asks Dolev in the window only when no goal fits.</p><p>With <code>--spec</code> it also returns the gaps between the tasks and the spec (<code>spec_gaps</code>). Each gap is a warning line in the summary, and stops nothing.</p><p>A skill, script or hook changed on <code>main</code>: refresh <code>~/.claude</code> and read them again.</p><p>The global instructions, rules or settings changed, or the refresh failed: the orchestrator opens a new orchestrator, with the state in an opening prompt built automatically (<code>handover_prompt.py</code>), and archives itself. The children go on, and the new one adopts them, and starts from the status line in the prompt. A failed child is found in every check, also after a hand-off. An opening that failed: the prompt goes to Dolev, ready to paste.</p><p>On the computer there is no automatic hand-off: the orchestrator stops, and gives Dolev the prompt for a new orchestrator session, which adopts the children. The computer went to sleep midway: the next check goes on from GitHub, and the summary line says there was a gap and which children stopped.</p><p>Until then, a guard blocks it from opening a child or merging, and its turn does not end before the hand-off (enforced: <code>guard_stale_orchestrator.py</code>, #271).</p></li>
-    <li class="claude"><strong>A child per free task</strong><p>Up to 3 active children per repo, tagged <code>repo:&lt;owner&gt;/&lt;name&gt;</code> and <code>issue:N</code>. One child plans and codes the same task, in the same turn, up to a green PR and a hand-off comment. A plan with a question stops it, and after the answer a new child updates the plan and goes on to code.</p><p>A ready PR goes to the pre-merge reviewer, which opens as a child and takes a place in the cap: one active reviewer per repo, and the other ready PRs wait for it in the queue.</p><p>Two orchestrators in two repos each run up to its own ceiling: the <code>repo:</code> tag says whose each child is.</p><p>On the computer, each child works in a working copy of its own (a worktree from the latest main branch), never in the main folder. The orchestrator finds its children by session name, since there are no tags on the computer, and the copy is deleted once the issue closes (<code>child_copies.py</code>). A copy left at the end of the sprint is reported to Dolev.</p><p>A backlog proposal in the sprint's milestone is an approved proposal: it gets a spec child before any other child. One spec child writes every proposal waiting, in one PR, and each proposal keeps its own issue. Only one spec is in flight at a time, since they all write the same file. The proposals go out in dependency order: one that others are blocked by comes first, and with no links, by number. In the picture, a proposal that moved down says what it waits on, and a cycle of blockers gets a line of its own. The spec's questions come up in the window, and its merge goes to the pre-merge reviewer, or to the permission window when it goes to Dolev, like any PR. After the merge the proposal goes on with no question, and its children join its sprint. A split a child proposes is opened directly by the orchestrator, with a line in the check's summary.</p><p>The WIP gate is checked in the orchestrator, before a coding child for a new task: with 3 or more waiting for review, the child opens only when Dolev answers "yes" in the window. A coding child skips the gate. A child that plans checks for itself, after the plan and before the code (<code>sprint_state.py --may-code</code>), what the orchestrator sees: the gate closed, and it stops before the code, and the orchestrator asks in the window; a file overlap with other work, and it waits for it to end, up to 30 minutes.</p><p>The usage limit is shared by all children, so only one child at a time runs the skill evals (<code>sprint_evals.py</code>, <code>held_by_evals</code>). A child that only touches a skill opens as usual. Dolev's request to run the evals in an already active child waits its turn (<code>--may-evals</code>). A child stopped on the usage limit is marked "stopped on the usage limit", no new child opens until it resets, and it continues in the same session.</p></li>
-    <li class="gate"><strong>The child's contract</strong><p>It never asks Dolev, never touches links, never merges, and calls no session tools: no messages, no renaming its session (the service raises a prompt on each call). Its report is what it leaves on GitHub: the plan, the label, a comment and the PR. Its follow-up tasks go into the hand-off comment, under "follow-up tasks".</p></li>
-    <li class="claude"><strong>After a change</strong><p>A background watch (<code>watch_children.py</code>) wakes the orchestrator when a child's label moves or a comment lands. The orchestrator's own comments carry a hidden marker and do not wake it. The orchestrator checks GitHub: the plan, the PR and its CI, and no stray branch or label.</p><p>A child verified as done with its turn is archived in the same check: an answer, a send-back or a fix opens a new child. A child that plans and codes is not archived when its label moves to ready to execute mid-turn, since it is still active.</p></li>
-    <li class="human"><strong>One question window</strong><p>Answers to plan questions, and approvals. There is no plan approval question and no merge question. Only Dolev decides.</p><p>One follow-up task per window, from all children together, last in the window. The follow-up of the first PR in the merge queue comes first, since its merge waits for it. The orchestrator reads them from the fixed heading of the hand-off comment, even after the issue closed.</p><p>The choice is written in a comment on the issue, so it is not asked again. A hand-off without the heading, or a task without a kind: it does not come up, and the check's summary has a line on it.</p></li>
-    <li class="human"><strong>Merge after the window</strong><p>Once Dolev has answered the question window, or at once when there was none, the orchestrator runs the merge of one PR from the merge queue, and the merge's permission window is the question. The rest wait for the next check. The window holds the check until Dolev answers.</p><p>Before the window, a message in the chat: the PR and the issue, the change map with a link, the CI state, a line on why the PR came to Dolev, and the active children that touch the same files as the PR, by the files they already changed, not only by their plans. After them, a <code>diff</code> block for every MD file that changed, up to 150 lines.</p><p>Only a PR that goes to Dolev (for example it costs money, an undecided follow-up task, or the reviewer passed it on) comes up in the window, and the message says why. While a reviewer is active there is no merge in the window.</p><p>Approving merges. A spec PR merges the same way, and then the proposal goes on with no question. Declining a spec PR opens nothing and closes nothing. A decline is written in a comment on the issue, and the PR comes up again only after a new head (a repair round) or on a typed request.</p></li>
-    <li class="gate"><strong>A bug or the quota</strong><p>A bug that hurts others: an issue, Blocked by, the hurt children stopped, and a child that fixes it.</p><p>Quota in overage: no new child, and Dolev is asked.</p></li>
-    <li class="auto"><strong>End of the sprint</strong><p>Nothing to open, ask or merge: first one full skill-evals run on the main branch, if a PR of the sprint touched what triggers them. A case that fails again on its own re-run opens a bug in the sprint, and the sprint does not end until it is closed. Then: any child still not archived is archived, then a summary, and the loop stops.</p><p>A merged task's branch is deleted on GitHub by the Automatically delete head branches setting. The summary lists orphan branches, of tasks closed without a merge or not deleted, with a link to the branches page, for Dolev to delete by hand. The cloud cannot delete a branch with <code>git push</code>.</p></li>
-  </ol>
-  </div>
-</section>
-
-<section aria-labelledby="rules-h">
-  <h2 id="rules-h">Git rules that always apply</h2>
-  <p>From <code>rules/git.md</code>. They apply in every repo, even when no skill is running.</p>
-  <div class="rules">
-    <div class="rule"><h3>Branch from origin</h3><p>A branch is cut from <code>origin/main</code> after <code>git fetch</code>.</p><p>The local main can be several merges behind.</p><span class="enf">Convention</span><span class="owner">Full rule: <code>rules/git.md</code>, "where to start"</span></div>
-    <div class="rule"><h3>Rebase before testing</h3><p>Rebase first, then run the tests.</p><p>This catches a hidden conflict: two valid changes that break together.</p><span class="enf">Convention</span><span class="owner">Full rule: <code>rules/git.md</code>, "before a push or PR"</span></div>
-    <div class="rule"><h3>Rebase, not merge</h3><p>History stays linear.</p><p>Every PR closes as a squash.</p><span class="enf">Convention</span><span class="owner">Full rule: <code>rules/git.md</code>, "before a push or PR"</span></div>
-    <div class="rule"><h3>Only force-with-lease</h3><p><code>--force</code> silently overwrites other people's commits.</p><span class="enf hook">Enforced: block_force_push.py</span><span class="owner">Full rule: <code>rules/git.md</code>, "before a push or PR"</span></div>
-    <div class="rule"><h3>Merge only with approval</h3><p>Dolev's request in the chat, with the number, is the approval, and goes through with no second prompt. Without a request, an approval prompt pops up before every merge: <code>gh pr merge</code>, <code>gh api</code> or the MCP tool.</p><p>After a hand-off with green CI, Claude runs the merge without asking, and the prompt is the question.</p><p>The exception: a merge by the pre-merge reviewer goes through with no prompt, only when the guard knows it (a session opened as the PR's reviewer, a merge pinned to the head, an approval on that same head, and a PR that does not go to Dolev).</p><p>If Dolev declines: stop, don't work around it, and don't run it again on your own.</p><span class="enf hook">Enforced: a hook that reads his last message</span><span class="owner">Full rule: <code>rules/git.md</code>, "before a push or PR"</span></div>
-    <div class="rule"><h3>After a merge: offer <code>/compact</code></h3><p>The turn's last message ends with "What's open" and a full <code>/compact</code> block.</p><p>Forgotten: one more message with the block. Whether to compact stays Dolev's call.</p><span class="enf hook">Enforced: compact_after_merge.py</span><span class="owner">Full rule: <code>CLAUDE.md</code>, "end of every answer"</span></div>
-    <div class="rule"><h3>A conflict means stop</h3><p><code>git rebase --abort</code>, and report the files.</p><p>Never resolve by taking one side wholesale.</p><p>The one exception: a conflict only in a spec's table of contents, which <code>toc_rebase.py</code> rewrites from the headings.</p><span class="enf">Convention</span><span class="owner">Full rule: <code>rules/git.md</code>, "before a push or PR" · <code>git-flow.md</code>, "update against the default branch"</span></div>
-    <div class="rule"><h3>Never switch branches in the main folder</h3><p>Another session or Dolev may be working there.</p><p>Work in a worktree.</p><span class="enf hook">Enforced in ~/.claude: guard_main_folder.py</span><span class="owner">Full rule: <code>rules/git.md</code>, "the shared folder"</span></div>
-  </div>
+<section aria-labelledby="elsewhere-h">
+  <h2 id="elsewhere-h">What is not on this page, and where it is written</h2>
+  <p>This page shows stages, labels, gates and who decides. Every other topic is written by its owner, and changes there when it changes.</p>
+  <ul>
+    <li><strong>The template and format of each step:</strong> <span class="owner"><code>issue-body.md</code></span></li>
+    <li><strong>What happens in git:</strong> branch, worktree, rebase and squash. <span class="owner"><code>git-flow.md</code></span></li>
+    <li><strong>Computer or cloud:</strong> what differs in the cloud and what stays on the computer. <span class="owner"><code>cloud.md</code> · <code>env/cloud.md</code></span></li>
+    <li><strong>The orchestrator:</strong> a whole sprint from one session. <span class="owner"><code>orchestrate.md</code></span></li>
+    <li><strong>Git rules that always apply:</strong> what is enforced, and how. <span class="owner"><code>rules/git.md</code></span></li>
+  </ul>
 </section>
 
 </div>

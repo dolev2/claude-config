@@ -50,12 +50,8 @@ section { display: grid; gap: 14px; }
 
 /* SVG styling through tokens */
 svg text { font-family: var(--font-body); fill: var(--ink); }
-svg .m { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
 svg .s { font-size: 12px; fill: var(--muted); }
-svg .lane { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
-.lane-bg { stroke: none; opacity: 0.35; }
 .lane-bg.human { fill: var(--human-fill); } .lane-bg.claude { fill: var(--claude-fill); } .lane-bg.auto { fill: var(--auto-fill); }
-svg .lane-t { font-size: 13px; font-weight: 600; }
 svg .lane-t.human { fill: var(--human); } svg .lane-t.claude { fill: var(--claude); } svg .lane-t.auto { fill: var(--auto); }
 .chip { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
 svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
@@ -71,65 +67,11 @@ svg .col-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
 .wtag { stroke-width: 1.2; } .wtag.human { fill: var(--human); stroke: var(--human); } .wtag.claude { fill: var(--claude); stroke: var(--claude); } .wtag.auto { fill: var(--auto); stroke: var(--auto); }
 svg .wtag-t { font-size: 11px; font-weight: 700; fill: var(--surface); }
 .map-h3 { margin: 20px 0 8px; }
-.has-fmt { cursor: pointer; }
-.has-fmt:focus { outline: none; }
-.has-fmt:focus-visible > rect:first-of-type, .has-fmt:hover > rect:first-of-type { stroke-width: 2.6; }
-.fmt-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
-svg .fmt-i { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--muted); }
-.has-fmt:hover .fmt-dot, .has-fmt:focus-visible .fmt-dot { fill: var(--ink); stroke: var(--ink); }
-.has-fmt:hover .fmt-i, .has-fmt:focus-visible .fmt-i { fill: var(--surface); }
-.fmt-k { display: inline-block; width: 15px; height: 15px; line-height: 13px; text-align: center; border: 1.2px solid var(--muted); border-radius: 50%; font: 700 11px var(--font-mono); color: var(--muted); }
-.fmt-dlg { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 100vw); max-width: 100vw; height: 100%; max-height: 100%; padding: 0;
-  border: none; border-inline-start: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: -8px 0 24px rgb(0 0 0 / 0.18); }
-.fmt-dlg::backdrop { background: rgb(0 0 0 / 0.35); }
-.fmt-in { padding: 20px 22px 32px; }
-.fmt-x { float: inline-end; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
-.fmt-dlg h3 { margin: 4px 0 12px; font-size: 19px; }
-.fmt-dlg h4 { margin: 18px 0 6px; font-size: 13px; color: var(--muted); }
-.fmt-dlg ol, .fmt-dlg ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.65; }
-.fmt-note { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
-.fmt-place { display: inline-block; margin: 10px 0 4px; padding: 2px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; border: 1.2px solid; }
-.fmt-place.p-body, .fmt-place.p-new { color: var(--claude); background: var(--claude-fill); }
-.fmt-place.p-comment, .fmt-place.p-review { color: var(--human); background: var(--human-fill); }
-.fmt-place.p-pr, .fmt-place.p-file { color: var(--ink); background: var(--code-bg); }
-.fmt-place.p-labels { color: var(--muted); background: var(--bg); }
-.fmt-dlg pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono);
-  font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; }
 .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
 .edge-gate { stroke: var(--gate); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
-.bracket { stroke: var(--line); stroke-width: 2; fill: none; }
 .arrowhead { fill: var(--muted); }
-.main-line { stroke: var(--ink); stroke-width: 3; fill: none; }
-.branch-line { stroke: var(--claude); stroke-width: 3; fill: none; }
-.faded { stroke: var(--claude); stroke-width: 2; fill: none; stroke-dasharray: 4 5; opacity: 0.6; }
-.c-main { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
-.c-branch { fill: var(--surface); stroke: var(--claude); stroke-width: 2.5; }
-.c-merge { fill: var(--auto); stroke: var(--auto); stroke-width: 2.5; }
-.wt-box { fill: var(--claude-fill); stroke: var(--claude); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.55; }
-.badge { fill: var(--ink); }
-.badge-t { fill: var(--surface); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
-.tick { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 2 3; }
-.zone { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
-svg .zone-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
-svg .mono-s { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
-.arrowhead-ink { fill: var(--ink); }
-.io { stroke: var(--ink); stroke-width: 1.8; fill: none; }
-.io-force { stroke: var(--gate); stroke-width: 2.2; fill: none; }
-.agent-line { stroke: var(--claude); stroke-width: 2; fill: none; opacity: 0.75; }
-.c-agent { fill: var(--surface); stroke: var(--claude); stroke-width: 2; }
-svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
-.keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 16px; font-size: 13px; color: var(--muted); }
-.keys li { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.keys svg { flex: none; }
-.keys b { color: var(--ink); font-weight: 500; }
 
 /* git steps under the graph */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; min-width: 0; }
-.steps .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--surface);
-  font-family: var(--font-mono); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
-.steps b { display: block; }
-.steps code { word-break: break-all; }
 
 /* Stage ledger */
 .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; }
@@ -153,10 +95,6 @@ svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--clau
 .arrow { color: var(--muted); padding: 0 4px; }
 .flowline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; direction: ltr; justify-content: flex-end; }
 
-.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.rule .enf { font-size: 12px; color: var(--muted); }
-.rule .enf.hook { color: var(--gate); }
 .owner { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-inline-start: 6px; max-width: 100%; }
 .owner code { word-break: break-word; }
 .rule .owner { justify-self: start; margin-inline-start: 0; }
@@ -169,26 +107,12 @@ svg .branch-t { font-family: var(--font-mono); font-size: 11px; fill: var(--clau
 }
 a { color: var(--claude); }
 a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
-.where { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
-.where th, .where td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; }
-.where th { color: var(--muted); font-weight: 600; font-size: 13px; }
-.where code { white-space: nowrap; }
-.life { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: life; }
-.life li { counter-increment: life; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid; font-size: 14px; min-width: 0; }
-.life li::before { content: counter(life); font-size: 12px; font-weight: 600; color: var(--muted); }
-.life li p { margin: 0; }
 .life li.human { background: var(--human-fill); border-color: var(--human); }
 .life li.claude { background: var(--claude-fill); border-color: var(--claude); }
 .life li.auto { background: var(--auto-fill); border-color: var(--auto); }
 .life li.gate { background: var(--gate-fill); border-color: var(--gate); }
-.life li strong { font-weight: 600; }
 @media (max-width: 860px) { .life { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .life { grid-template-columns: minmax(0, 1fr); } }
-.keeps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; font-size: 14px; }
-.keeps div { padding: 10px 12px; border-radius: 8px; border: 1.5px solid; }
-.keeps .kept { background: var(--auto-fill); border-color: var(--auto); }
-.keeps .lost { background: var(--gate-fill); border-color: var(--gate); }
-.keeps p { margin: 0; }
 @media (max-width: 480px) { .keeps { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
@@ -211,7 +135,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
   <h2 id="map-h">מפת המצבים</h2>
   <p>שני תרשימים: אחד למשימה ואחד לבאג. כל עמודה היא תווית <code>status:*</code>, משמאל לימין: מהעמודה "התחלה" ועד <code>done</code>.</p>
   <p>בכל קופסה שתי תגיות. התגית הצבעונית למעלה אומרת אצל מי ה-issue: דולב, Claude, או סגור. התגית בתחתית אומרת איזה סקיל עובד על השלב.</p>
-  <p>לחיצה על קופסה עם <span class="fmt-k">i</span> מראה מה השלב כותב ב-GitHub, ובאיזה פורמט.</p>
+  <p>מה כל שלב כותב ב-GitHub, ובאיזה פורמט: <span class="owner">הכלל המלא: <code>issue-body.md</code></span></p>
   <p>סטטוס עם שני שלבים מקבל שתי קופסאות באותה עמודה. כך <code>in-review</code>: ‏PR שלא הולך לדולב נמצא אצל הסוקר שלפני המיזוג, ו-<code>backlog</code>: הורה שומר על התווית בזמן שהילדים שלו בעבודה. ‏PR שיש לו סיבה ללכת לדולב עובר ישר לדולב, בלי הסוקר.</p>
   <p>משימה מתחילה כהצעה ב-<code>backlog</code>, ו-<code>dev-spec</code> כותב לה אפיון כ-PR. אחרי המיזוג, כשיש חלק אחד, אותו issue עובר לתכנון. כשיש כמה חלקים, ה-issue הופך להורה, ולכל חלק נפתח ילד ב-<code>explore</code>. משימה נפתחת ישר ב-<code>explore</code> רק כשחלק פתוח באפיון כבר מחכה לה.</p>
   <p>ההורה נסגר כשהילד האחרון נסגר, ומקבל <code>done</code>. כשכל הילדים בוטלו, הוא נסגר כ"לא מתוכנן" ושומר על <code>backlog</code>.</p>
@@ -240,119 +164,95 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="1052" y="30" text-anchor="middle" class="col-m">needs-repair</text>
       <rect x="1135" y="6" width="154" height="360" rx="10" class="col-bg"/>
       <text x="1212" y="30" text-anchor="middle" class="col-m">done</text>
-      <g class="has-fmt" data-fmt="proposal" tabindex="0" role="button" aria-haspopup="dialog" aria-label="הצעה נפתחת">
+      <g>
       <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
       <text x="92" y="83" text-anchor="middle" class="s">⁧הצעה נפתחת⁩</text>
       <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
       <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      <circle cx="45" cy="58" r="8" class="fmt-dot"/>
-      <text x="45" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="spec" tabindex="0" role="button" aria-haspopup="dialog" aria-label="האפיון נכתב">
+      <g>
       <rect x="189" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="252" y="83" text-anchor="middle" class="s">⁧מחכה לאפיון⁩</text>
       <rect x="217" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="252" y="106" text-anchor="middle" class="chip-t">dev-spec</text>
       <rect x="255" y="49" width="52" height="18" rx="9" class="wtag human"/>
       <text x="281" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      <circle cx="205" cy="58" r="8" class="fmt-dot"/>
-      <text x="205" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="parent" tabindex="0" role="button" aria-haspopup="dialog" aria-label="הורה מחכה לילדים">
+      <g>
       <rect x="189" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="252" y="291" text-anchor="middle" class="s">⁧הורה מחכה לילדים⁩</text>
       <rect x="214" y="301" width="77" height="19" rx="9" class="chip"/>
       <text x="252" y="314" text-anchor="middle" class="chip-t">dev-issue</text>
       <rect x="249" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="278" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="205" cy="266" r="8" class="fmt-dot"/>
-      <text x="205" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="התוכנית נכתבת">
+      <g>
       <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="412" y="83" text-anchor="middle" class="s">⁧ממתין לתכנון⁩</text>
       <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="412" y="106" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="409" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="438" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="365" cy="58" r="8" class="fmt-dot"/>
-      <text x="365" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="questions" tabindex="0" role="button" aria-haspopup="dialog" aria-label="שאלה לדולב">
+      <g>
       <rect x="509" y="162" width="126" height="62" rx="8" class="n-human"/>
       <text x="572" y="187" text-anchor="middle" class="s">⁧שאלה, דולב עונה⁩</text>
       <rect x="537" y="197" width="70" height="19" rx="9" class="chip"/>
       <text x="572" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="575" y="153" width="52" height="18" rx="9" class="wtag human"/>
       <text x="601" y="166" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      <circle cx="525" cy="162" r="8" class="fmt-dot"/>
-      <text x="525" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="handoff" tabindex="0" role="button" aria-haspopup="dialog" aria-label="הקוד נכתב: מסירה">
+      <g>
       <rect x="669" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="732" y="83" text-anchor="middle" class="s">⁧תוכנית בלי שאלה⁩</text>
       <rect x="697" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="732" y="106" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="729" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="758" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="685" cy="58" r="8" class="fmt-dot"/>
-      <text x="685" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="dolev" tabindex="0" role="button" aria-haspopup="dialog" aria-label="דולב סוקר">
+      <g>
       <rect x="829" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="892" y="83" text-anchor="middle" class="s">⁧סוקר ומאשר מיזוג⁩</text>
       <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="895" y="49" width="52" height="18" rx="9" class="wtag human"/>
       <text x="921" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      <circle cx="845" cy="58" r="8" class="fmt-dot"/>
-      <text x="845" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="review" tabindex="0" role="button" aria-haspopup="dialog" aria-label="הסוקר שלפני המיזוג">
+      <g>
       <rect x="829" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="892" y="187" text-anchor="middle" class="s">⁧סוקר לפני מיזוג⁩</text>
       <rect x="829" y="197" width="126" height="19" rx="9" class="chip"/>
       <text x="892" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
       <rect x="889" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="918" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="845" cy="162" r="8" class="fmt-dot"/>
-      <text x="845" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="gate" tabindex="0" role="button" aria-haspopup="dialog" aria-label="שער השאלות הפתוחות">
+      <g>
       <rect x="829" y="266" width="126" height="62" rx="8" class="n-gate"/>
       <text x="892" y="291" text-anchor="middle" class="s"><tspan x="892" dy="0">⁧תיבה לא מסומנת:⁩</tspan><tspan x="892" dy="14">⁧מתריע⁩</tspan></text>
-      <circle cx="845" cy="266" r="8" class="fmt-dot"/>
-      <text x="845" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="repair" tabindex="0" role="button" aria-haspopup="dialog" aria-label="סבב תיקון">
+      <g>
       <rect x="989" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="1052" y="291" text-anchor="middle" class="s">⁧חזר לתיקון⁩</text>
       <rect x="1017" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="1052" y="314" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="1049" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="1078" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="1005" cy="266" r="8" class="fmt-dot"/>
-      <text x="1005" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="מוזג ונסגר">
+      <g>
       <rect x="1149" y="58" width="126" height="62" rx="8" class="n-auto"/>
       <text x="1212" y="83" text-anchor="middle" class="s">⁧מוזג, ה-issue נסגר⁩</text>
       <rect x="1177" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="1212" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1215" y="49" width="52" height="18" rx="9" class="wtag auto"/>
       <text x="1241" y="62" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      <circle cx="1165" cy="58" r="8" class="fmt-dot"/>
-      <text x="1165" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="parent_done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="ההורה נסגר">
+      <g>
       <rect x="1149" y="266" width="126" height="62" rx="8" class="n-auto"/>
       <text x="1212" y="291" text-anchor="middle" class="s">⁧הורה נסגר⁩</text>
       <rect x="1177" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="1212" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="1215" y="257" width="52" height="18" rx="9" class="wtag auto"/>
       <text x="1241" y="270" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      <circle cx="1165" cy="266" r="8" class="fmt-dot"/>
-      <text x="1165" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
       <path d="M795 85 L825 85" class="edge" marker-end="url(#ah-task)"/>
       <text x="812" y="65" text-anchor="middle" class="s"><tspan x="812" dy="0">⁧ישר⁩</tspan><tspan x="812" dy="14">⁧לדולב⁩</tspan></text>
@@ -407,79 +307,63 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <text x="732" y="30" text-anchor="middle" class="col-m">needs-repair</text>
       <rect x="815" y="6" width="154" height="318" rx="10" class="col-bg"/>
       <text x="892" y="30" text-anchor="middle" class="col-m">done</text>
-      <g class="has-fmt" data-fmt="bug" tabindex="0" role="button" aria-haspopup="dialog" aria-label="באג נפתח">
+      <g>
       <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
       <text x="92" y="83" text-anchor="middle" class="s">⁧באג נפתח⁩</text>
       <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
       <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      <circle cx="45" cy="58" r="8" class="fmt-dot"/>
-      <text x="45" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="full_plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="תכנון מלא לבאג">
+      <g>
       <rect x="189" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="252" y="187" text-anchor="middle" class="s">⁧תכנון מלא⁩</text>
       <rect x="217" y="197" width="70" height="19" rx="9" class="chip"/>
       <text x="252" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
       <rect x="249" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="278" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="205" cy="162" r="8" class="fmt-dot"/>
-      <text x="205" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="bug_plan" tabindex="0" role="button" aria-haspopup="dialog" aria-label="תוכנית מקוצרת לבאג">
+      <g>
       <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
       <text x="412" y="83" text-anchor="middle" class="s">⁧תוכנית מקוצרת⁩</text>
       <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="412" y="106" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="409" y="49" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="438" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="365" cy="58" r="8" class="fmt-dot"/>
-      <text x="365" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="dolev" tabindex="0" role="button" aria-haspopup="dialog" aria-label="דולב סוקר">
+      <g>
       <rect x="509" y="58" width="126" height="62" rx="8" class="n-human"/>
       <text x="572" y="83" text-anchor="middle" class="s">⁧סוקר ומאשר מיזוג⁩</text>
       <rect x="537" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="572" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="575" y="49" width="52" height="18" rx="9" class="wtag human"/>
       <text x="601" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      <circle cx="525" cy="58" r="8" class="fmt-dot"/>
-      <text x="525" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="review" tabindex="0" role="button" aria-haspopup="dialog" aria-label="הסוקר שלפני המיזוג">
+      <g>
       <rect x="509" y="162" width="126" height="62" rx="8" class="n-claude"/>
       <text x="572" y="187" text-anchor="middle" class="s">⁧סוקר לפני מיזוג⁩</text>
       <rect x="509" y="197" width="126" height="19" rx="9" class="chip"/>
       <text x="572" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
       <rect x="569" y="153" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="598" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="525" cy="162" r="8" class="fmt-dot"/>
-      <text x="525" y="166" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="gate" tabindex="0" role="button" aria-haspopup="dialog" aria-label="שער השאלות הפתוחות">
+      <g>
       <rect x="509" y="266" width="126" height="62" rx="8" class="n-gate"/>
       <text x="572" y="291" text-anchor="middle" class="s"><tspan x="572" dy="0">⁧תיבה לא מסומנת:⁩</tspan><tspan x="572" dy="14">⁧מתריע⁩</tspan></text>
-      <circle cx="525" cy="266" r="8" class="fmt-dot"/>
-      <text x="525" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="repair" tabindex="0" role="button" aria-haspopup="dialog" aria-label="סבב תיקון">
+      <g>
       <rect x="669" y="266" width="126" height="62" rx="8" class="n-claude"/>
       <text x="732" y="291" text-anchor="middle" class="s">⁧חזר לתיקון⁩</text>
       <rect x="697" y="301" width="70" height="19" rx="9" class="chip"/>
       <text x="732" y="314" text-anchor="middle" class="chip-t">dev-code</text>
       <rect x="729" y="257" width="58" height="18" rx="9" class="wtag claude"/>
       <text x="758" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      <circle cx="685" cy="266" r="8" class="fmt-dot"/>
-      <text x="685" y="270" text-anchor="middle" class="fmt-i">i</text>
       </g>
-      <g class="has-fmt" data-fmt="done" tabindex="0" role="button" aria-haspopup="dialog" aria-label="מוזג ונסגר">
+      <g>
       <rect x="829" y="58" width="126" height="62" rx="8" class="n-auto"/>
       <text x="892" y="83" text-anchor="middle" class="s">⁧מוזג, ה-issue נסגר⁩</text>
       <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
       <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
       <rect x="895" y="49" width="52" height="18" rx="9" class="wtag auto"/>
       <text x="921" y="62" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      <circle cx="845" cy="58" r="8" class="fmt-dot"/>
-      <text x="845" y="62" text-anchor="middle" class="fmt-i">i</text>
       </g>
       <path d="M155 89 L345 89" class="edge" marker-end="url(#ah-bug)"/>
       <text x="252" y="83" text-anchor="middle" class="s">⁧ישר לביצוע⁩</text>
@@ -504,475 +388,6 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <path d="M532 266 L532 228" class="edge-gate" marker-end="url(#ah-bug)"/>
     </svg>
   </div>
-  <dialog id="fmt-dlg" class="fmt-dlg" dir="rtl">
-    <div class="fmt-in">
-      <button type="button" class="fmt-x" aria-label="סגירה">×</button>
-      <div class="fmt-body" data-fmt="proposal" hidden>
-        <h3 id="fmt-h-proposal">הצעה נפתחת</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>issue חדש בטופס המשימה.</li><li>תוויות: <code>task</code>, <code>area:*</code> ו-<code>status:backlog</code>.</li><li>milestone: <code>Triage</code>, או הספרינט שדולב בחר.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-new">issue חדש: הגוף</div>
-        <pre>### בשורה אחת
-&lt;מה אפשר לעשות כשזה גמור, במשפט אחד&gt;
-
-### מה רוצים
-&lt;מה צריך לקרות, ולמה&gt;
-*בדיקה:* &lt;איך דולב יידע שזה עובד&gt;
-
-### הקשר / קישורים
-&lt;מאיפה ההצעה באה&gt;
-
----
-### Plan
-_טרם נכתבה תוכנית._
-
-### שאלות פתוחות
-_אין שאלות פתוחות._</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, צעד 2</a>: <code>skills/dev-issue/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">משימות המשך</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="spec" hidden>
-        <h3 id="fmt-h-spec">האפיון נכתב</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>PR בשם "אפיון: &lt;הנושא&gt;", עם פרק או חלקים בקובץ האפיון.</li><li>תגובה ב-issue עם הקישור ל-PR ושורת "מודלים".</li><li>התווית לא משתנה: <code>status:backlog</code> עד המיזוג.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-pr">גוף ה-PR</div>
-        <pre>&lt;הנושא, בשורה אחת&gt;
-- S-&lt;n&gt;.&lt;m&gt; · &lt;שם החלק&gt;
-
-### שאלות פתוחות
-- [ ] &lt;שאלה, האפשרויות וההמלצה&gt;
-
-Refs #&lt;N&gt;</pre>
-        <div class="fmt-place p-file">קובץ בריפו</div>
-        <pre>docs/specs/&lt;repo&gt;.md
-### S-&lt;n&gt;.&lt;m&gt; · &lt;שם החלק&gt;
-**מצב:** פתוח (#&lt;N&gt;)
-&lt;מה הוא עושה ולמי, מה רואים בכל מצב, ומה בחוץ&gt;</pre>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>PR האפיון: &lt;קישור&gt;
-מודלים: &lt;השורה של usage.py models&gt;</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">ה-PR של האפיון</a>: <code>skills/dev-setup/reference/specs.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/docs/specs/README.md" target="_blank" rel="noopener">הפורמט של חלק</a>: <code>docs/specs/README.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="parent" hidden>
-        <h3 id="fmt-h-parent">הורה מחכה לילדים</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>ילד לכל חלק, עם שורת "אפיון:" לחלק שלו, מחובר כ-sub-issue.</li><li>"מה רוצים" של ההורה הופך לצ'קליסט של הילדים.</li><li>ההורה נשאר <code>status:backlog</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>### מה רוצים
-- [ ] #&lt;A&gt; &lt;שם החלק הראשון&gt;
-- [ ] #&lt;B&gt; &lt;שם החלק השני&gt;
-מחוץ להיקף: &lt;מה, ואיפה&gt;
-
-### הקשר / קישורים
-אפיון: docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;, S-&lt;n&gt;.&lt;k&gt;</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, "פירוק אפיון"</a>: <code>skills/dev-issue/SKILL.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">אחרי המיזוג</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="plan" hidden>
-        <h3 id="fmt-h-plan">התוכנית נכתבת</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>הסעיף Plan בגוף ה-issue, בגרסה המקוצרת: ה"מה" כבר באפיון.</li><li>בלי שאלה: התווית עוברת ל-<code>status:ready-to-execute</code>, והקוד מתחיל מיד.</li><li>עם שאלה: התווית עוברת ל-<code>status:plan-questions</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>### Plan
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### בקצרה
-- **אפיון:** &lt;הקובץ&gt; &lt;המזהה&gt; · &lt;שם החלק&gt;
-- **איפה באפיון:** &lt;3–5 משפטים: הפרק, הבעיה, מה לפני ואחרי&gt;
-- **החלטות שמחכות לדולב:** &lt;"שאלות 1–2 למטה", או "אין"&gt;
-
-#### פירוט טכני
-##### הגישה
-##### קבצים שצפויים להשתנות
-##### בדיקות
-
-#### יומן שינויים בתוכנית
-- &lt;תאריך&gt;: נכתבה לראשונה.</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">סעיף ה-Plan</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="questions" hidden>
-        <h3 id="fmt-h-questions">שאלה לדולב</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>תיבה לא מסומנת בסעיף "שאלות פתוחות" שבגוף ה-issue.</li><li>דולב עונה בתגובה. Claude מסמן את התיבה, מעדכן את ה-Plan ומוסיף שורה ליומן.</li><li>שאלה שנענתה מסומנת, ולא נמחקת.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>### שאלות פתוחות
-- [ ] &lt;השאלה&gt;
-  - &lt;אפשרות א&gt; (מומלץ)
-  - &lt;אפשרות ב&gt;
-- [x] &lt;שאלה שנענתה&gt; — הוחלט: &lt;התשובה&gt;. &lt;תאריך&gt;</pre>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>&lt;התשובה של דולב לשאלה&gt;</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">שאלות פתוחות</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="handoff" hidden>
-        <h3 id="fmt-h-handoff">הקוד נכתב: מסירה</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>PR עם <code>Closes #&lt;N&gt;</code>.</li><li>תגובת מסירה ב-issue.</li><li>התווית עוברת ל-<code>status:in-review</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-pr">גוף ה-PR</div>
-        <pre>&lt;מה ה-PR עושה&gt;
-
-Closes #&lt;N&gt;</pre>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>&lt;מה השתנה, מה נבדק, ומה כדאי לבדוק&gt;
-סקירת קוד: &lt;כמה ממצאים, מה תוקן, ומה לא ולמה&gt;
-מודלים: &lt;השורה של usage.py models&gt;
-חוויית משתמש: &lt;מה נבדק, ובאילו רוחבים&gt;
-CI: &lt;ירוק על ה-head, או "ה-CI לא רץ: החיוב חסום"&gt;
-
-#### משימות המשך
-1. **מוצר:** &lt;מה&gt;\
-   למה לא בתוכנית: &lt;...&gt;
-(או: אין משימות המשך)
-
-&lt;הצעד הבא: מי ממזג&gt;</pre>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>status:ready-to-execute → status:in-review</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/handoff.md" target="_blank" rel="noopener">המסירה: handoff.md</a>: <code>skills/dev-setup/reference/handoff.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">משימות המשך</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="review" hidden>
-        <h3 id="fmt-h-review">הסוקר שלפני המיזוג</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>סקירה אחת על ה-PR, שנפתחת בכותרת "סוקר לפני מיזוג".</li><li>תקין: הסוקר ממזג בעצמו.</li><li>לתיקון: התווית עוברת ל-<code>status:needs-repair</code>, ותגובה ב-issue מפנה לסקירה.</li><li>לדולב: התווית לא זזה, ותגובה ב-issue נותנת את הסיבה בשורה אחת.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-review">סקירה על ה-PR</div>
-        <pre>סוקר לפני מיזוג
-&lt;התוצאה: תקין / לתיקון / לדולב&gt;
-&lt;מה נבדק: התוכנית, החלק באפיון, ה-diff, ה-CI&gt;
-- &lt;ממצא&gt;: `&lt;קובץ&gt;`, &lt;הסיבה&gt;
-&lt;!-- pre-merge-review: approved | repair | dolev --&gt;</pre>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>לתיקון או לדולב: &lt;התוצאה והסיבה, בשורה אחת, עם קישור לסקירה&gt;</pre>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>לתיקון: status:in-review → status:needs-repair</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-merge-review/SKILL.md" target="_blank" rel="noopener">dev-merge-review</a>: <code>skills/dev-merge-review/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="dolev" hidden>
-        <h3 id="fmt-h-dolev">דולב סוקר</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>אישור בחלון ההרשאה, "תמזג את #N" בצ'אט, או בשרשור של פרויקט בחירה ב"למזג את #N" בכרטיס: <code>dev-ship</code> ממזג.</li><li>בקשת תיקון: תגובה ב-issue, והתווית עוברת ל-<code>status:needs-repair</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>&lt;מה לתקן, ולמה&gt;</pre>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>status:in-review → status:needs-repair</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener">מה הולך לדולב</a>: <code>skills/dev-setup/reference/pipeline.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="gate" hidden>
-        <h3 id="fmt-h-gate">שער השאלות הפתוחות</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>בדיקה ב-GitHub שקוראת את סעיף "שאלות פתוחות" כשה-issue ב-<code>in-review</code> או ב-<code>done</code>.</li><li>תיבה לא מסומנת: הבדיקה מתריעה. היא לא חוסמת את המיזוג.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>### שאלות פתוחות
-- [ ] &lt;שאלה שלא נענתה&gt;   ← מתריע
-- [x] &lt;שאלה שנענתה&gt;       ← עובר</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/setup.md" target="_blank" rel="noopener">ה-workflows</a>: <code>skills/dev-setup/reference/setup.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="repair" hidden>
-        <h3 id="fmt-h-repair">סבב תיקון</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>commits חדשים על אותו branch ואותו PR.</li><li>תגובת מסירה של סבב תיקון: לכל שינוי, לאיזו נקודה הוא עונה.</li><li>התווית חוזרת ל-<code>status:in-review</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-comment">תגובה חדשה ב-issue</div>
-        <pre>- &lt;הנקודה של דולב או של הסוקר&gt; → &lt;מה השתנה&gt;
-סקירת קוד: &lt;...&gt;
-מודלים: &lt;usage.py models --repair&gt;
-
-#### משימות המשך
-&lt;כמו במסירה הקודמת, מילה במילה&gt;</pre>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>status:needs-repair → status:in-review</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/handoff.md" target="_blank" rel="noopener">המסירה: handoff.md</a>: <code>skills/dev-setup/reference/handoff.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener">משימות המשך</a>: <code>skills/dev-setup/reference/follow-ups.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="done" hidden>
-        <h3 id="fmt-h-done">מוזג ונסגר</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>ה-PR ממוזג ב-squash, וה-issue נסגר מ-<code>Closes</code>.</li><li>התווית עוברת מ-<code>status:in-review</code> ל-<code>status:done</code>.</li><li>במשימה: שורת המצב של החלק באפיון הופכת ל-Done, באותו PR.</li><li>ה-branch נמחק.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-file">קובץ בריפו</div>
-        <pre>docs/specs/&lt;repo&gt;.md, באותו PR:
-**מצב:** Done (#&lt;N&gt;)</pre>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>status:in-review → status:done
-ה-issue נסגר</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/after-merge.md" target="_blank" rel="noopener">אחרי המיזוג</a>: <code>skills/dev-setup/reference/after-merge.md</code></li><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a>: <code>skills/dev-ship/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="parent_done" hidden>
-        <h3 id="fmt-h-parent_done">ההורה נסגר</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>כשהילד האחרון נסגר, בכל דרך, ההורה נסגר ומקבל <code>status:done</code>.</li><li>כשכל הילדים בוטלו, ההורה נסגר כ"לא מתוכנן" ושומר על <code>status:backlog</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-labels">תוויות ומצב</div>
-        <pre>status:backlog → status:done
-ה-issue של ההורה נסגר</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener">סגירת ההורה</a>: <code>skills/dev-setup/reference/specs.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="bug" hidden>
-        <h3 id="fmt-h-bug">באג נפתח</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>issue חדש בטופס הבאג.</li><li>תוויות: <code>bug</code>, <code>area:*</code> ו-<code>status:ready-to-execute</code>.</li><li>milestone: תמיד הספרינט הנוכחי.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-new">issue חדש: הגוף</div>
-        <pre>### בשורה אחת
-&lt;מה הבאג שובר&gt;
-
-### משימה קשורה
-#&lt;N&gt;
-
-### מה קורה
-### מה היה אמור לקרות
-
-### הקשר / קישורים
-מטרה בספרינט: &lt;ספרינט&gt; · &lt;n&gt;. &lt;המטרה&gt;
-
----
-### Plan
-### שאלות פתוחות</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue, צעד 2</a>: <code>skills/dev-issue/SKILL.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="full_plan" hidden>
-        <h3 id="fmt-h-full_plan">תכנון מלא לבאג</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>באג שמוחק או משנה חוזה חוזר ל-<code>status:explore</code>.</li><li>הסעיף Plan נכתב בגרסה המלאה, כי אין חלק באפיון שעונה על ה"מה".</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>### Plan
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### בקצרה
-- **הבעיה:** &lt;מה לא עובד, ולמי&gt;
-- **מה ישתנה:** &lt;במילים של המשתמש&gt;
-- **מה לא כלול, ואיפה כן:** &lt;...&gt;
-- **איפה באפיון:** &lt;החלק הגמור שהבאג שובר&gt;
-- **החלטות שמחכות לדולב:** &lt;...&gt;
-
-#### חוויית משתמש
-#### פירוט טכני
-#### יומן שינויים בתוכנית</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">סעיף ה-Plan</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-      <div class="fmt-body" data-fmt="bug_plan" hidden>
-        <h3 id="fmt-h-bug_plan">תוכנית מקוצרת לבאג</h3>
-        <h4>מה משתנה ב-GitHub</h4>
-        <ol><li>הסעיף Plan, בגרסה של באג, נכתב לפני הקוד.</li><li>אחריו: PR ותגובת מסירה, כמו במשימה.</li><li>התווית עוברת ל-<code>status:in-review</code>.</li></ol>
-        <h4>התבנית, בקיצור</h4>
-        <div class="fmt-place p-body">עריכה של גוף ה-issue</div>
-        <pre>#### בקצרה
-- **מסלול:** באג, ישר לביצוע
-- **הבעיה:** &lt;מה קורה, במילים של המשתמש&gt;
-- **התיקון:** &lt;שורה&gt;
-- **אפיון:** &lt;החלק שהבאג שובר&gt;
-**Branch:** `claude/issue-&lt;N&gt;-&lt;slug&gt;`
-
-#### חוויית משתמש
-#### פירוט טכני
-##### קבצים שצפויים להשתנות
-##### בדיקות   ← תמיד: בדיקה שמשחזרת את הבאג
-
-#### יומן שינויים בתוכנית
-- &lt;תאריך&gt;: נכתבה ב-dev-code, באג בלי תכנון.</pre>
-        <h4>הפורמט המלא</h4>
-        <ul><li><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/issue-body.md" target="_blank" rel="noopener">תוכנית מקוצרת לבאג</a>: <code>skills/dev-setup/reference/issue-body.md</code></li></ul>
-      </div>
-    </div>
-  </dialog>
-<script>
-(() => {
-  const d = document.getElementById('fmt-dlg');
-  if (!d || !d.showModal) return;
-  const open = (k) => {
-    d.querySelectorAll('.fmt-body').forEach((b) => { b.hidden = b.dataset.fmt !== k; });
-    d.setAttribute('aria-labelledby', 'fmt-h-' + k);
-    d.showModal();
-  };
-  document.querySelectorAll('.has-fmt').forEach((g) => {
-    g.addEventListener('click', () => open(g.dataset.fmt));
-    g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.fmt); }
-    });
-  });
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.querySelector('.fmt-x').addEventListener('click', () => d.close());
-})();
-</script>
-</section>
-
-<section aria-labelledby="git-h">
-  <h2 id="git-h">מה קורה ב-git</h2>
-  <p>ה-branch נולד ב-remote בזמן התכנון, נכתב ב-worktree נפרד, מתעדכן ב-rebase, ונכנס ל-main ב-squash.</p>
-  <p>התיקייה הראשית לא מחליפה branch אף פעם.</p>
-  <p>לאפיון יש branch משלו, <code>claude/spec-&lt;slug&gt;</code>, והוא עובר את אותו מסלול עד ה-squash, בלי שלב התכנון. ה-PR של הצעה כתוב <code>Refs #N</code>, ולכן המיזוג לא סוגר את ההצעה. כמה הצעות נכתבות ב-PR אחד, עם שורת <code>Refs</code> לכל הצעה, ואחרי המיזוג כל אחת ממשיכה ב-issue שלה. משימה שהתוצר שלה הוא אפיון כותבת <code>Closes #N</code>, כמו כל משימה.</p>
-  <ul class="keys">
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="main-line"/></svg><span><b>main</b>: הקו הראשי של הריפו</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="branch-line"/><circle cx="20" cy="7" r="4" class="c-branch"/></svg><span><b>branch</b>: שרשרת commits. כל עיגול הוא commit</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="38" y2="7" class="faded"/></svg><span><b>branch מקווקו</b>: ריק, או commits שהוחלפו ב-rebase</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><rect x="2" y="1" width="36" height="12" rx="3" class="wt-box"/><line x1="6" y1="7" x2="34" y2="7" class="branch-line"/></svg><span><b>מסגרת מקווקוות</b>: worktree, כלומר תיקייה במחשב. הקו שבתוכה הוא ה-branch שפתוח בה</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" class="io" marker-end="url(#ah3)"/></svg><span><b>חץ שחור</b>: commits עוברים, בין GitHub למחשב או בין branches</span></li>
-    <li><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" class="io-force" marker-end="url(#ah3)"/></svg><span><b>חץ אדום</b>: push בכוח</span></li>
-  </ul>
-  <div class="panel">
-    <svg viewBox="0 0 1100 474" role="img" aria-label="ציר זמן של ה-branch של issue: ב-GitHub ובמחשב" style="direction:ltr">
-      <defs>
-        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
-        </marker>
-        <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead-ink"/>
-        </marker>
-      </defs>
-
-      <!-- zones -->
-      <rect x="4" y="6" width="1092" height="166" rx="10" class="zone"/>
-      <text x="18" y="26" class="zone-t">GitHub</text>
-      <rect x="4" y="186" width="1092" height="282" rx="10" class="zone"/>
-      <text x="18" y="206" class="zone-t">במחשב שלך</text>
-      <!-- the main session worktree: a folder, with the issue branch open in it -->
-      <rect x="30" y="232" width="960" height="40" rx="6" class="wt-box"/>
-
-      <!-- lane names -->
-      <text x="40" y="50" class="lane">origin/main</text>
-      <text x="40" y="134" class="lane">claude/issue-42-slug</text>
-      <text x="40" y="248" class="lane">claude/issue-42-slug</text>
-      <text x="40" y="264" class="mono-s">worktree</text>
-      <text x="104" y="264" class="s">של הסשן הראשי</text>
-      <text x="290" y="306" text-anchor="end" class="s">סוכן א</text>
-      <text x="290" y="322" text-anchor="end" class="mono-s">worktree A</text>
-      <text x="290" y="356" text-anchor="end" class="s">סוכן ב</text>
-      <text x="290" y="372" text-anchor="end" class="mono-s">worktree B</text>
-
-      <!-- main lane -->
-      <line x1="40" y1="60" x2="1080" y2="60" class="main-line"/>
-      <circle cx="70" cy="60" r="8" class="c-main"/>
-      <circle cx="140" cy="60" r="8" class="c-main"/>
-      <circle cx="420" cy="60" r="8" class="c-main"/>
-      <circle cx="560" cy="60" r="8" class="c-main"/>
-      <text x="420" y="44" text-anchor="middle" class="s">סשן אחר מיזג</text>
-      <text x="560" y="44" text-anchor="middle" class="s">מיזוג נוסף</text>
-
-      <!-- remote issue branch -->
-      <path d="M140 68 C 170 130, 180 130, 200 130" class="faded"/>
-      <line x1="200" y1="130" x2="740" y2="130" class="faded"/>
-      <circle cx="200" cy="130" r="7" class="c-branch" style="stroke-dasharray:3 3"/>
-      <text x="470" y="122" text-anchor="middle" class="s">ריק, עד הדחיפה הראשונה</text>
-      <line x1="740" y1="130" x2="910" y2="130" class="branch-line"/>
-      <circle cx="745" cy="130" r="7" class="c-branch"/>
-      <circle cx="775" cy="130" r="7" class="c-branch"/>
-      <text x="790" y="114" text-anchor="start" class="mono-s">PR</text>
-      <circle cx="885" cy="130" r="7" class="c-branch"/>
-      <text x="950" y="136" class="m" style="fill:var(--gate)">✕</text>
-      <text x="966" y="140" class="s">נמחק</text>
-
-      <!-- squash merge -->
-      <path d="M910 130 C 950 130, 965 75, 978 66" class="branch-line" marker-end="url(#ah2)"/>
-      <circle cx="990" cy="60" r="10" class="c-merge"/>
-      <text x="990" y="40" text-anchor="middle" class="m">squash merge</text>
-
-      <!-- worktree created -->
-      <line x1="260" y1="138" x2="260" y2="240" class="io" marker-end="url(#ah3)"/>
-      <text x="270" y="210" class="mono-s">fetch +</text>
-      <text x="270" y="226" class="mono-s">worktree add</text>
-
-      <!-- local lane -->
-      <line x1="260" y1="250" x2="870" y2="250" class="branch-line"/>
-      <line x1="870" y1="250" x2="990" y2="250" class="faded"/>
-      <text x="1000" y="256" class="m" style="fill:var(--gate)">✕</text>
-      <text x="1006" y="280" text-anchor="middle" class="mono-s">worktree remove</text>
-
-      <!-- agents: each in its own temporary worktree -->
-      <rect x="332" y="292" width="110" height="46" rx="6" class="wt-box"/>
-      <rect x="332" y="342" width="110" height="46" rx="6" class="wt-box"/>
-      <text x="387" y="332" text-anchor="middle" class="branch-t">issue-42-slug-A</text>
-      <text x="387" y="382" text-anchor="middle" class="branch-t">issue-42-slug-B</text>
-      <path d="M300 250 C 320 310, 330 310, 340 310" class="agent-line"/>
-      <line x1="340" y1="310" x2="430" y2="310" class="agent-line"/>
-      <circle cx="360" cy="310" r="6" class="c-agent"/>
-      <circle cx="410" cy="310" r="6" class="c-agent"/>
-      <path d="M300 250 C 320 360, 330 360, 340 360" class="agent-line"/>
-      <line x1="340" y1="360" x2="430" y2="360" class="agent-line"/>
-      <circle cx="365" cy="360" r="6" class="c-agent"/>
-      <circle cx="415" cy="360" r="6" class="c-agent"/>
-      <text x="320" y="406" text-anchor="end" class="s">לא דוחפים לשום מקום</text>
-      <line x1="432" y1="310" x2="486" y2="258" class="io" marker-end="url(#ah3)"/>
-      <line x1="432" y1="360" x2="516" y2="260" class="io" marker-end="url(#ah3)"/>
-      <text x="458" y="402" class="mono-s">cherry-pick</text>
-
-      <!-- before rebase (faded) and after -->
-      <circle cx="495" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <circle cx="525" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <line x1="560" y1="68" x2="626" y2="240" class="io" stroke-dasharray="5 4" marker-end="url(#ah3)"/>
-      <text x="600" y="200" text-anchor="end" class="mono-s">fetch + rebase</text>
-      <circle cx="645" cy="250" r="7" class="c-branch"/>
-      <circle cx="670" cy="250" r="7" class="c-branch"/>
-      <circle cx="695" cy="250" r="7" class="c-branch"/>
-      <text x="610" y="284" text-anchor="middle" class="s">אותם שינויים,</text>
-      <text x="610" y="300" text-anchor="middle" class="s">מזהה חדש</text>
-
-      <!-- first push -->
-      <line x1="720" y1="242" x2="720" y2="140" class="io" marker-end="url(#ah3)"/>
-      <text x="728" y="176" class="mono-s">push</text>
-
-      <!-- fix round -->
-      <circle cx="820" cy="250" r="7" class="c-branch"/>
-      <text x="820" y="284" text-anchor="middle" class="s">סבב תיקון</text>
-      <line x1="860" y1="242" x2="860" y2="140" class="io-force" marker-end="url(#ah3)"/>
-      <text x="868" y="216" class="mono-s" style="fill:var(--gate)">push --force-with-lease</text>
-
-      <!-- agent B wants README.md: blocked, asks in its report, main session applies it -->
-      <line x1="387" y1="388" x2="387" y2="424" class="io-force" stroke-dasharray="4 3"/>
-      <text x="387" y="436" text-anchor="middle" class="m" style="fill:var(--gate)">✕</text>
-      <text x="374" y="430" text-anchor="end" class="mono-s">README.md</text>
-      <text x="374" y="446" text-anchor="end" class="s">מחוץ לחלק שלו: נחסם</text>
-      <path d="M398 452 H555 V262" class="io" stroke-dasharray="5 4" marker-end="url(#ah3)"/>
-      <text x="476" y="446" text-anchor="middle" class="s">בקשה בדוח</text>
-      <circle cx="555" cy="250" r="7" class="c-branch" style="opacity:.45"/>
-      <text x="565" y="330" class="s">הסשן הראשי</text>
-      <text x="565" y="346" class="s">מיישם את הבקשה</text>
-
-      <!-- step badges -->
-      <g>
-        <circle cx="224" cy="98" r="11" class="badge"/><text x="224" y="102" text-anchor="middle" class="badge-t">1</text>
-        <circle cx="242" cy="160" r="11" class="badge"/><text x="242" y="164" text-anchor="middle" class="badge-t">2</text>
-        <circle cx="300" cy="284" r="11" class="badge"/><text x="300" y="288" text-anchor="middle" class="badge-t">3</text>
-        <circle cx="574" cy="150" r="11" class="badge"/><text x="574" y="154" text-anchor="middle" class="badge-t">6</text>
-        <circle cx="704" cy="196" r="11" class="badge"/><text x="704" y="200" text-anchor="middle" class="badge-t">7</text>
-        <circle cx="844" cy="196" r="11" class="badge"/><text x="844" y="200" text-anchor="middle" class="badge-t">8</text>
-        <circle cx="1040" cy="92" r="11" class="badge"/><text x="1040" y="96" text-anchor="middle" class="badge-t">9</text>
-        <circle cx="1060" cy="250" r="11" class="badge"/><text x="1060" y="254" text-anchor="middle" class="badge-t">10</text>
-        <circle cx="466" cy="294" r="11" class="badge"/><text x="466" y="298" text-anchor="middle" class="badge-t">5</text>
-        <circle cx="412" cy="426" r="11" class="badge"/><text x="412" y="430" text-anchor="middle" class="badge-t">4</text>
-      </g>
-    </svg>
-  </div>
-  <ol class="steps">
-    <li><span class="num">1</span><div><b>dev-plan יוצר את ה-branch ב-GitHub</b>בלי checkout: ה-branch קיים רק ב-GitHub, והתיקייה במחשב נשארת על main.<br>הוא ריק: מצביע על אותו commit כמו main.<br><code>git push origin origin/main:refs/heads/claude/issue-42-slug</code></div></li>
-    <li><span class="num">2</span><div><b>dev-code מוריד אותו ל-worktree</b>תיקייה נפרדת במחשב, רק ל-issue הזה.<br>קודם מורידים את ה-branch של ה-issue מ-GitHub:<br><code>git fetch origin claude/issue-42-slug</code><br>ואז יוצרים ממנו branch מקומי ותיקייה, בפקודה אחת:<br><code>git worktree add ../worktrees/&lt;repo&gt;-issue-42 -B claude/issue-42-slug origin/claude/issue-42-slug</code><br>בסשן ענן אין worktree: ה-clone של הסשן שלו בלבד, ולכן <code>git checkout -B</code> רץ ישירות בו.</div></li>
-    <li><span class="num">3</span><div><b>סוכנים במקביל, רק כשהתוכנית מחלקת</b>כל סוכן בתיקייה משלו (worktree זמני), עם branch זמני משלו. commit בלבד, לא push.<br>כל ה-worktrees חולקים מאגר commits אחד, ולכן ה-commits של הסוכן זמינים לסשן הראשי בלי GitHub.</div></li>
-    <li><span class="num">4</span><div><b>קובץ מחוץ לחלק של הסוכן</b>סוכן שרוצה לשנות קובץ מחוץ לחלק שלו, למשל <code>README.md</code>, נחסם, וכותב את השינוי כבקשה בדוח שלו. הוא לא עוקף את החסימה בפקודת shell או בסקריפט, גם כשהיא נראית לו שגויה (נאכף בעריכה: <code>guard_parallel_parts.py</code>, #82).<br>הסשן הראשי מיישם את הבקשה בשלב 5, אחרי האיחוד.<br>בלי חלוקה: אין סוכנים. הסשן הראשי כותב לבד, ישר ב-worktree, ומדלג לשלב 6.</div></li>
-    <li><span class="num">5</span><div><b>איחוד: הסשן הראשי אוסף את העבודה</b>לכל סוכן: <code>git diff --name-only</code>, ובדיקה שהוא נגע רק בקידומות שלו מהתוכנית.<br>אחר כך <code>git cherry-pick</code> מה-branch של הסוכן ל-branch המקומי של ה-issue. קודם סוכן א, אחר כך סוכן ב.<br>התנגשות: <code>git cherry-pick --abort</code>, ועצירה.<br>אחרי האיחוד: הסשן הראשי מיישם את הבקשות מהדוחות, ומוחק את ה-worktrees וה-branches הזמניים.</div></li>
-    <li><span class="num">6</span><div><b>עדכון מול main, לפני הבדיקות</b>הפעם מורידים את main, לא את ה-branch של ה-issue:<br><code>git fetch origin main</code><br><code>git rebase origin/main</code><br>ה-commits נבנים מחדש על main העדכני, עם מזהה חדש.<br>התנגשות רק בתוכן העניינים של אפיון: <code>toc_rebase.py</code> כותב אותו מחדש, והעבודה ממשיכה.<br>כל התנגשות אחרת: <code>git rebase --abort</code>, תגובה ב-issue, ואין PR.</div></li>
-    <li><span class="num">7</span><div><b>בדיקה מלאה, push ראשון ו-PR</b>lint ואז כל החבילות, פעם אחת, במקביל.<br>push רגיל מספיק: ב-GitHub עוד אין commits לדרוס.<br><code>gh pr create</code> עם <code>Closes #42</code>, ואז CI, סוכן סקירה ואפליקציית סקירה, ובה בדיקת חוויית משתמש.<br>ל-CI מחכים ב-<code>wait_ci.py</code> ברקע. CI אדום: תיקון וחזרה להמתנה. ‏PR אדום לא נמסר.<br>CI שנכשל בהודעת החיוב של GitHub מדליק את דגל החיוב (<code>billing</code>), ולא מתקנים בדיקה.<br>כשהדגל דולק (<code>billing-flag</code>), לא מחכים ל-CI: המסירה נשענת על הבדיקות המקומיות, והערת המסירה אומרת שה-CI לא רץ כי החיוב חסום.<br><code>Closes #42</code> רק מקשר את ה-PR ל-issue. ה-issue נסגר לבד רק כשה-PR ממוזג, בשלב 9.</div></li>
-    <li><span class="num">8</span><div><b>סבב תיקון, אם צריך</b>באותו worktree, ושוב rebase.<br>ה-rebase בנה מחדש commits שכבר ב-GitHub, ולכן צריך כוח:<br><code>git push --force-with-lease</code><br>הוא מסרב אם מישהו אחר דחף בינתיים, למשל עריכה בממשק של GitHub.</div></li>
-    <li><span class="num">9</span><div><b>squash merge, באישור של דולב או של הסוקר שלפני המיזוג</b><code>gh pr checks --watch --fail-fast</code><br><code>gh pr merge --squash</code><br>בסשן ענן: כלי ה-MCP של GitHub, <code>merge_pull_request</code>.<br>בקשה של דולב בהודעה האחרונה שלו ("תמזג את #N") עוברת בלי חלון נוסף. בלי בקשה כזו, חלון אישור קופץ, בכל דרך.<br>אחרי מסירה עם CI ירוק, Claude מריץ את המיזוג בלי לשאול, וחלון האישור הוא השאלה. דחייה: ה-PR נשאר בסקירה.<br>‏PR שלא הולך לדולב (<code>merge_route.py</code> מחזיר <code>reviewer</code>): במקום המיזוג נפתח סשן של הסוקר שלפני המיזוג, והוא ממזג בעצמו, בלי חלון, כשהשומר מכיר אותו.<br>ה-branch ב-GitHub נמחק לבד, בהגדרה Automatically delete head branches של הריפו.</div></li>
-    <li><span class="num">10</span><div><b>ניקוי במחשב</b>עוצרים את אפליקציית הסקירה ומוחקים את קובצי <code>.env</code> שהיא העתיקה ל-worktree, ואז <code>git worktree remove</code>.<br><code>git fetch --prune</code>, ו-<code>git pull --ff-only</code> בתיקייה הראשית, רק כשהיא על main ונקייה. ואז מוחקים את ה-branch המקומי.<br>בסשן ענן אין worktree להסיר: <code>git checkout --detach origin/main</code>, ומחיקת ה-branch המקומי.</div></li>
-  </ol>
 </section>
 
 <section aria-labelledby="stages-h">
@@ -1162,76 +577,16 @@ CI: &lt;ירוק על ה-head, או "ה-CI לא רץ: החיוב חסום"&gt;
   </article>
 </section>
 
-<section aria-labelledby="where-h">
-  <h2 id="where-h">מחשב או ענן</h2>
-  <p>כל שלב רץ גם במחשב של דולב וגם בסשן ענן. הטבלה אומרת מה שונה בענן, ומה נשאר למחשב.</p>
-  <p><span class="owner">הכללים המלאים: <code>env/cloud.md</code> · <code>cloud.md</code> · <code>git-flow.md</code>, "בסשן ענן"</span></p>
-  <div class="panel">
-  <table class="where">
-    <thead><tr><th>שלב</th><th>במחשב</th><th>בענן</th><th>מה שונה בענן</th></tr></thead>
-    <tbody>
-      <tr><td>ההגדרות</td><td>התיקייה <code>~/.claude</code></td><td>כן</td><td>סקריפט ההתקנה של הסביבה מעתיק את <code>main</code>, ו-<code>cloud_refresh.py</code> מעדכן בכל סשן.</td></tr>
-      <tr><td>תכנון (<code>dev-plan</code>)</td><td>כן</td><td>כן</td><td>פקודות GitHub רק דרך REST, לפי הטבלה ב-<code>cloud.md</code>.</td></tr>
-      <tr><td>אפיון (<code>dev-spec</code>)</td><td>כן</td><td>כן</td><td>PR כמו כל PR. רץ כשדולב מבקש, או מבן של המתזמר להצעה בבקלוג ששויכה ל-milestone של הספרינט.</td></tr>
-      <tr><td>ביצוע (<code>dev-code</code>)</td><td>ב-worktree</td><td>בלי worktree</td><td>ה-branch של המשימה ב-clone של הסשן. השם, <code>&lt;repo&gt;: &lt;branch&gt;</code>, נקבע ב-<code>set_session_title</code>, ו-CI מעיר את הסשן דרך <code>wait_ci.py</code> ברקע. אירועי PR (<code>subscribe_pr_activity</code>) רק לסשן שממזג.</td></tr>
-      <tr><td>אפליקציה לסקירה ובדיקת חוויית משתמש</td><td>קישור localhost ודפדפן מובנה</td><td>בתוך הסשן</td><td>צילומי מסך ב-Playwright, ברוחב 1280 ו-375. פקודה של Windows בלבד: הבדיקה נשארת למחשב.</td></tr>
-      <tr><td>מיזוג (<code>dev-ship</code>)</td><td><code>gh pr merge</code></td><td>כלי ה-MCP של GitHub</td><td>בלי חלון כשדולב ביקש בהודעה האחרונה, וחלון אישור בלי בקשה, בשתי הסביבות. אחרי מסירה, החלון הוא שאלת המיזוג. הסוקר שלפני המיזוג נפתח ב-<code>create_session</code> בענן, ובמתזמר במחשב ב-<code>start_session</code> של האפליקציה. סשן במחשב בלי מתזמר לא פותח סוקר, וה-PR הולך לדולב. בניקוי: <code>git checkout --detach origin/main</code>.</td></tr>
-      <tr><td>המתזמר (<code>dev-orchestrate</code>)</td><td>באפליקציה, לא בטרמינל</td><td>כן</td><td>סשנים-בנים במקביל, ומעקב ב-GitHub: בדיקה ברקע של ה-issues שלהם, אירועי PR ובדיקת גיבוי. במחשב: המחשב נשאר דלוק כל הספרינט, ומתזמר שצריך להתחלף עוצר ונותן לדולב פרומפט במקום מסירה אוטומטית. הסעיף הבא.</td></tr>
-      <tr><td>פרסום העמוד הזה</td><td>כן</td><td>כשכלי Artifact זמין</td><td>לא זמין: מדווחים לדולב שהפרסום מחכה.</td></tr>
-      <tr><td>הורדת לוח ישן והקמת הצינור (<code>dev-setup</code>)</td><td>כן</td><td>לא</td><td>חסומים גם ב-REST (claude-config #140).</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <h3 id="life-h">החיים של סשן ענן</h3>
-  <p>הסביבה היא המתכון: רשת, משתנים, סודות וסקריפט התקנה, שמורים בחשבון. הקונטיינר הוא המחשב הזמני שנבנה ממנה.</p>
-  <p>השיחה נשמרת בשרת. הקונטיינר נמחק כשהסשן לא פעיל, ונבנה מחדש כשחוזרים אליו.</p>
-  <div class="panel">
-  <ol class="life" aria-labelledby="life-h">
-    <li class="human"><strong>שליחה</strong><p>דולב בוחר סביבה, ריפו ו-branch, ושולח הודעה.</p></li>
-    <li class="auto"><strong>קונטיינר חדש</strong><p>מחשב נקי. כללי הרשת של הסביבה (proxy), המשתנים והסודות נכנסים לתוקף.</p></li>
-    <li class="auto"><strong>שכפול</strong><p>הריפו של הסשן משוכפל לקונטיינר.</p></li>
-    <li class="gate"><strong>סקריפט ההתקנה</strong><p>מעתיק את <code>main</code> של claude-config ל-<code>~/.claude</code>.</p><p>סקריפט שנכשל עוצר את הסשן, ולכן הוא לא נכשל לעולם (#132).</p></li>
-    <li class="claude"><strong>Claude Code עולה</strong><p><code>cloud_refresh.py</code> מושך את <code>main</code>, ונטענים <code>CLAUDE.md</code>, הכללים והסקילים.</p></li>
-    <li class="claude"><strong>עבודה</strong><p>תכנון או ביצוע, commit ו-push. רק מה שנדחף שמור.</p></li>
-    <li class="gate"><strong>זמן בלי פעילות</strong><p>הקונטיינר נמחק, עם כל הקבצים שבו.</p></li>
-    <li class="human"><strong>חזרה או ארכיון</strong><p>חוזרים לסשן: קונטיינר חדש, מצעד 2. השיחה ממשיכה.</p><p>ארכיון: השיחה נשארת לקריאה בלבד.</p></li>
-  </ol>
-  <div class="keeps">
-    <div class="kept"><p><strong>נשמר:</strong> השיחה, הגדרות הסביבה, ומה שנדחף ל-GitHub.</p></div>
-    <div class="lost"><p><strong>נעלם:</strong> קבצים שלא נדחפו, וכלים שהותקנו ידנית בסשן.</p></div>
-  </div>
-  </div>
-  <h3 id="orch-h">המתזמר: ספרינט שלם מסשן אחד</h3>
-  <p>בסשן ענן, או בסשן במחשב באפליקציה של Claude שיודעת לפתוח סשנים לצד הסשן, ורק כשדולב כותב "תריץ את הספרינט". בטרמינל רגיל הוא לא מתחיל, ואומר למה. הסקיל: <code>dev-orchestrate</code>. <span class="owner">החוזה המלא: <code>orchestrate.md</code> · במחשב: <code>orchestrate-local.md</code></span></p>
-  <p>הבנים עוברים באותו צינור שלמעלה. המתזמר לא זוכר כלום בין בדיקות: כל בדיקה בונה את התמונה מחדש מ-GitHub ומהתגיות של הסשנים.</p>
-  <div class="panel">
-  <ol class="life" aria-labelledby="orch-h">
-    <li class="human"><strong>פתיחה</strong><p>דולב מבקש. במחשב, שורה אומרת שהמתזמר רץ במחשב, ושהמחשב צריך להישאר דלוק ומחובר כל הספרינט. המתזמר מראה מה ייפתח עכשיו, מה מחכה לחוסם, ומה מחכה לו, ושורה לכל הצעה מאושרת עם השלב שלה: מחכה לבן אפיון, בכתיבה, שאלות, אפיון לסקירה, או שהאפיון מוזג והיא ממשיכה. issue בבקלוג שחלק פתוח באפיון כבר מצביע עליו נמצא באותו שלב: הוא לא מקבל בן אפיון, והמתזמר מעביר אותו לתכנון, או מפרק אותו לילדים, בלי שאלה.</p></li>
-    <li class="claude"><strong>בדיקה</strong><p><code>sprint_state.py</code> אומר מה מוכן לבן, מה מחכה לחפיפת קבצים, ומה מוכן למיזוג.</p><p>issue שמסומן <code>needs:sprint-goal</code> והשורה שלו עדיין לא תקינה לא נשלח לבן: הוא ב-<code>held_by_goal</code>. לפני הפתיחה המתזמר משלים את השורה (S-6.4), ושואל את דולב בחלון רק כשאין מטרה שמתאימה.</p><p>עם <code>--spec</code> הוא מחזיר גם את הפערים בין המשימות לאפיון (<code>spec_gaps</code>). כל פער הוא שורת אזהרה בסיכום, ולא עוצר כלום.</p><p>סקיל, סקריפט או hook השתנו ב-<code>main</code>: מרעננים את <code>~/.claude</code> וקוראים אותם מחדש.</p><p>הנחיות, כללים או הגדרות השתנו, או שהרענון נכשל: המתזמר פותח מתזמר חדש, עם המצב בפרומפט שנבנה אוטומטית (<code>handover_prompt.py</code>), ועובר לארכיון. הבנים ממשיכים, והחדש מאמץ אותם, ומתחיל משורת המצב שבפרומפט. בן שנכשל מתגלה בכל בדיקה, גם אחרי מסירה. פתיחה שנכשלה: הפרומפט לדולב, מוכן להדבקה.</p><p>במחשב אין מסירה אוטומטית: המתזמר עוצר, ונותן לדולב את הפרומפט לסשן מתזמר חדש, שמאמץ את הבנים. המחשב נרדם באמצע: הבדיקה הבאה ממשיכה מ-GitHub, ושורת הסיכום אומרת שהיה פער ואילו בנים נעצרו.</p><p>עד אז, שומר חוסם בו פתיחת בן ומיזוג, והתור לא נגמר לפני המסירה (נאכף: <code>guard_stale_orchestrator.py</code>, #271).</p></li>
-    <li class="claude"><strong>בן לכל משימה פנויה</strong><p>עד 3 בנים פעילים לכל ריפו, עם התגיות <code>repo:&lt;owner&gt;/&lt;name&gt;</code> ו-<code>issue:N</code>. בן אחד מתכנן ומקודד את אותה משימה, באותו תור, עד PR ירוק והערת מסירה. תוכנית עם שאלה עוצרת אותו, ואחרי התשובה נפתח בן שמעדכן את התוכנית וממשיך לקוד.</p><p>‏PR מוכן הולך לסוקר שלפני המיזוג, שנפתח כבן ותופס מקום בתקרה: סוקר אחד פעיל לכל ריפו, ו-PRים מוכנים אחרים מחכים לו בתור.</p><p>שני מתזמרים בשני ריפואים מריצים כל אחד עד התקרה שלו: התגית <code>repo:</code> אומרת של מי כל בן.</p><p>במחשב, כל בן עובד בעותק עבודה משלו (worktree מה-branch הראשי העדכני), ולא בתיקייה הראשית. המתזמר מוצא את הבנים לפי שם הסשן, כי במחשב אין תגיות, והעותק נמחק כשה-issue נסגר (<code>child_copies.py</code>). עותק שנשאר בסוף הספרינט מדווח לדולב.</p><p>הצעה בבקלוג ששויכה ל-milestone של הספרינט היא הצעה מאושרת: היא מקבלת בן אפיון לפני כל בן אחר. בן אפיון אחד כותב את כל ההצעות שמחכות, ב-PR אחד, וכל הצעה שומרת על ה-issue שלה. רק אפיון אחד בדרך בכל פעם, כי כולם כותבים לאותו קובץ. ההצעות יוצאות בסדר התלויות: הצעה שאחרות חסומות בה קודם, ובלי קישורים לפי מספר. בתמונה, ליד הצעה שירדה בסדר כתוב למי היא מחכה, ומעגל של חסימות מקבל שורה משלו. שאלות האפיון עולות בחלון, והמיזוג שלו הולך לסוקר שלפני המיזוג, או לחלון ההרשאה כשהוא הולך לדולב, כמו כל PR. אחרי המיזוג ההצעה ממשיכה בלי שאלה, והילדים שלה נכנסים לספרינט שלה. פיצול שבן מציע נפתח ישר בידי המתזמר, עם שורה בסיכום הבדיקה.</p><p>שער ה-WIP נבדק במתזמר, לפני בן קוד למשימה חדשה: 3 ומעלה ממתינות לסקירה, והבן נפתח רק כשדולב עונה "כן" בחלון. בן קוד מדלג על השער. בן שמתכנן בודק בעצמו, אחרי התוכנית ולפני הקוד (<code>sprint_state.py --may-code</code>), את מה שהמתזמר רואה: השער סגור, והוא עוצר לפני הקוד, והמתזמר שואל בחלון; חפיפת קבצים עם עבודה אחרת, והוא מחכה לסופה, עד 30 דקות.</p><p>מגבלת השימוש משותפת לכל הבנים, ולכן רק בן אחד בכל פעם מריץ את תרחישי הסקילים (<code>sprint_evals.py</code>, <code>held_by_evals</code>). בן שרק נוגע בסקיל נפתח כרגיל. בקשה של דולב להריץ תרחישים בבן שכבר פעיל מחכה לתור (<code>--may-evals</code>). בן שנעצר על המגבלה מסומן "נעצר על מגבלת השימוש", אף בן חדש לא נפתח עד האיפוס, והוא ממשיך באותו סשן.</p></li>
-    <li class="gate"><strong>החוזה של הבן</strong><p>לא שואל את דולב, לא נוגע בקישורים, לא ממזג, ולא קורא לכלי הסשנים: לא שולח הודעות ולא משנה את שם הסשן (השירות מקפיץ חלון על כל קריאה). הדיווח שלו הוא מה שב-GitHub: תוכנית, תווית, תגובה ו-PR. משימות ההמשך שלו נכתבות בהערת המסירה, תחת "משימות המשך".</p></li>
-    <li class="claude"><strong>אחרי שינוי</strong><p>בדיקה ברקע (<code>watch_children.py</code>) מעירה את המתזמר כשתווית של בן זזה או שנוספה תגובה. התגובות של המתזמר עצמו נושאות סמן מוסתר, ולא מעירות אותו. המתזמר בודק ב-GitHub: את התוכנית, את ה-PR וה-CI, ושאין branch או תווית מיותרים.</p><p>בן שאומת שסיים את התור עובר לארכיון באותה בדיקה: תשובה, החזרה או תיקון פותחים בן חדש. בן שמתכנן ומקודד לא עובר לארכיון כשהתווית זזה ל"מוכנה לביצוע" באמצע התור, כי הוא עוד פעיל.</p></li>
-    <li class="human"><strong>חלון שאלות אחד</strong><p>תשובות לשאלות של תוכניות ואישורים. אין שאלת אישור תוכנית ואין שאלת מיזוג. רק דולב מחליט.</p><p>משימת המשך אחת בכל חלון, מכל הבנים יחד, בסוף החלון. משימת ההמשך של ה-PR הראשון בתור המיזוג באה קודם, כי המיזוג שלו מחכה לה. המתזמר קורא אותן מהכותרת הקבועה בהערת המסירה, גם אחרי שה-issue נסגר.</p><p>הבחירה נרשמת בתגובה ב-issue, ולכן היא לא נשאלת שוב. הערת מסירה בלי הכותרת, או משימה בלי סוג: לא עולה, ושורה בסיכום הבדיקה.</p></li>
-    <li class="human"><strong>מיזוג אחרי החלון</strong><p>אחרי שדולב ענה על חלון השאלות, או מיד כשלא היה חלון, המתזמר מריץ מיזוג של PR אחד מתור המיזוג, וחלון ההרשאה של המיזוג הוא השאלה. השאר מחכים לבדיקה הבאה. החלון חוסם את הבדיקה עד שדולב עונה.</p><p>לפני החלון, הודעה בצ'אט: ה-PR וה-issue, מפת השינויים עם קישור, מצב ה-CI, שורה על למה ה-PR הגיע לדולב, ואילו בנים פעילים נוגעים באותם קבצים כמו ה-PR, לפי הקבצים שהם כבר שינו ולא רק לפי התוכנית. אחריהם בלוק <code>diff</code> לכל קובץ MD שהשתנה, עד 150 שורות.</p><p>רק PR שהולך לדולב (למשל עולה כסף, משימת המשך שלא הוחלטה, או שהסוקר העביר אותו) עולה בחלון, וההודעה אומרת למה. כשסוקר פעיל אין מיזוג בחלון.</p><p>אישור ממזג. ‏PR אפיון ממוזג באותה דרך, ואחריו ההצעה ממשיכה בלי שאלה. דחייה של PR אפיון לא פותחת ולא סוגרת כלום. דחייה נרשמת בתגובה ב-issue, וה-PR עולה שוב רק אחרי head חדש (סבב תיקון) או בבקשה מוקלדת.</p></li>
-    <li class="gate"><strong>באג או מכסה</strong><p>באג שפוגע באחרים: issue, Blocked by, עצירת הבנים שנפגעים, ובן שמתקן.</p><p>מכסה בחריגה: לא נפתח בן חדש, ושואלים את דולב.</p></li>
-    <li class="auto"><strong>סוף הספרינט</strong><p>אין מה לפתוח, לשאול או למזג: קודם הרצה מלאה אחת של תרחישי הסקילים על ה-branch הראשי, אם PR בספרינט נגע במה שמפעיל אותם. תרחיש שנכשל גם בהרצה חוזרת נפתח כבאג בספרינט, והספרינט לא נגמר עד שהוא נסגר. אחרי זה: בן שעוד לא בארכיון עובר לארכיון, ואז סיכום, והלולאה נעצרת.</p><p>ה-branch של משימה ממוזגת נמחק ב-GitHub בהגדרה Automatically delete head branches. בסיכום: branches יתומים, של משימות שנסגרו בלי מיזוג או שלא נמחקו, עם קישור לדף ה-branches, כדי שדולב ימחק אותם ביד. מהענן אי אפשר למחוק branch ב-<code>git push</code>.</p></li>
-  </ol>
-  </div>
-</section>
-
-<section aria-labelledby="rules-h">
-  <h2 id="rules-h">כללי git שחלים תמיד</h2>
-  <p>מ-<code>rules/git.md</code>. חלים בכל ריפו, גם כשאף סקיל לא רץ.</p>
-  <div class="rules">
-    <div class="rule"><h3>חותכים מ-origin</h3><p>branch נחתך מ-<code>origin/main</code> אחרי <code>git fetch</code>.</p><p>ה-main המקומי יכול להיות כמה merges מאחור.</p><span class="enf">נוהל</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "מאיפה מתחילים"</span></div>
-    <div class="rule"><h3>rebase לפני הבדיקות</h3><p>קודם rebase, ואז הבדיקות.</p><p>כך נתפסת התנגשות סמויה: שני שינויים תקינים ששוברים יחד.</p><span class="enf">נוהל</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "לפני push או PR"</span></div>
-    <div class="rule"><h3>rebase, לא merge</h3><p>ההיסטוריה לינארית.</p><p>כל PR נסגר ב-squash.</p><span class="enf">נוהל</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "לפני push או PR"</span></div>
-    <div class="rule"><h3>רק force-with-lease</h3><p><code>--force</code> דורס בשקט commits של אחרים.</p><span class="enf hook">נאכף: block_force_push.py</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "לפני push או PR"</span></div>
-    <div class="rule"><h3>merge רק באישור</h3><p>הבקשה של דולב בצ'אט, עם המספר, היא האישור, ועוברת בלי חלון נוסף. בלי בקשה, חלון אישור קופץ לפני כל מיזוג: <code>gh pr merge</code>, <code>gh api</code> או כלי ה-MCP.</p><p>אחרי מסירה עם CI ירוק, Claude מריץ את המיזוג בלי לשאול, והחלון הוא השאלה.</p><p>החריג: מיזוג של הסוקר שלפני המיזוג עובר בלי חלון, רק כשהשומר מכיר אותו (סשן שנפתח כסוקר של ה-PR, מיזוג נעוץ ל-head, אישור על אותו head, ו-PR שלא הולך לדולב).</p><p>דולב דחה: עוצרים, ולא עוקפים, ולא מריצים שוב מעצמנו.</p><span class="enf hook">נאכף: hook שקורא את ההודעה האחרונה</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "לפני push או PR"</span></div>
-    <div class="rule"><h3>אחרי מיזוג: הצעה ל-<code>/compact</code></h3><p>ההודעה האחרונה של התור נגמרת ב"מה פתוח" עם בלוק <code>/compact</code> מלא.</p><p>שכח: עוד הודעה אחת עם הבלוק. ההחלטה לדחוס נשארת של דולב.</p><span class="enf hook">נאכף: compact_after_merge.py</span><span class="owner">הכלל המלא: <code>CLAUDE.md</code>, "סוף כל תשובה"</span></div>
-    <div class="rule"><h3>התנגשות היא עצירה</h3><p><code>git rebase --abort</code>, ודיווח על הקבצים.</p><p>לא פותרים בלקיחת צד אחד.</p><p>החריג היחיד: התנגשות רק בתוכן העניינים של אפיון, ש-<code>toc_rebase.py</code> כותב מחדש מהכותרות.</p><span class="enf">נוהל</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "לפני push או PR" · <code>git-flow.md</code>, "עדכון מול ה-branch הראשי"</span></div>
-    <div class="rule"><h3>לא מחליפים branch בתיקייה הראשית</h3><p>סשן אחר או דולב עובדים בה.</p><p>עובדים ב-worktree.</p><span class="enf hook">נאכף ב-~/.claude: guard_main_folder.py</span><span class="owner">הכלל המלא: <code>rules/git.md</code>, "התיקייה המשותפת"</span></div>
-  </div>
+<section aria-labelledby="elsewhere-h">
+  <h2 id="elsewhere-h">מה לא בעמוד הזה, ואיפה כתוב</h2>
+  <p>העמוד מראה שלבים, תוויות, שערים ומי מחליט. כל נושא אחר כתוב אצל הבעלים שלו, ושם משתנה כשהוא משתנה.</p>
+  <ul>
+    <li><strong>התבנית והפורמט של כל שלב:</strong> <span class="owner"><code>issue-body.md</code></span></li>
+    <li><strong>מה קורה ב-git:</strong> branch, worktree, rebase ו-squash. <span class="owner"><code>git-flow.md</code></span></li>
+    <li><strong>מחשב או ענן:</strong> מה שונה בענן ומה נשאר למחשב. <span class="owner"><code>cloud.md</code> · <code>env/cloud.md</code></span></li>
+    <li><strong>המתזמר:</strong> ספרינט שלם מסשן אחד. <span class="owner"><code>orchestrate.md</code></span></li>
+    <li><strong>כללי git שחלים תמיד:</strong> מה נאכף ואיך. <span class="owner"><code>rules/git.md</code></span></li>
+  </ul>
 </section>
 
 </div>
