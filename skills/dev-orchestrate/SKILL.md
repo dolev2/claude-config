@@ -234,7 +234,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    **A reviewer that finished** (`orchestrate.md`, "בן שסיים", item 4): a review of its own with a mark on the
    head it opened on, and GitHub agrees: the PR merged and the issue `status:done`, or `status:needs-repair`
    with a comment (step 4 opens a repair child), or `status:in-review` with the comment that the PR goes to
-   Dolev (the entry is `window`). Then `archive_session`, and `unsubscribe_pr_activity` when the PR merged. A spec PR the reviewer merged: the proposal moved on as `dev-ship` step 8 says, not `status:done`.
+   Dolev (the entry is `window`). Then `archive_session`, and `unsubscribe_pr_activity` when the PR merged. A spec PR the reviewer merged: the proposal moved on as `reference/spec-pr-after-merge.md` says, not `status:done`.
    A bug, link or split a child wrote in a comment: `orchestrate.md`, "באג, קישור או פיצול שבן מצא".
    An issue a planning child sent to `status:backlog` (no open spec part, `dev-plan` step 2) is
    a line in the summary of step 7, "חזר לבקלוג: אין חלק באפיון". Its milestone stays, so
@@ -277,7 +277,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    **A breakdown** (`proposals`, stage `breakdown`: its spec is on `<default>` and the proposal
    is still in the backlog, a backup, since `dev-ship` step 8 moves a proposal on after its
    merge): in this check, with no question (S-1.102, S-1.66), the same next step as `dev-ship`
-   step 8, item 1, by `parts`: one part, its `אפיון:` line into the body (the editing rules of
+   `reference/spec-pr-after-merge.md`, item 1, by `parts`: one part, its `אפיון:` line into the body (the editing rules of
    `reference/issue-body.md`), `status:backlog` → `status:explore` and a comment, and a
    planning child next check, like any `explore` issue; several, `dev-issue`'s "פירוק אפיון"
    on the proposal, which becomes the parent of a child per part, in its milestone. One line

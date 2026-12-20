@@ -36,6 +36,8 @@
 | `plan-revision.md` | תוכנית שחוזרת אחרי תשובה של דולב או שינוי באפיון, המצב הנדיר של `dev-plan`. |
 | `plan-child-before-code.md` | בן של מתזמר אחרי התוכנית: הבדיקה לפני הקוד, המצב הנדיר של `dev-plan`. |
 | `spec-breakdown.md` | פירוק אפיון ל-issues, המצב הנדיר של `dev-issue`. |
+| `reviewer-merge.md` | מצב הסוקר שלפני המיזוג, המצב הנדיר של `dev-ship`. |
+| `spec-pr-after-merge.md` | PR אפיון אחרי המיזוג, המצב הנדיר של צעד 8 ב-`dev-ship`. |
 | `spec-change-update.md` | עדכון issues אחרי שינוי באפיון, המצב הנדיר של `dev-issue`. |
 | `bug-without-plan.md` | באג שאין לו Plan: ארבעת הצעדים לפני הקוד, כולל התוכנית המקוצרת. |
 | `follow-ups.md` | משימות ההמשך שהמסירה מציעה, מוצר ותהליך, ומה קורה לכל אחת. |

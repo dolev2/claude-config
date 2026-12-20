@@ -32,6 +32,8 @@
 | `plan-revision.md` | תוכנית שחוזרת: דולב ענה, או שהחלק באפיון השתנה |
 | `plan-child-before-code.md` | בן של מתזמר אחרי התוכנית: הבדיקה לפני הקוד |
 | `spec-breakdown.md` | פירוק אפיון ל-issues: המצב הנדיר של `dev-issue` |
+| `reviewer-merge.md` | מצב הסוקר שלפני המיזוג: המצב הנדיר של `dev-ship` |
+| `spec-pr-after-merge.md` | PR אפיון אחרי המיזוג: המצב הנדיר של צעד 8 ב-`dev-ship` |
 | `spec-change-update.md` | עדכון issues אחרי שינוי באפיון: המצב הנדיר של `dev-issue` |
 | `bug-without-plan.md` | באג בלי Plan: ארבעת הצעדים לפני הקוד |
 | `follow-ups.md` | משימות ההמשך במסירה (S-1.47): שני הסוגים, הכותרת הקבועה `#### משימות המשך`, השדות, ומה קורה לכל הצעה |
