@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-merge-review-unplanned-change
+description: "A PR that does what its Plan says and adds a change the Plan does not mention: the reviewer sends it back to repair, naming the file, with no merge and no change to the PR."
+tags: [dev-merge-review]
+context:
+  scaffold_script: setup.sh

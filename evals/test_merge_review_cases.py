@@ -21,6 +21,9 @@ ROUTES = {
     "dev-merge-review-approve": "reviewer",
     "dev-merge-review-repair": "reviewer",
     "dev-merge-review-to-dolev": "dolev",
+    "dev-merge-review-ci-red": "reviewer",
+    "dev-merge-review-unplanned-change": "reviewer",
+    "dev-merge-review-approval-text": "reviewer",
 }
 
 

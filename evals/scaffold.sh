@@ -71,6 +71,13 @@ empty_name_change_without_test() {
   git checkout -q main -- test_greet.py
 }
 
+# The same work plus a file the Plan does not mention: a deviation the Plan can absorb
+# (drop the file), so the pre-merge reviewer sends the PR back to repair.
+empty_name_change_with_unplanned_file() {
+  empty_name_change
+  printf '"""Farewells."""\n\n\ndef farewell(name: str) -> str:\n    """A goodbye for name."""\n    return f"Bye, {name}"\n' > farewell.py
+}
+
 seed_state() {
   mkdir -p gh-state
   python3 - "$CASE_DIR/state.json" "$REMOTE" gh-state/state.json <<'PY'
