@@ -13,7 +13,7 @@
   },
   "dev-merge-review": {
     "budget": 22528,
-    "enforced": false
+    "enforced": true
   },
   "dev-next": {
     "budget": 55296,
