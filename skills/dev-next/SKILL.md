@@ -140,12 +140,16 @@ lives in its owner file.
 
 1. **The sprint-goal line.** Run
    `python "$HOME/.claude/skills/dev-setup/scripts/sprint_goal_fix.py"`: an old name or wording
-   is already rewritten, with no question. For every other answer (`choose`, `sprint_goals`,
-   `changed`, `no_context`, `not_open`), do what `reference/pipeline.md`, "מטרות הספרינט", item 7
-   says (with items 4 and 5 for the choice), and write only the goal line. The edit runs the
-   guard, which takes the label off: never take it off yourself. Without a window (the one test
-   of `reference/chat-decisions.md`), the rest stays marked, and the report writes each as a
-   question in text, with the options. `PATCH` of the milestone description: `reference/cloud.md`.
+   is already rewritten, with no question.
+   1. `choose` and `sprint_goals`: do what `reference/pipeline.md`, "מטרות הספרינט", item 7
+      says (with items 4 and 5 for the choice), and write only the goal line.
+   2. `PATCH` of the milestone description: `reference/cloud.md`. The cloud adds its signature to
+      it: say so in the report.
+   3. Never take the label off: the edit runs the guard, which does.
+   4. Without a window (the one test of `reference/chat-decisions.md`), the rest stays marked,
+      and the report writes each as a question in text, with the options.
+   5. `changed`, `no_context` or `not_open`: nothing was written. Say so in the report and leave
+      the issue marked.
 
 ## Golden rules
 
