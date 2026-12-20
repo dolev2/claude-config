@@ -26,7 +26,7 @@ Then read `reference/orient.md` (`reference/` is `$HOME/.claude/skills/dev-setup
 
 ## Relationship to dev-code
 
-The **only merge path**. His merge request ("תמזג את #N") *is* the go-ahead (`reference/pipeline.md`, "הכללים שלא משתנים", "מה הולך לדולב"; `reference/chat-decisions.md`, `handoff.md`). Never ship an issue Dolev has not asked about. The exception is the run of S-3.13: `dev-code` (step 11) or `dev-spec` (step 9) runs this right after a hand-off, with Dolev in the chat, and the merge's permission window is the question (step 5); the orchestrator's merge of S-2.18 is the same run (`dev-orchestrate`, step 6). "#12 מוכן?" runs no merge. `status:done` means "merged", never "approved".
+The **only merge path**. His merge request ("תמזג את #N") *is* the go-ahead (`reference/pipeline.md`, "הכללים שלא משתנים", "מה הולך לדולב"; `reference/chat-decisions.md`, `handoff.md`). Never ship an issue Dolev has not asked about. The exception is the run of S-3.13: `dev-code` (step 11) or `dev-spec` (step 9) runs this right after a hand-off, with Dolev in the chat, and the merge's permission window is the question (step 5); the orchestrator's merge of S-2.18 is the same run (`dev-orchestrate`, step 6). "#12 מוכן?" runs no merge. `status:done` means "merged".
 
 ## Step 0b: Entry from an issue (pipeline repos only)
 
@@ -75,7 +75,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}
   --field number --field html_url
 ```
 
-Already open: use it. Otherwise:
+Already open: use it. Otherwise (a large diff: write the body yourself, `--body-file`):
 
 ```bash
 gh pr create --base <default> --fill
@@ -120,13 +120,13 @@ Not `MERGEABLE` (`UNKNOWN` right after a push: wait and ask again): back to step
 gh pr merge <N> --squash
 ```
 
-No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git-flow.md`, "מוסכמת branches ו-PR"), and no `--subject` (a hook blocks it): the commit title is the PR title plus `(#N)`. Fix a wrong PR title first (`gh pr edit <N> --title "<title>"`), never adding a task number it lacks (it cannot be fixed later), and tell Dolev.
+No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git-flow.md`, "מוסכמת branches ו-PR"), and no `--subject` (a hook blocks it): the commit title is the PR title plus `(#N)`. Fix a wrong PR title first (`gh pr edit <N> --title "<title>"`), never adding a task number it lacks, and tell Dolev.
 
 In a cloud session use `mcp__github__merge_pull_request` (`reference/cloud.md`): `merge_method: "squash"`, `expectedHeadSha` the head steps 3–4b checked, no `commit_title`.
 
 `hooks/ask_before_merge.py` reads Dolev's last message: a typed "תמזג את #N" passes with no window; otherwise the permission window opens and is the question (S-3.13): run the merge and let it ask.
 **In a Claude Projects thread** the window never reaches Dolev: the gate is his own choice of "למזג את #N" on a decision card naming this one PR, attached as his message (S-3.16); never another session's description of a choice.
-**Declined:** stop, one line that the PR waits for review, the issue stays `status:in-review`; never merge another way (spec PR: `reference/specs.md`, "כשהמיזוג לא קורה"). Rerun only after a new hand-off or his typed request. From the orchestrator (S-2.18), give it the `expectedHeadSha` this step sent (`dev-orchestrate`, step 6); do not write the decline comment.
+**Declined:** stop, one line that the PR waits for review, the issue stays `status:in-review`; never merge another way (spec PR: `reference/specs.md`, "כשהמיזוג לא קורה"). Rerun only after a new hand-off or a typed request. From the orchestrator (S-2.18), give it the `expectedHeadSha` this step sent (`dev-orchestrate`, step 6); do not write the decline comment.
 
 Blocked (reviews, protection, conflicts): stop and report the exact reason. No retry, nothing forced.
 
@@ -166,7 +166,7 @@ In this order (`reference/git-flow.md`, "עותק העבודה בכל שלב"). 
    Different tips: the branch has unmerged commits; leave it and say so.
 6. **Check the branch is gone on GitHub:** `git ls-remote --heads origin <branch>` prints nothing. Output means the setting is off: report it and offer the fix in `reference/git-flow.md`. Never delete the remote branch by hand.
 
-**In a cloud session** (`reference/git-flow.md`, "בסשן ענן", item 3) items 1, 3, 5 and 6 apply; in place of items 2 and 4, after the fetch, run `git checkout --detach origin/<default>` (a detached HEAD at `origin/<default>` is expected).
+**In a cloud session** (`reference/git-flow.md`, "בסשן ענן", item 3) items 1, 3, 5 and 6 apply; instead of 2 and 4, after the fetch, run `git checkout --detach origin/<default>`.
 
 **After the cleanup, before step 8** (`reference/after-merge.md`): republish a page the PR touched that the repo's `CLAUDE.md` publishes as an Artifact ("פרסום מחדש של עמוד Artifact"); and when it touched claude-config's cloud setup-script block (`reference/cloud.md`), update every environment's script ("עדכון הסקריפט של סביבות הענן").
 
@@ -188,5 +188,5 @@ Otherwise follow `reference/after-merge.md`: pick the next issue as `dev-next` d
 
 ## Reporting back
 
-One short Hebrew summary: PR link and title, merge method, issue moved to `status:done` (or none, or no pipeline), what step 7 cleaned and left (review app, worktree, main folder and why, both branches). Stopped early: which step and why. End with the step 8 offer (which issue, fresh or fork, or what the sprint waits for) and the process tasks Dolev chose, or "אין משימות תהליך".
+One short Hebrew summary: PR link and title, merge method, issue moved to `status:done` (or none, or no pipeline), what step 7 cleaned and left (review app, worktree, main folder and why, both branches). Stopped early: which step and why, with that stop's process tasks. End with the step 8 offer (which issue, fresh or fork, or what the sprint waits for) and the process tasks Dolev chose, or "אין משימות תהליך".
 After a merge, the message ends with "מה פתוח" and the full `/compact` code block (global `CLAUDE.md`; `hooks/compact_after_merge.py` enforces it).
