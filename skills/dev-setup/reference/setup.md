@@ -32,6 +32,10 @@
 הכותרות בטפסים הן חוזה: `dev-plan` כותב לסעיף Plan, והשער קורא את "שאלות פתוחות". שינוי בטופס
 מגיע לכל הריפואים מיד. שינוי בכותרת מחייב עדכון של מסמכי הצינור ושל הסקילים באותו זמן.
 
+**`issue_forms` הוא `unknown (no access from this session)`** (סשן ענן): זה לא מקום. ה-API לא מגיע ל-`<owner>/.github`, ולכן משכפלים אותו לקריאה בלבד:
+`git clone --depth 1 https://github.com/<owner>/.github <scratchpad>/owner-github` (ה-proxy של git מגיש ריפו ציבורי בלי לצרף אותו).
+בודקים בדיסק את `.github/ISSUE_TEMPLATE/` של הריפו עצמו, ומחליטים לפי ארבעת המקרים של `dev-setup` שלב 3.
+
 **ריפו עם תיקיית `ISSUE_TEMPLATE` משלו מאבד את כל הטפסים המשותפים**, לא רק את הקובץ שהוא דורס.
 לכן אין טפסים מקומיים באף ריפו.
 
@@ -76,7 +80,7 @@
 ## הגנה על ה-branch הראשי
 
 בלי הגנה, כל סשן יכול לדחוף ישר ל-branch הראשי, לדרוס או למחוק אותו, גם בכלים שאף hook לא תופס (כלי ה-MCP שכותבים קבצים). ב-claude-config הנזק מוכפל: `cloud_refresh.py` מושך את `main`, כולל ה-hooks, לכל סשן ענן (claude-config #162).
-לכן ריפו ציבורי מקבל את ה-ruleset `protect-main` (`templates/ruleset-main.json`): חובת PR בלי אישור סוקר (דולב לא יכול לאשר PR שלו), בלי force push, בלי מחיקה, ו-squash בלבד (`rules/git.md`). מסשן ענן ה-proxy חוסם את הכתיבה, והצעד עובר לדולב.
+לכן ריפו ציבורי מקבל את ה-ruleset `protect-main` (`templates/ruleset-main.json`): חובת PR בלי אישור סוקר (דולב לא יכול לאשר PR שלו), בלי force push, בלי מחיקה, ו-squash בלבד (`rules/git.md`). מסשן ענן ה-proxy חוסם את הכתיבה, והצעד עובר לדולב. הצעדים: `protect-main.md`.
 ריפו פרטי בחשבון החינמי של GitHub לא יכול לקבל ruleset, ולכן `dev-setup` מדלג עליו, וה-hooks הם ההגנה שם.
 
 ## lint: עותק בכל repo, לא הגדרה מרכזית

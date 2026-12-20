@@ -29,7 +29,8 @@
 | משימה קטנה: אפיון וקוד ב-PR אחד, מצב נדיר של `dev-spec` | `spec-small-task.md` | `dev-spec` שלב 8b |
 | תוכנית שחוזרת: דולב ענה על השאלות, או שהחלק באפיון השתנה | `plan-revision.md` | `dev-plan` צעדים 2 ו-7 |
 | בן של מתזמר אחרי התוכנית: הבדיקה לפני הקוד | `plan-child-before-code.md` | `dev-plan` צעד 8 |
-| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md`, `plan-revision.md`, `plan-child-before-code.md`, `spec-breakdown.md`, `spec-change-update.md`, `reviewer-merge.md`, `spec-pr-after-merge.md` |
+| צעד משותף ומצב נדיר הם קובץ משלהם ב-`reference/`, ונקראים בצעד שלהם | `~/.claude/docs/decisions/873-step-files.md` (`docs/decisions/` בריפו) | `orient.md`, `wait-ci.md`, `handoff.md`, `bug-without-plan.md`, `spec-small-task.md`, `plan-revision.md`, `plan-child-before-code.md`, `spec-breakdown.md`, `spec-change-update.md`, `reviewer-merge.md`, `spec-pr-after-merge.md`, `protect-main.md` |
+| ruleset `protect-main` בריפו ציבורי, דילוג בפרטי, ומענן הצעד עובר לדולב | `protect-main.md` | `dev-setup` צעדים 5 ו-7, `setup.md` |
 | עובדות הסביבה בענן: GraphQL חסום, push שמוחק branch חסום, הרשת דרך proxy | `~/.claude/env/cloud.md` | `cloud.md`, `git-flow.md` |
 | ריפו מותקן שחסר לו משהו מהצינור של היום: תוויות נוצרות מיד, קבצים ב-PR יישור אחד, וסדר העבודה מדווח (S-1.87) | `drift.md` | כל סקיל `dev-*` (שלב 0), `dev-setup` צעדים 0 ו-2 |
 | פקודת הרמה לסקירה של Windows בלבד: פער של התקנה, והשורה הקבועה במסירה מענן (S-4.22) | `review-app.md` | `drift.md`, `drift_check.py`, `dev-code` שלב 10, `dev-setup` צעדים 0 ו-6 |
