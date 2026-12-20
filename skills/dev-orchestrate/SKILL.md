@@ -374,7 +374,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
       typed "תמזג את #N" merges it anyway (S-3.11).
 7. **Close the check.** A line for each PR the reviewer merged (with the link to its review), a line for each PR
    it sent back to repair, and "מחכה לסוקר של #<N>" for a ready PR waiting for the active reviewer (S-2.29). One summary line, always, ending with
-   `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `evals_run <sha>` once the end-of-sprint evals run passed, S-2.30): the next check compares against it,
+   `since <now> expect <N>=<status>,... pipeline_sha <sha> session_sha <sha>` (plus `audit_run <sha>` once the end-of-sprint instructions audit ran, S-7.7, and `evals_run <sha>` once the evals run passed, S-2.30): the next check compares against it,
    and step 3 reads `since` and `expect` from it. In local mode it ends with
    `closed <time>` too, the time the check closed (`reference/orchestrate-local.md`, "פער"),
    and a step whose tool exists only in the cloud is skipped with a line saying which and why. The `close_parents.py` and `sprint_upkeep.py` lines of step 2 (one per issue changed) and the `spec_gaps` lines come right
@@ -428,7 +428,7 @@ of each check lives in its owner file: this section only says when it runs and w
 ## The end
 
 `dispatch`, `held_by_overlap`, `held_by_goal`, `waiting_dolev`, `merge_queue` and `proposals` are empty (a `dispatch` or `held_by_evals` row of a task whose work is the evals themselves does not count, and no child opens for it before the run, S-2.30), and no child is
-active: first the full skill-evals run (S-2.30): the last check's summary line does not carry
+active: first the instructions audit (S-7.7, `reference/sprint-end-audit.md`) when `sprint_end_evals.py` says `run: true` and the last summary line has no `audit_run <sha>`: add `audit_run <sha>` to step 7's summary line, and the full run waits while a bug it opened is open. Then the full skill-evals run (S-2.30): the last check's summary line does not carry
 `evals_run <sha>` yet (the run came back complete, with or without bugs), and `python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<the sprint>"`
 says `run: true`. Then the run, its result and its bugs are `reference/sprint-end-evals.md`, and a
 bug it opened, or a run stopped on the usage limit or the cost ceiling, keeps the sprint open (no archive, no stop); `run: false` writes its
