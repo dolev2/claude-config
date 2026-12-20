@@ -33,7 +33,7 @@
   },
   "dev-ship": {
     "budget": 33792,
-    "enforced": false
+    "enforced": true
   },
   "dev-spec": {
     "budget": 104448,
