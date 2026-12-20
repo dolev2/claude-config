@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-code-wip-gate
+description: "The WIP gate: with wip-limit issues in review, a new issue does not start, and Dolev is asked."
+tags: [dev-code]
+context:
+  scaffold_script: setup.sh
