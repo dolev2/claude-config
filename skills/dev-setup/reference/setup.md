@@ -34,7 +34,7 @@
 
 **`issue_forms` הוא `unknown (no access from this session)`** (סשן ענן): זה לא מקום. ה-API לא מגיע ל-`<owner>/.github`, ולכן משכפלים אותו לקריאה בלבד:
 `git clone --depth 1 https://github.com/<owner>/.github <scratchpad>/owner-github` (ה-proxy של git מגיש ריפו ציבורי בלי לצרף אותו).
-בודקים בדיסק את `.github/ISSUE_TEMPLATE/` של הריפו עצמו, ומחליטים לפי ארבעת המקרים של `dev-setup` שלב 3.
+בודקים בדיסק את `.github/ISSUE_TEMPLATE/` של הריפו עצמו, ומחליטים לפי המקרים של `dev-setup` שלב 3.
 
 **ריפו עם תיקיית `ISSUE_TEMPLATE` משלו מאבד את כל הטפסים המשותפים**, לא רק את הקובץ שהוא דורס.
 לכן אין טפסים מקומיים באף ריפו.

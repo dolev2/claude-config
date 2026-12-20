@@ -37,7 +37,7 @@ There is no Project board: labels are the source of truth. A repo installed with
 
 ## Step 2: Labels
 
-Names are exact (`reference/pipeline.md`, "אוצר המילים"). List what exists, create the missing pipeline labels (they live in `drift_check.py`, `LABELS`), then the agreed `area:*` ones:
+Names are exact (`reference/pipeline.md`, "אוצר המילים"). List what exists, create the missing pipeline labels (they live in `drift_check.py`, `LABELS`), then the `area:*` list Dolev agreed to (not necessarily these four):
 
 ```bash
 python "$HOME/.claude/skills/dev-setup/scripts/gh_list.py" "repos/{owner}/{repo}/labels" --field name --field description
