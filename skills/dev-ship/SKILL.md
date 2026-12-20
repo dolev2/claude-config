@@ -21,7 +21,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/pipeline_info.py"
 
 Then read `reference/orient.md` (`reference/` is `$HOME/.claude/skills/dev-setup/reference/`). In a cloud session, run every `gh` command below through the table in `reference/cloud.md`.
 
-- `ready` false: a plain ship; steps 4c and 6 are skipped.
+- `ready` false: a plain ship, not orient.md's `dev-setup` offer; skip 4c and 6.
 - `drift` (or `lint`) not empty with `ready` true: fix it as `reference/drift.md` says, after the merge and cleanup, never in the shipped branch.
 
 ## Relationship to dev-code
@@ -41,7 +41,7 @@ When Dolev names an issue rather than a branch:
    Open PRs are the `cross-referenced` rows with state `open` and a `pull_request` url; the one to merge says `Closes #<I>` (body read once: steps 4c and 6 reuse it).
    None, and the issue is a backlog proposal: the open PR whose `head.ref` starts with `claude/spec-` (`Refs #<I>`).
    None at all: say so and stop. Several: list them and ask which.
-   Another status: go on, and say so.
+   Another status: go on, say so.
 2. Work on the PR's branch (`headRefName`) in the worktree `dev-code` left (`git worktree list`), never by switching branches in the shared copy; in a cloud session, in its own clone (`reference/git-flow.md`, "בסשן ענן"). Then step 1.
 
 ## Step 1: Sanity checks
@@ -174,7 +174,7 @@ In this order (`reference/git-flow.md`, "עותק העבודה בכל שלב"). 
 
 Only after the merge and the cleanup succeeded.
 
-**A spec PR** (branch `claude/spec-*`, or a small task whose diff touches `docs/specs/`): read `reference/spec-pr-after-merge.md` and run it instead of the next-issue session.
+**A spec PR** (branch `claude/spec-*`, or a small task whose diff touches `docs/specs/`): read `reference/spec-pr-after-merge.md` and run it (it ends with the next-issue offer).
 
 **A code PR that closed a child:** this script closes a parent whose children are all closed (`reference/specs.md`, "סגירת ההורה"):
 ```bash
@@ -182,7 +182,7 @@ python "$HOME/.claude/skills/dev-setup/scripts/close_parents.py" --child <I> [<I
 ```
 Its lines go into the report; exit 1: say so and go on.
 
-Otherwise follow `reference/after-merge.md`: pick the next issue as `dev-next` does, without routing it, and offer it as a session card with the prompt `תחקור את #<N>` or `תקודד את #<N>`. Never start it in this session.
+Otherwise follow `reference/after-merge.md`: pick the next issue as `dev-next` does, without routing it, and offer it as a session card with the prompt `תחקור את #<N>` or `תקודד את #<N>`. Never start it here.
 
 **Process tasks** (`reference/process-tasks.md`), only from steps 1–7: each one that passes the filter is a question of its own, after the update question; from the orchestrator, they go into its next window (`dev-orchestrate`, step 5).
 

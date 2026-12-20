@@ -277,7 +277,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    **A breakdown** (`proposals`, stage `breakdown`: its spec is on `<default>` and the proposal
    is still in the backlog, a backup, since `dev-ship` step 8 moves a proposal on after its
    merge): in this check, with no question (S-1.102, S-1.66), the same next step as `dev-ship`
-   step 8, item 1, by `parts`: one part, its `אפיון:` line into the body (the editing rules of
+   `reference/spec-pr-after-merge.md`, item 1, by `parts`: one part, its `אפיון:` line into the body (the editing rules of
    `reference/issue-body.md`), `status:backlog` → `status:explore` and a comment, and a
    planning child next check, like any `explore` issue; several, `dev-issue`'s "פירוק אפיון"
    on the proposal, which becomes the parent of a child per part, in its milestone. One line
