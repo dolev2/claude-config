@@ -4,7 +4,7 @@
 למה ההרצה לא ב-PR: `tests.md`, "תרחישי הסקילים" (S-1.101). איך המתזמר מגיע לכאן: `dev-orchestrate`, "The end".
 
 ## האם ההרצה מגיעה
-קודם רצה בדיקת הסתירות (`sprint-end-audit.md`, S-7.7): בלי `audit_run <sha>` בשורת הסיכום, מריצים אותה לפני ההרצה המלאה. באג התיקון שלה מחזיק את ההרצה (`run: false`) עד שנסגר.
+קודם רצה בדיקת הסתירות (`sprint-end-audit.md`, S-7.7): בלי `audit_run <sha>` בשורת הסיכום, מריצים אותה לפני ההרצה המלאה. סדר ההרצות: שם.
 ```bash
 python "$HOME/.claude/skills/dev-setup/scripts/sprint_end_evals.py" --sprint "<שם הספרינט>"
 ```

@@ -37,6 +37,7 @@ SKILL_DIRS = ("reference", "scripts", "templates")
 NOT_AUDITED = ("skills/dev-setup/reference/diagram.md",)
 EXTENSIONS = re.compile(r"\.(md|py|json|yml|html)$")
 BACKTICKED = re.compile(r"`([^`\s]+)`")
+BOLD_LEAD = re.compile(r"^\s*(?:[-*]|\d+\.)?\s*\*\*(.+?)\*\*")
 SECTION_REF = re.compile(r'`([^`\s]+\.md)`\s*(?:,\s*|\()["“״]([^"”״)]+)["”״]')
 PART_REF = re.compile(r"\bS-\d+\.\d+\b")
 SKIPPED_DIRS = {".git", ".pytest_cache", ".ruff_cache", "__pycache__", "node_modules"}
@@ -45,7 +46,7 @@ KINDS = ("contradiction", "duplicate", "stale")
 KIND_LABELS = {"contradiction": "סתירה", "duplicate": "כפילות", "stale": "ישן"}
 AUDIT_LINE = "בדיקת סתירות: כן"
 NOT_CHOSEN = "לא נבחרו"
-SKIP_BLOCK = re.compile(r"```jsonl\n(.*?)```", re.S)
+SKIP_BLOCK = re.compile(r"```jsonl\r?\n(.*?)```", re.S)
 
 
 class Tree:
@@ -88,12 +89,15 @@ def normalized(text: str) -> str:
 
 
 def headings(text: str) -> list[str]:
-    """The normalized headings of a Markdown file."""
-    return [
-        normalized(line.lstrip("#"))
-        for _, line in lines_outside_fences(text)
-        if line.startswith("#")
-    ]
+    """The normalized section names of a Markdown file: headings and bold lead-ins."""
+    names = []
+    for _, line in lines_outside_fences(text):
+        lead = BOLD_LEAD.match(line)
+        if line.startswith("#"):
+            names.append(normalized(line.lstrip("#")))
+        elif lead:
+            names.append(normalized(lead[1]))
+    return names
 
 
 def audited_files(root: Path) -> dict[str, list[str]]:
@@ -237,7 +241,11 @@ def fail(message: str) -> None:
 
 def read_findings(path: str) -> list[dict]:
     """The findings of a JSON-lines file; exits 2 on a bad line, naming it."""
+    if not Path(path).is_file():
+        fail(f"{path}: no such file")
     found = []
+    if not Path(path).is_file():
+        fail(f"{path}: no such file")
     for number, line in enumerate(
         Path(path).read_text(encoding="utf-8").splitlines(), 1
     ):
@@ -303,9 +311,13 @@ def render(findings: list[dict]) -> str:
 
 def skip_list(findings: list[dict], chosen: str, previous: str | None) -> list[dict]:
     """The findings not chosen, then the older skip list, without repeats."""
-    numbers = (
-        set() if chosen == "none" else {int(n) for n in chosen.split(",") if n.strip()}
-    )
+    try:
+        numbers = set() if chosen == "none" else {int(n) for n in chosen.split(",")}
+    except ValueError:
+        fail(f"--chosen: not numbers or none: {chosen}")
+    unknown = numbers - {i["n"] for i in findings}
+    if unknown:
+        fail(f"--chosen: no such finding: {sorted(unknown)}")
     rows = [i for i in findings if i["n"] not in numbers]
     rows += read_findings(previous) if previous else []
     unique: dict[tuple, dict] = {}
@@ -327,7 +339,8 @@ def previous_skip(repo: str) -> str:
     if not audits:
         return ""
     body = max(audits, key=lambda i: i["number"])["body"]
-    section = body.split(NOT_CHOSEN, 1)[-1] if NOT_CHOSEN in body else ""
+    heading = re.search(rf"^#+\s*{NOT_CHOSEN}", body, re.M)
+    section = body[heading.end() :] if heading else ""
     block = SKIP_BLOCK.search(section)
     return block.group(1) if block else ""
 

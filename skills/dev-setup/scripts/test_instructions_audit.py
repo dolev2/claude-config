@@ -205,3 +205,53 @@ def test_the_script_runs_end_to_end(repo: Path, tmp_path: Path) -> None:
     skipped = run("skip", str(out), "--chosen", "none")
     assert len(skipped.stdout.splitlines()) == len(numbered)
     assert run("groups").returncode == 0
+
+
+def cli(*args: str, root: Path | None = None) -> subprocess.CompletedProcess:
+    """Runs the script; returns the finished process."""
+    base = ["--root", str(root)] if root else []
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *base, *args], capture_output=True, text=True
+    )
+
+
+def test_a_bold_lead_in_counts_as_a_section(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        "skills/dev-setup/reference/owners.md",
+        "**מטרות (S-1).** טקסט\n- **אחר:** x\n",
+    )
+    write(
+        tmp_path,
+        "skills/dev-a/SKILL.md",
+        '`owners.md`, "מטרות" ו-`owners.md`, "אחר" ו-`owners.md`, "אין"\n',
+    )
+    whats = [f["what"] for f in audit.stale(tmp_path)]
+    assert len(whats) == 1 and "אין" in whats[0]
+
+
+def test_skip_with_an_unknown_number_exits_2(tmp_path: Path) -> None:
+    findings = agent_file(tmp_path, "f.jsonl", [{"n": 1, **item("stale", "a.md", 1)}])
+    assert cli("skip", findings, "--chosen", "7").returncode == 2
+    assert cli("skip", findings, "--chosen", "x").returncode == 2
+    assert cli("skip", findings, "--chosen", "none").returncode == 0
+
+
+def test_a_missing_input_file_exits_2(tmp_path: Path) -> None:
+    result = cli("report", str(tmp_path / "nope.jsonl"))
+    assert result.returncode == 2
+    assert "no such file" in result.stderr
+
+
+def test_previous_reads_a_block_with_windows_line_endings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    body = f"{audit.AUDIT_LINE}\r\n## {audit.NOT_CHOSEN}\r\n```jsonl\r\nrow\r\n```"
+    monkeypatch.setattr(
+        audit.gh_rest, "api_list", lambda path: [{"number": 2, "body": body}]
+    )
+    assert audit.previous_skip("o/r").strip() == "row"
+
+
+def test_the_report_of_nothing_is_empty(tmp_path: Path) -> None:
+    assert audit.report([], root=tmp_path, run_stale=False) == []
