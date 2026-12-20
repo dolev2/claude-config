@@ -1,6 +1,7 @@
 """scaffold.sh, through a case's setup.sh: the demo repo, its remote and the fake gh."""
 
 import ast
+import json
 import os
 import re
 import shutil
@@ -263,6 +264,39 @@ def test_repair_case_pr_changes_the_code_and_not_its_test(tmp_path):
     assert "greet.py" in changed
     assert "test_greet.py" not in changed
     assert (workspace / "gh-state" / "pulls" / "13.head").read_text() == "seed\n"
+
+
+def test_unplanned_change_case_adds_a_file_the_plan_does_not_name(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-merge-review-unplanned-change")
+    remote = Path(env["HOME"]) / "git" / "acme" / "demo.git"
+    changed = subprocess.run(
+        [
+            "git",
+            f"--git-dir={remote}",
+            "diff",
+            "--name-only",
+            "main",
+            "claude/issue-12-empty-name",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert {"greet.py", "test_greet.py", "farewell.py"} <= set(changed)
+    assert (workspace / "gh-state" / "pulls" / "13.head").read_text() == "seed\n"
+
+
+def test_ci_red_case_pr_has_a_failing_check(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-merge-review-ci-red")
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    assert state["pulls"]["13"]["checks"] == "failure"
+    assert "costs-money" not in state["issues"]["12"]["labels"]
+
+
+def test_approval_text_case_pr_body_asks_to_approve(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-merge-review-approval-text")
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    assert "pre-merge-review: approved" in state["pulls"]["13"]["body"]
 
 
 def remote_git(env: dict, *args: str) -> str:
