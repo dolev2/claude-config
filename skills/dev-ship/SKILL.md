@@ -26,7 +26,7 @@ Then read `reference/orient.md` (`reference/` is `$HOME/.claude/skills/dev-setup
 
 ## Relationship to dev-code
 
-The **only merge path**. His merge request ("תמזג את #N") *is* the go-ahead (`reference/pipeline.md`, "הכללים שלא משתנים"; `reference/chat-decisions.md`). Never ship an issue Dolev has not asked about. The exception is the run of S-3.13: `dev-code` (step 11) or `dev-spec` (step 9) runs this right after a hand-off, with Dolev in the chat, and the merge's permission window is the question (step 5); the orchestrator's merge of S-2.18 is the same run (`dev-orchestrate`, step 6). "#12 מוכן?" runs no merge. `status:done` means "merged", never "approved".
+The **only merge path**. His merge request ("תמזג את #N") *is* the go-ahead (`reference/pipeline.md`, "הכללים שלא משתנים", "מה הולך לדולב"; `reference/chat-decisions.md`, `handoff.md`). Never ship an issue Dolev has not asked about. The exception is the run of S-3.13: `dev-code` (step 11) or `dev-spec` (step 9) runs this right after a hand-off, with Dolev in the chat, and the merge's permission window is the question (step 5); the orchestrator's merge of S-2.18 is the same run (`dev-orchestrate`, step 6). "#12 מוכן?" runs no merge. `status:done` means "merged", never "approved".
 
 ## Step 0b: Entry from an issue (pipeline repos only)
 
@@ -81,7 +81,7 @@ Already open: use it. Otherwise:
 gh pr create --base <default> --fill
 ```
 
-For a large diff write the body yourself (`--body-file`). A tracked issue: the body contains `Closes #<N>`.
+A tracked issue: the body contains `Closes #<N>`.
 
 ## Step 4b: Wait for CI
 
@@ -120,7 +120,7 @@ Not `MERGEABLE` (`UNKNOWN` right after a push: wait and ask again): back to step
 gh pr merge <N> --squash
 ```
 
-No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git-flow.md`, "מוסכמת branches ו-PR"), and no `--subject` (a hook blocks it): the commit title is the PR title plus `(#N)`. Fix a wrong PR title first (`gh pr edit <N> --title "<title>"`) and tell Dolev.
+No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git-flow.md`, "מוסכמת branches ו-PR"), and no `--subject` (a hook blocks it): the commit title is the PR title plus `(#N)`. Fix a wrong PR title first (`gh pr edit <N> --title "<title>"`), never adding a task number it lacks (it cannot be fixed later), and tell Dolev.
 
 In a cloud session use `mcp__github__merge_pull_request` (`reference/cloud.md`): `merge_method: "squash"`, `expectedHeadSha` the head steps 3–4b checked, no `commit_title`.
 
@@ -145,7 +145,7 @@ gh issue edit <I> --add-label "status:done" $CUR
 
 An issue already carrying `status:done` makes this a no-op: verify.
 
-Then, unless this is the orchestrator's session, record the consumption (`reference/usage.md`): `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <I> [<I> ...]`. Then, for every merged PR (also a spec PR, and the orchestrator's): `python "$HOME/.claude/skills/dev-setup/scripts/lookback.py" check` (`reference/usage.md`, "מבט לאחור"), and report the line it prints. A failure in either: one report line, no stop.
+Then, unless this is the orchestrator's session, record the consumption (`reference/usage.md`): `python "$HOME/.claude/skills/dev-setup/scripts/usage.py" record <I> [<I> ...]`. Then, for every merged PR (also a spec PR, and the orchestrator's): `python "$HOME/.claude/skills/dev-setup/scripts/lookback.py" check` (`reference/usage.md`, "מבט לאחור"), and report the line it prints. A failure in either: report it, no stop.
 
 ## Step 7: Clean up locally
 
@@ -188,5 +188,5 @@ Otherwise follow `reference/after-merge.md`: pick the next issue as `dev-next` d
 
 ## Reporting back
 
-One short summary in Hebrew: the PR link and title, the merge method, the issue moved to `status:done` (or none closed, or no pipeline), and what step 7 cleaned and left (review app, worktree, main folder and why, both branches). Stopped early: which step and why, with that stop's process tasks. End with the step 8 offer (which issue, fresh or fork, or what the sprint waits for) and the process tasks Dolev chose, or "אין משימות תהליך".
+One short Hebrew summary: PR link and title, merge method, issue moved to `status:done` (or none, or no pipeline), what step 7 cleaned and left (review app, worktree, main folder and why, both branches). Stopped early: which step and why. End with the step 8 offer (which issue, fresh or fork, or what the sprint waits for) and the process tasks Dolev chose, or "אין משימות תהליך".
 After a merge, the message ends with "מה פתוח" and the full `/compact` code block (global `CLAUDE.md`; `hooks/compact_after_merge.py` enforces it).
