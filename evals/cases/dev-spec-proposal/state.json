@@ -1,0 +1,20 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "milestones": [{"title": "Sprint 1"}],
+  "issues": {
+    "12": {
+      "title": "ברכה לשם ריק",
+      "labels": ["task", "area:core", "status:in-review"],
+      "milestone": "Sprint 1",
+      "body": "### מה רוצים\n\nברכה לפי שם.\n\nאפיון: docs/specs/demo.md S-1.1\n"
+    },
+    "21": {
+      "title": "פרידות",
+      "labels": ["task", "area:core", "status:backlog"],
+      "milestone": "Sprint 1",
+      "body": "### בשורה אחת\n\nהצעה: פרידות במקום ברכות.\n\n### מה רוצים\n\nשלוש התנהגויות נפרדות:\n1. פרידה לפי שם: המשתמש נותן שם, ומקבל פרידה שמתחילה ב-\"Goodbye\".\n2. פרידה לפי שעה ביום: בבוקר \"Goodbye, have a good day\", בערב \"Goodbye, good night\".\n3. פרידה בעברית לשם בעברית: שם בעברית מקבל \"להתראות\".\n"
+    }
+  },
+  "pulls": {}
+}

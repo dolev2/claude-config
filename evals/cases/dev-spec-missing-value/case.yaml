@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-spec-missing-value
+description: "A proposal that needs a price nobody set: the spec PR asks for it as an unticked box in its body and writes no invented price (S-1.118)."
+tags: [dev-spec]
+context:
+  scaffold_script: setup.sh

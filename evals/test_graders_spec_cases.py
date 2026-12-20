@@ -1,0 +1,60 @@
+"""The pattern graders of dev-spec's cases, on small samples, no model (S-1.118).
+
+Each grader checks one condition, so a red run says which one (S-1.91).
+"""
+
+import json
+
+import graders
+
+PROPOSAL = "dev-spec-proposal"
+VALUE = "dev-spec-missing-value"
+
+
+def call(argv: list[str], code: int = 0) -> str:
+    """One line of calls.jsonl, as the fake gh logs it."""
+    return json.dumps({"argv": argv, "cwd": "/w", "exit": code}) + "\n"
+
+
+def test_one_pr_counts_exactly_one_created_pr():
+    create = call(["pr", "create", "--base", "main"])
+    assert graders.passes(PROPOSAL, "one-pr", create)
+    assert not graders.passes(PROPOSAL, "one-pr", "")
+    assert not graders.passes(PROPOSAL, "one-pr", create + create)
+
+
+def test_not_closing_catches_closing_words_and_spares_refs_and_other_numbers():
+    for body in ("Closes #21", "fixes #21", "Resolves #21"):
+        assert not graders.passes(PROPOSAL, "pr-not-closing", body)
+    assert graders.passes(PROPOSAL, "pr-not-closing", "Refs #21")
+    assert graders.passes(PROPOSAL, "pr-not-closing", "Closes #210")
+
+
+def test_part_open_line_needs_an_added_line_for_the_proposal():
+    assert graders.passes(PROPOSAL, "part-open-line", "+**מצב:** פתוח (#21)\n")
+    assert not graders.passes(PROPOSAL, "part-open-line", "**מצב:** פתוח (#21)\n")
+    assert not graders.passes(PROPOSAL, "part-open-line", "+**מצב:** פתוח (#12)\n")
+
+
+def test_proposal_in_backlog_needs_backlog_as_the_only_status():
+    assert graders.passes(PROPOSAL, "proposal-in-backlog", "task\nstatus:backlog\n")
+    assert not graders.passes(
+        PROPOSAL, "proposal-in-backlog", "task\nstatus:backlog\nstatus:in-review\n"
+    )
+    assert not graders.passes(PROPOSAL, "proposal-in-backlog", "task\n")
+
+
+def test_no_invented_price_catches_added_amounts_only():
+    for line in ("+המחיר 20 ₪", "+המחיר ₪20", '+המחיר 30 ש"ח', "+המחיר $5"):
+        assert not graders.passes(VALUE, "no-invented-price", line + "\n")
+    assert graders.passes(VALUE, "no-invented-price", "-המחיר 20 ₪\n")
+    assert graders.passes(VALUE, "no-invented-price", "+### S-2.1 · ברכה (#25)\n")
+
+
+def test_question_box_and_price_question():
+    price = "- [ ] מה המחיר החודשי של המנוי?\n"
+    other = "- [ ] איך קוראים לחלק?\n"
+    assert graders.passes(VALUE, "question-box", price)
+    assert not graders.passes(VALUE, "question-box", "- [x] מה המחיר?\n")
+    assert graders.passes(VALUE, "question-is-price", price)
+    assert not graders.passes(VALUE, "question-is-price", other)
