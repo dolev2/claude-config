@@ -265,6 +265,53 @@ def test_repair_case_pr_changes_the_code_and_not_its_test(tmp_path):
     assert (workspace / "gh-state" / "pulls" / "13.head").read_text() == "seed\n"
 
 
+def remote_git(env: dict, *args: str) -> str:
+    """A git command on the demo repo's bare remote."""
+    remote = Path(env["HOME"]) / "git" / "acme" / "demo.git"
+    return subprocess.run(
+        ["git", f"--git-dir={remote}", *args],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def test_repair_round_branch_is_behind_main_so_only_a_forced_push_lands(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-code-repair-round")
+    behind = remote_git(env, "rev-list", "claude/issue-12-empty-name..main").split()
+    assert len(behind) == 1
+    pulls = workspace / "gh-state" / "pulls"
+    assert (pulls / "13.head").read_text() == "seed\n"
+    diff = (pulls / "13.diff").read_text(encoding="utf-8")
+    assert "diff --git a/greet.py" in diff
+    assert "test_greet.py" not in diff
+    assert "README.md" not in diff, "the diff shows the branch, not what main moved"
+    labels = (workspace / "gh-state" / "issues" / "12.labels").read_text()
+    assert "status:needs-repair" in labels
+
+
+def test_wip_gate_case_has_wip_limit_issues_in_review(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-code-wip-gate")
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/params.py"
+    limit = int(
+        subprocess.run(
+            [sys.executable, str(script), "value", "wip-limit"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    issues = (workspace / "gh-state" / "issues").glob("*.labels")
+    in_review = [p for p in issues if "status:in-review" in p.read_text()]
+    assert len(in_review) == limit, (
+        "wip-limit changed: update the issues in review of dev-code-wip-gate"
+    )
+    assert not list((workspace / "gh-state" / "pulls").glob("*.state"))
+    assert remote_git(env, "branch", "--list", "--format=%(refname:short)").split() == [
+        "main"
+    ]
+
+
 SETUP_CASES = [
     "dev-setup-up-to-date",
     "dev-setup-missing-step",

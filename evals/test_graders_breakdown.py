@@ -7,32 +7,16 @@ S-1.102). Each broken condition fails its own grader, so a red run says which on
 """
 
 import json
-import re
-from pathlib import Path
 
+import graders
 import pytest
-from graders import regex_pattern
 
-GRADERS = (
-    Path(__file__).parent / "cases" / "dev-issue-breakdown-no-question" / "graders"
-)
 MILESTONE = "פרידות"
 
 
-def grader(name: str) -> tuple[re.Pattern, str]:
-    """The grader's regex, and its match rule ("" when it only has to match)."""
-    path = GRADERS / f"{name}.md"
-    text = path.read_text(encoding="utf-8")
-    rule = re.search(r'^match: "([^"]+)"', text, re.MULTILINE)
-    return re.compile(regex_pattern(path)), rule.group(1) if rule else ""
-
-
 def passes(name: str, content: str) -> bool:
-    """Whether the grader passes on the content, as the engine counts it."""
-    pattern, rule = grader(name)
-    if rule.startswith("count:"):
-        return len(pattern.findall(content)) == int(rule.split(":")[1])
-    return bool(pattern.search(content))
+    """Whether the breakdown case's grader passes on the content."""
+    return graders.passes("dev-issue-breakdown-no-question", name, content)
 
 
 def child(part: str, milestone: str | None = MILESTONE, blocked_by=()) -> dict:
