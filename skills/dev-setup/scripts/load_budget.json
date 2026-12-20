@@ -17,7 +17,7 @@
   },
   "dev-next": {
     "budget": 55296,
-    "enforced": false
+    "enforced": true
   },
   "dev-orchestrate": {
     "budget": 133120,
