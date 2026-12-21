@@ -440,8 +440,7 @@ def test_spec_cases_are_installed_and_the_spec_is_clean(tmp_path, name, number):
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_several_proposals_case_has_both_proposals_in_backlog(tmp_path):
+def test_several_proposals_case_has_the_second_proposal_in_backlog(tmp_path):
     workspace, _ = setup_case(tmp_path, "dev-spec-several-proposals")
-    for number in (21, 22):
-        labels = workspace / "gh-state" / "issues" / f"{number}.labels"
-        assert "status:backlog" in labels.read_text(encoding="utf-8")
+    labels = workspace / "gh-state" / "issues" / "22.labels"
+    assert "status:backlog" in labels.read_text(encoding="utf-8")

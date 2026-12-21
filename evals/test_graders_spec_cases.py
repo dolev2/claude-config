@@ -82,6 +82,8 @@ def test_several_refs_need_a_line_of_their_own_for_each_proposal():
         assert graders.passes(SEVERAL, f"pr-refs-{number}", both)
         assert not graders.passes(SEVERAL, f"pr-refs-{number}", "Refs #21, #22\n")
         assert not graders.passes(SEVERAL, f"pr-refs-{number}", "אפיון\n")
+    assert graders.passes(SEVERAL, "pr-refs-21", "Refs #21\n")
+    assert graders.passes(SEVERAL, "pr-refs-22", "Refs #22\n")
     assert not graders.passes(SEVERAL, "pr-refs-22", "Refs #21\n")
     assert not graders.passes(SEVERAL, "pr-refs-21", "Refs #22\n")
 
