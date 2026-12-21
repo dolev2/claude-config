@@ -21,7 +21,7 @@
   },
   "dev-orchestrate": {
     "budget": 133120,
-    "enforced": false
+    "enforced": true
   },
   "dev-plan": {
     "budget": 96256,
