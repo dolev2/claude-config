@@ -20,12 +20,21 @@ says what differs; without them (a plain terminal), its fixed line, and stop.
 
 ## Read first
 
-In **`$HOME/.claude/skills/dev-setup/reference/`**: `pipeline.md`, `orchestrate.md` (the child
+In **`$HOME/.claude/skills/dev-setup/reference/`**: `orchestrate.md` (the child
 contract, the tags, what wakes a check and what to check after a change; below, `orchestrate.md` always means
-`reference/orchestrate.md`), `chat-decisions.md`, `cloud.md` (the `gh`
-table and "חלונות אישור בסשן-בן"), `orchestrate-spec.md` (the spec child, S-2.14), `dependencies.md`, `git-flow.md`, `specs.md` (the spec
-gaps, and which proposal is approved for a spec child), and `process-tasks.md` (step 5), and in local mode `orchestrate-local.md`. Then the repo's
-`CLAUDE.md`. They are read again whenever `pipeline_sha` moves (step 2).
+`reference/orchestrate.md`). Then the repo's `CLAUDE.md`. They are read again whenever `pipeline_sha` moves (step 2).
+
+## Documents read at the step that needs them
+
+Not before (S-7.8, #868). The map, in `reference/`:
+1. `pipeline.md`: a label, a gate or who decides, when a check meets one it does not know.
+2. `chat-decisions.md`: before any question to Dolev, and rule 3 when a decision came in the chat.
+3. `cloud.md`: the `gh` table, before the first `gh` command of the run, and "חלונות אישור בסשן-בן" before opening a child.
+4. `orchestrate-spec.md`: when `proposals` is not empty, before opening a spec child.
+5. `dependencies.md` and `git-flow.md`: when a "Blocked by" link, the WIP gate, a branch or a PR is in question.
+6. `specs.md`: when `spec_gaps` is not empty, or a proposal is approved for a spec child.
+7. `process-tasks.md`: at step 5 of the end of the sprint, for process tasks.
+8. `orchestrate-local.md`: in local mode only.
 
 ## Start
 
