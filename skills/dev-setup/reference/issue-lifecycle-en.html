@@ -539,7 +539,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
       <div class="lane-cell"><span class="eyebrow">Labels</span>
         <p>Fix needed:</p>
         <div class="flowline"><span class="label c">needs-repair</span></div>
-        <p>All good: Dolev approves the merge's permission prompt, or asks in the chat: "merge #N". In a Claude Projects thread: he picks "merge #N" on a decision card.</p>
+        <p>All good: Dolev approves the merge's permission prompt, or asks in the chat: "merge #N". In a Claude Projects thread: he picks "merge #N" on a decision card, or a standing approval in the project instructions merges a PR with a clean review, except a spec.</p>
         <p>A merge by the pre-merge reviewer goes through with no prompt, only when the guard knows it: a session opened as the PR's reviewer, a merge pinned to the head, an approval on that same head, and a PR that does not go to Dolev.</p>
         <p>Declined in the prompt: it stays in <code>in-review</code>, and the merge does not come back on its own.</p>
       </div>

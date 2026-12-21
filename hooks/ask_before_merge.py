@@ -23,7 +23,8 @@ same path, which only asks whether the PR was merged (claude-config#163).
 
 In a Claude Projects thread the transcript is not in the container the hook runs in, so
 no message of Dolev's is read and every merge gets "ask", which never reaches him there.
-The decision card is the gate in that case, by rule and not by this hook (S-3.16).
+The decision card is the gate in that case, by rule and not by this hook (S-3.16), or
+Dolev's standing approval in the project instructions, also by rule (S-3.17).
 
 This is a guard against mistakes, not a security boundary; the ruleset on the default
 branch is (claude-config#162). Not read: the file behind `gh api --input` or
