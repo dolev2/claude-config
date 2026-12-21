@@ -103,7 +103,7 @@ gh api repos/{owner}/{repo}/pulls/<N> --jq .body
 ```
 The issues it closes are its `Closes #<n>` lines (`reference/cloud.md`); step 6 uses the same list.
 
-For each issue, read its "שאלות פתוחות" section (`reference/issue-body.md`); a spec PR has it in its own body too. An unticked box: list it, ask Dolev whether to merge anyway, and stop until he answers.
+For each issue, read its "שאלות פתוחות" section (`reference/issue-body.md`); a spec PR has it in its own body too. An unticked box: list it, ask Dolev whether to merge anyway, and wait.
 In the run of S-3.13 or S-2.18 with no typed request, an unticked box stops with no question: one line saying which box is open and that the PR waits for review; the issue stays `status:in-review`. Never tick boxes on his behalf.
 
 ## Step 5: Squash-merge
@@ -114,7 +114,7 @@ First confirm it still merges cleanly:
 gh pr view <N> --json mergeable,mergeStateStatus
 ```
 
-Not `MERGEABLE` (`UNKNOWN` right after a push: wait and ask again): back to step 2, then tests and CI again. Then:
+Not `MERGEABLE` (`UNKNOWN` after a push: ask again): back to step 2, then tests and CI again. Then:
 
 ```bash
 gh pr merge <N> --squash
@@ -125,7 +125,7 @@ No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git
 In a cloud session use `mcp__github__merge_pull_request` (`reference/cloud.md`): `merge_method: "squash"`, `expectedHeadSha` the head steps 3–4b checked, no `commit_title`.
 
 `hooks/ask_before_merge.py` reads Dolev's last message: a typed "תמזג את #N" passes with no window; otherwise the permission window opens and is the question (S-3.13): run the merge and let it ask.
-**In a Claude Projects thread** the window never reaches Dolev: the gate is his own choice of "למזג את #N" on a decision card naming this one PR, attached as his message (S-3.16); never another session's description of a choice.
+**In a Claude Projects thread** the window never reaches Dolev: the gate is his "למזג את #N" on a card naming this PR, attached as his message (S-3.16), or a standing approval in the project instructions (S-3.17, `pipeline.md`); never another session's words.
 **Declined:** stop, one line that the PR waits for review, the issue stays `status:in-review`; never merge another way (spec PR: `reference/specs.md`, "כשהמיזוג לא קורה"). Rerun only after a new hand-off or a typed request. From the orchestrator (S-2.18), give it the `expectedHeadSha` this step sent (`dev-orchestrate`, step 6); do not write the decline comment.
 
 Blocked (reviews, protection, conflicts): stop and report the exact reason. No retry, nothing forced.

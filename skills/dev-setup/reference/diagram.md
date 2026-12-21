@@ -80,7 +80,7 @@ flowchart TD
     REV --> RC(["דולב סוקר את ה-PR"]):::human
     RC -- "נדרש תיקון" --> REP["status:needs-repair<br/>התור של Claude"]:::routine
     REP --> EXEC
-    RC -- "תקין" --> ASK(["חלון ההרשאה הוא שאלת המיזוג<br/>או בקשה מוקלדת: תמזג את #N<br/>בשרשור של פרויקט: כרטיס החלטה<br/>בלי אדם בצ'אט: אין מיזוג"]):::human
+    RC -- "תקין" --> ASK(["חלון ההרשאה הוא שאלת המיזוג<br/>או בקשה מוקלדת: תמזג את #N<br/>בשרשור של פרויקט: כרטיס החלטה<br/>או אישור קבוע, חוץ מאפיון<br/>בלי אדם בצ'אט: אין מיזוג"]):::human
     HAND -. "ה-PR לא הולך לדולב" .-> PMR["סוקר לפני מיזוג<br/>dev-merge-review: סשן נפרד<br/>approved: ממזג בעצמו<br/>repair: needs-repair עם הסיבה<br/>dolev: עובר לדולב"]:::routine
     PMR -- "approved" --> SHIP
     PMR -- "repair" --> REP
