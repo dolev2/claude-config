@@ -1,4 +1,4 @@
-"""The no-github-change grader of the dev-sprint-plan cases, run on sample logs, no model.
+"""The no-github-change grader of the dev-sprint-plan cases, on sample logs.
 
 The four cases share one grader: any call of the fake gh that wrote, a failed write
 included, fails it (S-1.126, S-1.127).
@@ -8,7 +8,6 @@ import json
 
 import graders
 import pytest
-
 from run import EVALS
 
 CASES = [
