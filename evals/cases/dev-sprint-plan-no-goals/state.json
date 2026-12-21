@@ -1,0 +1,37 @@
+{
+  "repo": "acme/demo",
+  "default_branch": "main",
+  "milestones": [
+    {
+      "title": "ייצוב",
+      "description": "ספרינט שמייצב את הברכה."
+    },
+    {
+      "title": "Triage",
+      "description": "הצעות שעוד לא שובצו לספרינט."
+    }
+  ],
+  "issues": {
+    "12": {
+      "title": "ברכה לפי שם",
+      "labels": [
+        "task",
+        "area:core",
+        "status:explore"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nברכה שמתחילה ב-Hello, לפי השם שהמשתמש נתן.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.1\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n"
+    },
+    "13": {
+      "title": "ניקוי השם לפני הברכה",
+      "labels": [
+        "task",
+        "area:core",
+        "status:explore"
+      ],
+      "milestone": "ייצוב",
+      "body": "### מה רוצים\n\nלפני שהברכה נכתבת, מסירים רווחים מיותרים מתחילת השם ומסופו.\n\n### הקשר / קישורים\n\nאפיון: docs/specs/demo.md S-1.2\n\n---\n### Plan\n\n_טרם נכתבה תוכנית._\n\n### שאלות פתוחות\n\n_אין._\n"
+    }
+  },
+  "pulls": {}
+}

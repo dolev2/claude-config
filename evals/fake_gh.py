@@ -5,7 +5,8 @@ to $HOME/.fake-gh-state). Every call is logged to `gh-state/calls.jsonl`, and af
 every change each issue's labels, body and comments, and each PR's state, reviews and
 head, are written to plain files the graders read. A command this fake does not
 know is logged with "unsupported" and exits 1, so a case never passes on a call
-that was not simulated.
+that was not simulated. Every call also carries `"write": true` when it writes to
+GitHub, a failed write included (`is_write`).
 
 Covers what the pipeline skills run: `gh issue view/edit/comment/list/create`,
 `gh pr view/list/create/checks/merge/edit/comment`, and the REST forms of
@@ -261,6 +262,39 @@ def other_command(argv: list[str], state: State) -> str:
     raise GhError(f"fake gh: unsupported: {' '.join(argv)}", unsupported=True)
 
 
+WRITE_SUBCOMMANDS = {"edit", "create", "comment", "close", "reopen", "delete", "merge"}
+WRITE_SUBCOMMANDS |= {"ready", "review", "lock", "unlock", "transfer", "pin", "unpin"}
+WRITE_SUBCOMMANDS |= {"develop", "update-branch", "revert"}
+BODY_FLAGS = {"-f", "--raw-field", "-F", "--field", "--input"}
+
+
+def is_write(argv: list[str]) -> bool:
+    """Whether the call writes to GitHub, judged from the command line alone.
+
+    Judged before the call runs and without reading stdin, so a write that then fails
+    (an issue that does not exist) still counts: a case that must change nothing on
+    GitHub checks one field, whatever the skill tried (S-1.127).
+    """
+    if not argv:
+        return False
+    if argv[0] in ("issue", "pr", "label"):
+        return len(argv) > 1 and argv[1] in WRITE_SUBCOMMANDS
+    if argv[0] != "api":
+        return False
+    args = argv[1:]
+    method = ""
+    for i, arg in enumerate(args):
+        if arg in ("-X", "--method") and i + 1 < len(args):
+            method = args[i + 1].upper()
+        elif arg.startswith("--method="):
+            method = arg.split("=", 1)[1].upper()
+    if "graphql" in args:
+        return any("mutation" in arg for arg in args)
+    if method:
+        return method != "GET"
+    return any(arg in BODY_FLAGS or arg.startswith("--input=") for arg in args)
+
+
 def run(argv: list[str], state: State) -> str:
     """Dispatch one gh command line; return what it prints."""
     if not argv:
@@ -286,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(error.message + "\n")
         return 1
     state = State.load(folder)
-    entry: dict = {"argv": argv, "cwd": os.getcwd()}
+    entry: dict = {"argv": argv, "cwd": os.getcwd(), "write": is_write(argv)}
     try:
         out = run(argv, state)
         entry["exit"] = 0

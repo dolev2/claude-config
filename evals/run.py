@@ -52,6 +52,7 @@ SKILLS = (
     "dev-merge-review",
     "dev-setup",
     "dev-spec",
+    "dev-sprint-plan",
 )
 # What in skills/ selects a skill's cases when it is not the whole skills/<skill>/
 # folder: dev-setup's folder is also the pipeline's shared home (scripts, actions,

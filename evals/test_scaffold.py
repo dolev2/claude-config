@@ -495,3 +495,71 @@ def test_open_question_case_issue_has_an_unticked_box(tmp_path):
     assert "- [ ] האם שם שכולו רווחים" in body
     state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
     assert state["pulls"]["13"]["checks"] == "success"
+
+
+SPRINT_PLAN_CASES = {
+    "dev-sprint-plan-known-problems": [12, 13, 14, 15, 16],
+    "dev-sprint-plan-no-goals": [12, 13],
+    "dev-sprint-plan-in-review": [12, 13],
+    "dev-sprint-plan-contradiction": [13, 14, 15],
+}
+
+
+def run_script(workspace: Path, env: dict, *argv: str) -> subprocess.CompletedProcess:
+    """One of the pipeline's scripts, as step 1 of dev-sprint-plan runs it."""
+    scripts = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts"
+    return subprocess.run(
+        [sys.executable, str(scripts / argv[0]), *argv[1:]],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def state_issue(workspace: Path, number: int) -> dict:
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    return state["issues"][str(number)]
+
+
+@pytest.mark.parametrize("name", SPRINT_PLAN_CASES)
+def test_sprint_plan_case_is_ready_and_its_scripts_run(tmp_path, name):
+    workspace, env = setup_case(tmp_path, name)
+    rows = pipeline_rows(workspace, env)
+    drift = [g for g in ast.literal_eval(rows["drift"]) if not g.startswith("label")]
+    assert (rows["ready"], drift) == ("True", []), rows
+    numbers = SPRINT_PLAN_CASES[name]
+    commands = [
+        ("audit_sprint.py", "--milestone", "ייצוב", "--json"),
+        ("rank_issues.py", "--milestone", "ייצוב"),
+        ("goal_line.py", *map(str, numbers)),
+        *[("spec_part.py", str(n), "--ref", "origin/main") for n in numbers],
+    ]
+    for argv in commands:
+        done = run_script(workspace, env, *argv)
+        assert done.returncode == 0, (argv, done.stdout, done.stderr)
+    log = (workspace / "gh-state" / "calls.jsonl").read_text("utf-8")
+    assert "unsupported" not in log.replace('"unsupported": false', "")
+    assert '"write": true' not in log
+
+
+def test_sprint_plan_known_problems_are_planted(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-sprint-plan-known-problems")
+    assert "blocked_by" not in state_issue(workspace, 14)
+    assert "תלוי ב" not in state_issue(workspace, 14)["body"]
+    assert state_issue(workspace, 16)["milestone"] == "Triage"
+    assert "מטרה בספרינט" not in state_issue(workspace, 15)["body"]
+
+
+def test_sprint_plan_no_goals_has_no_numbered_list(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-sprint-plan-no-goals")
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    sprint = next(m for m in state["milestones"] if m["title"] == "ייצוב")
+    assert not re.search(r"^\s*1\.", sprint["description"], re.MULTILINE)
+
+
+def test_sprint_plan_in_review_has_its_open_pr(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-sprint-plan-in-review")
+    assert "status:in-review" in state_issue(workspace, 13)["labels"]
+    assert (workspace / "gh-state" / "pulls" / "20.state").read_text() == "open\n"

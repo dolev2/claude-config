@@ -886,3 +886,50 @@ def test_the_short_label_flags_do_not_swallow_pr_arguments(labels_folder, capsys
     assert fake_gh.positionals(["-d", "12"]) == ["12"]
     assert gh(capsys, "label", "create", "x", "-d", "תיאור", "-c", "fff")[0] == 0
     assert {"name": "x", "description": "תיאור"} in label_rows(capsys)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["api", "-X", "PATCH", "repos/acme/demo/issues/12", "-f", "state=closed"],
+        ["api", "repos/acme/demo/issues/12/comments", "-f", "body=hi"],
+        ["api", "repos/acme/demo/milestones/1", "--input", "body.json"],
+        ["api", "-X", "DELETE", "repos/acme/demo/issues/12/dependencies/blocked_by/1"],
+        ["issue", "edit", "12", "--add-label", "bug"],
+        ["issue", "comment", "12", "--body", "hi"],
+        ["label", "create", "bug"],
+        ["pr", "create", "--title", "x"],
+        ["pr", "merge", "13"],
+        ["api", "graphql", "-f", "query=mutation { addComment }"],
+    ],
+)
+def test_is_write_marks_a_writing_call(argv):
+    assert fake_gh.is_write(argv) is True
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["api", "repos/acme/demo/issues?state=open&page=2"],
+        ["api", "-X", "GET", "repos/acme/demo/issues", "-f", "state=open"],
+        ["api", "graphql", "-f", "query=query { repository { issues } }"],
+        ["issue", "view", "12", "--json", "body"],
+        ["pr", "view", "13"],
+        ["label", "list"],
+        ["auth", "status"],
+        [],
+    ],
+)
+def test_is_write_leaves_a_reading_call_false(argv):
+    assert fake_gh.is_write(argv) is False
+
+
+def test_a_failed_write_is_still_logged_as_a_write(folder, capsys):
+    code, _, _ = gh(capsys, "issue", "edit", "999", "--add-label", "bug")
+    assert code == 1
+    assert calls(folder)[-1]["write"] is True
+
+
+def test_a_read_is_logged_as_not_a_write(folder, capsys):
+    gh(capsys, "issue", "view", "12", "--json", "title")
+    assert calls(folder)[-1]["write"] is False

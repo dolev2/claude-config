@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 import run
+import summary
 from summary import summarize
 
 # The sandbox's /tmp paths exist on Linux only, where the evals run.
@@ -36,6 +37,7 @@ ALL = list(run.SKILLS)
         (["skills/dev-issue/SKILL.md"], ["dev-issue"], []),
         (["skills/dev-merge-review/SKILL.md"], ["dev-merge-review"], []),
         (["skills/dev-spec/SKILL.md"], ["dev-spec"], []),
+        (["skills/dev-sprint-plan/SKILL.md"], ["dev-sprint-plan"], []),
         ([], [], []),
         # The runner and what every case stands on run them all.
         (["evals/fake_gh.py"], ALL, []),
@@ -1089,3 +1091,19 @@ def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
     assert (
         "מודל התרחישים (dev-merge-review, dev-plan, dev-spec): opus, מאמץ high" in out
     )
+
+
+@pytest.mark.parametrize(
+    ("case", "skill"),
+    [
+        ("dev-sprint-plan-known-problems", "dev-sprint-plan"),
+        ("dev-plan-explore-issue", "dev-plan"),
+        ("dev-sprint-plan", "dev-sprint-plan"),
+    ],
+)
+def test_sprint_plan_cases_are_told_apart_from_dev_plan(case, skill):
+    assert summary.skill_of(case, run.SKILLS) == skill
+
+
+def test_sprint_plan_cases_run_on_the_session_model_with_no_row():
+    assert "dev-sprint-plan" not in run.SKILL_ROWS
