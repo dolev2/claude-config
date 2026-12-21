@@ -51,6 +51,7 @@ SKILLS = (
     "dev-next",
     "dev-merge-review",
     "dev-setup",
+    "dev-spec",
 )
 # What in skills/ selects a skill's cases when it is not the whole skills/<skill>/
 # folder: dev-setup's folder is also the pipeline's shared home (scripts, actions,
@@ -75,6 +76,7 @@ SKILL_ROWS = {
     "dev-plan": "plan",
     "dev-next": "next",
     "dev-merge-review": "merge-review",
+    "dev-spec": "spec",
 }
 CODE_REVIEW_ROW = "code-review"
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in

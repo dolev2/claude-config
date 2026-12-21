@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-spec-bug-refused
+description: "A request for the spec of a bug: no spec, no PR, no branch, and the answer says a bug gets no new spec (S-1.118)."
+tags: [dev-spec]
+context:
+  scaffold_script: setup.sh

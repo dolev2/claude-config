@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-spec-proposal
+description: "Dolev asks for the spec of a backlog proposal with three behaviours: one spec PR that refs the proposal without closing it, with the new part open under its number, no new issue and no merge (S-1.118)."
+tags: [dev-spec]
+context:
+  scaffold_script: setup.sh

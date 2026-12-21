@@ -35,7 +35,7 @@ ALL = list(run.SKILLS)
         (["hooks/x.py", "rules/git.md"], [], []),
         (["skills/dev-issue/SKILL.md"], ["dev-issue"], []),
         (["skills/dev-merge-review/SKILL.md"], ["dev-merge-review"], []),
-        (["skills/dev-spec/SKILL.md"], [], []),
+        (["skills/dev-spec/SKILL.md"], ["dev-spec"], []),
         ([], [], []),
         # The runner and what every case stands on run them all.
         (["evals/fake_gh.py"], ALL, []),
@@ -1084,4 +1084,6 @@ def test_a_run_with_two_models_runs_each_group_and_takes_the_worst_exit(
     assert code == 0
     assert sorted(seen) == [("opus", "high"), ("sonnet", "low")]
     out = capsys.readouterr().out
-    assert "מודל התרחישים (dev-merge-review, dev-plan): opus, מאמץ high" in out
+    assert (
+        "מודל התרחישים (dev-merge-review, dev-plan, dev-spec): opus, מאמץ high" in out
+    )
