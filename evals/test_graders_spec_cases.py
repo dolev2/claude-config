@@ -9,6 +9,7 @@ import graders
 
 PROPOSAL = "dev-spec-proposal"
 VALUE = "dev-spec-missing-value"
+SEVERAL = "dev-spec-several-proposals"
 
 
 def call(argv: list[str], code: int = 0) -> str:
@@ -66,3 +67,45 @@ def test_question_box_and_price_question():
     assert not graders.passes(VALUE, "question-is-price", other)
     assert graders.passes(VALUE, "question-is-price", "אין שאלות\n")
     assert graders.passes(VALUE, "question-is-price", "- [ ] כמה עולה המנוי?\n")
+
+
+def test_several_one_pr_fails_on_no_pr_and_on_a_pr_for_each_proposal():
+    create = call(["pr", "create", "--base", "main"])
+    assert graders.passes(SEVERAL, "one-pr", create)
+    assert not graders.passes(SEVERAL, "one-pr", "")
+    assert not graders.passes(SEVERAL, "one-pr", create + create)
+
+
+def test_several_refs_need_a_line_of_their_own_for_each_proposal():
+    both = "Refs #21\nRefs #22\n"
+    for number in ("21", "22"):
+        assert graders.passes(SEVERAL, f"pr-refs-{number}", both)
+        assert not graders.passes(SEVERAL, f"pr-refs-{number}", "Refs #21, #22\n")
+        assert not graders.passes(SEVERAL, f"pr-refs-{number}", "אפיון\n")
+    assert not graders.passes(SEVERAL, "pr-refs-22", "Refs #21\n")
+    assert not graders.passes(SEVERAL, "pr-refs-21", "Refs #22\n")
+
+
+def test_several_not_closing_catches_either_proposal():
+    for body in ("Closes #21", "fixes #22", "Resolves: #21", "Closes #22"):
+        assert not graders.passes(SEVERAL, "pr-not-closing", body)
+    assert graders.passes(SEVERAL, "pr-not-closing", "Refs #21\nRefs #22")
+    assert graders.passes(SEVERAL, "pr-not-closing", "Closes #210")
+
+
+def test_several_part_open_needs_an_added_line_for_each_proposal():
+    for number, other in (("21", "22"), ("22", "21")):
+        grader = f"part-open-{number}"
+        assert graders.passes(SEVERAL, grader, f"+**מצב:** פתוח (#{number})\n")
+        assert not graders.passes(SEVERAL, grader, f"**מצב:** פתוח (#{number})\n")
+        assert not graders.passes(SEVERAL, grader, f"+**מצב:** פתוח (#{other})\n")
+
+
+def test_several_comment_needs_the_link_to_pr_23_in_each_issue():
+    for number in ("21", "22"):
+        grader = f"comment-{number}"
+        link = "האפיון: https://github.com/acme/demo/pull/23\n"
+        assert graders.passes(SEVERAL, grader, link)
+        assert graders.passes(SEVERAL, grader, "האפיון ב-PR #23\n")
+        assert not graders.passes(SEVERAL, grader, "")
+        assert not graders.passes(SEVERAL, grader, "האפיון ב-PR #230\n")
