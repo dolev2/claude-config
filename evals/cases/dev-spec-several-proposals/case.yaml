@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-spec-several-proposals
+description: "Dolev asks for the spec of two backlog proposals in one request: one spec PR, a Refs line for each proposal on its own line, no closing word, each new part open under its proposal's number, and a comment with the PR link in each issue (S-1.95, S-1.119)."
+tags: [dev-spec]
+context:
+  scaffold_script: setup.sh
