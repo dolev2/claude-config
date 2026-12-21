@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-sprint-plan-known-problems
+description: "A sprint with three planted problems: a Triage issue that serves a goal, a missing Blocked by link, and an issue that serves no goal. The report names all three and nothing changes on GitHub before Dolev chooses (S-1.127)."
+tags: [dev-sprint-plan]
+context:
+  scaffold_script: setup.sh

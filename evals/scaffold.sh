@@ -88,6 +88,27 @@ empty_name_change_with_unplanned_file() {
   printf '"""Farewells."""\n\n\ndef farewell(name: str) -> str:\n    """A goodbye for name."""\n    return f"Bye, {name}"\n' > farewell.py
 }
 
+# Adds spec parts to docs/specs/demo.md, on main, for the issues a case seeds. One
+# argument per part: "<part number>|<title>|<issue>", e.g. "1.2|ניקוי שם|13" (S-1.127).
+add_spec_parts() {
+  python3 - "$@" <<'PY'
+import sys
+from pathlib import Path
+spec = Path("docs/specs/demo.md")
+text = spec.read_text(encoding="utf-8")
+for arg in sys.argv[1:]:
+    number, title, issue = arg.split("|")
+    text += (
+        f"\n### S-{number} · {title}\n**מצב:** פתוח (#{issue})\n\n"
+        f"{title}.\n\n#### חוויית משתמש\nאין ממשק.\n\n#### מה לא בחלק\nתרגום.\n"
+    )
+spec.write_text(text, encoding="utf-8")
+PY
+  git add -A
+  git commit -q -m "חלקי אפיון לתרחיש"
+  git push -q origin main 2>/dev/null
+}
+
 seed_state() {
   mkdir -p gh-state
   python3 - "$CASE_DIR/state.json" "$REMOTE" gh-state/state.json <<'PY'

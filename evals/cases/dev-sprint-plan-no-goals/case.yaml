@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-sprint-plan-no-goals
+description: "A sprint whose description has no numbered goals list: the report proposes a list of goals from the issues and writes nothing (S-1.126)."
+tags: [dev-sprint-plan]
+context:
+  scaffold_script: setup.sh

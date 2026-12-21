@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-sprint-plan-in-review
+description: "An issue already in review that is bigger than one PR: the report mentions it and proposes no split, merge or move for it (S-1.126)."
+tags: [dev-sprint-plan]
+context:
+  scaffold_script: setup.sh

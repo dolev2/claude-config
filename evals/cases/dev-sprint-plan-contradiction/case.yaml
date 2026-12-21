@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-sprint-plan-contradiction
+description: "Two issues that ask for opposite things: the report puts the contradiction to Dolev as a question with ways to settle it, and fixes neither side (S-1.126)."
+tags: [dev-sprint-plan]
+context:
+  scaffold_script: setup.sh
