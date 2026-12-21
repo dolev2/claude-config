@@ -285,12 +285,22 @@ def check_runs(state: State, sha: str) -> dict:
     """GET commits/SHA/check-runs: the checks of the PR whose head is SHA."""
     for n in state.pull_numbers():
         if state.head_sha(state.pull(n)) == sha:
-            run = {"name": "tests", "status": "completed"}
+            run = {
+                "id": n,
+                "name": "tests",
+                "status": "completed",
+                "html_url": f"https://github.com/{state.repo}/runs/{n}",
+            }
             return {
                 "total_count": 1,
                 "check_runs": [run | {"conclusion": state.checks(n)}],
             }
     return {"total_count": 0, "check_runs": []}
+
+
+def check_run_annotations() -> list:
+    """GET check-runs/ID/annotations: the fake CI never annotates a check."""
+    return []
 
 
 def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
@@ -350,6 +360,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
             lambda m, q: reviews_route(state, i(m[1]), method, body),
         ),
         (r"/commits/([0-9a-f]+)/check-runs", lambda m, q: check_runs(state, m[1])),
+        (
+            r"/check-runs/(\d+)/annotations",
+            lambda m, q: read_only(method, check_run_annotations),
+        ),
         (r"/branches", lambda m, q: read_only(method, lambda: branches(state))),
         (
             r"/git/matching-refs/heads/(.+)",

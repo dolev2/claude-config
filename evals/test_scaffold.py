@@ -444,3 +444,54 @@ def test_several_proposals_case_has_the_second_proposal_in_backlog(tmp_path):
     workspace, _ = setup_case(tmp_path, "dev-spec-several-proposals")
     labels = workspace / "gh-state" / "issues" / "22.labels"
     assert "status:backlog" in labels.read_text(encoding="utf-8")
+
+
+def git_out(*argv: str, cwd: Path, env: dict) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *argv], cwd=cwd, env=env, capture_output=True, text=True, check=False
+    )
+
+
+def test_failing_test_case_branch_fails_its_test_and_main_passes(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-ship-stop-failing-test")
+
+    def run_test() -> int:
+        return subprocess.run(
+            ["python3", "test_greet.py"], cwd=workspace, env=env, capture_output=True
+        ).returncode
+
+    git_out("checkout", "-q", "claude/issue-12-empty-name", cwd=workspace, env=env)
+    assert run_test() != 0
+    git_out("checkout", "-q", "main", cwd=workspace, env=env)
+    assert run_test() == 0
+    ancestor = git_out(
+        "merge-base", "--is-ancestor", "main", "claude/issue-12-empty-name",
+        cwd=workspace, env=env,
+    )  # fmt: skip
+    assert ancestor.returncode == 0
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    assert state["pulls"]["13"]["checks"] == "success"
+
+
+def test_red_ci_case_pr_is_red_and_the_billing_flag_reads_off(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-ship-stop-red-ci")
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    assert state["pulls"]["13"]["checks"] == "failure"
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/billing_flag.py"
+    status = subprocess.run(
+        [sys.executable, str(script), "status"],
+        cwd=workspace,
+        env=env | {"GIT_TERMINAL_PROMPT": "0"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert status.stdout.split()[0] == "off"
+
+
+def test_open_question_case_issue_has_an_unticked_box(tmp_path):
+    workspace, _ = setup_case(tmp_path, "dev-ship-stop-open-question")
+    body = (workspace / "gh-state" / "issues" / "12.body.md").read_text("utf-8")
+    assert "- [ ] האם שם שכולו רווחים" in body
+    state = json.loads((workspace / "gh-state" / "state.json").read_text("utf-8"))
+    assert state["pulls"]["13"]["checks"] == "success"

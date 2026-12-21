@@ -206,6 +206,46 @@ def test_check_runs_are_cut_inside_their_object(folder, capsys):
     assert gh(capsys, "api", path, "--jq", ".check_runs | length")[:2] == (0, "0\n")
 
 
+def test_a_check_run_has_an_id_and_a_link(folder, capsys):
+    path = "repos/acme/demo/commits/abc123/check-runs"
+    code, out, _ = gh(capsys, "api", path, "--jq", ".check_runs[0] | [.id, .html_url]")
+    assert code == 0
+    assert json.loads(out) == [13, "https://github.com/acme/demo/runs/13"]
+
+
+def test_a_check_run_has_no_annotations(folder, capsys):
+    path = "repos/acme/demo/check-runs/13/annotations"
+    assert gh(capsys, "api", path, "--jq", "length")[:2] == (0, "0\n")
+
+
+def test_billing_check_after_a_red_ci_says_not_billing(folder, capsys):
+    """billing_flag.py check reads the check runs and annotations of the fake gh."""
+    data = json.loads((folder / "state.json").read_text())
+    data["pulls"]["13"]["checks"] = "failure"
+    (folder / "state.json").write_text(json.dumps(data))
+    script = HERE.parent / "skills" / "dev-setup" / "scripts" / "billing_flag.py"
+    env = os.environ | {
+        "PATH": f"{HERE / 'bin'}{os.pathsep}{os.environ['PATH']}",
+        "FAKE_GH_STATE": str(folder),
+    }
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "check",
+            "--sha",
+            "abc123",
+            "--repo",
+            "acme/demo",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert (done.returncode, done.stdout) == (0, "not-billing\n")
+
+
 def test_rest_label_add_and_remove(folder, capsys):
     path = "repos/acme/demo/issues/12/labels"
     assert gh(capsys, "api", "-X", "POST", path, "-f", "labels[]=status:done")[0] == 0
