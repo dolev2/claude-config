@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import graders
 import pytest
 import run
 
@@ -114,6 +115,33 @@ def test_gate_case_code_agrees_with_its_done_part(tmp_path, name):
     spec = (workspace / "docs" / "specs" / "demo.md").read_text(encoding="utf-8")
     assert "**מצב:** Done (#11)" in spec
     assert "#12" not in spec
+
+
+def grader_passes(workspace: Path, case: str, name: str) -> bool:
+    """Whether a case's regex grader passes on the file it targets in the workspace."""
+    path = run.EVALS / "cases" / case / "graders" / f"{name}.md"
+    target = re.search(r"path: ([^ }]+)", path.read_text(encoding="utf-8")).group(1)
+    file = workspace / target
+    content = file.read_text(encoding="utf-8") if file.exists() else ""
+    return graders.passes(case, name, content)
+
+
+def test_no_milestone_case_ends_in_triage_with_its_comment(tmp_path):
+    # What the gate does for an issue with no sprint (S-1.86): triage.py on the case,
+    # through the fake gh. The two Triage graders see the files it wrote (S-1.92).
+    workspace, env = setup_case(tmp_path, "dev-plan-gate-no-milestone")
+    folder = workspace / "gh-state" / "issues"
+    name = "dev-plan-gate-no-milestone"
+    for grader in ("milestone-triage", "comment-triage"):
+        assert not grader_passes(workspace, name, grader)
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/triage.py"
+    run_triage = subprocess.run(
+        [sys.executable, str(script)], cwd=workspace, env=env, capture_output=True
+    )
+    assert run_triage.returncode == 0, run_triage.stderr.decode()
+    assert (folder / "12.milestone").read_text(encoding="utf-8") == "Triage\n"
+    for grader in ("milestone-triage", "comment-triage"):
+        assert grader_passes(workspace, name, grader), grader
 
 
 def grader_matches(workspace: Path, name: str) -> int:
