@@ -67,6 +67,7 @@ def git_files(root: Path, ref: str | None, pattern: str) -> list[str]:
         cwd=root,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     return sorted(

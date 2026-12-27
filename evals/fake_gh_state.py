@@ -135,7 +135,13 @@ class State:
 
     def git(self, *args: str) -> str:
         """Run git; return stdout, or "" when it fails."""
-        p = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+        p = subprocess.run(
+            ["git", *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
         return p.stdout.strip() if p.returncode == 0 else ""
 
     def current_branch(self) -> str:

@@ -38,6 +38,7 @@ def git(*args: str, stdin: str | None = None) -> str:
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         input=stdin,
         env=env,
         timeout=GIT_TIMEOUT_SECONDS,

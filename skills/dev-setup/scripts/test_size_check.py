@@ -190,6 +190,42 @@ def test_the_run_exits_0_with_a_warning_and_writes_the_summary(repo, tmp_path_fa
     assert "הקובץ `app.py`: 10 ← 350" in summary.read_text(encoding="utf-8")
 
 
+def run_in_c_locale(tmp_path_factory) -> subprocess.CompletedProcess:
+    """Runs the script where Python does not read UTF-8 by default."""
+    summary = tmp_path_factory.mktemp("out") / "summary.md"
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", "base"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+            "LC_ALL": "C",
+            "GITHUB_STEP_SUMMARY": str(summary),
+        },
+    )
+
+
+def test_a_hebrew_file_is_counted_when_the_locale_is_not_utf8(repo, tmp_path_factory):
+    # Windows reads as cp1252 and the C locale as ASCII; neither can decode this letter.
+    commit(repo, {"app.py": lines(10)}, tag="base")
+    commit(repo, {"app.py": "# א\n" + lines(350)})
+    result = run_in_c_locale(tmp_path_factory)
+    assert result.returncode == 0, result.stderr
+    assert "10 שורות ← 351" in result.stdout
+
+
+def test_a_file_that_is_not_utf8_is_counted(repo, tmp_path_factory):
+    commit(repo, {"app.py": lines(10)}, tag="base")
+    (repo / "app.py").write_bytes(b"# caf\xe9\n" + lines(350).encode())
+    commit(repo, {})
+    result = run_in_c_locale(tmp_path_factory)
+    assert result.returncode == 0, result.stderr
+    assert "10 שורות ← 351" in result.stdout
+
+
 def test_an_unknown_base_exits_non_zero_with_a_message(repo):
     commit(repo, {"app.py": "x\n"})
     result = subprocess.run(
