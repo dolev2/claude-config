@@ -591,3 +591,40 @@ def test_sprint_plan_in_review_has_its_open_pr(tmp_path):
     workspace, _ = setup_case(tmp_path, "dev-sprint-plan-in-review")
     assert "status:in-review" in state_issue(workspace, 13)["labels"]
     assert (workspace / "gh-state" / "pulls" / "20.state").read_text() == "open\n"
+
+
+PARENT_GRADERS = (
+    "parent-closed",
+    "parent-reason",
+    "parent-comment-once",
+    "parent-comment-children",
+)
+
+
+def test_close_parent_case_passes_its_graders_only_after_close_parents(tmp_path):
+    # What dev-ship does after the merge (S-1.111), with no model: the merge through
+    # the fake gh, then close_parents.py on the closed child.
+    name = "dev-ship-close-parent"
+    workspace, env = setup_case(tmp_path, name)
+
+    def results() -> list[bool]:
+        return [grader_passes(workspace, name, g) for g in PARENT_GRADERS]
+
+    merged = subprocess.run(
+        ["gh", "api", "-X", "PUT", "repos/{owner}/{repo}/pulls/13/merge"],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert merged.returncode == 0, merged.stderr
+    assert grader_passes(workspace, name, "merged-once")
+    # "parent-comment-children" passes with no comment: the lack is caught once.
+    assert results() == [False, False, False, True]
+    comments = workspace / "gh-state" / "issues" / "11.comments.md"
+    for _ in range(2):
+        closed = run_script(workspace, env, "close_parents.py", "--child", "12")
+        assert closed.returncode == 0, closed.stderr
+        assert results() == [True] * len(PARENT_GRADERS)
+    assert comments.read_text(encoding="utf-8").count("(S-1.108)") == 1
