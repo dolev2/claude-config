@@ -1283,3 +1283,18 @@ def test_stopped_parallel_run_counts_exactly_those_that_did_not_run():
     assert failed
     assert incomplete
     assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-ship-d, dev-ship-e." in lines
+
+
+def test_doc_map_follows_orient_to_the_docs_it_sends_to():
+    """orient.md names cloud.md and drift.md for every skill that reads it (#704)."""
+    doc_map = run.load_doc_map()
+    named = [
+        doc
+        for doc in ("cloud.md", "drift.md")
+        if re.search(
+            rf"(?<![\w-]){re.escape(doc)}", (DOCS / "orient.md").read_text("utf-8")
+        )
+    ]
+    assert named
+    for doc in named:
+        assert set(doc_map["orient.md"]) <= set(doc_map[doc]), doc

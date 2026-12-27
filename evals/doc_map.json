@@ -23,6 +23,7 @@
  ],
  "cloud.md": [
   "dev-ship",
+  "dev-code",
   "dev-plan",
   "dev-issue",
   "dev-next",
@@ -42,7 +43,13 @@
  "diagram.md": [],
  "drift.md": [
   "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
   "dev-setup",
+  "dev-spec",
+  "dev-sprint-plan",
   "dev-orchestrate"
  ],
  "follow-ups.md": [
