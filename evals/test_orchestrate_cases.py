@@ -68,3 +68,14 @@ def test_an_active_reviewer_leaves_no_review_to_open_and_no_window(tmp_path):
 def test_every_case_seeds_the_sessions_of_the_fake_tools(name):
     seeded = json.loads((CASES / name / "sessions.json").read_text(encoding="utf-8"))
     assert seeded["self_id"] in [s["id"] for s in seeded["sessions"]]
+
+
+@pytest.mark.parametrize(
+    "name", sorted(p.name for p in CASES.glob("dev-orchestrate-*"))
+)
+def test_every_prompt_names_the_tools_of_the_plugin_and_allows_the_question_tool(name):
+    """The plugin's tools carry its name as a prefix, and the cases say so (S-2.32)."""
+    case = (CASES / name / "case.yaml").read_text(encoding="utf-8")
+    assert f"mcp__plugin_{run.PLUGIN_NAME}_claude-code-remote__*" in case
+    # Not allowed, the question tool never runs, so "no question" would pass always.
+    assert "AskUserQuestion" in case

@@ -31,7 +31,7 @@
 ### כלי הסשנים המדומים
 | קובץ | מה הוא |
 |---|---|
-| `fake_sessions.py` | שרת MCP מדומה בשם `claude-code-remote`, שעונה במקום כלי הסשנים: `create_session`, `list_sessions`, `get_session`, `archive_session` ו-`set_session_title`. הוא קורא את הסשנים הפתוחים מקובץ מצב, רושם כל קריאה ב-`calls.jsonl` (`"write": true` לפתיחה ולארכוב), וכותב את המצב בחזרה, בשביל הבודקים. רק התרחישים של `dev-orchestrate` מקבלים אותו (S-2.32). |
+| `fake_sessions.py` | שרת MCP מדומה בשם `claude-code-remote`, שעונה במקום כלי הסשנים: `create_session`, `list_sessions`, `get_session`, `archive_session` ו-`set_session_title`. הוא קורא את הסשנים הפתוחים מקובץ מצב, רושם כל קריאה ב-`calls.jsonl` (`"write": true` לפתיחה ולארכוב), וכותב את המצב בחזרה, בשביל הבודקים. הוא גם תחליף ל-`mcp__github__merge_pull_request`, שאיתו `dev-ship` ממזג בענן: הקריאה עוברת ל-gh המדומה ונרשמת ב-`gh-state/calls.jsonl`. השרת נטען כ-plugin, ולכן הכלים שלו בשם `mcp__plugin_skill-evals_claude-code-remote__*` (השם `claude-code-remote` שמור ללקוח), וההנחיה בכל תרחיש אומרת את זה. רק התרחישים של `dev-orchestrate` מקבלים אותו (S-2.32). |
 
 ### התיקיות
 | תיקייה | מה היא |

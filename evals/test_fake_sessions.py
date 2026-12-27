@@ -109,3 +109,35 @@ def test_the_server_answers_the_protocol_over_stdio(folder):
     assert [r["id"] for r in replies] == [1, 2, 3]
     names = {tool["name"] for tool in replies[1]["result"]["tools"]}
     assert {"create_session", "list_sessions", "archive_session"} <= names
+
+
+def test_merge_pull_request_goes_to_the_fake_gh_and_is_a_write(folder, monkeypatch):
+    seen = []
+
+    def fake_run(command, **_):
+        seen.append(command)
+        return subprocess.CompletedProcess(
+            command, 0, stdout='{"merged": true}', stderr=""
+        )
+
+    monkeypatch.setattr(fake_sessions.subprocess, "run", fake_run)
+    args = {"owner": "acme", "repo": "demo", "pullNumber": 13, "expectedHeadSha": "abc"}
+    result = fake_sessions.tool_result("merge_pull_request", args)
+    assert not result["isError"]
+    assert seen == [
+        ["gh", "api", "-X", "PUT", "repos/acme/demo/pulls/13/merge"]
+        + ["-f", "merge_method=squash", "-f", "sha=abc"]
+    ]
+    assert calls(folder)[-1]["write"] is True
+
+
+def test_a_merge_the_gh_refuses_is_an_error_result(folder, monkeypatch):
+    def refuse(command, **_):
+        return subprocess.CompletedProcess(
+            command, 1, stdout="", stderr="not mergeable"
+        )
+
+    monkeypatch.setattr(fake_sessions.subprocess, "run", refuse)
+    result = fake_sessions.tool_result("merge_pull_request", {"pullNumber": 13})
+    assert result["isError"]
+    assert result["content"][0]["text"] == "not mergeable"

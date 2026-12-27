@@ -12,6 +12,10 @@ archives a session, and after every call the sessions are written back, so a gra
 reads what the orchestrator did without a model. There is no window here: a case that
 must not ask Dolev checks that no question tool ran.
 
+It also stands in for `mcp__github__merge_pull_request`, which a cloud session's
+`dev-ship` merges with: the call goes to the fake gh, so a merge lands in the same
+`gh-state/calls.jsonl` the graders already read, whichever tool the skill merged with.
+
 No third-party packages: the protocol is the few JSON-RPC messages a client sends.
 """
 
@@ -19,11 +23,17 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 SERVER_NAME = "claude-code-remote"
-WRITE_TOOLS = ("create_session", "archive_session", "set_session_title")
+WRITE_TOOLS = (
+    "create_session",
+    "archive_session",
+    "set_session_title",
+    "merge_pull_request",
+)
 PAGE_SIZE = 50
 
 SESSION_ARGS = {
@@ -35,6 +45,11 @@ SESSION_ARGS = {
     "model": {"type": "string"},
     "effort": {"type": "string"},
     "mine": {"type": "boolean"},
+    "owner": {"type": "string"},
+    "repo": {"type": "string"},
+    "pullNumber": {"type": "number"},
+    "merge_method": {"type": "string"},
+    "expectedHeadSha": {"type": "string"},
     "after_id": {"type": "string"},
 }
 
@@ -44,6 +59,7 @@ TOOLS = {
     "get_session": "Read one session by `session_id`.",
     "archive_session": "Archive a session by `session_id`.",
     "set_session_title": "Rename a session.",
+    "merge_pull_request": "Merge a pull request (`pullNumber`) of `owner`/`repo`.",
 }
 
 
@@ -103,8 +119,24 @@ def new_session(state: dict, args: dict) -> dict:
     return session
 
 
+def merge(args: dict) -> object:
+    """Merge a PR through the fake gh, as `gh api -X PUT .../merge`, so it is logged."""
+    number = int(args.get("pullNumber", 0))
+    path = f"repos/{args.get('owner', '')}/{args.get('repo', '')}/pulls/{number}/merge"
+    command = ["gh", "api", "-X", "PUT", path]
+    command += ["-f", f"merge_method={args.get('merge_method', 'squash')}"]
+    if args.get("expectedHeadSha"):
+        command += ["-f", f"sha={args['expectedHeadSha']}"]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    if done.returncode:
+        raise SessionsError(done.stderr.strip() or f"merge failed ({done.returncode})")
+    return {"merged": True, "message": done.stdout.strip()}
+
+
 def call(state: dict, name: str, args: dict) -> object:
     """Run one tool against the state, and return what it answers."""
+    if name == "merge_pull_request":
+        return merge(args)
     if name == "create_session":
         return new_session(state, args)
     if name == "list_sessions":
