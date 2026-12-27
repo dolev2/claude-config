@@ -1131,7 +1131,8 @@ def test_the_orchestrator_command_allows_the_plugin_server_and_its_tools(tmp_pat
     args = run.parse_args(["--all"])
     command = run.eval_command(plugin, args)
     assert "--allow-real-servers" in command
-    assert "mcp__*" in command
+    assert "mcp__plugin_skill-evals_claude-code-remote__*" in command
+    assert "mcp__*" not in command
     plain = run.build_plugin(tmp_path / "p", False, ["dev-plan-paused-named"])
     assert "--allow-real-servers" not in run.eval_command(plain, args)
 

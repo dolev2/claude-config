@@ -71,6 +71,8 @@ PLUGIN_NAME = "skill-evals"
 # server the plugin carries; no other case gets it, so their tools stay as they were.
 SESSIONS_SERVER = "claude-code-remote"
 SESSIONS_CASE_PREFIX = "dev-orchestrate"
+# The tools carry the plugin's name; a bare `mcp__*` is refused as a grant.
+SESSIONS_TOOLS = f"mcp__plugin_{PLUGIN_NAME}_{SESSIONS_SERVER}__*"
 DEFAULT_CEILING_USD = params.require("evals-ceiling")
 RUNS = 1
 # The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
@@ -477,7 +479,7 @@ def eval_command(
         command += ["--model", model]
     command += ["--allow-tools", "Bash", "Write", "Edit", *WORKTREE_GRANTS]
     if (plugin / ".mcp.json").exists():
-        command += ["--allow-real-servers", "--allow-tools", "mcp__*"]
+        command += ["--allow-real-servers", "--allow-tools", SESSIONS_TOOLS]
     if args.case:
         command += ["--case", args.case]
     return command
