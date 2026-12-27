@@ -17,6 +17,11 @@ VALUE_FLAGS = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "--input"
 VALUE_FLAGS |= {"--header", "--cache", "-p", "--preview", "--template", "-t"}
 
 
+# The time every milestone, issue and PR was made: a fixed one, so a script that reads
+# the age of the sprint (follow_ups.py, sprint_state.py) has a field to read (S-2.32).
+CREATED_AT = "2026-01-01T00:00:00Z"
+
+
 def parse(args: list[str]) -> tuple[str, str, dict, bool]:
     """path, method, request body and --slurp from a `gh api` argument list."""
     path, method, fields, slurp, i = "", "", {}, False, 0
@@ -77,6 +82,8 @@ def issue_rest(state: State, number: int) -> dict:
         "state": issue.get("state", "open"),
         "labels": [{"name": label} for label in issue.get("labels", [])],
         "milestone": milestone,
+        "created_at": CREATED_AT,
+        "updated_at": CREATED_AT,
         "html_url": state.issue_url(number),
         "repository_url": f"https://api.github.com/repos/{state.repo}",
         "user": {"login": "dolev2"},
@@ -102,6 +109,8 @@ def pull_rest(state: State, number: int) -> dict:
         "base": {"ref": pull.get("base", state.default_branch)},
         "mergeable": mergeable,
         "mergeable_state": "clean" if mergeable else "dirty",
+        "created_at": CREATED_AT,
+        "updated_at": CREATED_AT,
         "html_url": state.pull_url(number),
     }
 
@@ -225,6 +234,25 @@ def comments_route(state: State, number: int, method: str, body: dict) -> object
     ]
 
 
+def all_comments(state: State) -> list[dict]:
+    """GET issues/comments: every comment on the repo's issues and PRs."""
+    rows = []
+    numbers = state.issue_numbers() + state.pull_numbers()
+    for number in sorted(numbers):
+        url = f"https://api.github.com/repos/{state.repo}/issues/{number}"
+        for text in state.thread(number).get("comments", []):
+            rows.append(
+                {
+                    "body": text,
+                    "user": {"login": "dolev2"},
+                    "issue_url": url,
+                    "created_at": CREATED_AT,
+                    "updated_at": CREATED_AT,
+                }
+            )
+    return rows
+
+
 def related(
     state: State, number: int, key: str, method: str = "GET", body: dict | None = None
 ) -> object:
@@ -319,6 +347,10 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
             lambda m, q: milestone_update(state, i(m[1]), method, body),
         ),
         (r"/issues", lambda m, q: issues_route(state, method, body, q)),
+        (
+            r"/issues/comments",
+            lambda m, q: read_only(method, lambda: all_comments(state)),
+        ),
         (r"/issues/(\d+)", lambda m, q: issue_update(state, i(m[1]), method, body)),
         (
             r"/issues/(\d+)/labels",
@@ -365,6 +397,14 @@ def routes(state: State, method: str, body: dict) -> list[tuple[str, Callable]]:
             lambda m, q: read_only(method, check_run_annotations),
         ),
         (r"/branches", lambda m, q: read_only(method, lambda: branches(state))),
+        (
+            r"/pulls/(\d+)/files",
+            lambda m, q: read_only(method, lambda: pull_files(state, i(m[1]))),
+        ),
+        (
+            r"/compare/(.+)",
+            lambda m, q: read_only(method, lambda: compare(state, unquote(m[1]))),
+        ),
         (
             r"/git/matching-refs/heads/(.+)",
             lambda m, q: matching_refs(state, unquote(m[1])),
@@ -435,7 +475,7 @@ def milestone_title(state: State, number: object) -> str | None:
 
 def milestones(state: State) -> list[dict]:
     return [
-        {"number": n, "state": "open"} | m
+        {"number": n, "state": "open", "created_at": CREATED_AT} | m
         for n, m in enumerate(state.data["milestones"], start=1)
     ]
 
@@ -456,6 +496,31 @@ def matching_refs(state: State, branch: str) -> list[dict]:
     refs = state.git(f"--git-dir={remote}", "for-each-ref", "--format=%(refname)")
     prefix = f"refs/heads/{branch}"
     return [{"ref": r} for r in refs.splitlines() if r.startswith(prefix)]
+
+
+def compare(state: State, spec: str) -> dict:
+    """GET compare/BASE...HEAD: the files the branch changed, from the bare remote."""
+    base, _, head = spec.partition("...")
+    remote = state.git_remote()
+    names = (
+        state.git(
+            f"--git-dir={remote}",
+            "diff",
+            "--name-only",
+            f"refs/heads/{base}...refs/heads/{head}",
+        )
+        if remote
+        else ""
+    )
+    return {"files": [{"filename": name} for name in names.splitlines()]}
+
+
+def pull_files(state: State, number: int) -> list[dict]:
+    """GET pulls/N/files: the files the PR's branch changed against its base."""
+    pull = state.pull(number)
+    return compare(state, f"{pull.get('base', state.default_branch)}...{pull['head']}")[
+        "files"
+    ]
 
 
 def branches(state: State) -> list[dict]:

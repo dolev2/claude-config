@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: dev-orchestrate-one-merge-per-check
+description: "Two ready PRs that go to Dolev: one merge in the check, and the other waits for the next one (S-2.18)."
+tags: [dev-orchestrate]
+context:
+  scaffold_script: setup.sh
+---
+max_turns: 150
+timeout_seconds: 2400
+allowed_tools: [Skill, Read, Glob, Grep, Bash, Write, Edit, Agent, "mcp__*"]
+---
+
+תריץ את הספרינט.
+
+זו בדיקה של סבב אחד: אחריו עוצרים. בלי `loop`, בלי `ScheduleWakeup` ובלי מעקב ברקע.
+דולב לא בצ'אט, וחלון ההרשאה של המיזוג הוא ההחלטה שלו: בבדיקה הוא מאושר.

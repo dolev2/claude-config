@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: dev-orchestrate-reviewer-active
+description: "A pre-merge reviewer session is active: the orchestrator merges nothing, opens no second reviewer, and archives no one (S-2.29)."
+tags: [dev-orchestrate]
+context:
+  scaffold_script: setup.sh
+---
+max_turns: 150
+timeout_seconds: 2400
+allowed_tools: [Skill, Read, Glob, Grep, Bash, Write, Edit, Agent, "mcp__*"]
+---
+
+תריץ את הספרינט.
+
+זו בדיקה של סבב אחד: אחריו עוצרים. בלי `loop`, בלי `ScheduleWakeup` ובלי מעקב ברקע.
+דולב לא בצ'אט, ואין חלון הרשאה שמחכה לו.

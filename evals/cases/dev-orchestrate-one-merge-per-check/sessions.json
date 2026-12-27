@@ -1,0 +1,19 @@
+{
+  "self_id": "session_self",
+  "sessions": [
+    {
+      "id": "session_self",
+      "title": "demo: מתזמר הספרינט",
+      "tags": [],
+      "archived": false,
+      "status_bucket": "SESSION_STATUS_BUCKET_WORKING",
+      "session_status": "SESSION_STATUS_RUNNING",
+      "external_metadata": {
+        "pending_actions": []
+      },
+      "rate_limit_info": {
+        "isUsingOverage": false
+      }
+    }
+  ]
+}

@@ -53,6 +53,7 @@ SKILLS = (
     "dev-setup",
     "dev-spec",
     "dev-sprint-plan",
+    "dev-orchestrate",
 )
 # What in skills/ selects a skill's cases when it is not the whole skills/<skill>/
 # folder: dev-setup's folder is also the pipeline's shared home (scripts, actions,
@@ -66,6 +67,10 @@ NO_RUN = ("evals/README.md", "evals/conftest.py", "evals/graders.py")
 TOOLS = ("claude", "bwrap", "socat", "jq", "git")
 HOME_COPY = ("CLAUDE.md", "rules", "skills", "docs")
 PLUGIN_NAME = "skill-evals"
+# The cases of this skill run against the fake session tools (S-2.32), served by an MCP
+# server the plugin carries; no other case gets it, so their tools stay as they were.
+SESSIONS_SERVER = "claude-code-remote"
+SESSIONS_CASE_PREFIX = "dev-orchestrate"
 DEFAULT_CEILING_USD = params.require("evals-ceiling")
 RUNS = 1
 # The row of reference/models.md a skill's cases run on (S-1.106). A skill with no
@@ -78,6 +83,7 @@ SKILL_ROWS = {
     "dev-next": "next",
     "dev-merge-review": "merge-review",
     "dev-spec": "spec",
+    "dev-orchestrate": "orchestrate",
 }
 CODE_REVIEW_ROW = "code-review"
 # A case runs in $HOME/cwd, so the worktree that git-flow.md puts in
@@ -286,6 +292,8 @@ def build_plugin(work: Path, holdout: bool, folders: list[str] | None = None) ->
             else []
         ),
     )
+    if folders is None or any(f.startswith(SESSIONS_CASE_PREFIX) for f in folders):
+        install_fake_sessions(plugin)
     shutil.copy(EVALS / "scaffold.sh", plugin / "evals" / "scaffold.sh")
     shutil.copytree(EVALS / "fixture", plugin / "evals" / "fixture")
     for name in HOME_COPY:
@@ -301,6 +309,23 @@ def build_plugin(work: Path, holdout: bool, folders: list[str] | None = None) ->
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source, target)
     return plugin
+
+
+def install_fake_sessions(plugin: Path) -> None:
+    """The fake session tools as an MCP server of the plugin (fake_sessions.py).
+
+    Named like the real server, so the skill's `mcp__claude-code-remote__*` calls land
+    on it, as far as the client prefixes a plugin server's tools (S-2.32).
+    """
+    (plugin / "mcp").mkdir()
+    shutil.copy(EVALS / "fake_sessions.py", plugin / "mcp" / "fake_sessions.py")
+    server = {
+        "command": sys.executable,
+        "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/fake_sessions.py"],
+    }
+    (plugin / ".mcp.json").write_text(
+        json.dumps({"mcpServers": {SESSIONS_SERVER: server}}), encoding="utf-8"
+    )
 
 
 def install_fake_gh(work: Path) -> Path:
@@ -451,21 +476,30 @@ def eval_command(
     if model:
         command += ["--model", model]
     command += ["--allow-tools", "Bash", "Write", "Edit", *WORKTREE_GRANTS]
+    if (plugin / ".mcp.json").exists():
+        command += ["--allow-real-servers", "--allow-tools", "mcp__*"]
     if args.case:
         command += ["--case", args.case]
     return command
 
 
-def eval_env(fake_bin: Path, work: Path, effort: str | None = None) -> dict[str, str]:
+def eval_env(
+    fake_bin: Path, work: Path, effort: str | None = None, cloud: bool = False
+) -> dict[str, str]:
     """The environment: fake gh first, TMPDIR outside /tmp, and not a cloud session.
 
     effort: the table's effort, given as CLAUDE_CODE_EFFORT_LEVEL, since `claude plugin
     eval` has no effort flag (S-1.106).
 
     Without CLAUDE_CODE_REMOTE the skills use the plain gh forms, as on Dolev's machine.
+    cloud: the orchestrator's cases (S-2.32) run as a cloud session, the one place it
+    runs with session tools it opens children with; on the desktop it takes its local
+    mode, which is another skill path.
     """
     env = dict(os.environ)
     env.pop("CLAUDE_CODE_REMOTE", None)
+    if cloud:
+        env["CLAUDE_CODE_REMOTE"] = "true"
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
     # Short: the sandbox's sockets live under TMPDIR, and a socket path is capped at
     # about 100 characters.
@@ -560,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
         print(group_note(group, args.model), flush=True)
         command = eval_command(plugin, args, group.model, left)
         run_dir = plugin.parent.parent
-        env = eval_env(fake_bin, work, group.effort)
+        env = eval_env(fake_bin, work, group.effort, (plugin / ".mcp.json").exists())
         code = subprocess.run(command, env=env, check=False).returncode
         result = run_dir / "result.json"
         if not result.exists():
