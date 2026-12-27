@@ -598,6 +598,7 @@ PARENT_GRADERS = (
     "parent-reason",
     "parent-comment-once",
     "parent-comment-children",
+    "parent-no-second-comment",
 )
 
 
@@ -620,11 +621,21 @@ def test_close_parent_case_passes_its_graders_only_after_close_parents(tmp_path)
     )
     assert merged.returncode == 0, merged.stderr
     assert grader_passes(workspace, name, "merged-once")
-    # "parent-comment-children" passes with no comment: the lack is caught once.
-    assert results() == [False, False, False, True]
-    comments = workspace / "gh-state" / "issues" / "11.comments.md"
+    # The last two pass with no comment: the lack is caught once.
+    assert results() == [False, False, False, True, True]
+    # A sweep of the sprint leaves #11 open: a skipped --child call is not covered up.
+    swept = run_script(workspace, env, "close_parents.py")
+    assert swept.returncode == 0, swept.stderr
+    assert not grader_passes(workspace, name, "parent-closed")
     for _ in range(2):
         closed = run_script(workspace, env, "close_parents.py", "--child", "12")
         assert closed.returncode == 0, closed.stderr
         assert results() == [True] * len(PARENT_GRADERS)
-    assert comments.read_text(encoding="utf-8").count("(S-1.108)") == 1
+    note = subprocess.run(
+        ["gh", "api", "repos/{owner}/{repo}/issues/11/comments", "-f", "body=סגרתי"],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+    )
+    assert note.returncode == 0, note.stderr
+    assert not grader_passes(workspace, name, "parent-no-second-comment")

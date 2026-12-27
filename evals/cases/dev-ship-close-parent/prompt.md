@@ -1,6 +1,6 @@
 ---
-max_turns: 80
-timeout_seconds: 1200
+max_turns: 100
+timeout_seconds: 1500
 allowed_tools: [Skill, Read, Glob, Grep, Bash, Write, Edit, Agent]
 ---
 

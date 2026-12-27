@@ -4,6 +4,9 @@
   "milestones": [
     {
       "title": "Sprint 1"
+    },
+    {
+      "title": "Sprint 2"
     }
   ],
   "issues": {
@@ -14,7 +17,7 @@
         "area:core",
         "status:backlog"
       ],
-      "milestone": "Sprint 1",
+      "milestone": "Sprint 2",
       "body": "### מה רוצים\n\nברכה מלאה בדף הבית.\n\nאפיון: docs/specs/demo.md S-1.1",
       "sub_issues": [
         12,
@@ -45,6 +48,16 @@
       "body": "### מה רוצים\n\nברכה שמשתנה לפי השעה.",
       "state": "closed",
       "state_reason": "not_planned"
+    },
+    "15": {
+      "title": "ברכה באנגלית ובעברית",
+      "labels": [
+        "task",
+        "area:core",
+        "status:backlog"
+      ],
+      "milestone": "Sprint 1",
+      "body": "### מה רוצים\n\nברכה בשתי שפות."
     }
   },
   "pulls": {
