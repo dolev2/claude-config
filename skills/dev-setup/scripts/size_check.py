@@ -85,9 +85,14 @@ def crossed(before: int | None, after: int | None, limit: int) -> bool:
 
 def git(*args: str) -> subprocess.CompletedProcess:
     """Runs git and returns the result, without raising on a non-zero exit."""
-    # Git prints UTF-8; without this, Windows reads it as cp1252 and Hebrew crashes.
+    # Git passes file content as is: Hebrew crashes in the Windows locale (cp1252), and
+    # a file that is not UTF-8 crashes a strict read. Only the lines are counted.
     return subprocess.run(
-        ["git", *args], capture_output=True, text=True, encoding="utf-8"
+        ["git", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
 
