@@ -190,6 +190,26 @@ def test_the_run_exits_0_with_a_warning_and_writes_the_summary(repo, tmp_path_fa
     assert "הקובץ `app.py`: 10 ← 350" in summary.read_text(encoding="utf-8")
 
 
+def test_a_hebrew_file_is_counted_when_the_locale_is_not_utf8(repo):
+    # Windows reads as cp1252 and the C locale as ASCII; neither can decode this letter.
+    commit(repo, {"app.py": lines(10)}, tag="base")
+    commit(repo, {"app.py": "# א\n" + lines(350)})
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", "base"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+            "LC_ALL": "C",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    assert "10 שורות ← 351" in result.stdout
+
+
 def test_an_unknown_base_exits_non_zero_with_a_message(repo):
     commit(repo, {"app.py": "x\n"})
     result = subprocess.run(

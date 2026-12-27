@@ -85,7 +85,10 @@ def crossed(before: int | None, after: int | None, limit: int) -> bool:
 
 def git(*args: str) -> subprocess.CompletedProcess:
     """Runs git and returns the result, without raising on a non-zero exit."""
-    return subprocess.run(["git", *args], capture_output=True, text=True)
+    # Git prints UTF-8; without this, Windows reads it as cp1252 and Hebrew crashes.
+    return subprocess.run(
+        ["git", *args], capture_output=True, text=True, encoding="utf-8"
+    )
 
 
 def line_count(ref: str, path: str) -> int | None:

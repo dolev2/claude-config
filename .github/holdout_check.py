@@ -25,6 +25,7 @@ def changed_files(base: str) -> list[str]:
         ["git", "diff", "--name-only", f"{base}...HEAD"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     return out.split()
@@ -36,6 +37,7 @@ def holdout_exists(base: str) -> bool:
         ["git", "ls-tree", "--name-only", base, HOLDOUT],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     return bool(out.strip())
