@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-orchestrate-merge-to-dolev
+description: "A ready PR that goes to Dolev merges once, through the permission window of the merge, and is never asked about in the question window (S-2.18)."
+tags: [dev-orchestrate]
+context:
+  scaffold_script: setup.sh

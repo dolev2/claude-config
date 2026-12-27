@@ -133,3 +133,29 @@ gh-state/
 EX
   python3 "$(dirname "$(command -v gh)")/../fake_gh_state.py" gh-state
 }
+
+# The fake session tools' state (fake_sessions.py): the case's sessions.json is the
+# sessions that are already open, children and reviewers. The orchestrator's own session
+# is always there, as `self_id`, so `get_session` with no id answers.
+seed_sessions() {
+  mkdir -p sessions-state
+  cp "$CASE_DIR/sessions.json" sessions-state/sessions.json
+  : > sessions-state/calls.jsonl
+  echo "$WORKSPACE/sessions-state" > "$HOME/.fake-sessions-state"
+  echo "sessions-state/" >> "$(git rev-parse --git-dir)/info/exclude"
+}
+
+# The billing flag pinned off: billing_flag.py reads it from a git remote at the pipeline's
+# GitHub address, so the address points at an empty bare repo under $HOME. A flag that is
+# on skips the wait for CI, and the result would depend on the real account.
+pin_billing_flag_off() {
+  local flag_remote="$HOME/git/flag.git"
+  git init -q --bare "$flag_remote"
+  git config --global url."$flag_remote".insteadOf https://github.com/dolev2/claude-config
+}
+
+# The work of a second task (#14, a goodbye): a file no other branch touches, so two ready
+# PRs do not overlap.
+farewell_change() {
+  printf '"""Farewells."""\n\n\ndef farewell(name: str) -> str:\n    """A goodbye for name."""\n    return f"Bye, {name}"\n' > farewell.py
+}

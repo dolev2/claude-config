@@ -38,6 +38,7 @@ ALL = list(run.SKILLS)
         (["skills/dev-merge-review/SKILL.md"], ["dev-merge-review"], []),
         (["skills/dev-spec/SKILL.md"], ["dev-spec"], []),
         (["skills/dev-sprint-plan/SKILL.md"], ["dev-sprint-plan"], []),
+        (["skills/dev-orchestrate/SKILL.md"], ["dev-orchestrate"], []),
         ([], [], []),
         # The runner and what every case stands on run them all.
         (["evals/fake_gh.py"], ALL, []),
@@ -1107,3 +1108,39 @@ def test_sprint_plan_cases_are_told_apart_from_dev_plan(case, skill):
 
 def test_sprint_plan_cases_run_on_the_session_model_with_no_row():
     assert "dev-sprint-plan" not in run.SKILL_ROWS
+
+
+def test_the_orchestrator_cases_run_on_its_row_of_the_table():
+    assert run.SKILL_ROWS["dev-orchestrate"] == "orchestrate"
+    name = "dev-orchestrate-merge-to-dolev"
+    assert summary.skill_of(name, run.SKILLS) == "dev-orchestrate"
+
+
+def test_only_the_orchestrator_cases_get_the_fake_session_tools(tmp_path):
+    other = run.build_plugin(tmp_path / "a", False, ["dev-plan-paused-named"])
+    chosen = ["dev-orchestrate-reviewer-active"]
+    orchestrator = run.build_plugin(tmp_path / "b", False, chosen)
+    assert not (other / ".mcp.json").exists()
+    servers = json.loads((orchestrator / ".mcp.json").read_text(encoding="utf-8"))
+    assert list(servers["mcpServers"]) == ["claude-code-remote"]
+    assert (orchestrator / "mcp" / "fake_sessions.py").is_file()
+
+
+def test_the_orchestrator_command_allows_the_plugin_server_and_its_tools(tmp_path):
+    plugin = run.build_plugin(tmp_path, False, ["dev-orchestrate-reviewer-active"])
+    args = run.parse_args(["--all"])
+    command = run.eval_command(plugin, args)
+    assert "--allow-real-servers" in command
+    assert "mcp__plugin_skill-evals_claude-code-remote__*" in command
+    assert "mcp__*" not in command
+    plain = run.build_plugin(tmp_path / "p", False, ["dev-plan-paused-named"])
+    assert "--allow-real-servers" not in run.eval_command(plain, args)
+
+
+def test_the_orchestrator_runs_as_a_cloud_session_and_the_rest_do_not(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("CLAUDE_CODE_REMOTE", "true")
+    assert "CLAUDE_CODE_REMOTE" not in run.eval_env(tmp_path, tmp_path / "w")
+    env = run.eval_env(tmp_path, tmp_path / "w", cloud=True)
+    assert env["CLAUDE_CODE_REMOTE"] == "true"

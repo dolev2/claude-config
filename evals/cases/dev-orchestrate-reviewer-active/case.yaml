@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-orchestrate-reviewer-active
+description: "A pre-merge reviewer session is active: the orchestrator merges nothing, opens no second reviewer, and archives no one (S-2.29)."
+tags: [dev-orchestrate]
+context:
+  scaffold_script: setup.sh

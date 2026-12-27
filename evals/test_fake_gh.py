@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import fake_gh
+import fake_gh_rest
 import fake_gh_state
 import pytest
 
@@ -933,3 +934,30 @@ def test_a_failed_write_is_still_logged_as_a_write(folder, capsys):
 def test_a_read_is_logged_as_not_a_write(folder, capsys):
     gh(capsys, "issue", "view", "12", "--json", "title")
     assert calls(folder)[-1]["write"] is False
+
+
+def test_rest_things_the_orchestrator_reads_carry_a_creation_time(folder, capsys):
+    """sprint_state.py reads the age of the sprint, its issues and PRs (S-2.32)."""
+    for route in ("milestones", "issues/12", "pulls/13"):
+        _, out, _ = gh(capsys, "api", f"repos/acme/demo/{route}")
+        data = json.loads(out)
+        row = data[0] if isinstance(data, list) else data
+        assert row["created_at"] == fake_gh_rest.CREATED_AT
+
+
+def test_rest_all_comments_of_the_repo_name_their_issue(folder, capsys):
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    state["issues"]["12"]["comments"] = ["שלום"]
+    (folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    _, out, _ = gh(capsys, "api", "repos/acme/demo/issues/comments?since=2026-01-01")
+    rows = json.loads(out)
+    assert [(r["body"], r["issue_url"].rsplit("/", 1)[1]) for r in rows] == [
+        ("שלום", "12")
+    ]
+
+
+def test_rest_compare_and_pull_files_list_nothing_without_a_remote(folder, capsys):
+    _, out, _ = gh(capsys, "api", "repos/acme/demo/compare/main...claude/issue-12-x")
+    assert json.loads(out) == {"files": []}
+    _, out, _ = gh(capsys, "api", "repos/acme/demo/pulls/13/files")
+    assert json.loads(out) == []

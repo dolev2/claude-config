@@ -25,8 +25,13 @@
 | `bin/gh` | הפקודה `gh` שהתרחיש רואה, ומפנה ל-`fake_gh.py`. |
 | `fake_gh.py` | ה-gh המדומה: עונה על הפקודות של הצינור מקובץ מצב, ורושם כל קריאה בשביל הבודקים, ומסמן ב-`"write": true` כל קריאה שכותבת ל-GitHub, גם כשנכשלה. |
 | `fake_gh_state.py` | המצב של GitHub המדומה: issues, תוויות עם תיאור (`label_descriptions`, ו-`labels.tsv` לבודקים) ו-PRים (כולל הסקירות שלהם, וה-diff של ה-branch של PR פתוח ב-`pulls/<N>.diff`), בקובץ JSON אחד לכל תרחיש. |
-| `fake_gh_rest.py` | התשובות של `gh api` ב-REST, כולל יצירה ועריכה של תוויות, הטפסים המשותפים של `<owner>/.github` (`shared_forms`) והבדיקה של claude-config. |
+| `fake_gh_rest.py` | התשובות של `gh api` ב-REST, כולל יצירה ועריכה של תוויות, הטפסים המשותפים של `<owner>/.github` (`shared_forms`) והבדיקה של claude-config, וגם מה שהמתזמר קורא ב-`sprint_state.py`: זמן יצירה לכל milestone, issue ו-PR, כל התגובות של הריפו, וקבצי PR והשוואה בין branches. |
 | `fake_gh_graphql.py` | התשובה לשאילתת ה-GraphQL היחידה שהצינור מריץ: תתי-ה-issues והחוסמים של issue. |
+
+### כלי הסשנים המדומים
+| קובץ | מה הוא |
+|---|---|
+| `fake_sessions.py` | שרת MCP מדומה בשם `claude-code-remote`, שעונה במקום כלי הסשנים: `create_session`, `list_sessions`, `get_session`, `archive_session` ו-`set_session_title`. הוא קורא את הסשנים הפתוחים מקובץ מצב, רושם כל קריאה ב-`calls.jsonl` (`"write": true` לפתיחה ולארכוב), וכותב את המצב בחזרה, בשביל הבודקים. הוא גם תחליף ל-`mcp__github__merge_pull_request`, שאיתו `dev-ship` ממזג בענן: הקריאה עוברת ל-gh המדומה ונרשמת ב-`gh-state/calls.jsonl`. השרת נטען כ-plugin, ולכן הכלים שלו בשם `mcp__plugin_skill-evals_claude-code-remote__*` (השם `claude-code-remote` שמור ללקוח), וההנחיה בכל תרחיש אומרת את זה. רק התרחישים של `dev-orchestrate` מקבלים אותו (S-2.32). |
 
 ### התיקיות
 | תיקייה | מה היא |
