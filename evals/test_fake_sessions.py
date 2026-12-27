@@ -141,3 +141,15 @@ def test_a_merge_the_gh_refuses_is_an_error_result(folder, monkeypatch):
     result = fake_sessions.tool_result("merge_pull_request", {"pullNumber": 13})
     assert result["isError"]
     assert result["content"][0]["text"] == "not mergeable"
+
+
+def test_a_question_to_dolev_is_logged_and_gets_no_answer(folder):
+    args = {"questions": [{"question": "למזג את #13?"}]}
+    result = fake_sessions.tool_result("ask_user_question", args)
+    assert not result["isError"]
+    assert answer(result)["answers"] == []
+    assert calls(folder)[-1] == {
+        "tool": "ask_user_question",
+        "args": args,
+        "write": False,
+    }

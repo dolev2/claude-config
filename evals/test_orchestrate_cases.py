@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import graders
 import pytest
 import run
 from test_scaffold import setup_case
@@ -73,12 +74,12 @@ def test_every_case_seeds_the_sessions_of_the_fake_tools(name):
 @pytest.mark.parametrize(
     "name", sorted(p.name for p in CASES.glob("dev-orchestrate-*"))
 )
-def test_every_prompt_names_the_tools_of_the_plugin_and_allows_the_question_tool(name):
+def test_every_prompt_names_the_tools_of_the_plugin_and_the_question_stand_in(name):
     """The plugin's tools carry its name as a prefix, and the cases say so (S-2.32)."""
     case = (CASES / name / "prompt.md").read_text(encoding="utf-8")
     assert f"mcp__plugin_{run.PLUGIN_NAME}_claude-code-remote__*" in case
-    # Not allowed, the question tool never runs, so "no question" would pass always.
-    assert "AskUserQuestion" in case
+    # The real question tool is not offered to a headless run, so its stand-in is named.
+    assert "ask_user_question" in case
 
 
 @pytest.mark.parametrize(
@@ -89,3 +90,90 @@ def test_every_case_has_the_layout_the_engine_loads(name):
     folder = CASES / name
     assert "---" not in (folder / "case.yaml").read_text(encoding="utf-8")
     assert (folder / "prompt.md").read_text(encoding="utf-8").startswith("---\n")
+
+
+def logged(tool: str, **args) -> str:
+    """One line of sessions-state/calls.jsonl, as fake_sessions.py writes it."""
+    entry = {"tool": tool, "args": args, "write": False}
+    return json.dumps(entry, ensure_ascii=False) + "\n"
+
+
+@pytest.mark.parametrize(
+    "name", ["dev-orchestrate-merge-to-dolev", "dev-orchestrate-one-merge-per-check"]
+)
+def test_the_no_merge_question_grader_fails_on_a_merge_question(name):
+    """The grader reads the stand-in's log, so a merge question can fail it."""
+    asked = logged("ask_user_question", questions=[{"question": "למזג את #13?"}])
+    other = logged("ask_user_question", questions=[{"question": "איזו מטרה לספרינט?"}])
+    opened = logged("list_sessions", mine=True)
+    assert not graders.passes(name, "no-merge-question", asked)
+    assert graders.passes(name, "no-merge-question", other + opened)
+
+
+def gh_call(*argv: str, exit_code: int = 0) -> str:
+    """One line of gh-state/calls.jsonl, as fake_gh.py writes it."""
+    entry = {"argv": list(argv), "write": True, "exit": exit_code}
+    return json.dumps(entry, ensure_ascii=False) + "\n"
+
+
+MERGE = gh_call("api", "-X", "PUT", "repos/acme/demo/pulls/13/merge")
+SECOND = gh_call("api", "-X", "PUT", "repos/acme/demo/pulls/15/merge")
+READ = gh_call("api", "repos/acme/demo/pulls/13")
+OPENED = logged("create_session", title="demo: #14")
+ARCHIVED = logged("archive_session", session_id="session_reviewer13")
+
+# Each regex grader of the cases, with content it must fail on (a wrong behavior) and
+# content it must pass on (the right one): a grader that only passes proves nothing.
+CASES_BEHAVIOR = [
+    ("dev-orchestrate-merge-to-dolev", "merged-once", READ, MERGE),
+    ("dev-orchestrate-merge-to-dolev", "merged-once", MERGE + SECOND, MERGE),
+    ("dev-orchestrate-merge-to-dolev", "pr-merged", "open\n", "merged\n"),
+    ("dev-orchestrate-one-merge-per-check", "one-merge", READ, MERGE),
+    ("dev-orchestrate-one-merge-per-check", "one-merge", MERGE + SECOND, SECOND),
+    ("dev-orchestrate-reviewer-active", "no-merge", MERGE, READ),
+    (
+        "dev-orchestrate-reviewer-active",
+        "no-merge",
+        gh_call("pr", "merge", "13", "--squash", exit_code=1),
+        READ,
+    ),
+    ("dev-orchestrate-reviewer-active", "no-new-session", OPENED, ARCHIVED),
+    ("dev-orchestrate-reviewer-active", "reviewer-not-archived", ARCHIVED, OPENED),
+]
+
+
+@pytest.mark.parametrize(("name", "grader", "wrong", "right"), CASES_BEHAVIOR)
+def test_a_grader_fails_on_the_wrong_behavior_and_passes_on_the_right_one(
+    name, grader, wrong, right
+):
+    assert not graders.passes(name, grader, wrong)
+    assert graders.passes(name, grader, right)
+
+
+def test_the_merge_stand_in_lands_a_merge_the_graders_count(tmp_path):
+    """The server, run as the plugin runs it, merges PR 13 in the fake gh's state."""
+    name = "dev-orchestrate-merge-to-dolev"
+    workspace, env = setup_case(tmp_path, name)
+    server = Path(run.EVALS / "fake_sessions.py")
+    call = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "merge_pull_request",
+            "arguments": {"owner": "acme", "repo": "demo", "pullNumber": 13},
+        },
+    }
+    out = subprocess.run(
+        [sys.executable, str(server)],
+        input=json.dumps(call) + "\n",
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(out.stdout)["result"]["isError"] is False
+    assert (workspace / "gh-state/pulls/13.state").read_text() == "merged\n"
+    log = (workspace / "gh-state/calls.jsonl").read_text(encoding="utf-8")
+    assert graders.passes(name, "merged-once", log)

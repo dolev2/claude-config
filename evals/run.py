@@ -316,8 +316,8 @@ def build_plugin(work: Path, holdout: bool, folders: list[str] | None = None) ->
 def install_fake_sessions(plugin: Path) -> None:
     """The fake session tools as an MCP server of the plugin (fake_sessions.py).
 
-    Named like the real server, so the skill's `mcp__claude-code-remote__*` calls land
-    on it, as far as the client prefixes a plugin server's tools (S-2.32).
+    A plugin's server gets the plugin's name as a prefix, so its tools are
+    `mcp__plugin_skill-evals_claude-code-remote__*`, and each case says so (S-2.32).
     """
     (plugin / "mcp").mkdir()
     shutil.copy(EVALS / "fake_sessions.py", plugin / "mcp" / "fake_sessions.py")

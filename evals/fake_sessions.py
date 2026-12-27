@@ -9,8 +9,10 @@ path to $HOME/.fake-sessions-state): the sessions that are already open, childre
 reviewers, each with its `tags`, `status_bucket` and `pending_actions`. Every call is
 logged to `sessions-state/calls.jsonl` with `"write": true` for a call that opens or
 archives a session, and after every call the sessions are written back, so a grader
-reads what the orchestrator did without a model. There is no window here: a case that
-must not ask Dolev checks that no question tool ran.
+reads what the orchestrator did without a model. A question to Dolev is
+`ask_user_question`, the stand-in of `AskUserQuestion`, which a headless run does not
+offer: it logs the question and answers that Dolev is not in the chat, so a case that
+must not ask him reads the log.
 
 It also stands in for `mcp__github__merge_pull_request`, which a cloud session's
 `dev-ship` merges with: the call goes to the fake gh, so a merge lands in the same
@@ -47,6 +49,7 @@ SESSION_ARGS = {
     "mine": {"type": "boolean"},
     "owner": {"type": "string"},
     "repo": {"type": "string"},
+    "questions": {"type": "array"},
     "pullNumber": {"type": "number"},
     "merge_method": {"type": "string"},
     "expectedHeadSha": {"type": "string"},
@@ -59,6 +62,7 @@ TOOLS = {
     "get_session": "Read one session by `session_id`.",
     "archive_session": "Archive a session by `session_id`.",
     "set_session_title": "Rename a session.",
+    "ask_user_question": "Ask Dolev `questions` in the question window.",
     "merge_pull_request": "Merge a pull request (`pullNumber`) of `owner`/`repo`.",
 }
 
@@ -137,6 +141,8 @@ def call(state: dict, name: str, args: dict) -> object:
     """Run one tool against the state, and return what it answers."""
     if name == "merge_pull_request":
         return merge(args)
+    if name == "ask_user_question":
+        return {"answers": [], "note": "Dolev is not in the chat: no answer."}
     if name == "create_session":
         return new_session(state, args)
     if name == "list_sessions":
