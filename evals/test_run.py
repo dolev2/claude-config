@@ -5,8 +5,10 @@ results.
 """
 
 import json
+import re
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -26,7 +28,14 @@ ALL = list(run.SKILLS)
     [
         (["skills/dev-ship/SKILL.md"], ["dev-ship"], []),
         (["skills/dev-plan/SKILL.md", "README.md"], ["dev-plan"], []),
-        (["skills/dev-setup/reference/pipeline.md"], ALL, []),
+        (
+            ["skills/dev-setup/reference/wait-ci.md"],
+            ["dev-code", "dev-merge-review", "dev-spec"],
+            [],
+        ),
+        (["skills/dev-setup/reference/new-doc.md"], ALL, []),  # no mapping: all run
+        (["skills/dev-setup/reference/diagram.md"], [], []),  # no skill reads it
+        (["evals/doc_map.json"], ALL, []),
         # dev-setup's folder is the pipeline's shared home: only its SKILL.md selects
         # its cases (S-1.125), and a script, an action or a template selects nothing.
         (["skills/dev-setup/SKILL.md"], ["dev-setup"], []),
@@ -1144,3 +1153,133 @@ def test_the_orchestrator_runs_as_a_cloud_session_and_the_rest_do_not(
     assert "CLAUDE_CODE_REMOTE" not in run.eval_env(tmp_path, tmp_path / "w")
     env = run.eval_env(tmp_path, tmp_path / "w", cloud=True)
     assert env["CLAUDE_CODE_REMOTE"] == "true"
+
+
+def test_a_doc_one_skill_reads_runs_only_its_cases(monkeypatch, tmp_path):
+    doc_map = tmp_path / "doc_map.json"
+    doc_map.write_text('{"a.md": ["dev-ship"], "b.md": []}', encoding="utf-8")
+    monkeypatch.setattr(run, "DOC_MAP", doc_map)
+    selection = run.selection_for(["skills/dev-setup/reference/a.md"])
+    assert selection.tags == ["dev-ship"]
+    assert selection.why == {"dev-ship": "skills/dev-setup/reference/a.md"}
+    nothing = run.selection_for(["skills/dev-setup/reference/b.md"])
+    assert (nothing.tags, nothing.cases) == ([], [])
+    assert "מסמכי צינור" in nothing.reason
+    unmapped = run.selection_for(["skills/dev-setup/reference/c.md", "README.md"])
+    assert unmapped.tags == ALL
+    assert set(unmapped.why.values()) == {"skills/dev-setup/reference/c.md"}
+
+
+def test_a_skill_and_a_doc_both_choose(monkeypatch, tmp_path):
+    doc_map = tmp_path / "doc_map.json"
+    doc_map.write_text('{"a.md": ["dev-ship"]}', encoding="utf-8")
+    monkeypatch.setattr(run, "DOC_MAP", doc_map)
+    files = ["skills/dev-setup/reference/a.md", "skills/dev-plan/SKILL.md"]
+    selection = run.selection_for(files)
+    assert selection.tags == ["dev-ship", "dev-plan"]
+    assert selection.why["dev-plan"] == "skills/dev-plan/SKILL.md"
+
+
+def test_the_runner_chooses_every_skill_and_says_which_file(monkeypatch):
+    selection = run.selection_for(["evals/fake_gh.py"])
+    assert selection.tags == ALL
+    assert set(selection.why.values()) == {"evals/fake_gh.py"}
+
+
+DOCS = run.ROOT / "skills/dev-setup/reference"
+
+
+def test_doc_map_lists_covered_skills_of_existing_docs():
+    doc_map = run.load_doc_map()
+    for doc, skills in doc_map.items():
+        assert (DOCS / doc).is_file(), f"{doc} is in doc_map.json but gone"
+        assert set(skills) <= set(run.SKILLS), f"{doc}: not a covered skill"
+
+
+def test_every_doc_has_a_mapping_or_warns():
+    doc_map = run.load_doc_map()
+    for doc in sorted(p.name for p in DOCS.iterdir() if p.is_file()):
+        if doc not in doc_map:
+            warnings.warn(
+                f"{doc} is not in evals/doc_map.json: it runs all cases", stacklevel=2
+            )
+
+
+def test_doc_map_counts_every_skill_that_names_the_doc():
+    """A doc a covered skill's SKILL.md names runs that skill (the map is not stale)."""
+    doc_map = run.load_doc_map()
+    for skill in run.SKILLS:
+        text = (run.ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        for doc, skills in doc_map.items():
+            named = re.search(rf"(?<![\w-]){re.escape(doc)}(?![\w-])", text)
+            if named and doc not in ("diagram.md",):
+                assert skill in skills, f"{skill} names {doc}: add it to doc_map.json"
+
+
+def test_concurrency_is_in_the_command_and_the_flag_overrides_it(ready):
+    _, out = ready("--dry-run")
+    command = out.split("\n")[0].split()
+    assert command[command.index("--concurrency") + 1] == str(run.CONCURRENCY)
+    _, out = ready("--dry-run", "--concurrency", "4")
+    command = out.split("\n")[0].split()
+    assert command[command.index("--concurrency") + 1] == "4"
+
+
+@pytest.mark.parametrize("value", ["0", "9", "x"])
+def test_concurrency_outside_1_to_8_is_refused(ready, value):
+    with pytest.raises(SystemExit) as stop:
+        ready("--dry-run", "--concurrency", value)
+    assert stop.value.code == 2
+
+
+def test_the_start_says_why_each_skill_runs(ready):
+    _, out = ready("--dry-run")
+    assert "נבחר dev-ship:" in out
+    assert "לפי skills/dev-ship/SKILL.md" in out
+
+
+@LINUX_ONLY
+def test_case_runs_that_case_alone_though_the_diff_does_not_choose_it(
+    ready, monkeypatch
+):
+    monkeypatch.setattr(run, "changed_files", lambda base: ["hooks/x.py"])
+    _, out = ready("--dry-run", "--case", "dev-plan-paused-named")
+    assert out.splitlines()[-1] == "תרחישים: dev-plan-paused-named"
+    assert "לפי הבקשה בשמו" in out
+
+
+def test_case_with_no_match_exits_0_with_the_message(ready, monkeypatch):
+    monkeypatch.setattr(run, "changed_files", lambda base: ["hooks/x.py"])
+    code, out = ready("--case", "no-such-*")
+    assert code == 0
+    assert "אין תרחיש שנבחר ומתאים ל---case no-such-*" in out
+    assert "שנבחר" in out
+
+
+def test_case_needs_no_base_to_diff_against(ready, monkeypatch):
+    def missing(base):
+        raise run.BaseMissingError(base)
+
+    monkeypatch.setattr(run, "changed_files", missing)
+    code, _ = ready("--dry-run", "--case", "dev-plan-paused-named")
+    assert code == 0
+
+
+def test_without_case_the_diff_still_chooses(ready):
+    _, out = ready("--dry-run")
+    names = out.splitlines()[-1].removeprefix("תרחישים: ").split(", ")
+    assert names and all(n.startswith("dev-ship") for n in names)
+
+
+def test_stopped_parallel_run_counts_exactly_those_that_did_not_run():
+    """Three ran at once and finished out of order, the ceiling stopped the rest."""
+    names = ["dev-ship-a", "dev-ship-b", "dev-ship-c", "dev-ship-d", "dev-ship-e"]
+    result = {
+        "partial": True,
+        "partialReason": "cost_ceiling",
+        "cases": [case("dev-ship-c", 1), case("dev-ship-a", 1), case("dev-ship-b", 0)],
+    }
+    lines, failed, incomplete = summarize(result, run.SKILLS, selected=names)
+    assert failed
+    assert incomplete
+    assert "נעצר בתקרת העלות. לא הספיקו לרוץ: dev-ship-d, dev-ship-e." in lines
