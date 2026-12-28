@@ -121,8 +121,7 @@ def call(method: str, path: str, data: dict | None = None) -> object:
 def own_fingerprint(body: str) -> str | None:
     """The fingerprint of the explanation a comment is, or None when the comment is not
     one the guard wrote: a quote, a part of one, or one with words added to it."""
-    text = body.replace("\r\n", "\n").rstrip()
-    found = EXPLANATION.fullmatch(unsigned(text))
+    found = EXPLANATION.fullmatch(unsigned(body))
     if not found:
         return None
     printed = fingerprint(found["text"])
