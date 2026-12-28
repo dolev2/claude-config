@@ -382,9 +382,28 @@ def test_a_whole_explanation_pasted_as_it_is_counts_as_the_guard_s(github):
     assert len(fake.comments[7]) == 1
 
 
+def test_words_before_an_old_explanation_do_not_make_it_the_guard_s(github):
+    fake = github(issue(text=body()))
+    guard(REPO, 7)
+    old = explanation("old_name", fingerprinted=False)
+    fake.comments[7].append(comment(f"ראו:\n\n{old}"))
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 2
+
+
+def test_a_changed_instruction_after_a_person_s_signed_comment_comments_again(github):
+    fake = github(issue(text=body()))
+    fake.author, fake.signature = "User", SIGNATURE
+    rename(fake, "ייצוב 2")
+    guard(REPO, 7)
+    rename(fake, "ייצוב 3")
+    guard(REPO, 7)
+    assert len(fake.comments[7]) == 2
+
+
 def test_an_old_explanation_with_another_text_is_commented_once_more(github):
     fake = github(issue(text=body(), labels=[LABEL]))
-    old = "הוראה ישנה.\n\n<!-- sprint-goal-guard: missing -->"
+    old = f"{guard_module.OPENING}אין שורה.**\n\n<!-- sprint-goal-guard: missing -->"
     fake.comments[7].append(comment(old, "Bot"))
     guard(REPO, 7)
     guard(REPO, 7)
