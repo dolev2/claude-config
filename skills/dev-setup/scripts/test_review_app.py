@@ -233,3 +233,79 @@ def test_bad_input_exits_2_and_writes_nothing(trees, extra) -> None:
     )
     assert result.returncode == 2
     assert not review_app.record_path(ONE).exists()
+
+
+@pytest.mark.parametrize("inside_main", [True, False])
+def test_a_leftover_folder_loses_the_record_and_no_other_secret(
+    trees, start, inside_main
+) -> None:
+    main = Path.cwd()
+    (main / ".env").write_text(SECRET)
+    app = start()
+    register(trees[ONE], app)
+    app.end()
+    run_git(main, "worktree", "remove", "--force", str(trees[ONE]))
+    leftover = main / "leftover" if inside_main else trees[ONE]
+    leftover.mkdir()
+    path = review_app.record_path(ONE)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["worktree"] = str(leftover)
+    path.write_text(json.dumps(record), encoding="utf-8")
+    assert review_app.clean()["removed"] == [ONE]
+    assert (main / ".env").read_text() == SECRET
+
+
+@pytest.mark.parametrize("ports", [["5173"], [70000]])
+def test_a_malformed_record_does_not_break_the_others(trees, start, ports) -> None:
+    old = review_app.common_dir() / review_app.LEGACY_FILE
+    old.write_text(json.dumps({"branch": "old", "ports": ports, "pids": [99]}))
+    app = start()
+    register(trees[TWO], app)
+    report = review_app.clean()
+    assert [entry["branch"] for entry in report["live"]] == [TWO]
+    assert [error["file"] for error in report["errors"]] == [old.name]
+    assert review_app.stop(TWO)[0] == 0
+
+
+def test_stop_ends_the_child_processes_too(trees, start) -> None:
+    child = [sys.executable, "-c", "import time; time.sleep(120)"]
+    code = (
+        "import subprocess, time\n"
+        f"p = subprocess.Popen({child!r})\n"
+        "print(p.pid, flush=True)\n"
+        "time.sleep(120)\n"
+    )
+    parent = subprocess.Popen(
+        [sys.executable, "-c", code], stdout=subprocess.PIPE, text=True
+    )
+    try:
+        child_pid = int(parent.stdout.readline())
+        url = "http://localhost:80"
+        review_app.register(trees[ONE], [80], [parent.pid], url, [])
+        assert review_app.stop(ONE)[0] == 0
+        parent.wait(timeout=10)
+        # A killed child stays a zombie until reaped, and a zombie has no start time.
+        assert review_app.start_time(child_pid) is None
+    finally:
+        parent.kill()
+        parent.wait()
+        parent.stdout.close()
+
+
+def test_a_process_that_survives_keeps_the_record(
+    trees, start, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = start()
+    register(trees[ONE], app)
+    monkeypatch.setattr(review_app, "stop_processes", lambda pids: pids)
+    code, report = review_app.stop(ONE)
+    assert code == 1 and report["errors"]
+    assert review_app.record_path(ONE).exists() and (trees[ONE] / ".env").exists()
+
+
+def test_stop_ends_the_app_of_the_old_single_file(trees, start) -> None:
+    app = start()
+    path = write_old_file(trees[ONE], app)
+    assert review_app.stop(ONE)[0] == 0
+    app.process.wait(timeout=10)
+    assert not path.exists() and not (trees[ONE] / ".env").exists()

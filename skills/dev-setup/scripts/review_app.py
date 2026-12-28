@@ -1,6 +1,6 @@
 """Keeps one review-app record per branch, and stops only that branch's app (S-4.24).
 
-Run from inside the repo with any Python 3 (stdlib only), on Windows, Linux or macOS:
+Run from inside the repo with Python 3.11+ (stdlib only), on Windows, Linux or macOS:
 
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/review_app.py" clean            # drop the records of apps that are gone
@@ -50,7 +50,14 @@ class PidTakenError(Exception):
 
 def run(*command: str) -> str:
     """The stdout of command, or an empty string when it fails."""
-    result = subprocess.run(command, capture_output=True, text=True, errors="replace")
+    # `ps` prints dates by locale and time zone, and two sessions must read the same.
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env={**os.environ, "LC_ALL": "C", "TZ": "UTC"},
+    )
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
@@ -86,13 +93,41 @@ def record_path(branch: str) -> Path:
     return common_dir() / RECORDS_DIR / f"{quote(branch, safe='')}.json"
 
 
+def is_pid(value: object) -> bool:
+    """True for a PID this script may signal: never 0, 1 or a group."""
+    return type(value) is int and 1 < value < 2**31
+
+
+def is_record(record: object, legacy: bool) -> bool:
+    """True when every field has the shape the script acts on."""
+    if not isinstance(record, dict) or not isinstance(record.get("branch"), str):
+        return False
+    ports = record.get("ports", [])
+    pids = record.get("pids", [])
+    names = record.get("env_files", [])
+    if not all(isinstance(value, list) for value in (ports, pids, names)):
+        return False
+    if not all(type(port) is int and 0 < port <= 65535 for port in ports):
+        return False
+    if not all(isinstance(name, str) for name in names):
+        return False
+    if names and not isinstance(record.get("worktree"), str):
+        return False
+    if legacy:
+        return all(is_pid(pid) for pid in pids)
+    return all(
+        isinstance(entry, dict) and is_pid(entry.get("pid")) and "started" in entry
+        for entry in pids
+    )
+
+
 def read_record(path: Path) -> dict | None:
     """The record in path; None when the file is gone or is not a record."""
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return record if isinstance(record, dict) and "branch" in record else None
+    return record if is_record(record, path.name == LEGACY_FILE) else None
 
 
 def all_records() -> list[tuple[Path, dict | None]]:
@@ -127,11 +162,26 @@ def live_records() -> list[dict]:
     ]
 
 
-def remove_record(path: Path, record: dict) -> list[str]:
-    """Deletes the record's secret copies, then its file; returns the secrets."""
-    # Another session may have replaced the record since it was read.
+def is_own_checkout(folder: str) -> bool:
+    """True when folder is still the top of the git checkout it was registered as."""
+    path = Path(folder)
+    if not path.is_dir():
+        return False
+    try:
+        # A leftover folder inside the main one resolves to the main folder, whose
+        # `.env` files are the originals: they must never be deleted.
+        return review_env.worktree_root(path) == path.resolve()
+    except InputError:
+        return False
+
+
+def remove_record(path: Path, record: dict) -> list[str] | None:
+    """Deletes the record's secret copies, then its file; returns the secrets.
+
+    None when another session replaced the record since it was read: nothing is done.
+    """
     if read_record(path) != record:
-        return []
+        return None
     # A live app in the same folder keeps the secrets its own record lists.
     shared = {
         name
@@ -142,7 +192,7 @@ def remove_record(path: Path, record: dict) -> list[str]:
     }
     names = [name for name in record.get("env_files", []) if name not in shared]
     removed = []
-    if names:
+    if names and is_own_checkout(record["worktree"]):
         removed = review_env.remove_secrets(Path(record["worktree"]), names)
     path.unlink(missing_ok=True)
     return removed
@@ -156,13 +206,16 @@ def clean() -> dict:
             report["errors"].append({"file": path.name, "reason": "not a record"})
             continue
         try:
-            if running_pids(path, record):
-                keys = ("branch", "worktree", "ports", "url")
-                report["live"].append({key: record.get(key) for key in keys})
-                continue
-            remove_record(path, record)
-            report["removed"].append(record["branch"])
-        except (InputError, OSError, KeyError, TypeError) as error:
+            if not running_pids(path, record):
+                if remove_record(path, record) is not None:
+                    report["removed"].append(record["branch"])
+                    continue
+                record = read_record(path)
+                if not record or not running_pids(path, record):
+                    continue
+            keys = ("branch", "worktree", "ports", "url")
+            report["live"].append({key: record.get(key) for key in keys})
+        except (InputError, OSError) as error:
             report["errors"].append({"file": path.name, "reason": str(error)})
     return report
 
@@ -265,7 +318,11 @@ def stop(branch: str) -> tuple[int, dict]:
         if survivors:
             report["errors"].append(f"still running: {survivors}")
             continue
-        report["removed_env_files"] += remove_record(path, record)
+        removed = remove_record(path, record)
+        if removed is None:
+            report["errors"].append(f"{path.name} changed while stopping: run again")
+            continue
+        report["removed_env_files"] += removed
         report["stopped"] = branch
     return (EXIT_FAILED if report["errors"] else 0), report
 
