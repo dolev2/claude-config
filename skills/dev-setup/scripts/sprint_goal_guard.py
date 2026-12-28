@@ -39,12 +39,13 @@ from goal_line import REASONS, check, goal_line_text, issue_number, sprint_goals
 from issue_body import goal_lines, without_goal_lines
 
 LABEL = "needs:sprint-goal"
-# A hidden marker at the end of each comment of the guard, with the reason it was written
-# for and a short fingerprint of the text above it: the next run reads it to tell the same
-# reason and instruction from a new one. A comment is the guard's own only when its whole
-# text gives the fingerprint written in it: not by its account, which may be a person's,
-# and not by the marker alone, which a quote copies too. A comment written before the
-# fingerprint has the reason alone, and gets the fingerprint its text has now.
+# A hidden marker at the end of each comment of the guard, with the reason it was
+# written for and a short fingerprint of the text above it: the next run reads it to
+# tell the same reason and instruction from a new one. A comment is the guard's own only
+# when its whole text gives the fingerprint written in it: not by its account, which may
+# be a person's, and not by the marker alone, which a quote copies too. A comment
+# written before the fingerprint has the reason alone, and gets the fingerprint its text
+# has now.
 MARKER = "<!-- sprint-goal-guard: {} {} -->"
 EXPLANATION = re.compile(
     r"(?P<text>.*)\n\n<!-- sprint-goal-guard: \w+(?: (?P<printed>\w+))? -->", re.DOTALL
@@ -128,7 +129,7 @@ def own_fingerprint(body: str) -> str | None:
 
 
 def last_explanation(repo: str, number: int) -> str | None:
-    """The fingerprint of the newest explanation the guard wrote on the issue, or None."""
+    """The fingerprint of the guard's newest explanation on the issue, or None."""
     last = None
     for page in range(1, 1000):
         comments = call(
