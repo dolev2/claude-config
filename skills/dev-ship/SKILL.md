@@ -151,7 +151,7 @@ Then, unless this is the orchestrator's session, record the consumption (`refere
 
 In this order (`reference/git-flow.md`, "עותק העבודה בכל שלב"). Never `git checkout` or `git pull` in the folder the work happened in. `<main folder>` is the first line of `git worktree list`.
 
-1. **Stop the review app**, if `review-app.json` names it for this branch (`reference/review-app.md`, "עצירה").
+1. **Stop the review app**: `review_app.py stop <branch>` (`reference/review-app.md`, "עצירה").
 2. **Remove the branch's worktree** (`git worktree list`): `ExitWorktree` (removing it) if this session entered it with `EnterWorktree`, otherwise `git -C <main folder> worktree remove <path>`.
 
    Changes in it: stop and report, never `--force`. A worktree the session runs in but did not create: leave it and its branch, skip item 5, and say so.

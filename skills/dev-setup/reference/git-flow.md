@@ -53,7 +53,7 @@
   ל-branch של המשימה ב-`cherry-pick`, ואז מוחק את העותקים ואת ה-branches המקומיים הזמניים שלהם.
   אלה אף פעם לא מגיעים ל-GitHub. קובץ החלקים, ההרשמה וה-hook `hooks/guard_parallel_parts.py`:
   `dev-code`, שלב 5. ה-hook חוסם כתיבה בלבד, קריאה מכל עותק מותרת.
-- **בסוף ריצת Code, ה-worktree נשאר.** האפליקציה לסקירה רצה ממנו (`review-app.md`), וסבב
+- **בסוף ריצת Code, ה-worktree נשאר.** האפליקציה לסקירה רצה ממנו (`review-app.md`, "מתי עוצרים"), וסבב
   תיקון ממשיך בו. הוא נמחק במיזוג, ברשימה של `dev-ship` צעד 7: עוצרים את האפליקציה,
   `git worktree remove <path>`, `git fetch --prune`, ואז מוחקים את ה-branch המקומי. `git worktree remove` מסרב כשיש בו
   שינויים, וזה המצב שבו עוצרים ומדווחים.
