@@ -28,7 +28,11 @@ def is_windows_bash(bash: str) -> bool:
     """Whether bash runs, and takes Windows paths."""
     try:
         done = subprocess.run(
-            [bash, "-c", "uname -s"], capture_output=True, timeout=60, check=False
+            [bash, "-c", "uname -s"],
+            stdin=subprocess.DEVNULL,  # a WSL not installed may wait for a key
+            capture_output=True,
+            timeout=60,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return False

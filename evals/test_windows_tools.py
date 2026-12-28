@@ -29,18 +29,25 @@ def test_the_exe_is_the_launcher_a_shebang_and_a_zip(fake_launcher, tmp_path):
 def test_the_exe_answers_from_the_state_and_keeps_the_exit_code(
     fake_launcher, tmp_path
 ):
-    state = {"repo": "acme/demo", "issues": {}, "pulls": {}}
+    issue = {"title": "ברכה", "labels": [], "body": ""}
+    state = {"repo": "acme/demo", "issues": {"12": issue}, "pulls": {}}
     (tmp_path / "state.json").write_text(json.dumps(state), encoding="utf-8")
     exe = windows_tools.add_gh_exe(tmp_path, windows_tools.EVALS / "fake_gh.py")
     env = {"FAKE_GH_STATE": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
 
-    done = subprocess.run(
-        [sys.executable, str(exe), "no-such-command"],
-        capture_output=True,
-        env=windows_tools.windows_env(tmp_path) | env,
-    )
+    env = windows_tools.windows_env(tmp_path) | env | {"PYTHONIOENCODING": "cp1252"}
 
-    assert done.returncode == 1, done.stderr
+    def run(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(exe), *args], capture_output=True, env=env
+        )
+
+    answered = run("issue", "view", "12", "--json", "title")
+    refused = run("no-such-command")
+
+    assert answered.returncode == 0, answered.stderr
+    assert json.loads(answered.stdout.decode("utf-8")) == {"title": "ברכה"}
+    assert refused.returncode == 1, refused.stderr
     calls = (tmp_path / "calls.jsonl").read_text(encoding="utf-8")
     assert "no-such-command" in calls
 
