@@ -1,7 +1,9 @@
 """The pre-merge reviewer's mark on a PR's head (S-1.99, S-2.29).
 
 The reviewer writes one PR review per round for the head it read, and the last line
-of its body is the mark of the result (`skills/dev-merge-review/SKILL.md`, step 4):
+of its body is the mark of the result (`skills/dev-merge-review/SKILL.md`, step 4).
+A review written from a cloud session also ends with that session's footer, which
+is read past (cloud_signature.py):
 
     approved   the PR is right; the reviewer merges it
     repair     a deviation inside the Plan; the issue goes to `status:needs-repair`
@@ -13,6 +15,9 @@ memory knows whether the reviewer has finished. A scripts file cannot import fro
 `APPROVAL_MARK` of `hooks/reviewer_session.py` and the text of the skill.
 """
 
+import re
+
+from cloud_signature import unsigned
 from gh_rest import api_list
 
 APPROVED = "approved"
@@ -24,26 +29,61 @@ MARKS = {
     DOLEV: "<!-- pre-merge-review: dolev -->",
 }
 HEADING = "סוקר לפני מיזוג"
+MARKDOWN_HEADING = re.compile(r"#{1,6}\s")
+# A paragraph that opens with "למה ...:" or "הסיבה:" holds the reviewer's explanation.
+# A list item does not open that way: it starts with its number or dash.
+REASON_LABEL = re.compile(r"(?:למה [^:]*|הסיבה):\s*")
+# How the paragraph of the result opens: the words that only repeat where the PR goes.
+RESULT_OPENING = re.compile(
+    r"(?:התוצאה:\s*)?"
+    r"(?:(?:ה-PR )?(?:עובר|הולך) לדולב)?"
+    r"(?:,? ו?לא מוזג)?"
+    r"[.,]?\s*"
+)
 
 
 def mark_of(body: str) -> str | None:
     """The result a review body ends with, or None.
 
-    Only the last non-empty line counts: a mark quoted anywhere else is text.
+    Only the last non-empty line before the cloud footer counts: a mark quoted
+    anywhere else is text.
     """
-    lines = [line.strip() for line in (body or "").splitlines() if line.strip()]
+    lines = [line.strip() for line in unsigned(body).splitlines() if line.strip()]
     if not lines:
         return None
     return next((name for name, text in MARKS.items() if lines[-1] == text), None)
 
 
+def paragraphs_of(body: str) -> list[str]:
+    """Each paragraph of a review as one line, without headings, marks and bold."""
+    paragraphs, lines = [], []
+    for raw in [*unsigned(body).splitlines(), ""]:
+        line = raw.strip().removesuffix("\\").replace("**", "").strip()
+        is_heading = MARKDOWN_HEADING.match(line) or line == HEADING
+        if line and not is_heading and not line.startswith("<!--"):
+            lines.append(line)
+        elif lines:
+            paragraphs.append(" ".join(lines))
+            lines = []
+    return paragraphs
+
+
 def reason_of(body: str) -> str:
-    """The first line of the review that is neither the heading nor a mark."""
-    for line in (body or "").splitlines():
-        text = line.strip().lstrip("#").strip()
-        if text and text != HEADING and not text.startswith("<!--"):
-            return text
-    return ""
+    """The reviewer's explanation, as one line; "" when the review gives none.
+
+    A labelled paragraph ("למה ...:", "הסיבה:") wins. Without one it is the first
+    paragraph, the result, after its opening words, or the next one when nothing
+    is left of it.
+    """
+    paragraphs = paragraphs_of(body)
+    for paragraph in paragraphs:
+        label = REASON_LABEL.match(paragraph)
+        if label and paragraph[label.end() :]:
+            return paragraph[label.end() :]
+    if not paragraphs:
+        return ""
+    result = paragraphs[0][RESULT_OPENING.match(paragraphs[0]).end() :]
+    return result or next(iter(paragraphs[1:]), "")
 
 
 def review_on_head(reviews: list[dict], head_sha: str) -> dict | None:
