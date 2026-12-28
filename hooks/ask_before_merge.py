@@ -22,9 +22,11 @@ the computer, and a Bash rule cannot tell `gh api -X PUT .../merge` from a GET o
 same path, which only asks whether the PR was merged (claude-config#163).
 
 In a Claude Projects thread the transcript is not in the container the hook runs in, so
-no message of Dolev's is read and every merge gets "ask", which never reaches him there.
-The decision card is the gate in that case, by rule and not by this hook (S-3.16), or
-Dolev's standing approval in the project instructions, also by rule (S-3.17).
+no message of Dolev's is read and every merge gets "ask", typed request or not.
+That window is the merge question there too, with no decision card first (S-3.16).
+The thread cannot see whether it opened, and it is not guaranteed: six merges passed
+with no window Dolev saw, for an unknown reason (claude-config#859). His standing
+approval in the project instructions is a rule, which this hook does not read (S-3.17).
 
 This is a guard against mistakes, not a security boundary; the ruleset on the default
 branch is (claude-config#162). Not read: the file behind `gh api --input` or

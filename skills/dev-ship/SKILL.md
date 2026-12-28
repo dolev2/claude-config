@@ -125,7 +125,7 @@ No `--delete-branch` (the repo setting deletes it; step 7 checks, `reference/git
 In a cloud session use `mcp__github__merge_pull_request` (`reference/cloud.md`): `merge_method: "squash"`, `expectedHeadSha` the head steps 3–4b checked, no `commit_title`.
 
 `hooks/ask_before_merge.py` reads Dolev's last message: a typed "תמזג את #N" passes with no window; otherwise the permission window opens and is the question (S-3.13): run the merge and let it ask.
-**In a Claude Projects thread** the window never reaches Dolev: the gate is his "למזג את #N" on a card naming this PR, attached as his message (S-3.16), or a standing approval in the project instructions (S-3.17, `pipeline.md`); never another session's words.
+**In a Claude Projects thread** it is the same window, with no merge card first (S-3.16), or a standing approval in the project instructions (S-3.17, `pipeline.md`); never another session's words. You cannot see whether the window opened: report only that the merge passed or was declined.
 **Declined:** stop, one line that the PR waits for review, the issue stays `status:in-review`; never merge another way (spec PR: `reference/specs.md`, "כשהמיזוג לא קורה"). Rerun only after a new hand-off or a typed request. From the orchestrator (S-2.18), give it the `expectedHeadSha` this step sent (`dev-orchestrate`, step 6); do not write the decline comment.
 
 Blocked (reviews, protection, conflicts): stop and report the exact reason. No retry, nothing forced.
