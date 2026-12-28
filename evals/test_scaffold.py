@@ -12,11 +12,13 @@ from pathlib import Path
 import graders
 import pytest
 import run
+import windows_tools
 
 SCRIPTS = Path(run.__file__).parents[1] / "skills" / "dev-setup" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import drift_check  # noqa: E402
 import lint_check  # noqa: E402
+from find_bash import NO_BASH, working_bash  # noqa: E402
 
 pytestmark = [
     pytest.mark.skipif(not shutil.which("git"), reason="needs git"),
@@ -27,6 +29,9 @@ pytestmark = [
 
 def setup_case(tmp_path: Path, name: str) -> tuple[Path, dict]:
     """Run a case's setup.sh as the eval does: in $HOME/cwd, the fake gh on PATH."""
+    bash = working_bash()
+    if bash is None:
+        pytest.skip(NO_BASH)
     plugin = run.build_plugin(tmp_path / "work", holdout=False)
     fake_bin = run.install_fake_gh(tmp_path / "work")
     home = tmp_path / "home"
@@ -38,8 +43,14 @@ def setup_case(tmp_path: Path, name: str) -> tuple[Path, dict]:
             [str(fake_bin), str(Path(sys.executable).parent), os.environ["PATH"]]
         ),
     }
+    if sys.platform == "win32":
+        windows_tools.add_tools(fake_bin)
+        env |= windows_tools.windows_env(home)
     script = plugin / "evals" / name / "setup.sh"
-    subprocess.run(["bash", str(script)], cwd=workspace, env=env, check=True)
+    subprocess.run([bash, script.as_posix()], cwd=workspace, env=env, check=True)
+    if sys.platform == "win32":
+        # scaffold.sh wrote a Git Bash path to .fake-gh-state, which Python can't open.
+        env["FAKE_GH_STATE"] = str(workspace / "gh-state")
     return workspace, env
 
 

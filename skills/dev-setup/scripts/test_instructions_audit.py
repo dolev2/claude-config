@@ -143,6 +143,7 @@ def test_a_bad_line_exits_2_with_file_and_line(tmp_path: Path) -> None:
         [sys.executable, str(SCRIPT), "report", str(bad)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     assert result.returncode == 2
     assert "bad.jsonl:2" in result.stderr
@@ -194,6 +195,7 @@ def test_the_script_runs_end_to_end(repo: Path, tmp_path: Path) -> None:
         [sys.executable, str(SCRIPT), "--root", str(repo), *a],
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     shown = run("report", "--json", str(out))
     assert shown.returncode == 0
@@ -211,7 +213,10 @@ def cli(*args: str, root: Path | None = None) -> subprocess.CompletedProcess:
     """Runs the script; returns the finished process."""
     base = ["--root", str(root)] if root else []
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *base, *args], capture_output=True, text=True
+        [sys.executable, str(SCRIPT), *base, *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
 
 

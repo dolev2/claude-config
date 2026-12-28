@@ -14,7 +14,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from find_bash import NO_BASH, working_bash
 
+BASH = working_bash()
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / "skills" / "dev-setup" / "reference" / "cloud.md"
 BLOCK = re.compile(r"<!-- setup-script:[^\n]*-->\n```bash\n(.*?)```", re.DOTALL)
@@ -26,7 +28,7 @@ TRACKED = (
     "settings.json",
 )
 
-pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+pytestmark = pytest.mark.skipif(BASH is None, reason=NO_BASH)
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -82,7 +84,7 @@ def claude_md(home: Path) -> str:
 def run_setup(remote: Path, home: Path) -> subprocess.CompletedProcess:
     env = {**os.environ, "HOME": str(home)}
     return subprocess.run(
-        ["bash", "-c", setup_script(f"file://{remote.as_posix()}")],
+        [BASH, "-c", setup_script(f"file://{remote.as_posix()}")],
         env=env,
         capture_output=True,
         text=True,
