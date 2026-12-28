@@ -128,7 +128,7 @@ def live_records() -> list[dict]:
 
 
 def remove_record(path: Path, record: dict) -> list[str]:
-    """Deletes the record's secret copies, then its file; returns the deleted secrets."""
+    """Deletes the record's secret copies, then its file; returns the secrets."""
     # Another session may have replaced the record since it was read.
     if read_record(path) != record:
         return []
