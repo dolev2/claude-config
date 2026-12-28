@@ -11,6 +11,7 @@ import fake_gh
 import fake_gh_rest
 import fake_gh_state
 import pytest
+import windows_tools
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills" / "dev-setup" / "scripts"))
@@ -221,15 +222,26 @@ def test_a_check_run_has_no_annotations(folder, capsys):
     assert gh(capsys, "api", path, "--jq", "length")[:2] == (0, "0\n")
 
 
-def test_billing_check_after_a_red_ci_says_not_billing(folder, capsys):
+def test_billing_check_after_a_red_ci_says_not_billing(folder, tmp_path):
     """billing_flag.py check reads the check runs and annotations of the fake gh."""
     data = json.loads((folder / "state.json").read_text())
     data["pulls"]["13"]["checks"] = "failure"
     (folder / "state.json").write_text(json.dumps(data))
     script = HERE.parent / "skills" / "dev-setup" / "scripts" / "billing_flag.py"
-    env = os.environ | {
-        "PATH": f"{HERE / 'bin'}{os.pathsep}{os.environ['PATH']}",
+    fake_bin = HERE / "bin"
+    if sys.platform == "win32":  # Windows runs no shebang script, so it needs a gh.exe
+        fake_bin = tmp_path / "bin"
+        fake_bin.mkdir()
+        windows_tools.add_gh_exe(fake_bin, HERE / "fake_gh.py")
+    # Never the real GitHub: a real gh that was reached would have no login.
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ("GH_TOKEN", "GITHUB_TOKEN")
+    } | {
+        "PATH": f"{fake_bin}{os.pathsep}{os.environ['PATH']}",
         "FAKE_GH_STATE": str(folder),
+        "GH_CONFIG_DIR": str(tmp_path / "no-gh-login"),
     }
     done = subprocess.run(
         [
@@ -247,6 +259,7 @@ def test_billing_check_after_a_red_ci_says_not_billing(folder, capsys):
         check=False,
     )
     assert (done.returncode, done.stdout) == (0, "not-billing\n")
+    assert calls(folder), "the fake gh was not called"
 
 
 def test_rest_label_add_and_remove(folder, capsys):

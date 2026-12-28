@@ -140,7 +140,10 @@ def test_every_constant_of_the_scripts_is_the_value_of_the_table(monkeypatch):
 
 def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
 
 

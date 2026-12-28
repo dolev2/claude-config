@@ -66,7 +66,12 @@ def emit(value: object, jq: str | None = None) -> str:
     if not shutil.which("jq"):
         raise GhError("fake gh: --jq needs jq on PATH")
     p = subprocess.run(
-        ["jq", "-r", jq], input=text, capture_output=True, text=True, check=False
+        ["jq", "-r", jq],
+        input=text,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
     )
     if p.returncode:
         raise GhError(p.stderr.strip() or "jq failed")

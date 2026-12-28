@@ -92,5 +92,5 @@ def test_the_reads_of_step_0_pass_on_an_installed_repo(tmp_path):
             check=False,
         )
     calls = (workspace / "gh-state" / "calls.jsonl").read_text(encoding="utf-8")
-    assert calls.strip(), "step 0 made no gh call"
+    assert calls.strip(), "step 0 made no call to the fake gh"
     assert not re.search(PATTERN, calls)
