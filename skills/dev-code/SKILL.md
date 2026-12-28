@@ -180,13 +180,13 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
     Right but outside the Plan: a product follow-up task in the hand-off; a bug stays a bug.
     Fixes are committed, the lint and the full suite of each area a fix touched run again, and
     the push is followed by a new `wait_ci.py` on the new head. **One review round only.** If
-    the app's server does not reload on its own, restart it (`reference/review-app.md`).
+    the app's server does not reload on its own, restart it (`reference/review-app.md`, "עצירה").
 
     Go on to step 11 only when the agent has returned, the user-experience check is done, and
     CI is green on the last push (`reference/wait-ci.md`, "מתי ממשיכים למסירה").
 
 11. Hand off: **the whole procedure is `reference/handoff.md`**. First, in its order: the label
-    to `status:in-review` and the comment on the issue (its lines, the follow-up tasks, the next
+    to `status:in-review` and the comment on the issue (an orchestrator child first stops the app: `reference/review-app.md`, "מתי עוצרים"; its lines, the follow-up tasks, the next
     step); the consumption record (`usage.py record <N>`); the result to Dolev (the link to the
     PR's changes first, the screenshots, the `.md` diff blocks).
 
@@ -199,7 +199,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
     5. When `dev-ship` does not run, the comment and the chat message are the hand-off.
     6. A fix he asks for in words: back to `status:needs-repair`, and a repair round in this session.
 
-12. **Unless the merge went through, keep the worktree until it**: the review app runs from it.
+12. **Unless the merge went through, keep the worktree until it**: the review app runs from it (an orchestrator child has stopped it, and keeps it too).
     If you entered it with `EnterWorktree`, leave it with `ExitWorktree` and keep it. The
     branch stays on the remote.
 

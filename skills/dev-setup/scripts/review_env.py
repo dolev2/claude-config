@@ -4,7 +4,9 @@ Run with any Python 3 (stdlib only), on Windows, Linux or macOS:
 
     S="$HOME/.claude/skills/dev-setup/scripts"
     python "$S/review_env.py" copy "<worktree>"          # before the review app starts
-    python "$S/review_env.py" remove "<worktree>" <path>...  # when the app stops
+    python "$S/review_env.py" remove "<worktree>" <path>...  # an app that did not start
+
+`review_app.py` removes them through `remove_secrets` when it stops or cleans an app.
 
 A new worktree has no `.env` files: they are outside git. Without them the review
 app shows another screen than the PR built (dolev2/dolev-hub#27). `copy` prints JSON:
