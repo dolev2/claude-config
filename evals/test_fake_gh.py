@@ -13,6 +13,8 @@ import fake_gh_state
 import pytest
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "skills" / "dev-setup" / "scripts"))
+import gh_rest  # noqa: E402
 
 
 @pytest.fixture
@@ -961,3 +963,60 @@ def test_rest_compare_and_pull_files_list_nothing_without_a_remote(folder, capsy
     assert json.loads(out) == {"files": []}
     _, out, _ = gh(capsys, "api", "repos/acme/demo/pulls/13/files")
     assert json.loads(out) == []
+
+
+def rest(capsys, *argv) -> object:
+    """One `gh api` call that must succeed; its JSON answer."""
+    code, out, err = gh(capsys, "api", *argv)
+    assert code == 0, err
+    return json.loads(out)
+
+
+ISSUES = "repos/acme/demo/issues"
+
+
+def link_child(capsys) -> None:
+    """#12 becomes a sub-issue of #11."""
+    rest(capsys, f"{ISSUES}/11/sub_issues", "-F", "sub_issue_id=1012")
+
+
+def close(capsys, number: int, reason: str) -> None:
+    rest(
+        capsys, f"{ISSUES}/{number}", "-X", "PATCH",
+        "-f", "state=closed", "-f", f"state_reason={reason}",
+    )  # fmt: skip
+
+
+def test_rest_close_reason_is_read_back(folder, capsys):
+    link_child(capsys)
+    close(capsys, 12, "not_planned")
+    assert rest(capsys, f"{ISSUES}/12")["state_reason"] == "not_planned"
+    [child] = rest(capsys, f"{ISSUES}/11/sub_issues")
+    assert child["state_reason"] == "not_planned"
+
+
+def test_rest_child_names_its_parent_as_github_does(folder, capsys):
+    link_child(capsys)
+    child = rest(capsys, f"{ISSUES}/12")
+    assert gh_rest.parent_ref("acme/demo", child) == {"number": 11}
+
+
+def test_rest_open_issue_with_no_parent_has_both_fields_empty(folder, capsys):
+    issue = rest(capsys, f"{ISSUES}/12")
+    assert (issue["state_reason"], issue["parent_issue_url"]) == (None, None)
+
+
+def test_rest_reopen_drops_the_reason_and_a_bare_close_completes(folder, capsys):
+    close(capsys, 12, "not_planned")
+    rest(capsys, f"{ISSUES}/12", "-X", "PATCH", "-f", "state=open")
+    assert rest(capsys, f"{ISSUES}/12")["state_reason"] is None
+    rest(capsys, f"{ISSUES}/12", "-X", "PATCH", "-f", "state=closed")
+    assert rest(capsys, f"{ISSUES}/12")["state_reason"] == "completed"
+
+
+def test_merge_closes_as_completed_and_writes_the_reason(folder, capsys):
+    rest(capsys, "-X", "PUT", "repos/acme/demo/pulls/13/merge")
+    assert rest(capsys, f"{ISSUES}/12")["state_reason"] == "completed"
+    reasons = folder / "issues"
+    assert (reasons / "12.state_reason").read_text() == "completed\n"
+    assert (reasons / "11.state_reason").read_text() == "\n"

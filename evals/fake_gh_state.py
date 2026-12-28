@@ -102,6 +102,9 @@ class State:
             )
             Path(f"{base}.body.md").write_text(issue.get("body", ""), encoding="utf-8")
             Path(f"{base}.state").write_text(issue.get("state", "open") + "\n")
+            Path(f"{base}.state_reason").write_text(
+                (issue.get("state_reason") or "") + "\n"
+            )
             Path(f"{base}.blocked_by").write_text(
                 "".join(f"{n}\n" for n in sorted(issue.get("blocked_by", [])))
             )
@@ -256,6 +259,17 @@ class State:
             for key, issue in self.data["issues"].items()
             if number in issue.get("blocked_by", [])
         ]
+
+    def parent(self, number: int) -> int | None:
+        """The issue that lists this one under sub_issues: the link lives there only."""
+        return next(
+            (
+                int(key)
+                for key, issue in self.data["issues"].items()
+                if number in issue.get("sub_issues", [])
+            ),
+            None,
+        )
 
     def thread(self, number: int) -> dict:
         """The issue or PR a comment goes to."""
@@ -484,7 +498,9 @@ class State:
         pull.update(state="closed", merged=True, merged_head=self.head_sha(pull))
         for issue in CLOSING.findall(pull.get("body", "")):
             if issue in self.data["issues"]:
-                self.data["issues"][issue]["state"] = "closed"
+                self.data["issues"][issue].update(
+                    state="closed", state_reason="completed"
+                )
         remote = self.data.get("git_remote")
         if remote:
             sha = self.head_sha(pull)

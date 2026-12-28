@@ -74,12 +74,20 @@ def issue_rest(state: State, number: int) -> dict:
     milestone = numbered.get(title) or (
         {"title": title, "number": 1, "state": "open"} if title else None
     )
+    closed = issue.get("state", "open") == "closed"
+    parent = state.parent(number)
     return {
         "id": 1000 + number,
         "number": number,
         "title": issue.get("title", ""),
         "body": issue.get("body", ""),
         "state": issue.get("state", "open"),
+        "state_reason": issue.get("state_reason") if closed else None,
+        "parent_issue_url": (
+            f"https://api.github.com/repos/{state.repo}/issues/{parent}"
+            if parent
+            else None
+        ),
         "labels": [{"name": label} for label in issue.get("labels", [])],
         "milestone": milestone,
         "created_at": CREATED_AT,
@@ -171,13 +179,18 @@ def pull_update(state: State, number: int, method: str, body: dict) -> dict:
 
 
 def issue_update(state: State, number: int, method: str, body: dict) -> dict:
-    """GET or PATCH issues/N: body, title, state, labels."""
+    """GET or PATCH issues/N: body, title, state and its reason, labels."""
     if method != "PATCH":
         return read_only(method, lambda: issue_rest(state, number))
     issue = state.issue(number)
     for key in ("title", "body", "state", "state_reason"):
         if key in body:
             issue[key] = body[key]
+    # As on GitHub: a close with no reason is "completed", a reopen drops the reason.
+    if body.get("state") == "closed" and not issue.get("state_reason"):
+        issue["state_reason"] = "completed"
+    elif body.get("state") == "open":
+        issue.pop("state_reason", None)
     if "labels" in body:
         issue["labels"] = []
         state.add_labels(number, list(body["labels"]))
