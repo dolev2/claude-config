@@ -24,8 +24,8 @@ same path, which only asks whether the PR was merged (claude-config#163).
 In a Claude Projects thread the transcript is not in the container the hook runs in, so
 no message of Dolev's is read and every merge gets "ask", typed request or not.
 That window is the merge question there too, with no decision card first (S-3.16).
-The thread cannot see whether it opened, and it is not guaranteed: six merges passed
-with no window Dolev saw, for an unknown reason (claude-config#859). His standing
+The thread cannot see whether it opened; its event log can, and there every pilot merge
+that was checked has the request and an "allow" (docs/decisions/952). His standing
 approval in the project instructions is a rule, which this hook does not read (S-3.17).
 
 This is a guard against mistakes, not a security boundary; the ruleset on the default
