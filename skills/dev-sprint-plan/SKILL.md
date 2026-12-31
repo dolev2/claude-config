@@ -120,7 +120,8 @@ His choice in the window is his decision (`reference/chat-decisions.md`), also f
 fresh first). Apply each by its owner:
 
 1. **A link added or removed:** the link and the `תלוי ב:` line together (`dependencies.md`);
-   the reason of an added one is the line you gave Dolev for it (step 2, check 2).
+   the reason of an added one comes from the line you gave Dolev for it (step 2, check 2), in a
+   few words and without an issue number.
 2. **A move into or out of the sprint:** the milestone, then the goal line rewritten for the
    new sprint, or deleted for `Triage` (`pipeline.md`, "מטרות הספרינט", item 3).
 3. **A merge:** `dev-issue`'s rules; the surviving issue's body takes the other's goal, and a
