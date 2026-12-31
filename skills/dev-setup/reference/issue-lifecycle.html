@@ -1,592 +1,503 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
 <title>חייו של issue</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="איך issue נולד בצינור הפיתוח של דולב, מה הוא עובר, אילו PR-ים נפתחים עליו, מה קורה עם באגים ואיפה כל סקיל dev-* נכנס. מפה אינטרקטיבית עם ארבעה מסלולים.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap">
 <style>
-/* Layout: a ticket's ledger. State map on top, git timeline under it, then one row per stage with three lanes (labels / skill / git). */
-:root {
-  --bg: #f4f6f9; --surface: #ffffff; --ink: #1c2230; --muted: #5a6475; --line: #d7dde6; --code-bg: #eef1f6;
-  --human: #9a6700; --human-fill: #fff3d4;
-  --claude: #1f6feb; --claude-fill: #e3eeff;
-  --auto: #1a7f37; --auto-fill: #dcf5e3;
-  --gate: #cf222e; --gate-fill: #ffe6e6;
-  --font-body: "IBM Plex Sans Hebrew", "Segoe UI", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eceffa);--soft:light-dark(#4a5068,#a8b0cb);
+ --rule:light-dark(#d5daea,#2a3150);--blue:light-dark(#1240e0,#8ea6ff);--tint:light-dark(#eef2ff,#161d3a);
+ --edge:light-dark(#3d4663,#a3adcd);--solid:light-dark(#0b0d14,#eceffa);--on-solid:light-dark(#fff,#0a0d18);
+ --sans:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans)}
+main{max-width:1077px;margin:0 auto;padding:28px 20px 72px}
+h1,h2,h3,h4,p,ol,ul,dl,dd{margin:0}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:27px;line-height:1.2;font-weight:600;margin-bottom:10px;text-wrap:balance}
+h3{font-size:19px;line-height:1.35;font-weight:600}
+a{color:var(--blue);text-underline-offset:3px}
+code{font-family:var(--mono);font-size:.88em;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.lang{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.lead{max-width:64ch;margin-top:16px;font-size:19px}
+.intro{max-width:66ch;color:var(--soft);margin-bottom:18px}
+main>section{margin-top:68px}
+.term{background:none;border:0;padding:0;border-bottom:2px dotted var(--blue);line-height:1.3;position:relative}
+.term::after{content:"";position:absolute;inset:-9px -4px}
+.term:hover{color:var(--blue)}
+
+/* route picker */
+.mapsec{margin-top:44px!important}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:19px;padding:0;margin-bottom:10px}
+.routes{display:flex;flex-wrap:wrap;gap:8px}
+.routes label{position:relative}
+.routes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.routes span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px}
+.routes input:hover+span{border-color:var(--blue)}
+.routes input:checked+span{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:500}
+.routes input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.hint{color:var(--soft);font-size:15px;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:10px 0 20px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:22px;height:14px;border-radius:3px;border:1.5px solid var(--edge);flex:none}
+.legend .c{background:var(--tint);border-color:var(--blue)}.legend .d{background:var(--solid);border-color:var(--solid)}
+.legend .o{border-style:dashed}
+
+/* map */
+.map{position:relative;flex:none;font-size:14px;line-height:1.25}
+.map svg{position:absolute;inset:0;overflow:visible}
+[dir=rtl] .map svg{transform:scaleX(-1)}
+.map marker path{fill:var(--edge)}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.5}
+.frame{fill:none;stroke:var(--blue);stroke-width:1.5;stroke-dasharray:3 5}
+.frame-l{position:absolute;background:var(--bg);color:var(--blue);font-weight:500;padding:0 8px}
+.node,.el{position:absolute;inset-inline-start:calc(var(--x)*1px);top:calc(var(--y)*1px)}
+.node{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:2px;text-align:start;padding:6px 12px;border-radius:6px;border:1.5px solid var(--edge);background:var(--bg)}
+.nt{font-weight:600;font-size:15px;line-height:1.2}
+.who,.lab{font-family:var(--mono);font-size:12px;direction:ltr;unicode-bidi:isolate}
+.k-d .who{font-family:var(--sans)}
+.lab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-inline-end:5px;opacity:.75}
+.k-c{background:var(--tint);border-color:var(--blue)}.k-c .who{color:var(--blue)}
+.k-d{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
+.node:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.el{transform:translate(-50%,-50%);background:var(--bg);border:0;padding:1px 5px;font-size:13px;text-align:center;max-width:var(--mw,92px);width:max-content;line-height:1.2;color:var(--ink);text-decoration:underline dotted var(--soft);text-underline-offset:3px}
+[dir=rtl] .el{transform:translate(50%,-50%)}
+.el::after{content:"";position:absolute;inset:-8px -2px}
+.el:hover{color:var(--blue)}
+.el.human{font-weight:600}
+.map [data-p]{transition:opacity .2s}
+.js .map .off{opacity:.2}
+.js .map .edge.off{opacity:.16}
+.js .map .side.node{border-style:dashed}
+.js .map .k-d.side{border:2px dashed var(--bg)}
+.js .map .edge.side{stroke-dasharray:5 4}
+.js .map .edge.on{stroke-width:2.5}
+.js .map .frame.off,.js .map .frame-l.off{opacity:0}
+.js .map .hit{box-shadow:0 0 0 4px var(--blue)}
+.tall{display:block}.wide{display:none}
+.map{width:336px;height:1148px;margin:0 auto}
+.node{--x:var(--px);--y:var(--py);width:138px;height:84px;padding:5px 9px}
+.nt{font-size:14px}.who,.lab{font-size:11.5px;letter-spacing:-.05em;white-space:nowrap}.lab::before{margin-inline-end:3px}
+.el{--x:var(--px);--y:var(--py);--mw:150px;font-size:12.5px;white-space:nowrap}
+.el.no-p{display:none}
+.frame-l{top:878px;inset-inline:0;width:max-content;max-width:318px;margin:0 auto;font-size:12px;white-space:nowrap}
+@media (max-width:700px){main{padding-inline:12px}#labels thead{display:none}#labels tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--rule);padding:8px 0}#labels td{border:0;padding:3px 0}#labels td:nth-child(2){grid-row:2;grid-column:1/-1}.steps{margin-top:32px}}
+@media (min-width:701px) and (max-width:1079px){.board{display:flex;gap:36px;align-items:start}.board .map{margin:0}.panels{flex:1;position:sticky;top:16px}}
+@media (min-width:1080px){
+ .tall{display:none}.wide{display:block}
+ .map{width:1037px;height:816px;margin:0}
+ .node{--x:var(--dx);--y:var(--dy);width:180px;height:88px;padding:6px 12px}
+ .nt{font-size:15px}.who,.lab{font-size:12px;letter-spacing:0}
+ .el{--x:var(--dx);--y:var(--dy);--mw:78px;font-size:13px;white-space:normal}
+ .el[data-tip=e-go],.el[data-tip=e-wide],.el[data-tip=e-small],.el[data-tip=e-ok],.el[data-tip=e-bug]{--mw:220px}
+ .el.no-p{display:block}
+ .frame-l{top:14px;inset-inline:auto;inset-inline-start:28px;margin:0;max-width:none;font-size:14px}
+ .panels{margin-top:32px}
+ .steps ol{columns:2;column-gap:48px}
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0e1218; --surface: #161b23; --ink: #e5e9f0; --muted: #9ba4b3; --line: #2a323e; --code-bg: #1e252f;
-  --human: #e3b341; --human-fill: #3a2d10; --claude: #6cb0ff; --claude-fill: #13253f;
-  --auto: #4cc764; --auto-fill: #12301c; --gate: #ff8178; --gate-fill: #3f1818; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0e1218; --surface: #161b23; --ink: #e5e9f0; --muted: #9ba4b3; --line: #2a323e; --code-bg: #1e252f;
-  --human: #e3b341; --human-fill: #3a2d10; --claude: #6cb0ff; --claude-fill: #13253f;
-  --auto: #4cc764; --auto-fill: #12301c; --gate: #ff8178; --gate-fill: #3f1818; color-scheme: dark }
+/* steps */
+.steps ol{padding-inline-start:26px;margin-top:12px}
+.steps li{padding:5px 0;break-inside:avoid}
+.steps li::marker{color:var(--blue);font-weight:600}
+.tags{display:inline-flex;flex-wrap:wrap;gap:6px;margin-inline-start:8px;vertical-align:baseline}
+.chip{display:inline-block;background:var(--tint);border-radius:4px;padding:1px 7px;font-size:13px;white-space:nowrap}
+.pr{border:1.5px solid var(--blue);color:var(--blue);border-radius:4px;padding:0 7px;font-size:13px;font-weight:500;white-space:nowrap}
+.note{margin-top:10px;color:var(--soft);font-size:16px}
+[hidden]{display:none!important}
 
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
-.page { direction: rtl; max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 40px; }
-h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
-h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; }
-h2 { font-size: 22px; font-weight: 700; }
-h3 { font-size: 17px; font-weight: 700; }
-p { margin: 0; max-width: 68ch; }
-code, .mono { font-family: var(--font-mono); font-size: 0.86em; direction: ltr; unicode-bidi: isolate; }
-code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-.eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:860px}
+th,td{text-align:start;padding:11px 0;padding-inline-end:18px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:14px;font-weight:500;color:var(--soft)}tbody th{font-weight:600}
+.turn{background:var(--solid);color:var(--on-solid);border-radius:4px;padding:1px 8px}
+.list{padding-inline-start:22px;max-width:70ch}.list li{padding:4px 0}.list li::marker{color:var(--blue)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:500;color:var(--blue);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);width:1ch}details[open]>summary::before{content:"−"}
+.labs{list-style:none;padding:0}.labs li{padding:5px 0}
+.two{display:grid;gap:68px 48px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
 
-header { display: grid; gap: 12px; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
-.dot.human { background: var(--human-fill); border-color: var(--human); }
-.dot.claude { background: var(--claude-fill); border-color: var(--claude); }
-.dot.auto { background: var(--auto-fill); border-color: var(--auto); }
-.dot.gate { background: var(--gate-fill); border-color: var(--gate); }
+.sub{margin:26px 0 12px}
+.cards{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.card{border:1px solid var(--rule);border-radius:8px;padding:16px 18px 8px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.5}
+.card h4{font:500 17px/1.3 var(--mono);direction:ltr;text-align:start}[dir=rtl] .card h4{text-align:right}
+.card dl{font-size:15px;display:grid;gap:4px}.card dl div{display:flex;gap:6px}
+.card dt{color:var(--soft);flex:none;width:80px}
+.show{margin-top:auto;align-self:start;background:none;border:0;padding:0;min-height:44px;color:var(--blue);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 
-section { display: grid; gap: 14px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
-.panel svg { display: block; min-width: 900px; width: 100%; height: auto; }
+.log{list-style:none;padding:0;max-width:760px}
+.log li{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.log time{font-family:var(--mono);font-size:15px;color:var(--soft);width:5ch}.ev{flex:1 1 220px}
+footer{margin-top:64px;color:var(--soft);font-size:15px}
 
-/* SVG styling through tokens */
-svg text { font-family: var(--font-body); fill: var(--ink); }
-svg .s { font-size: 12px; fill: var(--muted); }
-.lane-bg.human { fill: var(--human-fill); } .lane-bg.claude { fill: var(--claude-fill); } .lane-bg.auto { fill: var(--auto-fill); }
-svg .lane-t.human { fill: var(--human); } svg .lane-t.claude { fill: var(--claude); } svg .lane-t.auto { fill: var(--auto); }
-.chip { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
-svg .chip-t { font-family: var(--font-mono); font-size: 11px; fill: var(--claude); }
-.n-human { fill: var(--human-fill); stroke: var(--human); stroke-width: 1.5; }
-.n-claude { fill: var(--claude-fill); stroke: var(--claude); stroke-width: 1.5; }
-.n-auto { fill: var(--auto-fill); stroke: var(--auto); stroke-width: 1.5; }
-.n-gate { fill: var(--gate-fill); stroke: var(--gate); stroke-width: 1.5; }
-svg .col-m { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--ink); }
-svg .col-t { font-size: 13px; font-weight: 700; fill: var(--muted); }
-.col-bg { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
-.col-bg.start { fill: none; stroke-dasharray: 4 4; }
-.n-start { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
-.wtag { stroke-width: 1.2; } .wtag.human { fill: var(--human); stroke: var(--human); } .wtag.claude { fill: var(--claude); stroke: var(--claude); } .wtag.auto { fill: var(--auto); stroke: var(--auto); }
-svg .wtag-t { font-size: 11px; font-weight: 700; fill: var(--surface); }
-.map-h3 { margin: 20px 0 8px; }
-.edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
-.edge-gate { stroke: var(--gate); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
-.arrowhead { fill: var(--muted); }
-
-/* git steps under the graph */
-
-/* Stage ledger */
-.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; }
-.stage-head { padding: 16px; border-left: 1px solid var(--line); display: grid; align-content: start; gap: 8px; }
-.stage-head .idx { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
-.who { justify-self: start; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; border: 1.5px solid; }
-.who.human { background: var(--human-fill); border-color: var(--human); }
-.who.claude { background: var(--claude-fill); border-color: var(--claude); }
-.who.auto { background: var(--auto-fill); border-color: var(--auto); }
-.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lane-cell { padding: 14px 16px; display: grid; align-content: start; gap: 8px; min-width: 0; }
-.lane-cell + .lane-cell { border-right: 1px solid var(--line); }
-.lane-cell ul { margin: 0; padding-right: 18px; display: grid; gap: 4px; }
-.lane-cell ul code { word-break: break-word; }
-.gate-row { grid-column: 1 / -1; border-top: 1px solid var(--line); background: var(--gate-fill); padding: 10px 16px; font-size: 14px; }
-.gate-row strong { color: var(--gate); }
-.label { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 1px 8px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--code-bg); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
-.label.c { border-color: var(--claude); background: var(--claude-fill); }
-.label.h { border-color: var(--human); background: var(--human-fill); }
-.arrow { color: var(--muted); padding: 0 4px; }
-.flowline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; direction: ltr; justify-content: flex-end; }
-
-.owner { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-inline-start: 6px; max-width: 100%; }
-.owner code { word-break: break-word; }
-.rule .owner { justify-self: start; margin-inline-start: 0; }
-
-@media (max-width: 860px) {
-  .stage { grid-template-columns: 1fr; }
-  .stage-head { border-left: none; border-bottom: 1px solid var(--line); }
-  .lanes { grid-template-columns: 1fr; }
-  .lane-cell + .lane-cell { border-right: none; border-top: 1px solid var(--line); }
-}
-a { color: var(--claude); }
-a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
-.life li.human { background: var(--human-fill); border-color: var(--human); }
-.life li.claude { background: var(--claude-fill); border-color: var(--claude); }
-.life li.auto { background: var(--auto-fill); border-color: var(--auto); }
-.life li.gate { background: var(--gate-fill); border-color: var(--gate); }
-@media (max-width: 860px) { .life { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .life { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 480px) { .keeps { grid-template-columns: minmax(0, 1fr); } }
+#pop{position:fixed;inset:auto;margin:0;width:min(340px,calc(100vw - 24px));padding:14px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.5;box-shadow:0 10px 30px light-dark(#0b0d1426,#0009);max-height:70vh;overflow:auto}
+#pop .tt{display:block;font-size:16.5px;margin-bottom:4px;padding-inline-end:40px}
+#pop details p{margin-top:4px;font-size:15px}
+#pop .x{position:absolute;top:2px;inset-inline-end:2px;width:44px;height:44px;background:none;border:0;font-size:22px;line-height:1}
+#pop:not(.pinned) .x{display:none}
+@media (max-width:700px){#pop{inset:auto 0 0;width:100%;border-radius:12px 12px 0 0;border-inline:0;border-bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-
-<div class="page">
-
+</head>
+<body>
+<main>
 <header>
-  <span class="eyebrow">claude-config · צינור העבודה</span>
-  <h1>חייו של issue</h1>
-  <p>מההצעה ועד ה-squash merge: מי מזיז את ה-issue בכל שלב, איזה סקיל רץ, ומה קורה ב-git.</p>
-  <p>התוויות הן מקור האמת, ואין לוח. דולב רואה אותן ב-dolev-hub, או ב-GitHub עצמו.</p>
-  <div class="legend">
-    <span><i class="dot human"></i>דולב</span>
-    <span><i class="dot claude"></i>Claude, בתוך סקיל</span>
-    <span><i class="dot auto"></i>אוטומציה ב-GitHub</span>
-    <span><i class="dot gate"></i>שער שעוצר או מתריע</span>
-  </div>
+ <div class="top"><h1>חייו של issue</h1><a class="lang" href="https://claude.ai/artifact/AB2j5PLwLQvXuoUfGyVyYX" lang="en" target="_blank" rel="noopener">English</a></div>
+ <p class="lead">כל רעיון, משימה או באג מתחילים כ-<button type="button" class="term" data-tip="t-issue">issue</button> אחד ב-GitHub. דולב מחליט מה בונים. Claude כותב <button type="button" class="term" data-tip="t-spec">אפיון</button>, <button type="button" class="term" data-tip="t-plan">תוכנית</button> וקוד, ופותח <button type="button" class="term" data-tip="t-pr">PR</button> בכל פעם שמשהו מוכן.</p>
 </header>
 
-<section aria-labelledby="map-h">
-  <h2 id="map-h">מפת המצבים</h2>
-  <p>שני תרשימים: אחד למשימה ואחד לבאג. כל עמודה היא תווית <code>status:*</code>, משמאל לימין: מהעמודה "התחלה" ועד <code>done</code>.</p>
-  <p>בכל קופסה שתי תגיות. התגית הצבעונית למעלה אומרת אצל מי ה-issue: דולב, Claude, או סגור. התגית בתחתית אומרת איזה סקיל עובד על השלב.</p>
-  <p>מה כל שלב כותב ב-GitHub, ובאיזה פורמט: <span class="owner">הכלל המלא: <code>issue-body.md</code></span></p>
-  <p>סטטוס עם שני שלבים מקבל שתי קופסאות באותה עמודה. כך <code>in-review</code>: ‏PR שלא הולך לדולב נמצא אצל הסוקר שלפני המיזוג, ו-<code>backlog</code>: הורה שומר על התווית בזמן שהילדים שלו בעבודה. ‏PR שיש לו סיבה ללכת לדולב עובר ישר לדולב, בלי הסוקר.</p>
-  <p>משימה מתחילה כהצעה ב-<code>backlog</code>, ו-<code>dev-spec</code> כותב לה אפיון כ-PR. אחרי המיזוג, כשיש חלק אחד, אותו issue עובר לתכנון. כשיש כמה חלקים, ה-issue הופך להורה, ולכל חלק נפתח ילד ב-<code>explore</code>. משימה נפתחת ישר ב-<code>explore</code> רק כשחלק פתוח באפיון כבר מחכה לה, או כשהיא פטורה מאפיון: ריפו שדולב סימן, משימת תהליך (חוץ מ-claude-config) או משימה ידנית. הצעה פטורה ששויכה לספרינט עוברת לתכנון בלי אפיון.</p>
-  <p>ההורה נסגר כשהילד האחרון נסגר, ומקבל <code>done</code>. כשכל הילדים בוטלו, הוא נסגר כ"לא מתוכנן" ושומר על <code>backlog</code>.</p>
-  <p>הקופסה האדומה היא אזהרה ולא סטטוס: תיבה לא מסומנת ב-PR. את המשימה הבאה בוחר <code>dev-next</code>, ו-<code>dev-orchestrate</code> מריץ את כל הספרינט דרך אותם מצבים.</p>
-  <h3 class="map-h3">חייה של משימה</h3>
-  <div class="panel">
-    <svg viewBox="0 0 1304 372" role="img" aria-label="חייה של משימה: עמודה לכל סטטוס, ובכל קופסה אצל מי היא ואיזה סקיל עובד עליה" style="direction:ltr; max-width:1304px; margin-right:auto">
-      <defs>
-        <marker id="ah-task" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
-        </marker>
-      </defs>
-      <rect x="15" y="6" width="154" height="360" rx="10" class="col-bg start"/>
-      <text x="92" y="30" text-anchor="middle" class="col-t">⁧התחלה⁩</text>
-      <rect x="175" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="252" y="30" text-anchor="middle" class="col-m">backlog</text>
-      <rect x="335" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="412" y="30" text-anchor="middle" class="col-m">explore</text>
-      <rect x="495" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="572" y="30" text-anchor="middle" class="col-m">plan-questions</text>
-      <rect x="655" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="732" y="30" text-anchor="middle" class="col-m">ready-to-execute</text>
-      <rect x="815" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="892" y="30" text-anchor="middle" class="col-m">in-review</text>
-      <rect x="975" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="1052" y="30" text-anchor="middle" class="col-m">needs-repair</text>
-      <rect x="1135" y="6" width="154" height="360" rx="10" class="col-bg"/>
-      <text x="1212" y="30" text-anchor="middle" class="col-m">done</text>
-      <g>
-      <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
-      <text x="92" y="83" text-anchor="middle" class="s">⁧הצעה נפתחת⁩</text>
-      <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
-      <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      </g>
-      <g>
-      <rect x="189" y="58" width="126" height="62" rx="8" class="n-human"/>
-      <text x="252" y="83" text-anchor="middle" class="s">⁧מחכה לאפיון⁩</text>
-      <rect x="217" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="252" y="106" text-anchor="middle" class="chip-t">dev-spec</text>
-      <rect x="255" y="49" width="52" height="18" rx="9" class="wtag human"/>
-      <text x="281" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      </g>
-      <g>
-      <rect x="189" y="266" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="252" y="291" text-anchor="middle" class="s">⁧הורה מחכה לילדים⁩</text>
-      <rect x="214" y="301" width="77" height="19" rx="9" class="chip"/>
-      <text x="252" y="314" text-anchor="middle" class="chip-t">dev-issue</text>
-      <rect x="249" y="257" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="278" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="412" y="83" text-anchor="middle" class="s">⁧ממתין לתכנון⁩</text>
-      <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="412" y="106" text-anchor="middle" class="chip-t">dev-plan</text>
-      <rect x="409" y="49" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="438" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="509" y="162" width="126" height="62" rx="8" class="n-human"/>
-      <text x="572" y="187" text-anchor="middle" class="s">⁧שאלה, דולב עונה⁩</text>
-      <rect x="537" y="197" width="70" height="19" rx="9" class="chip"/>
-      <text x="572" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
-      <rect x="575" y="153" width="52" height="18" rx="9" class="wtag human"/>
-      <text x="601" y="166" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      </g>
-      <g>
-      <rect x="669" y="58" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="732" y="83" text-anchor="middle" class="s">⁧תוכנית בלי שאלה⁩</text>
-      <rect x="697" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="732" y="106" text-anchor="middle" class="chip-t">dev-code</text>
-      <rect x="729" y="49" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="758" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="829" y="58" width="126" height="62" rx="8" class="n-human"/>
-      <text x="892" y="83" text-anchor="middle" class="s">⁧סוקר ומאשר מיזוג⁩</text>
-      <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
-      <rect x="895" y="49" width="52" height="18" rx="9" class="wtag human"/>
-      <text x="921" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      </g>
-      <g>
-      <rect x="829" y="162" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="892" y="187" text-anchor="middle" class="s">⁧סוקר לפני מיזוג⁩</text>
-      <rect x="829" y="197" width="126" height="19" rx="9" class="chip"/>
-      <text x="892" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
-      <rect x="889" y="153" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="918" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="829" y="266" width="126" height="62" rx="8" class="n-gate"/>
-      <text x="892" y="291" text-anchor="middle" class="s"><tspan x="892" dy="0">⁧תיבה לא מסומנת:⁩</tspan><tspan x="892" dy="14">⁧מתריע⁩</tspan></text>
-      </g>
-      <g>
-      <rect x="989" y="266" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="1052" y="291" text-anchor="middle" class="s">⁧חזר לתיקון⁩</text>
-      <rect x="1017" y="301" width="70" height="19" rx="9" class="chip"/>
-      <text x="1052" y="314" text-anchor="middle" class="chip-t">dev-code</text>
-      <rect x="1049" y="257" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="1078" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="1149" y="58" width="126" height="62" rx="8" class="n-auto"/>
-      <text x="1212" y="83" text-anchor="middle" class="s">⁧מוזג, ה-issue נסגר⁩</text>
-      <rect x="1177" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="1212" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
-      <rect x="1215" y="49" width="52" height="18" rx="9" class="wtag auto"/>
-      <text x="1241" y="62" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      </g>
-      <g>
-      <rect x="1149" y="266" width="126" height="62" rx="8" class="n-auto"/>
-      <text x="1212" y="291" text-anchor="middle" class="s">⁧הורה נסגר⁩</text>
-      <rect x="1177" y="301" width="70" height="19" rx="9" class="chip"/>
-      <text x="1212" y="314" text-anchor="middle" class="chip-t">dev-ship</text>
-      <rect x="1215" y="257" width="52" height="18" rx="9" class="wtag auto"/>
-      <text x="1241" y="270" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      </g>
-      <path d="M795 85 L825 85" class="edge" marker-end="url(#ah-task)"/>
-      <text x="812" y="65" text-anchor="middle" class="s"><tspan x="812" dy="0">⁧ישר⁩</tspan><tspan x="812" dy="14">⁧לדולב⁩</tspan></text>
-      <path d="M795 103 L798 103 L798 181 L825 181" class="edge" marker-end="url(#ah-task)"/>
-      <path d="M862 162 L862 131" class="edge" marker-end="url(#ah-task)"/>
-      <text x="856" y="146" text-anchor="end" class="s">⁧לדולב⁩</text>
-      <path d="M955 89 L1145 89" class="edge" marker-end="url(#ah-task)"/>
-      <text x="1052" y="67" text-anchor="middle" class="s"><tspan x="1052" dy="0">⁧דולב מאשר:⁩</tspan><tspan x="1052" dy="14">⁧dev-ship ממזג⁩</tspan></text>
-      <path d="M955 197 L1069 197 L1069 262" class="edge" marker-end="url(#ah-task)"/>
-      <text x="1063" y="248" text-anchor="end" class="s">⁧נדרש תיקון⁩</text>
-      <path d="M1087 266 L1087 215 L959 215" class="edge" marker-end="url(#ah-task)"/>
-      <text x="972" y="230" text-anchor="middle" class="s">⁧תוקן⁩</text>
-      <path d="M955 105 L1105 105 L1105 262" class="edge" marker-end="url(#ah-task)"/>
-      <path d="M955 179 L1192 179 L1192 124" class="edge" marker-end="url(#ah-task)"/>
-      <text x="1077" y="173" text-anchor="middle" class="s">⁧אושר: הסוקר ממזג⁩</text>
-      <path d="M852 266 L852 228" class="edge-gate" marker-end="url(#ah-task)"/>
-      <path d="M155 89 L185 89" class="edge" marker-end="url(#ah-task)"/>
-      <path d="M315 89 L345 89" class="edge" marker-end="url(#ah-task)"/>
-      <text x="332" y="67" text-anchor="middle" class="s"><tspan x="332" dy="0">⁧חלק⁩</tspan><tspan x="332" dy="14">⁧אחד⁩</tspan></text>
-      <path d="M252 120 L252 255" class="edge" marker-end="url(#ah-task)"/>
-      <text x="258" y="198" text-anchor="start" class="s">⁧כמה חלקים⁩</text>
-      <path d="M315 297 L382 297 L382 124" class="edge" marker-end="url(#ah-task)"/>
-      <text x="321" y="291" text-anchor="start" class="s">⁧ילד לכל חלק⁩</text>
-      <path d="M252 328 L252 350 L1212 350 L1212 332" class="edge" marker-end="url(#ah-task)"/>
-      <text x="732" y="345" text-anchor="middle" class="s">⁧הילד האחרון נסגר⁩</text>
-      <path d="M442 120 L442 183 L505 183" class="edge" marker-end="url(#ah-task)"/>
-      <text x="448" y="176" text-anchor="start" class="s">⁧שאלה⁩</text>
-      <path d="M509 205 L462 205 L462 124" class="edge" marker-end="url(#ah-task)"/>
-      <text x="468" y="150" text-anchor="start" class="s">⁧תשובה⁩</text>
-      <path d="M475 89 L665 89" class="edge" marker-end="url(#ah-task)"/>
-      <text x="572" y="83" text-anchor="middle" class="s">⁧בלי שאלה⁩</text>
-    </svg>
-  </div>
-  <h3 class="map-h3">חייו של באג</h3>
-  <p>באג נפתח ישר ב-<code>ready-to-execute</code>, ו-<code>dev-code</code> כותב לו תוכנית מקוצרת. באג שמוחק או משנה חוזה חוזר לתכנון מלא ב-<code>explore</code>.</p>
-  <div class="panel">
-    <svg viewBox="0 0 984 330" role="img" aria-label="חייו של באג: עמודה לכל סטטוס, ובכל קופסה אצל מי הוא ואיזה סקיל עובד עליו" style="direction:ltr; max-width:984px; margin-right:auto">
-      <defs>
-        <marker id="ah-bug" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" class="arrowhead"/>
-        </marker>
-      </defs>
-      <rect x="15" y="6" width="154" height="318" rx="10" class="col-bg start"/>
-      <text x="92" y="30" text-anchor="middle" class="col-t">⁧התחלה⁩</text>
-      <rect x="175" y="6" width="154" height="318" rx="10" class="col-bg"/>
-      <text x="252" y="30" text-anchor="middle" class="col-m">explore</text>
-      <rect x="335" y="6" width="154" height="318" rx="10" class="col-bg"/>
-      <text x="412" y="30" text-anchor="middle" class="col-m">ready-to-execute</text>
-      <rect x="495" y="6" width="154" height="318" rx="10" class="col-bg"/>
-      <text x="572" y="30" text-anchor="middle" class="col-m">in-review</text>
-      <rect x="655" y="6" width="154" height="318" rx="10" class="col-bg"/>
-      <text x="732" y="30" text-anchor="middle" class="col-m">needs-repair</text>
-      <rect x="815" y="6" width="154" height="318" rx="10" class="col-bg"/>
-      <text x="892" y="30" text-anchor="middle" class="col-m">done</text>
-      <g>
-      <rect x="29" y="58" width="126" height="62" rx="8" class="n-start"/>
-      <text x="92" y="83" text-anchor="middle" class="s">⁧באג נפתח⁩</text>
-      <rect x="54" y="93" width="77" height="19" rx="9" class="chip"/>
-      <text x="92" y="106" text-anchor="middle" class="chip-t">dev-issue</text>
-      </g>
-      <g>
-      <rect x="189" y="162" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="252" y="187" text-anchor="middle" class="s">⁧תכנון מלא⁩</text>
-      <rect x="217" y="197" width="70" height="19" rx="9" class="chip"/>
-      <text x="252" y="210" text-anchor="middle" class="chip-t">dev-plan</text>
-      <rect x="249" y="153" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="278" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="349" y="58" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="412" y="83" text-anchor="middle" class="s">⁧תוכנית מקוצרת⁩</text>
-      <rect x="377" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="412" y="106" text-anchor="middle" class="chip-t">dev-code</text>
-      <rect x="409" y="49" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="438" y="62" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="509" y="58" width="126" height="62" rx="8" class="n-human"/>
-      <text x="572" y="83" text-anchor="middle" class="s">⁧סוקר ומאשר מיזוג⁩</text>
-      <rect x="537" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="572" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
-      <rect x="575" y="49" width="52" height="18" rx="9" class="wtag human"/>
-      <text x="601" y="62" text-anchor="middle" class="wtag-t">⁧דולב⁩</text>
-      </g>
-      <g>
-      <rect x="509" y="162" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="572" y="187" text-anchor="middle" class="s">⁧סוקר לפני מיזוג⁩</text>
-      <rect x="509" y="197" width="126" height="19" rx="9" class="chip"/>
-      <text x="572" y="210" text-anchor="middle" class="chip-t">dev-merge-review</text>
-      <rect x="569" y="153" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="598" y="166" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="509" y="266" width="126" height="62" rx="8" class="n-gate"/>
-      <text x="572" y="291" text-anchor="middle" class="s"><tspan x="572" dy="0">⁧תיבה לא מסומנת:⁩</tspan><tspan x="572" dy="14">⁧מתריע⁩</tspan></text>
-      </g>
-      <g>
-      <rect x="669" y="266" width="126" height="62" rx="8" class="n-claude"/>
-      <text x="732" y="291" text-anchor="middle" class="s">⁧חזר לתיקון⁩</text>
-      <rect x="697" y="301" width="70" height="19" rx="9" class="chip"/>
-      <text x="732" y="314" text-anchor="middle" class="chip-t">dev-code</text>
-      <rect x="729" y="257" width="58" height="18" rx="9" class="wtag claude"/>
-      <text x="758" y="270" text-anchor="middle" class="wtag-t">Claude</text>
-      </g>
-      <g>
-      <rect x="829" y="58" width="126" height="62" rx="8" class="n-auto"/>
-      <text x="892" y="83" text-anchor="middle" class="s">⁧מוזג, ה-issue נסגר⁩</text>
-      <rect x="857" y="93" width="70" height="19" rx="9" class="chip"/>
-      <text x="892" y="106" text-anchor="middle" class="chip-t">dev-ship</text>
-      <rect x="895" y="49" width="52" height="18" rx="9" class="wtag auto"/>
-      <text x="921" y="62" text-anchor="middle" class="wtag-t">⁧סגור⁩</text>
-      </g>
-      <path d="M155 89 L345 89" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="252" y="83" text-anchor="middle" class="s">⁧ישר לביצוע⁩</text>
-      <path d="M372 120 L372 183 L319 183" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="366" y="138" text-anchor="end" class="s">⁧מוחק או משנה חוזה⁩</text>
-      <path d="M315 205 L392 205 L392 124" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="321" y="220" text-anchor="start" class="s">⁧תוכנית מלאה⁩</text>
-      <path d="M475 85 L505 85" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="492" y="65" text-anchor="middle" class="s"><tspan x="492" dy="0">⁧ישר⁩</tspan><tspan x="492" dy="14">⁧לדולב⁩</tspan></text>
-      <path d="M475 103 L478 103 L478 181 L505 181" class="edge" marker-end="url(#ah-bug)"/>
-      <path d="M542 162 L542 131" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="536" y="146" text-anchor="end" class="s">⁧לדולב⁩</text>
-      <path d="M635 89 L825 89" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="732" y="67" text-anchor="middle" class="s"><tspan x="732" dy="0">⁧דולב מאשר:⁩</tspan><tspan x="732" dy="14">⁧dev-ship ממזג⁩</tspan></text>
-      <path d="M635 197 L749 197 L749 262" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="743" y="248" text-anchor="end" class="s">⁧נדרש תיקון⁩</text>
-      <path d="M767 266 L767 215 L639 215" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="652" y="230" text-anchor="middle" class="s">⁧תוקן⁩</text>
-      <path d="M635 105 L785 105 L785 262" class="edge" marker-end="url(#ah-bug)"/>
-      <path d="M635 179 L872 179 L872 124" class="edge" marker-end="url(#ah-bug)"/>
-      <text x="757" y="173" text-anchor="middle" class="s">⁧אושר: הסוקר ממזג⁩</text>
-      <path d="M532 266 L532 228" class="edge-gate" marker-end="url(#ah-bug)"/>
-    </svg>
-  </div>
+<section class="mapsec" id="map" aria-label="המפה">
+ <fieldset><legend>איזה מסלול להראות?</legend><div class="routes">
+<label><input type="radio" name="path" value="one" checked><span>הצעה עם חלק אחד</span></label>
+<label><input type="radio" name="path" value="big"><span>הצעה גדולה</span></label>
+<label><input type="radio" name="path" value="bug"><span>באג</span></label>
+<label><input type="radio" name="path" value="sprint"><span>ספרינט שלם</span></label>
+<label><input type="radio" name="path" value="all"><span>כל המפה</span></label></div></fieldset>
+ <p class="hint">לחיצה על תיבה, על מילים שליד חץ או על מילה עם קו מקווקו פותחת הסבר.</p>
+ <ul class="legend">
+<li><i class="c"></i>Claude עובד</li>
+<li><i class="d"></i>דולב מחליט</li>
+<li><i></i>מצב או צומת</li>
+<li><i class="o"></i>קורה רק לפעמים</li>
+</ul>
+ <div class="board">
+  <div class="map" role="group" aria-label="תרשים זרימה: הדרך של issue מהרעיון ועד המיזוג. אותם צעדים כתובים ברשימה שליד המפה.">
+<svg class="wide" viewBox="0 0 1037 816" width="1037" height="816" aria-hidden="true"><defs><marker id="arr-wide" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><rect class="frame" x="1" y="24" width="1035" height="636" rx="10" data-p="sprint"/>
+<path class="edge" d="M196 100H291" data-p="one big" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M70 144V226" data-p="bug" data-s="sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M471 100H566" data-p="one big sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M746 100H841" data-p="one big sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M656 144V196H160V226" data-p="" data-s="one" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M931 144V226" data-p="one big sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M841 256H746" data-p="one sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M931 314V366" data-p="big" data-s="sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M841 410H793V292H746" data-p="big" data-s="sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M610 314V366" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M702 366V314" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M196 242H566" data-p="" data-s="bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M566 270H196" data-p="one big sprint" data-s="bug" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M90 314V506" data-p="one big bug sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M170 506V410H291" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M330 366V298H196" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M381 506V454" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M196 550H291" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M471 550H566" data-p="" data-s="one big bug sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M106 594V626H656V594" data-p="one big bug sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M746 550H841" data-p="one big bug sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M931 506V454" data-p="" data-s="big sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M196 756H291" data-p="" data-s="sprint" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M381 712V662" data-p="sprint" data-s="" marker-end="url(#arr-wide)"/>
+<path class="edge" d="M656 712V662" data-p="" data-s="" marker-end="url(#arr-wide)"/>
+</svg>
+<svg class="tall" viewBox="0 0 336 1148" width="336" height="1148" aria-hidden="true"><defs><marker id="arr-tall" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>
+<path class="frame" d="M4 888H332" data-p="sprint"/>
+<path class="edge" d="M162 50H198" data-p="one big" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M24 50H8V584H24" data-p="bug" data-s="sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M267 92V136" data-p="one big sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M198 178H162" data-p="one big sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M230 220V242H16V552H24" data-p="" data-s="one" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 220V264" data-p="one big sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 348V392" data-p="one sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M162 306H198" data-p="big" data-s="sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M240 348V370H146V392" data-p="big" data-s="sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M162 420H198" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M198 450H162" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M155 520V476" data-p="" data-s="bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M84 476V520" data-p="one big sprint" data-s="bug" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 604V648" data-p="one big bug sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M146 648V626H230V604" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M198 562H162" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M300 648V604" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M162 690H198" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M267 732V754H146V776" data-p="" data-s="one big bug sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 732V776" data-p="one big bug sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M162 818H198" data-p="one big bug sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 1056V1012" data-p="" data-s="sprint" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M93 928V890" data-p="sprint" data-s="" marker-end="url(#arr-tall)"/>
+<path class="edge" d="M267 928V890" data-p="" data-s="" marker-end="url(#arr-tall)"/>
+</svg><span class="frame-l" data-p="sprint">זה מה שהמתזמר מריץ לבד, עד 3 משימות במקביל</span>
+<button type="button" class="el no-p" data-tip="e-new" data-p="one big" data-s="" style="--dx:243;--dy:100;">הצעה</button>
+<button type="button" class="el" data-tip="e-bug" data-p="bug" data-s="sprint" style="--dx:70;--dy:172;--px:66;--py:114">באג: ישר לקוד</button>
+<button type="button" class="el human" data-tip="e-ask" data-p="one big sprint" data-s="" style="--dx:518;--dy:76;--px:267;--py:114">דולב מבקש אפיון</button>
+<button type="button" class="el no-p" data-tip="e-specpr" data-p="one big sprint" data-s="" style="--dx:793;--dy:100;">PR אפיון</button>
+<button type="button" class="el" data-tip="e-small" data-p="" data-s="one" style="--dx:410;--dy:196;--px:180;--py:242">משימה קטנה: הכול ב-PR אחד</button>
+<button type="button" class="el" data-tip="e-single" data-p="one sprint" data-s="" style="--dx:793;--dy:256;--px:84;--py:370">חלק אחד</button>
+<button type="button" class="el no-p" data-tip="e-many" data-p="big" data-s="sprint" style="--dx:931;--dy:338;">כמה חלקים</button>
+<button type="button" class="el" data-tip="e-child" data-p="big" data-s="sprint" style="--dx:793;--dy:356;--px:205;--py:370">כל ילד</button>
+<button type="button" class="el no-p" data-tip="e-q" data-p="" data-s="one big bug sprint" style="--dx:610;--dy:338;">יש שאלה</button>
+<button type="button" class="el no-p" data-tip="e-a" data-p="" data-s="one big bug sprint" style="--dx:702;--dy:342;">תשובה</button>
+<button type="button" class="el no-p" data-tip="e-wide" data-p="" data-s="bug sprint" style="--dx:381;--dy:242;">באג רחב או לא ברור</button>
+<button type="button" class="el" data-tip="e-go" data-p="one big sprint" data-s="bug" style="--dx:381;--dy:270;--px:84;--py:498">אין שאלה: מתחיל מיד</button>
+<button type="button" class="el" data-tip="e-codepr" data-p="one big bug sprint" data-s="" style="--dx:90;--dy:410;--px:76;--py:626">PR קוד</button>
+<button type="button" class="el" data-tip="e-fix" data-p="" data-s="one big bug sprint" style="--dx:236;--dy:410;--px:192;--py:626">צריך תיקון</button>
+<button type="button" class="el no-p" data-tip="e-todolev" data-p="" data-s="one big bug sprint" style="--dx:243;--dy:550;">עובר לדולב</button>
+<button type="button" class="el human" data-tip="e-yes" data-p="" data-s="one big bug sprint" style="--dx:518;--dy:550;--px:222;--py:754">מאשר</button>
+<button type="button" class="el" data-tip="e-ok" data-p="one big bug sprint" data-s="" style="--dx:381;--dy:626;--px:78;--py:754">הסוקר אישר</button>
+<button type="button" class="el no-p" data-tip="e-close" data-p="one big bug sprint" data-s="" style="--dx:793;--dy:550;">נסגר</button>
+<button type="button" class="el no-p" data-tip="e-last" data-p="" data-s="big sprint" style="--dx:931;--dy:482;">הילד האחרון</button>
+<button type="button" class="el" data-tip="e-run" data-p="" data-s="sprint" style="--dx:243;--dy:756;--px:93;--py:1034">כן, תריץ</button>
+<button type="button" class="node k-s" data-tip="n-idea" data-p="one big bug" data-s="sprint" data-skill="dev-issue" style="--dx:16;--dy:56;--px:24;--py:8"><span class="nt">רעיון, משימה או באג</span><span class="who">dev-issue</span></button>
+<button type="button" class="node k-s" data-tip="n-backlog" data-p="one big sprint" data-s="" data-skill="dev-issue" style="--dx:291;--dy:56;--px:198;--py:8"><span class="nt">ההצעה מחכה</span><span class="lab">backlog</span></button>
+<button type="button" class="node k-c" data-tip="n-spec" data-p="one big sprint" data-s="" data-skill="dev-spec" style="--dx:566;--dy:56;--px:198;--py:136"><span class="nt">כתיבת האפיון</span><span class="who">dev-spec</span></button>
+<button type="button" class="node k-s" data-tip="n-specok" data-p="one big sprint" data-s="" data-skill="dev-merge-review dev-ship" style="--dx:841;--dy:56;--px:24;--py:136"><span class="nt">האפיון ממוזג</span><span class="who">dev-merge-review</span></button>
+<button type="button" class="node k-s" data-tip="n-parts" data-p="one big sprint" data-s="" data-skill="dev-ship dev-issue" style="--dx:841;--dy:226;--px:24;--py:264"><span class="nt">כמה חלקים יצאו?</span><span class="who">dev-ship</span></button>
+<button type="button" class="node k-s" data-tip="n-parent" data-p="big" data-s="sprint" data-skill="dev-issue dev-ship" style="--dx:841;--dy:366;--px:198;--py:264"><span class="nt">הורה וילדים</span><span class="who">dev-issue</span><span class="lab">backlog</span></button>
+<button type="button" class="node k-c" data-tip="n-plan" data-p="one big sprint" data-s="bug" data-skill="dev-plan" style="--dx:566;--dy:226;--px:24;--py:392"><span class="nt">תכנון</span><span class="who">dev-plan</span><span class="lab">explore</span></button>
+<button type="button" class="node k-d" data-tip="n-ask" data-p="" data-s="one big bug sprint" data-skill="dev-plan" style="--dx:566;--dy:366;--px:198;--py:392"><span class="nt">דולב עונה על שאלה</span><span class="who">דולב</span><span class="lab">plan-questions</span></button>
+<button type="button" class="node k-c" data-tip="n-code" data-p="one big bug sprint" data-s="" data-skill="dev-code" style="--dx:16;--dy:226;--px:24;--py:520"><span class="nt">קוד ובדיקות</span><span class="who">dev-code</span><span class="lab">ready-to-execute</span></button>
+<button type="button" class="node k-c" data-tip="n-repair" data-p="" data-s="one big bug sprint" data-skill="dev-code" style="--dx:291;--dy:366;--px:198;--py:520"><span class="nt">תיקון</span><span class="who">dev-code</span><span class="lab">needs-repair</span></button>
+<button type="button" class="node k-c" data-tip="n-review" data-p="one big bug sprint" data-s="" data-skill="dev-merge-review" style="--dx:16;--dy:506;--px:24;--py:648"><span class="nt">סקירה</span><span class="who">dev-merge-review</span><span class="lab">in-review</span></button>
+<button type="button" class="node k-d" data-tip="n-dolev" data-p="" data-s="one big bug sprint" data-skill="dev-merge-review dev-ship" style="--dx:291;--dy:506;--px:198;--py:648"><span class="nt">דולב מחליט על המיזוג</span><span class="who">דולב</span><span class="lab">in-review</span></button>
+<button type="button" class="node k-c" data-tip="n-ship" data-p="one big bug sprint" data-s="" data-skill="dev-ship" style="--dx:566;--dy:506;--px:24;--py:776"><span class="nt">מיזוג וניקוי</span><span class="who">dev-ship</span></button>
+<button type="button" class="node k-s" data-tip="n-done" data-p="one big bug sprint" data-s="" data-skill="dev-ship" style="--dx:841;--dy:506;--px:198;--py:776"><span class="nt">גמור</span><span class="lab">done</span></button>
+<button type="button" class="node k-c" data-tip="n-splan" data-p="" data-s="sprint" data-skill="dev-sprint-plan" style="--dx:16;--dy:712;--px:24;--py:1056"><span class="nt">תכנון הספרינט</span><span class="who">dev-sprint-plan</span></button>
+<button type="button" class="node k-c" data-tip="n-orch" data-p="sprint" data-s="" data-skill="dev-orchestrate" style="--dx:291;--dy:712;--px:24;--py:928"><span class="nt">המתזמר</span><span class="who">dev-orchestrate</span></button>
+<button type="button" class="node k-c" data-tip="n-next" data-p="" data-s="" data-skill="dev-next" style="--dx:566;--dy:712;--px:198;--py:928"><span class="nt">בחירת המשימה הבאה</span><span class="who">dev-next</span></button>
+<button type="button" class="node k-c" data-tip="n-setup" data-p="" data-s="" data-skill="dev-setup" style="--dx:841;--dy:712;--px:198;--py:1056"><span class="nt">התקנה בריפו חדש</span><span class="who">dev-setup</span></button></div>
+  <div class="panels">
+<section class="steps" id="steps-one"><h3>הצעה עם חלק אחד: issue אחד, שני PR-ים</h3><ol>
+<li><span>הרעיון נפתח כ-issue ומחכה בבקלוג.</span><span class=tags><code class="chip">backlog</code></span></li>
+<li><span>דולב מבקש לו אפיון. זה האישור של הרעיון.</span></li>
+<li><span>Claude כותב מה בונים, ופותח PR ראשון.</span><span class=tags><span class=pr>PR אפיון</span></span></li>
+<li><span>האפיון ממוזג, ואותו issue עובר לתכנון.</span><span class=tags><code class="chip">explore</code></span></li>
+<li><span>Claude כותב איך בונים. אם אין שאלה, הקוד מתחיל מיד.</span><span class=tags><code class="chip">ready-to-execute</code></span></li>
+<li><span>Claude כותב קוד ובדיקות, ופותח PR שני.</span><span class=tags><code class="chip">in-review</code><span class=pr>PR קוד</span></span></li>
+<li><span>סוקר ממזג, מחזיר לתיקון, או מעביר לדולב.</span></li>
+<li><span>הקוד ב-<code>main</code>, וה-issue נסגר.</span><span class=tags><code class="chip">done</code></span></li>
+</ol><p class="note">משימה קטנה מקצרת: אפיון, תוכנית, קוד ובדיקות נכנסים ל-PR אחד.</p></section>
+<section class="steps" id="steps-big"><h3>הצעה גדולה: הורה אחד, ילד לכל חלק</h3><ol>
+<li><span>ההצעה מחכה בבקלוג, ודולב מבקש לה אפיון.</span><span class=tags><code class="chip">backlog</code></span></li>
+<li><span>Claude כותב אפיון אחד עם כמה חלקים.</span><span class=tags><span class=pr>PR אפיון</span></span></li>
+<li><span>האפיון ממוזג, וההצעה הופכת להורה. היא נשארת פתוחה.</span><span class=tags><code class="chip">backlog</code></span></li>
+<li><span>לכל חלק נפתח issue משלו, בלי שאלת אישור נוספת.</span><span class=tags><code class="chip">explore</code></span></li>
+<li><span>כל ילד עובר תכנון, קוד וסקירה, עם PR משלו.</span><span class=tags><code class="chip">in-review</code><span class=pr>PR קוד לכל ילד</span></span></li>
+<li><span>הילד האחרון נסגר, וההורה נסגר איתו.</span><span class=tags><code class="chip">done</code></span></li>
+</ol><p class="note">ילד שתלוי באחר מחכה עד שהוא נסגר.</p></section>
+<section class="steps" id="steps-bug"><h3>באג: ישר לקוד, PR אחד</h3><ol>
+<li><span>הבאג נפתח בספרינט הנוכחי, מוכן לקוד.</span><span class=tags><code class="chip">ready-to-execute</code></span></li>
+<li><span>Claude כותב תוכנית קצרה ומציין איזה חלק באפיון נשבר.</span></li>
+<li><span>Claude מתקן, ומוסיף בדיקה שנכשלת בלי התיקון.</span><span class=tags><code class="chip">in-review</code><span class=pr>PR קוד</span></span></li>
+<li><span>סוקר ממזג, מחזיר לתיקון, או מעביר לדולב.</span></li>
+<li><span>התיקון ב-<code>main</code>, והבאג נסגר.</span><span class=tags><code class="chip">done</code></span></li>
+</ol><p class="note">תיקון שמוחק משהו, משנה חוזה או מוסיף תלות חוזר קודם לתכנון מלא.</p></section>
+<section class="steps" id="steps-sprint"><h3>ספרינט שלם: עד 3 משימות במקביל</h3><ol>
+<li><span>אפשר לבדוק קודם את הספרינט: Claude מציע תיקונים, ודולב בוחר.</span></li>
+<li><span>המתזמר מתחיל, וקודם נכתב אפיון לכל ההצעות שמחכות.</span><span class=tags><span class=pr>PR אפיון משותף</span></span></li>
+<li><span>סשן נפרד נפתח לכל משימה שלא חסומה, עד 3 במקביל.</span><span class=tags><code class="chip">explore</code></span></li>
+<li><span>כל סשן מתכנן, כותב קוד ופותח PR.</span><span class=tags><code class="chip">in-review</code><span class=pr>PR קוד לכל משימה</span></span></li>
+<li><span>סוקר אחד בכל פעם בודק את ה-PR-ים וממזג.</span><span class=tags><code class="chip">done</code></span></li>
+<li><span>משימה שנסגרה משחררת את מי שחיכה לה, והסבב חוזר.</span></li>
+</ol><p class="note">כל השאלות והאישורים של דולב מגיעים במקום אחד, מהמתזמר.</p></section></div>
+ </div>
 </section>
 
-<section aria-labelledby="stages-h">
-  <h2 id="stages-h">שלב אחרי שלב</h2>
-  <p>לכל שלב שלושה מסלולים: מה קורה לתוויות, מה הסקיל עושה, ומה קורה ב-git.</p>
-  <p>כל שלב רץ על המודל ורמת המאמץ שלו (<code>models.md</code>, S-1.104). אפיון, תכנון, הסוקר שבתוך הקידוד והסוקר שלפני המיזוג: Opus, מאמץ גבוה. קידוד: Sonnet, מאמץ בינוני. מיזוג ובחירת המשימה הבאה: Sonnet, מאמץ נמוך. התכנון רץ כסוכן-משנה, ולכן הוא על Opus גם בבן שמתכנן ומקודד.</p>
+<section id="prs"><h2>אילו PR-ים נפתחים</h2><p class="intro">יש שני סוגים. PR של אפיון אומר מה בונים, ומפנה ל-issue בלי לסגור אותו (<button type="button" class="term" data-tip="t-refs"><code>Refs #N</code></button>). PR של קוד בונה את זה, וסוגר את ה-issue כשהוא ממוזג (<button type="button" class="term" data-tip="t-closes"><code>Closes #N</code></button>).</p><div class="scroll"><table><thead>
+<tr><th scope="col">סוג</th><th scope="col">PR אפיון</th><th scope="col">PR קוד</th></tr></thead><tbody>
+<tr><th scope="row">הצעה עם חלק אחד</th><td>אחד</td><td>אחד</td></tr>
+<tr><th scope="row">משימה קטנה</th><td>אין, הוא בתוך ה-PR של הקוד</td><td>אחד, עם הכול</td></tr>
+<tr><th scope="row">הצעה גדולה</th><td>אחד להצעה</td><td>אחד לכל ילד</td></tr>
+<tr><th scope="row">באג</th><td>אין</td><td>אחד</td></tr>
+<tr><th scope="row">ספרינט שלם</th><td>אחד לכל ההצעות שמחכות יחד</td><td>אחד לכל משימה</td></tr>
+</tbody></table></div></section>
 
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 1</span><h3>פתיחה</h3><span class="who human">דולב, או Claude לבקשתו</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <div class="flowline"><span class="label">task</span><span class="arrow">→</span><span class="label c">status:explore</span></div>
-        <div class="flowline"><span class="label">bug</span><span class="arrow">→</span><span class="label c">status:ready-to-execute</span></div>
-        <div class="flowline"><span class="label">area:*</span></div>
-        <p>הצעה לנושא חדש:</p>
-        <div class="flowline"><span class="label h">status:backlog</span></div>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-issue</b>, או טופס <code>task.yml</code> / <code>bug.yml</code> מ-<code>dolev2/.github</code>.</p>
-        <ul><li>milestone הוא הספרינט.</li><li>באג ומשימת <code>process</code> נכנסים תמיד לספרינט הנוכחי.</li><li>תלויות נרשמות כקישורי Blocked by. בפתיחה נבדק גם מי מחכה ל-issue החדש: תלות כזו היא שאלה בחלון.</li><li>כל issue נפתח עם סעיף "בשורה אחת": משפט פשוט על מה שהוא נותן.</li><li>משימה נפתחת רק עם שורת "אפיון:" לחלק פתוח. אין חלק כזה: היא נפתחת כהצעה בבקלוג. משימה פטורה מאפיון נפתחת בלי השורה.</li><li>הצעה מחכה בבקלוג עד שדולב מבקש לה אפיון.</li><li>אין issue פתוח בלי milestone: מה שעוד לא שובץ נכנס לספרינט <code>Triage</code>, וגם issue בלי milestone מהטופס עובר אליו (<code>triage.py</code>). Triage לעולם לא הספרינט הנוכחי, ואף שלב לא עובד עליו. רק דולב מעביר ממנו לספרינט אמיתי.</li><li>השמירה על מטרות הספרינט: <code>sprint-goal-guard.yml</code>, וגם <code>sprint_upkeep.py</code> בכל בחירת משימה ובכל בדיקה של המתזמר, בלי לחכות ל-Actions, בודק את שורת "מטרה בספרינט" בכל פתיחה, כניסה לספרינט, יציאה ממנו, עריכה של הגוף (עריכה של הכותרת בלבד לא מפעילה אותו), פתיחה מחדש, או הוספה או הסרה של התווית <code>bug</code> או <code>process</code> (תווית אחרת לא מפעילה אותו), ואת השורה של כל ה-issues הפתוחים של ספרינט כשהשם או התיאור שלו נערכים, כשהוא נסגר או כשהוא נפתח מחדש. שורה לא תקינה: התווית <code>needs:sprint-goal</code> ותגובה אחת על הסיבה. תקינה: התווית יורדת. שורה מיותרת (Triage, בלי milestone, ספרינט סגור): נמחקת, בלי תגובה.</li><li>את השורה כותב <code>dev-issue</code> בפתיחה, לפי המטרות שבתיאור הספרינט. אין מטרה שמתאימה: דולב מחליט בחלון. לבאג ולמשימת <code>process</code> אין אפשרות "ספרינט אחר", כי הם תמיד בספרינט הנוכחי.</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>עוד אין branch.</p>
-      </div>
-    </div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 2</span><h3>אפיון, ואחריו אותו issue</h3><span class="who claude">Claude, כשדולב מבקש</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <p>אין תווית חדשה. ההצעה נשארת עד המיזוג של האפיון:</p>
-        <div class="flowline"><span class="label h">status:backlog</span></div>
-        <p>חלק אחד: ההצעה עצמה עוברת לתכנון, באותו issue:</p>
-        <div class="flowline"><span class="label h">status:backlog</span><span class="arrow">→</span><span class="label c">status:explore</span></div>
-        <p>כמה חלקים: ההצעה הופכת להורה ונשארת ב-<span class="label h">status:backlog</span>, וכל ילד נפתח ב-<span class="label c">status:explore</span>. ההורה נסגר כשהילד האחרון נסגר, בכל דרך (במיזוג, ידנית או בידי Claude): כ"הושלם", או כ"לא מתוכנן" כשכל הילדים בוטלו. בודקים אותו המתזמר, בחירת המשימה הבאה והמיזוג.</p>
-        <p>חלון מיזוג שנדחה: לא נפתח ולא נסגר כלום, וההצעה נשארת ב-<span class="label h">status:backlog</span>.</p>
-        <p>שינוי באפיון אחרי שכבר נפתחו משימות:</p>
-        <ul><li>חלק שנמחק: ה-issue שלו נסגר כ-not planned.</li><li>חלק שהשתנה: issue שלפני הקוד חוזר ל-<span class="label c">status:explore</span>.</li><li>משימה בקוד או בסקירה נעצרת, ודולב בוחר: להמשיך כמו שהיא, לחזור לתכנון, או לסיים את ה-PR ולפתוח משימה חדשה לשינוי.</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>
-        <ul><li>כותב את <code>docs/specs/&lt;repo&gt;.md</code>: מה כל חלק עושה, ומה המשתמש רואה. בכל חלק כבר שורת <code>**מצב:** פתוח (#N)</code> עם מספר ההצעה.</li><li>מריץ <code>spec_check.py --no-issues</code>, ופותח PR.</li><li>משימה קטנה (חלק אחד, בלי מחיקה ובלי שינוי חוזה): ממשיך באותו branch לתוכנית, לקוד ולבדיקות, ב-PR אחד.</li><li>מי ממזג: ‏PR של הצעה אחת הולך לסוקר שלפני המיזוג, שממזג, מחזיר לתיקון, או מעביר לדולב. לדולב, שמאשר את חלון ההרשאה של המיזוג (<code>dev-ship</code>), הולך PR שעולה כסף (<code>merge_route.py --spec</code>), PR עם כמה שורות <code>Refs</code> (הסוקר צריך issue אחד), ו-PR שהסוקר לא נפתח לו. המיזוג הוא האישור של ה"מה".</li></ul>
-        <p><b class="mono">dev-issue</b>: אחרי המיזוג, <code>dev-ship</code> ממשיך את ההצעה, בלי שאלת אישור. חלק אחד: היא מקבלת שורת "אפיון:" ועוברת לתכנון. כמה חלקים: <code>dev-issue</code> מפרק אותה לילדים. אחר כך הוא מציע את העדכון של ה-issues הקיימים, ברשימה אחת (<code>spec_check.py --changes</code>).</p>
-        <ul><li>תת-issue של ההצעה לכל חלק. בסעיף "הקשר / קישורים" שלו שורת "אפיון:", עם הקובץ והמזהה: <code>docs/specs/&lt;repo&gt;.md S-&lt;n&gt;.&lt;m&gt;</code>.</li><li>milestone לכל ילד: זה שדולב נקב בו, או של ההצעה, או אחד שמתאים לנושא (או חדש בשמו).</li><li>קישורי Blocked by לפי הסדר באפיון. תלות שנראית חסרה: שאלה בחלון.</li><li>החסימות של ההצעה לא זזות: מי שמחכה לה מחכה להורה, וההורה נסגר עם הילד האחרון, בכל דרך שבה נסגר.</li><li>דוח: כל ילד, החלק, ה-milestone, החוסמים ומי מחכה לו. issue שדולב לא רוצה, הוא סוגר.</li><li>שורות "פתוח" כבר במיזוג, עם מספר ההצעה. אין PR שני.</li></ul>
-        <p>ריפו שהותקן לפני הסדר הזה עובר אליו בריצה הבאה של <code>dev-setup</code>, בצעד העברה חדש.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>branch משלו: <code>claude/spec-&lt;slug&gt;</code>, מ-<code>origin/main</code>.</p>
-        <p>ה-PR של הצעה כתוב <code>Refs #N</code>, לא <code>Closes</code>: ההצעה ממשיכה לתכנון ולקוד אחרי המיזוג. ב-PR של כמה הצעות, שורת <code>Refs</code> לכל אחת, ו-<code>dev-ship</code> ממשיך כל אחת לבד.</p>
-        <p>squash merge, כמו כל PR.</p>
-        <p>אין PR של שורות "פתוח": המספר כבר בכתיבה. חלק שנפתח לו issue בלי מספר מקבל את השורה ב-PR האפיון הבא. משימה קטנה: branch אחד, <code>claude/issue-N-&lt;slug&gt;</code>, עם <code>Closes #N</code>.</p>
-      </div>
-    </div>
-    <div class="gate-row"><strong>שער:</strong> פער בין משימה לאפיון רק מזהיר: ב-PR, בטבלת הסטטוס ובסיכום של המתזמר. רק שגיאה בקובץ האפיון עצמו מכשילה את ה-CI. <span class="owner">הכלל המלא: <code>specs.md</code>, "אזהרות במתזמר"</span></div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 3</span><h3>בחירה</h3><span class="who claude">Claude</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <p>לא משתנות.</p>
-        <p>הסקיל רק קורא אותן כדי לנתב.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-next</b>: "מה הבא?"</p>
-        <ul><li>קודם <code>bug</code>, אחר כך משימה עם <code>priority:high</code> (ליד הבחירה: "עדיפות גבוהה"), אחר כך <code>process</code>.</li><li>אחר כך משימה ממטרייה שהתחילה, ובכל קבוצה מה שהכי פחות משימות מחכות לו (<code>rank_issues.py</code>). ליד הבחירה: למה נבחרה.</li><li>בלי רמות סטטוס, על כל הספרינט. ב-dev-code הסדר כולל גם את רמת הסטטוס (שלב 6).</li><li>משימה עם <code>costs-money</code> או <code>paused</code> לא מוצעת, חוץ ממשימה שדולב נקב בשמה. על משימה מושהית שנקב בה, Claude שואל קודם אם להסיר את התווית.</li><li>לפני הניתוב, שער שורת המטרה (S-6.4): issue עם <code>needs:sprint-goal</code> מושלם קודם. שם או נוסח ישן נכתבים מחדש בלי שאלה, ומטרה אחרת נבחרת לפי S-1.85. אין מטרה שמתאימה, או לספרינט אין מטרות: שאלה בחלון. issue מסומן לא יוצא לתכנון או לקוד עד שהשורה תקינה.</li><li>מנתב ל-dev-plan או ל-dev-code, או אומר שזה אצל דולב.</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>אין פעולה.</p>
-        <p><code>audit_sprint.py</code> בודק קישורים חסרים ומעגלים.</p>
-      </div>
-    </div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 4</span><h3>תכנון</h3><span class="who claude">Claude</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <div class="flowline"><span class="label c">explore</span><span class="arrow">→</span><span class="label c">ready-to-execute</span></div>
-        <p>בלי אישור תוכנית: הקוד מתחיל מיד, באותו סשן.</p>
-        <p>או, כשנשארה שאלה שחוסמת:</p>
-        <div class="flowline"><span class="label h">plan-questions</span></div>
-        <p>כך גם משימה ידנית, שרק דולב יכול לבצע (אין ל-Claude גישה): מה שעליו לבדוק כתוב כתיבות סימון, ושום בן או סשן קוד לא לוקח אותה.</p>
-        <p>או, למשימה בלי חלק פתוח באפיון שאינה פטורה:</p>
-        <div class="flowline"><span class="label c">explore</span><span class="arrow">→</span><span class="label h">backlog</span></div>
-        <p>תוכנית שדורשת הוצאה כספית (שירות ענן, API בתשלום, מנוי) מקבלת גם:</p>
-        <div class="flowline"><span class="label h">costs-money</span></div>
-        <p>המשימה מושהית: היא יוצאת מהדירוג של כל הסריקות, עד שדולב מסיר את התווית.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-plan</b>: עד 3 issues בריצה.</p>
-        <ul><li>קורא קודם את החלק באפיון, לפי שורת "אפיון:" של ה-issue.</li><li>כותב Plan מקוצר בגוף ה-issue: "בקצרה" בשלוש שורות (החלק באפיון, כמה משפטים שמספרים את השינוי כסיפור, בהקשר שלו באפיון, וההחלטות שמחכות לדולב), ואחריהן "פירוט טכני". בלי "חוויית משתמש": היא כתובה בחלק באפיון.</li><li>משימה פטורה מאפיון: התוכנית המלאה.</li><li>issue בלי חלק פתוח באפיון, ואינו באג ולא פטור: לא מקבל תוכנית, וחוזר לבקלוג כהצעה: ב-milestone של הספרינט המתזמר כותב לו אפיון, ואחרת "תכתוב אפיון ל-#N".</li><li>באג שחזר לתכנון (מוחק או משנה חוזה): התוכנית המלאה.</li><li>שאלות נרשמות כתיבות סימון.</li><li>מוסיף יומן שינויים, ולא מוחק אותו.</li><li>תוכנית בלי שאלה פתוחה: שורה בצ'אט, ומיד dev-code על אותה משימה. כמה משימות בריצה: אחת אחרי השנייה, כל אחת עם PR משלה.</li><li>החלטה שמשימות אחרות ימשיכו לפיה (כלי, ארכיטקטורה, כלל עבודה): טיוטה בתת-כותרת "החלטה רוחבית", שדולב מאשר בסקירה של ה-PR.</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>יוצר את ה-branch ב-remote, בלי checkout.</p>
-        <p>קורא קוד ישר מ-<code>origin/main</code>: <code>git show</code>, <code>git grep</code>.</p>
-      </div>
-    </div>
-    <div class="gate-row"><strong>שער:</strong> issue חסום ב-Blocked by לא מתוכנן: dev-plan מדלג עליו ומדווח במה הוא חסום. החלטה בחוסם יכולה לשנות את מבנה הקבצים, והתוכנית מתיישנת. issue שדולב נקב בשמו מתוכנן רק בבקשה מפורשת שלו. משימה בלי חלק פתוח באפיון ובלי פטור לא מתוכננת: היא חוזרת לבקלוג. <span class="owner">הכלל המלא: <code>dependencies.md</code>, "תלויות" · <code>specs.md</code>, "issue בלי אפיון" ו"מי פטור מאפיון"</span></div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 5</span><h3>שאלות</h3><span class="who human">דולב</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <p>עונה על שאלה:</p>
-        <div class="flowline"><span class="label h">plan-questions</span><span class="arrow">→</span><span class="label c">explore</span></div>
-        <p>אין אישור תוכנית. מי שרוצה לעצור משימה לפני הקוד משהה אותה:</p>
-        <div class="flowline"><span class="label h">paused</span></div>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p>ההחלטה של דולב. תשובה מחזירה ל-dev-plan.</p>
-        <p>כשדולב בצ'אט, dev-plan שואל את השאלות בחלון השאלות, עם ההמלצה ראשונה. תשובה בחלון ממשיכה את התכנון באותה ריצה, והקוד מתחיל אחריה בלי שאלת אישור. תשובה ב-GitHub חוזרת בסריקה הבאה של dev-plan, באותו מסלול.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>אין פעולה.</p>
-        <p>ה-branch מחכה ב-remote, ריק.</p>
-      </div>
-    </div>
-    <div class="gate-row"><strong>שער:</strong> שאלה פתוחה היא העצירה היחידה בין התוכנית לקוד. האפיון מאושר במיזוג שלו, והקוד בסקירה: בידי דולב, או בידי הסוקר שלפני המיזוג כשה-PR לא הולך לדולב. issue שעוד נושא את התווית הישנה <code>waiting-approval</code> מטופל כמוכן לביצוע. <span class="owner">הכלל המלא: <code>pipeline.md</code>, "התוכנית היא לא שער" · <code>specs.md</code>, "באג"</span></div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 6</span><h3>קוד</h3><span class="who claude">Claude</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <div class="flowline"><span class="label c">ready-to-execute</span><span class="arrow">→</span><span class="label h">in-review</span></div>
-        <p>תיקון (<code>needs-repair</code>), ואחריו באג, נלקחים לפני משימה חדשה. אחריהם משימה עם <code>priority:high</code>, גם מעל רמת הסטטוס.</p>
-        <p>אחר כך רמת הסטטוס: תוכנית מוכנה לפני תוכנית לכתוב. בתוך הרמה קודם <code>process</code>, ואז משימה ממטרייה שהתחילה, ובכל קבוצה מה שהכי פחות משימות מחכות לו.</p>
-        <p>משימה עם <code>costs-money</code> או <code>paused</code> יוצאת מהדירוג, חוץ ממשימה שדולב נקב בשמה. את <code>paused</code> שמים ומסירים רק בהחלטה של דולב: הוא שם בעצמו, או מבקש מ-Claude. אם אמר למה, Claude כותב את הסיבה בתגובה שמתחילה ב-<code>סיבת השהיה:</code>. דולב מבקש משימה מושהית במספר: לפני שמשהו מתחיל, Claude שואל בחלון, עם הסיבה, אם להסיר את <code>paused</code>, להמשיך בלי להסיר, או לא להתחיל.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-code</b>: issue אחד בדיוק בריצה. המשימות שריצה אחת של dev-plan תכננה נכתבות אחת אחרי השנייה באותו סשן, כל אחת עם PR משלה.</p>
-        <ul><li>מממש את התוכנית ומוסיף טסט לכל שינוי.</li><li>באותו PR: שורת מצב <code>Done (#N)</code> מתחת לכותרת של החלק באפיון, ואז <code>spec_check.py --toc</code> (תוכן העניינים מראה את המצב) ו-<code>--no-issues</code>.</li><li>חלק עם כמה משימות (<code>פתוח (#12, #13)</code>): המשימה מוחקת רק את המספר שלה, והאחרונה כותבת Done. ילד של פירוק כותב Done עם המספר שלו, וילד של פיצול כותב Done עם מספר ההורה רק כשהוא האחרון. באג מצביע על החלק שהוא שובר, ולא מסמן כלום.</li><li>יש בתוכנית "החלטה רוחבית": כותב ממנה דף ב-<code>docs/decisions/</code> באותו PR, והכלל שנשען עליה מפנה אליו.</li><li>באג בלי Plan: כותב קודם תוכנית מקוצרת. באג שמשנה חוזה או מוחק חוזר לתכנון.</li><li>חלוקה לסוכנים רק כשב-Plan יש "עבודה במקביל".</li><li>עובר על הפיצ'ר בדפדפן מול חוויית המשתמש שבחלק באפיון (או בתוכנית), במחשב ובטלפון. בסשן ענן: ב-Playwright.</li><li>מוסר PR עם קישור לאפליקציית הסקירה. בסשן ענן: האפליקציה רצה בסשן.</li><li>במסירה: קישור לשינויים ב-PR בראש ההודעה, צילומי מסך בצ'אט (מחשב, ובסשן ענן גם טלפון). אין צילום: שורה שאומרת למה. אחרי מפת השינויים, בלוק <code>diff</code> לכל קובץ MD שהשתנה, עד 150 שורות (<code>md_diff.py</code>). גם במסירה של PR אפיון.</li><li>משימות המשך, תחת הכותרת הקבועה <code>#### משימות המשך</code> בהערת המסירה: לכל אחת סעיף שמתחיל בסוג שלה, מוצר (ממצא של הסקירה או של הבדיקה בדפדפן מחוץ לתוכנית) או תהליך (משימת תהליך ממה שקרה בריצה, עם מקור, ב-claude-config). אין: "אין משימות המשך". כל אחת שאלה בחלון משלה לפני המיזוג, אחת בכל פעם, אחרי חיפוש משימה דומה, עם המלצה על ספרינט לפי המטרה שלו, וכמה משימות נכנסו לספרינט הנוכחי אחרי שהתחיל: להוסיף למשימה הדומה, לבקלוג בספרינט המומלץ, לבקלוג ב-Triage, לדחות, או ניסוח אחר. אישור פותח הצעה בבקלוג, ושום כלל לא משתנה עד שה-PR שלה ממוזג. בלי אדם בצ'אט: הצעה בבקלוג, ב-Triage.</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>worktree, commits, ואז <code>fetch</code> + <code>rebase origin/main</code>.</p>
-        <p>רק אחרי ה-rebase: lint וכל הבדיקות, push ו-PR.</p><p>שינוי בסקיל (ב-claude-config): גם תרחישי הסקיל, <code>evals/run.py</code>. כל תרחיש רץ על המודל של הסקיל שלו בטבלה של <code>models.md</code>.</p><p>בתוך ספרינט התרחישים לא רצים ב-PR, אלא פעם אחת בסוף הספרינט, חוץ מבקשה של דולב ב-PR מסוים ומהחריגים של נוהל הבדיקות.</p>
-      </div>
-    </div>
-    <div class="gate-row"><strong>שערים:</strong> issue חסום ב-Blocked by, או משימת מטריה עם sub-issue פתוח, או התנגשות ב-rebase (חוץ מהתנגשות רק בתוכן העניינים של אפיון, שנפתרת לבד): עוצרים ומדווחים. 3 PRים או יותר ממתינים לסקירה: Claude שואל את דולב, וממשיך רק על "כן" מפורש. גם PR שדולב כבר סקר ועוד לא ביקש למזג נספר בשער ה-3. תיקון פטור ממנו, ובן של המתזמר מדלג עליו: המתזמר בודק לפניו. <span class="owner">הכלל המלא: <code>git-flow.md</code>, "כמה issues בריצה אחת" · <code>dependencies.md</code>, "תלויות" · <code>rules/git.md</code>, "לפני push או PR"</span></div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 7</span><h3>סקירה</h3><span class="who human">דולב, או הסוקר שלפני המיזוג</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <p>נדרש תיקון:</p>
-        <div class="flowline"><span class="label c">needs-repair</span></div>
-        <p>תקין: דולב מאשר את חלון ההרשאה של המיזוג, או מבקש בצ'אט "תמזג את #N". בשרשור של פרויקט Claude זה אותו חלון, ואישור קבוע בהוראות הפרויקט ממזג PR שעבר סקירה נקייה, חוץ מאפיון.</p>
-        <p>מיזוג של הסוקר שלפני המיזוג עובר בלי חלון, רק כשהשומר מכיר אותו: סשן שנפתח כסוקר של ה-PR, מיזוג נעוץ ל-head, אישור על אותו head, ו-PR שלא הולך לדולב.</p>
-        <p>דחייה בחלון: נשאר ב-<code>in-review</code>, והמיזוג לא חוזר מעצמו.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p>דולב בודק את ה-PR ואת האפליקציה שרצה מה-worktree.</p>
-        <p>תיקון חוזר ל-dev-code, ופטור משער ה-3.</p>
-        <p>בסוף המסירה, dev-code שואל קודם על משימות ההמשך, אחת בכל חלון. אחר כך, כשה-CI ירוק ואין תיבה לא מסומנת, הוא כותב בצ'אט למה ה-PR הגיע לדולב ושהחלון שקופץ הוא שאלת המיזוג, ומריץ את <code>dev-ship</code>. בלי אדם בצ'אט אין מיזוג.</p><p>מה הולך לדולב (<code>merge_route.py</code>): משימה שעולה כסף, משימת המשך שהוא עוד לא החליט עליה, או issue בלי הערת מסירה. כל השאר הולך לסוקר שלפני המיזוג (S-1.99): בסוף המסירה dev-code פותח סשן סוקר נפרד, שקורא את ה-PR מול התוכנית והאפיון בלי לשנות אותו. תקין: ממזג בעצמו. סטייה שאפשר לתקן: <code>needs-repair</code> עם הסיבה בסקירה. שני סבבי תיקון, או סטייה שמשנה את התוכנית: עובר לדולב. הסוקר לא נפתח: ה-PR הולך לדולב, עם שורה שאומרת למה. ההחלטה על משימת המשך נרשמת בשורה קבועה בתגובה אחרי הבחירה, ומשימה שנפתחה ב-Triage בלי אדם בצ'אט עוד לא נשאלה.</p>
-        <p>תיקון דולב מבקש במילים בצ'אט: עובר ל-<code>needs-repair</code>, וסבב התיקון מתחיל באותו סשן.</p><p>הסלמה (S-1.105): שלב קידוד שנתקע (בדיקות אדומות פעמיים, באג שהסוקר מצא, או סבב תיקון של דולב) ממשיך על המודל החזק, בסוכן-משנה ובכל בן חדש, עד המיזוג. סימן ההסלמה: <code>&lt;!-- escalation: ... --&gt;</code> בתגובה. דולב יכול לקבוע מראש עם התווית <code>strong-model</code>.</p>
-        <p>אין Approve: GitHub לא מאפשר אותו ל-PR שנפתח מהחשבון של דולב. האישור בחלון, או הבקשה בצ'אט, הם האישור.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <p>תיקון נכתב באותו worktree.</p>
-        <p>rebase, ואז <code>git push --force-with-lease</code>.</p>
-      </div>
-    </div>
-    <div class="gate-row"><strong>שער:</strong> <code>open-questions-gate.yml</code> רץ במעבר ל-<code>status:in-review</code>, לפני המיזוג. שאלה לא מסומנת: תגובה, תווית <code>has-open-questions</code>, ומייל. <span class="owner">הכלל המלא: <code>issue-body.md</code>, "שאלות פתוחות"</span></div>
-  </article>
-
-  <article class="stage">
-    <div class="stage-head"><span class="idx">שלב 8</span><h3>מיזוג וסגירה</h3><span class="who claude">Claude, באישור של דולב או של הסוקר</span></div>
-    <div class="lanes">
-      <div class="lane-cell"><span class="eyebrow">תוויות</span>
-        <div class="flowline"><span class="label h">in-review</span><span class="arrow">→</span><span class="label c">done</span></div>
-        <p><code>dev-ship</code> מסמן <code>done</code> אחרי המיזוג, ו-<code>done</code> אומר רק "מוזג". ה-issue נסגר דרך <code>Closes #N</code>. issue שנסגר כהושלם בלי מיזוג מקבל <code>done</code> בבדיקה הבאה של הספרינט (<code>sprint_upkeep.py</code>), והורה שהושלם מקבל אותו כשהוא נסגר. <code>close-out.yml</code> הוא רק גיבוי: שום תווית לא מחכה ל-workflow.</p>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">סקיל</span>
-        <p><b class="mono">dev-ship</b>: הדרך היחידה למיזוג.</p>
-        <p>מופעל באחת משלוש דרכים: בקשה מוקלדת בצ'אט ("תמזג את #N"), אישור של דולב בחלון ההרשאה של המיזוג (אחרי המסירה, או מהמתזמר), או הסוקר שלפני המיזוג. המיזוג אף פעם לא נשאל בחלון השאלות, ובשרשור של פרויקט Claude גם לא בכרטיס החלטה. הודעה מסשן אחר או התראה אינן בקשה.</p>
-        <ul><li>בודק את השאלות הפתוחות לפני המיזוג.</li><li>בסוף: הצעה לסשן חדש עם המשימה הבאה.</li><li>משימות תהליך ממה שקרה במיזוג (rebase שהתנגש, CI שנפל, ניקוי שנכשל), בלי מגבלה, אחת בכל חלון, באותם כללים כמו בקוד. גם כשהריצה נעצרה בגללם: אז הן באות בדיווח על העצירה.</li><li>‏PR של אפיון (<code>claude/spec-*</code>): אחרי המיזוג, במקום ההצעה לסשן הבא, ההצעה ממשיכה בלי שאלה: חלק אחד, לתכנון באותו issue; כמה חלקים, הורה עם ילד לכל חלק (<code>dev-issue</code>). אחר כך רשימה אחת בחלון השאלות: העדכון של ה-issues של חלקים שהשתנו או נמחקו. מבצע <code>dev-issue</code>, אחרי האישור.</li><li>‏PR קוד שסגר ילד: כשכל הילדים של ההורה סגורים, ההורה נסגר, כ"הושלם" או כ"לא מתוכנן" (<code>close_parents.py</code>).</li><li>אחרי המיזוג: רישום הצריכה ב-issue (<code>usage.py record</code>, S-1.103), ובכל 30 מיזוגים מבט לאחור על טבלת המודלים, שפותח הצעה בבקלוג (<code>lookback.py</code>, S-1.107).</li></ul>
-      </div>
-      <div class="lane-cell"><span class="eyebrow">git</span>
-        <ul><li>rebase על ה-branch הראשי, ואז הבדיקות.</li><li>push, ואז פותחים PR או משתמשים בפתוח.</li><li>מחכים ל-CI. כשדגל החיוב דולק לא מחכים, וההודעה שלפני חלון המיזוג אומרת "ה-CI לא רץ: החיוב חסום".</li><li>לא MERGEABLE: חוזרים ל-rebase.</li><li>squash merge.</li><li>ניקוי: האפליקציה, ה-worktree, ה-branch המקומי.</li><li>ה-branch ב-GitHub נמחק בהגדרה Automatically delete head branches. כבויה: מציעים <code>gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true</code>, וב-403 נותנים לדולב את דף ההגדרות (בענן לא נבדק, #251).</li></ul>
-        <span class="owner">הכלל המלא: <code>git-flow.md</code>, "מוסכמת branches ו-PR"</span>
-      </div>
-    </div>
-  </article>
-</section>
-
-<section aria-labelledby="elsewhere-h">
-  <h2 id="elsewhere-h">מה לא בעמוד הזה, ואיפה כתוב</h2>
-  <p>העמוד מראה שלבים, תוויות, שערים ומי מחליט. כל נושא אחר כתוב אצל הבעלים שלו, ושם משתנה כשהוא משתנה.</p>
-  <ul>
-    <li><strong>התבנית והפורמט של כל שלב:</strong> <span class="owner"><code>issue-body.md</code></span></li>
-    <li><strong>מה קורה ב-git:</strong> branch, worktree, rebase ו-squash. <span class="owner"><code>git-flow.md</code></span></li>
-    <li><strong>מחשב או ענן:</strong> מה שונה בענן ומה נשאר למחשב. <span class="owner"><code>cloud.md</code> · <code>env/cloud.md</code></span></li>
-    <li><strong>המתזמר:</strong> ספרינט שלם מסשן אחד. <span class="owner"><code>orchestrate.md</code></span></li>
-    <li><strong>כללי git שחלים תמיד:</strong> מה נאכף ואיך. <span class="owner"><code>rules/git.md</code></span></li>
-  </ul>
-</section>
-
+<div class="two" style="margin-top:68px">
+<section id="bugs"><h2>מה קורה עם באגים</h2><p class="intro">באג מדלג על האפיון ועל התכנון, כי כבר ידוע איך הדבר אמור לעבוד.</p><ul class="list">
+<li>הבאג נכנס תמיד לספרינט הנוכחי, והוא ראשון בתור כשבוחרים משימה.</li>
+<li>יש לו PR אחד, של קוד, והמיזוג סוגר את ה-issue.</li>
+<li>אם לא ברור מה הבאג, Claude שואל את דולב לפני שהוא נוגע בקוד.</li>
+<li>אם התיקון מוחק קובץ, יכולת או נתונים, משנה <button type="button" class="term" data-tip="t-contract">חוזה</button> או מוסיף תלות, הבאג עובר קודם לתכנון מלא.</li>
+</ul></section>
+<section id="decides"><h2>איפה דולב מחליט</h2><ul class="list">
+<li><strong>אילו רעיונות בונים.</strong> בלי בקשה שלו, או שיוך לספרינט, לא נכתב אפיון.</li>
+<li><strong>מה התשובה לשאלה פתוחה.</strong> ‏Claude לא ממציא מחיר, ערך או כלל עסקי.</li>
+<li><strong>מיזוג של מה שמגיע אליו.</strong> דחייה משאירה את ה-PR פתוח.</li>
+<li><strong>כסף, השהיה ועדיפות.</strong> רק הוא מאשר הוצאה, משהה משימה או מקדים אותה.</li>
+</ul></section>
 </div>
+
+<section id="labels"><h2>התוויות: של מי התור עכשיו</h2><p class="intro">לכל משימה או באג פתוחים יש <button type="button" class="term" data-tip="t-label">תווית</button> מצב אחת. היא לבדה אומרת מי צריך לזוז.</p><div class="scroll"><table><thead>
+<tr><th scope="col">תווית</th><th scope="col">מה זה אומר</th><th scope="col">של מי התור</th></tr></thead><tbody>
+<tr><td><code class="chip">status:backlog</code></td><td>הצעה שמחכה לאישור, או הורה שהילדים שלו בעבודה</td><td><span class=turn>דולב</span></td></tr>
+<tr><td><code class="chip">status:explore</code></td><td>מחכה לתכנון</td><td>Claude</td></tr>
+<tr><td><code class="chip">status:plan-questions</code></td><td>Claude שאל שאלה</td><td><span class=turn>דולב</span></td></tr>
+<tr><td><code class="chip">status:ready-to-execute</code></td><td>מוכן לקוד</td><td>Claude</td></tr>
+<tr><td><code class="chip">status:in-review</code></td><td>יש PR פתוח שמחכה לסקירה</td><td>הסוקר או דולב</td></tr>
+<tr><td><code class="chip">status:needs-repair</code></td><td>הסקירה ביקשה תיקון</td><td>Claude</td></tr>
+<tr><td><code class="chip">status:done</code></td><td>ממוזג וסגור</td><td>אף אחד</td></tr>
+</tbody></table></div>
+ <details><summary>תוויות נוספות</summary><ul class="labs">
+<li><code class="chip">priority:high</code> <span>דולב רוצה את המשימה קודם.</span></li>
+<li><code class="chip">paused</code> <span>דולב השהה את המשימה. אף סקיל לא מציע אותה.</span></li>
+<li><code class="chip">costs-money</code> <span>המשימה דורשת הוצאה, ומחכה לאישור של דולב.</span></li>
+<li><code class="chip">process</code> <span>משימה על דרך העבודה עצמה, ולא על המוצר.</span></li>
+<li><code class="chip">needs:sprint-goal</code> <span>לא ברור לאיזו מטרה של הספרינט המשימה שייכת.</span></li>
+<li><code class="chip">has-open-questions</code> <span>נשארה שאלה לא מסומנת ב-issue או ב-PR.</span></li>
+</ul></details></section>
+
+<section id="skills"><h2>עשרת הסקילים</h2><p class="intro"><button type="button" class="term" data-tip="t-skill">סקיל</button> הוא הוראת עבודה קבועה ש-Claude פועל לפיה. לכל שלב בדרך יש סקיל אחד שאחראי עליו.</p>
+ <h3 class="sub">לאורך הדרך של ה-issue</h3><ul class="cards">
+<li class="card" id="sk-dev-issue"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-issue/SKILL.md" target="_blank" rel="noopener">dev-issue</a></h4><p>פותח issue בפורמט קבוע: רעיון, משימה, באג, או ילדים של הצעה גדולה.</p><dl><div><dt>אומרים לו</dt><dd>"תפתח משימה"</dd></div><div><dt>עוצר אם</dt><dd>הוא מציע issue שלא ביקשו ממנו.</dd></div><div><dt>אף פעם לא</dt><dd>ממציא ערכים או כללים שחסרים.</dd></div></dl><button type="button" class="show" data-show="dev-issue">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-spec"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-spec/SKILL.md" target="_blank" rel="noopener">dev-spec</a></h4><p>כותב מה בונים ולמה, ופותח PR אפיון.</p><dl><div><dt>אומרים לו</dt><dd>"תכתוב אפיון ל-#12"</dd></div><div><dt>עוצר אם</dt><dd>חסרה החלטה של דולב.</dd></div><div><dt>אף פעם לא</dt><dd>מתחיל בלי אישור של הרעיון.</dd></div></dl><button type="button" class="show" data-show="dev-spec">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-plan"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-plan/SKILL.md" target="_blank" rel="noopener">dev-plan</a></h4><p>חוקר את הקוד וכותב ב-issue איך בונים.</p><dl><div><dt>אומרים לו</dt><dd>"תתכנן את #12"</dd></div><div><dt>עוצר אם</dt><dd>יש שאלה פתוחה, או issue אחר שחוסם.</dd></div><div><dt>אף פעם לא</dt><dd>כותב קוד.</dd></div></dl><button type="button" class="show" data-show="dev-plan">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-code"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-code/SKILL.md" target="_blank" rel="noopener">dev-code</a></h4><p>כותב קוד ובדיקות למשימה אחת, ופותח PR קוד.</p><dl><div><dt>אומרים לו</dt><dd>"תממש את #12"</dd></div><div><dt>עוצר אם</dt><dd>יש התנגשות, או שכבר 3 PR-ים מחכים לסקירה.</dd></div><div><dt>אף פעם לא</dt><dd>ממזג.</dd></div></dl><button type="button" class="show" data-show="dev-code">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-merge-review"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-merge-review/SKILL.md" target="_blank" rel="noopener">dev-merge-review</a></h4><p>קורא PR מוכן בעיניים טריות, ומחליט מה קורה איתו.</p><dl><div><dt>אומרים לו</dt><dd>כלום, הוא נפתח לבד</dd></div><div><dt>עוצר אם</dt><dd>משהו לא ברור. אז ה-PR עובר לדולב.</dd></div><div><dt>אף פעם לא</dt><dd>כותב או מתקן קוד.</dd></div></dl><button type="button" class="show" data-show="dev-merge-review">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-ship"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-ship/SKILL.md" target="_blank" rel="noopener">dev-ship</a></h4><p>ממזג, סוגר את ה-issue ומנקה. הדרך היחידה ל-<code>main</code>.</p><dl><div><dt>אומרים לו</dt><dd>"תמזג את #12"</dd></div><div><dt>עוצר אם</dt><dd>בדיקה נכשלה, יש התנגשות או שאלה פתוחה.</dd></div><div><dt>אף פעם לא</dt><dd>ממזג בלי אישור של דולב או של הסוקר.</dd></div></dl><button type="button" class="show" data-show="dev-ship">איפה הוא במפה</button></li>
+</ul>
+ <h3 class="sub">ניהול הספרינט וההתקנה</h3><ul class="cards">
+<li class="card" id="sk-dev-sprint-plan"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-sprint-plan/SKILL.md" target="_blank" rel="noopener">dev-sprint-plan</a></h4><p>בודק את הספרינט לפני שמתחילים, ומציע תיקונים.</p><dl><div><dt>אומרים לו</dt><dd>"תתכנן את הספרינט"</dd></div><div><dt>עוצר אם</dt><dd>הדוח מוכן, ודולב צריך לבחור.</dd></div><div><dt>אף פעם לא</dt><dd>משנה משהו לפני שדולב בחר.</dd></div></dl><button type="button" class="show" data-show="dev-sprint-plan">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-orchestrate"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-orchestrate/SKILL.md" target="_blank" rel="noopener">dev-orchestrate</a></h4><p>מריץ ספרינט שלם, עם סשן נפרד לכל משימה.</p><dl><div><dt>אומרים לו</dt><dd>"תריץ את הספרינט"</dd></div><div><dt>עוצר אם</dt><dd>3 PR-ים מחכים לסקירה: הוא שואל לפני שמתחיל קוד חדש. גם כשנגמרה מכסת השימוש.</dd></div><div><dt>אף פעם לא</dt><dd>מחליט במקום דולב.</dd></div></dl><button type="button" class="show" data-show="dev-orchestrate">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-next"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-next/SKILL.md" target="_blank" rel="noopener">dev-next</a></h4><p>בוחר את המשימה הבאה בספרינט ומתחיל אותה.</p><dl><div><dt>אומרים לו</dt><dd>"מה הבא?"</dd></div><div><dt>עוצר אם</dt><dd>המשימה הראשונה בתור מחכה לדולב.</dd></div><div><dt>אף פעם לא</dt><dd>בוחר משימה חסומה או מושהית.</dd></div></dl><button type="button" class="show" data-show="dev-next">איפה הוא במפה</button></li>
+<li class="card" id="sk-dev-setup"><h4><a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/SKILL.md" target="_blank" rel="noopener">dev-setup</a></h4><p>מתקין את הצינור בריפו: תוויות, טפסים ובדיקות.</p><dl><div><dt>אומרים לו</dt><dd>"תתקין את הצינור"</dd></div><div><dt>עוצר אם</dt><dd>הרשימה מוכנה, ודולב צריך לאשר.</dd></div><div><dt>אף פעם לא</dt><dd>דורס קובץ קיים.</dd></div></dl><button type="button" class="show" data-show="dev-setup">איפה הוא במפה</button></li>
+</ul></section>
+
+<section id="example"><h2>דוגמה אמיתית: issue ‏#749</h2><p class="intro">ב-6 בדצמבר 2026 נפתחה ההצעה "issue אחד לכל חייו". היא עברה את כל המסלול של חלק אחד בשעה ו-49 דקות, עם שני PR-ים. השעות לפי שעון ישראל.</p><ol class="log">
+<li><time>17:05</time><span class="ev">ההצעה נפתחה <a href="https://github.com/dolev2/claude-config/issues/749" target=_blank rel=noopener>issue ‏#749</a></span><code class="chip">backlog</code></li>
+<li><time>17:36</time><span class="ev">נפתח PR אפיון <a href="https://github.com/dolev2/claude-config/pull/751" target=_blank rel=noopener>PR ‏#751</a></span></li>
+<li><time>17:49</time><span class="ev">האפיון מוזג, ואותו issue עבר לתכנון</span><code class="chip">explore</code></li>
+<li><time>17:54</time><span class="ev">התוכנית מוכנה, בלי שאלות</span><code class="chip">ready-to-execute</code></li>
+<li><time>18:14</time><span class="ev">נפתח PR קוד, עם 65 קבצים <a href="https://github.com/dolev2/claude-config/pull/755" target=_blank rel=noopener>PR ‏#755</a></span></li>
+<li><time>18:22</time><span class="ev">נמסר לסקירה</span><code class="chip">in-review</code></li>
+<li><time>18:54</time><span class="ev">הקוד מוזג, וה-issue נסגר</span><code class="chip">done</code></li>
+</ol></section>
+
+<footer><p>המקור לכל כלל נמצא ב-<a href="https://github.com/dolev2/claude-config" target="_blank" rel="noopener">claude-config</a>.</p></footer>
+</main>
+<div id="tips" hidden>
+<div id="n-idea"><strong class="tt">רעיון, משימה או באג</strong><p>כאן ה-issue נולד. דולב אומר מה הוא רוצה, ו-Claude פותח issue בפורמט קבוע, עם סעיפים, תוויות וספרינט.</p><details><summary>הפרטים הטכניים</summary><p>רעיון נפתח ב-<code>status:backlog</code>, ובאג ב-<code>status:ready-to-execute</code>. משימה שכבר יש לה חלק פתוח באפיון נפתחת ישר ב-<code>status:explore</code>.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/who-opens-issues.md" target="_blank" rel="noopener"><code>who-opens-issues.md</code></a></p></details></div>
+<div id="n-backlog"><strong class="tt">ההצעה מחכה</strong><p>הצעה היא רעיון שעוד לא אושר. היא מחכה עד שדולב מבקש לה אפיון, או מכניס אותה לספרינט.</p><details><summary>הפרטים הטכניים</summary><p>ברירת המחדל היא ה-milestone ‏<code>Triage</code>. ההצעה נשארת ב-<code>status:backlog</code> גם בזמן שהאפיון שלה נכתב.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener"><code>specs.md</code></a></p></details></div>
+<div id="n-spec"><strong class="tt">כתיבת האפיון</strong><p>Claude כותב מה בונים ולמה: מה המשתמש רואה בכל מצב, ומה לא נכלל. התוצאה היא PR ראשון, בלי קוד.</p><details><summary>הפרטים הטכניים</summary><p>ה-branch הוא <code>claude/spec-&lt;slug&gt;</code>, וב-PR כתוב <code>Refs #N</code>. לכל חלק יש מזהה קבוע, כמו S-1.102. כמה הצעות יכולות להיכנס ל-PR אפיון אחד.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener"><code>specs.md</code></a></p></details></div>
+<div id="n-specok"><strong class="tt">האפיון ממוזג</strong><p>המיזוג הוא האישור של ה"מה". סוקר נפרד בודק שהאפיון תואם למה שהוחלט, או שדולב מאשר בעצמו.</p><details><summary>הפרטים הטכניים</summary><p>ה-PR הזה לא סוגר את ה-issue. ‏<code>dev-ship</code> ממזג, ואז מזיז את ההצעה הלאה.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/merge-review-spec.md" target="_blank" rel="noopener"><code>merge-review-spec.md</code></a></p></details></div>
+<div id="n-parts"><strong class="tt">כמה חלקים יצאו?</strong><p>חלק אחד: אותו issue ממשיך לתכנון. כמה חלקים: ההצעה הופכת ל-issue הורה, ולכל חלק נפתח issue משלו.</p><details><summary>הפרטים הטכניים</summary><p>המעבר אוטומטי, בלי שאלת אישור נוספת: האפיון כבר אושר.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener"><code>specs.md</code></a></p></details></div>
+<div id="n-parent"><strong class="tt">הורה וילדים</strong><p>ההצעה נשארת פתוחה כהורה. כל ילד הוא issue רגיל, שעובר תכנון, קוד וסקירה בעצמו. ההורה נסגר עם הילד האחרון.</p><details><summary>הפרטים הטכניים</summary><p>כל ילד נפתח ב-<code>status:explore</code>. מי שחיכה להצעה ממשיך לחכות להורה, עד שכל הילדים נסגרים.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/specs.md" target="_blank" rel="noopener"><code>specs.md</code></a></p></details></div>
+<div id="n-plan"><strong class="tt">תכנון</strong><p>Claude חוקר את הקוד וכותב בגוף ה-issue איך בונים ואילו בדיקות צריך. דולב לא צריך לאשר את התוכנית.</p><details><summary>הפרטים הטכניים</summary><p>עד 3 משימות בכל ריצה. משימה שחסומה על ידי issue פתוח מדולגת. משימה בלי חלק באפיון חוזרת לבקלוג, אלא אם היא פטורה.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener"><code>pipeline.md</code></a></p></details></div>
+<div id="n-ask"><strong class="tt">דולב עונה על שאלה</strong><p>חסר מידע שרק דולב יודע. Claude שואל במקום לנחש, והעבודה מחכה לתשובה.</p><details><summary>הפרטים הטכניים</summary><p>אחרי התשובה ה-issue חוזר ל-<code>status:explore</code>, והתוכנית מתעדכנת. גם באג לא ברור מגיע לכאן.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener"><code>pipeline.md</code></a></p></details></div>
+<div id="n-code"><strong class="tt">קוד ובדיקות</strong><p>Claude כותב את הקוד ואת הבדיקות, מריץ אותן, ופותח PR של קוד. משימה אחת בכל ריצה.</p><details><summary>הפרטים הטכניים</summary><p>עובד בעותק נפרד של הריפו, ב-branch ‏<code>claude/issue-N-&lt;slug&gt;</code>. לפני ה-PR הוא מתעדכן מול <code>main</code>, והתנגשות עוצרת אותו. אחר כך: CI, סוקר לקריאה בלבד, ובדיקה בדפדפן כשיש מסך.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/git-flow.md" target="_blank" rel="noopener"><code>git-flow.md</code></a></p></details></div>
+<div id="n-repair"><strong class="tt">תיקון</strong><p>הסקירה מצאה משהו לתקן. Claude מתקן באותו PR, והוא חוזר לסקירה.</p><details><summary>הפרטים הטכניים</summary><p>תיקון לא נספר במגבלה של 3 PR-ים שמחכים לסקירה.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/git-flow.md" target="_blank" rel="noopener"><code>git-flow.md</code></a></p></details></div>
+<div id="n-review"><strong class="tt">סקירה</strong><p>Claude אחר, שלא כתב את הקוד, קורא את ה-PR מול האפיון והתוכנית. הוא ממזג, מחזיר לתיקון, או מעביר לדולב.</p><details><summary>הפרטים הטכניים</summary><p>זה סשן נפרד. הוא דורש CI תקין ושאין שאלה פתוחה, ולא כותב קוד בעצמו.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener"><code>pipeline.md</code></a></p></details></div>
+<div id="n-dolev"><strong class="tt">דולב מחליט על המיזוג</strong><p>רק חלק מה-PR-ים מגיעים לדולב. הוא מאשר, מבקש תיקון, או משאיר את ה-PR פתוח.</p><details><summary>הפרטים הטכניים</summary><p>הגעה לדולב: המשימה עולה כסף, יש משימת המשך שלא הוחלט עליה, הערת המסירה חסרה או לא תקינה, או שהסוקר לא רץ או העביר אליו. האישור הוא חלון ההרשאה של המיזוג, או "תמזג את #N".</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener"><code>pipeline.md</code></a></p></details></div>
+<div id="n-ship"><strong class="tt">מיזוג וניקוי</strong><p>הדרך היחידה להכניס קוד ל-<code>main</code>. ‏Claude ממזג, סוגר את ה-issue ומנקה את עותק העבודה.</p><details><summary>הפרטים הטכניים</summary><p>כל ה-PR נכנס כ-commit אחד (squash). בדיקה שנכשלת, התנגשות או שאלה פתוחה עוצרות את המיזוג.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/git-flow.md" target="_blank" rel="noopener"><code>git-flow.md</code></a></p></details></div>
+<div id="n-done"><strong class="tt">גמור</strong><p>ה-issue סגור, והקוד ב-<code>main</code>. אם זה היה הילד האחרון, גם ההורה נסגר.</p><details><summary>הפרטים הטכניים</summary><p>משימות המשך שעלו בדרך נפתחות כהצעות חדשות בבקלוג. דולב נשאל קודם, וכשהוא לא בצ'אט הן מחכות לו ב-<code>Triage</code>.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/follow-ups.md" target="_blank" rel="noopener"><code>follow-ups.md</code></a></p></details></div>
+<div id="n-splan"><strong class="tt">תכנון הספרינט</strong><p>לפני שמתחילים, Claude בודק את המטרות, הסדר והתלויות, ומציע תיקונים. הוא משנה רק את מה שדולב בחר.</p><details><summary>הפרטים הטכניים</summary><p>ספרינט הוא milestone ב-GitHub. הנוכחי הוא הפתוח עם המספר הנמוך ביותר שיש בו issues פתוחים, חוץ מ-<code>Triage</code>.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/pipeline.md" target="_blank" rel="noopener"><code>pipeline.md</code></a></p></details></div>
+<div id="n-orch"><strong class="tt">המתזמר</strong><p>סשן אחד מנהל את כל הספרינט: פותח סשן נפרד לכל משימה, בודק מה קרה, ומביא לדולב את כל השאלות בחלון אחד.</p><details><summary>הפרטים הטכניים</summary><p>עד 3 סשנים במקביל. קודם נכתבים האפיונים שמחכים, וסוקר אחד עובד בכל פעם. בסוף הספרינט רצה בדיקה מלאה של הסקילים, אם משהו שמוזג נגע בהם.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/orchestrate.md" target="_blank" rel="noopener"><code>orchestrate.md</code></a></p></details></div>
+<div id="n-next"><strong class="tt">בחירת המשימה הבאה</strong><p>כשעובדים על משימה אחת בכל פעם, Claude בוחר מהספרינט את הבאה בתור, אומר למה, ומתחיל אותה.</p><details><summary>הפרטים הטכניים</summary><p>הסדר: באג, <code>priority:high</code>, משימת תהליך, המשך של הורה שהתחיל, ואז השאר. בכל קבוצה קודמת המשימה שהכי פחות אחרות מחכות לה.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/dependencies.md" target="_blank" rel="noopener"><code>dependencies.md</code></a></p></details></div>
+<div id="n-setup"><strong class="tt">התקנה בריפו חדש</strong><p>פעם אחת בכל ריפו: מתקין את התוויות, הטפסים והבדיקות, כדי ששאר הסקילים יעבדו בו.</p><details><summary>הפרטים הטכניים</summary><p>קבצים קיימים לא נדרסים. הכול מוצג לדולב לפני שנכתב.</p><p>הכלל המלא: <a href="https://github.com/dolev2/claude-config/blob/main/skills/dev-setup/reference/setup.md" target="_blank" rel="noopener"><code>setup.md</code></a></p></details></div>
+<div id="e-new"><strong class="tt">הצעה</strong><p>רעיון חדש נכנס לבקלוג. עוד לא עובדים עליו.</p></div>
+<div id="e-bug"><strong class="tt">באג: ישר לקוד</strong><p>לבאג אין אפיון ואין שלב תכנון. הוא נכנס לספרינט הנוכחי ומוכן לקוד מיד.</p></div>
+<div id="e-ask"><strong class="tt">דולב מבקש אפיון</strong><p>זה האישור של הרעיון. דולב כותב "תכתוב אפיון ל-#N", או משייך את ההצעה לספרינט.</p></div>
+<div id="e-specpr"><strong class="tt">PR אפיון</strong><p>ה-PR הראשון. יש בו רק טקסט: מה בונים ולמה. הוא לא סוגר את ה-issue.</p></div>
+<div id="e-small"><strong class="tt">משימה קטנה: הכול ב-PR אחד</strong><p>כשהמשימה קטנה, האפיון, התוכנית, הקוד והבדיקות נכנסים ל-PR אחד, שסוגר את ה-issue.</p></div>
+<div id="e-single"><strong class="tt">חלק אחד</strong><p>אותו issue ממשיך הלאה, ועובר מ-<code>backlog</code> ל-<code>explore</code>.</p></div>
+<div id="e-many"><strong class="tt">כמה חלקים</strong><p>נפתח issue לכל חלק, וההצעה הופכת להורה שלהם.</p></div>
+<div id="e-child"><strong class="tt">כל ילד</strong><p>כל ילד עובר מכאן את הדרך בעצמו, עם PR קוד משלו.</p></div>
+<div id="e-q"><strong class="tt">יש שאלה</strong><p>Claude עוצר רק כשחסר מידע שרק דולב יודע.</p></div>
+<div id="e-a"><strong class="tt">תשובה</strong><p>התשובה מחזירה את ה-issue לתכנון, והתוכנית מתעדכנת.</p></div>
+<div id="e-wide"><strong class="tt">באג רחב או לא ברור</strong><p>תיקון שמוחק משהו, משנה חוזה או מוסיף תלות חוזר לתכנון מלא. באג לא ברור מחכה קודם לתשובה של דולב.</p></div>
+<div id="e-go"><strong class="tt">אין שאלה: מתחיל מיד</strong><p>אין אישור תוכנית. כשאין שאלה פתוחה, הקוד מתחיל באותו סשן.</p></div>
+<div id="e-codepr"><strong class="tt">PR קוד</strong><p>ה-PR שבונה את הדבר. כתוב בו <code>Closes #N</code>, ולכן המיזוג שלו סוגר את ה-issue.</p></div>
+<div id="e-fix"><strong class="tt">צריך תיקון</strong><p>הסוקר כותב מה לא בסדר, וה-issue חוזר ל-Claude.</p></div>
+<div id="e-todolev"><strong class="tt">עובר לדולב</strong><p>רק כשהמשימה עולה כסף, כשיש החלטה פתוחה, או כשהסוקר לא רץ או לא בטוח.</p></div>
+<div id="e-yes"><strong class="tt">מאשר</strong><p>דולב מאשר את חלון ההרשאה, או כותב "תמזג את #N". בלי זה ה-PR נשאר בסקירה.</p></div>
+<div id="e-ok"><strong class="tt">הסוקר אישר</strong><p>הכול תואם לאפיון ולתוכנית, והבדיקות עוברות. הסוקר ממזג בלי לחכות לדולב.</p></div>
+<div id="e-close"><strong class="tt">נסגר</strong><p>המיזוג סוגר את ה-issue, והתווית הופכת ל-<code>status:done</code>.</p></div>
+<div id="e-last"><strong class="tt">הילד האחרון</strong><p>כשהילד האחרון נסגר, ההורה נסגר איתו.</p></div>
+<div id="e-run"><strong class="tt">כן, תריץ</strong><p>בסוף התכנון Claude שואל אם להריץ את הספרינט. אפשר גם לומר "תריץ את הספרינט".</p></div>
+<div id="t-issue"><strong class="tt">issue</strong><p>כרטיס ב-GitHub שמתאר דבר אחד שצריך לעשות. כאן הוא מלווה את העבודה מהרעיון ועד הסוף.</p></div>
+<div id="t-pr"><strong class="tt">PR (Pull Request)</strong><p>בקשה להכניס שינוי לפרויקט. אפשר לקרוא אותו ולבדוק אותו לפני שהוא נכנס.</p></div>
+<div id="t-spec"><strong class="tt">אפיון</strong><p>מסמך שאומר מה בונים ולמה, במילים של המשתמש. הוא לא אומר איך.</p></div>
+<div id="t-plan"><strong class="tt">תוכנית</strong><p>ההסבר איך בונים: אילו קבצים משתנים ואילו בדיקות צריך. נכתבת בתוך ה-issue.</p></div>
+<div id="t-refs"><strong class="tt">Refs #N</strong><p>שורה ב-PR שמקשרת ל-issue מספר N בלי לסגור אותו.</p></div>
+<div id="t-closes"><strong class="tt">Closes #N</strong><p>שורה ב-PR שגורמת ל-GitHub לסגור את issue מספר N ברגע המיזוג.</p></div>
+<div id="t-label"><strong class="tt">תווית</strong><p>מילה צבעונית על issue ב-GitHub. תוויות שמתחילות ב-<code>status:</code> אומרות באיזה שלב הוא.</p></div>
+<div id="t-skill"><strong class="tt">סקיל</strong><p>קובץ הוראות ש-Claude טוען כשהוא מגיע לשלב מסוים, כדי לעבוד תמיד באותה דרך.</p></div>
+<div id="t-contract"><strong class="tt">חוזה</strong><p>ההסכמה בין שני חלקים של המערכת: מה אחד שולח ומה השני מצפה לקבל.</p></div></div>
+<div id="pop" popover="manual" role="dialog" tabindex="-1"><button type="button" class="x" aria-label="סגירה">×</button><div class="body"></div></div>
+<script>
+{
+  const root = document.documentElement, map = document.querySelector(".map"), pop = document.getElementById("pop");
+  const body = pop.querySelector(".body"), parts = [...map.querySelectorAll("[data-p]")];
+  root.classList.add("js");
+
+  // Routes: every box and arrow lists the routes it is always on (data-p) and sometimes on (data-s).
+  const clearHits = () => map.querySelectorAll(".hit").forEach(n => n.classList.remove("hit"));
+  function setRoute(route) {
+    clearHits();
+    for (const el of parts) {
+      const has = key => (el.dataset[key] || "").split(" ").includes(route);
+      const on = route === "all" ? !(el.dataset.s && !el.dataset.p) : has("p"), side = !on && (route === "all" || has("s"));
+      el.classList.toggle("on", on && route !== "all");
+      el.classList.toggle("side", side);
+      el.classList.toggle("off", !on && !side);
+    }
+    document.querySelectorAll(".steps").forEach(s => s.hidden = route !== "all" && s.id !== "steps-" + route);
+  }
+  document.querySelectorAll("[name=path]").forEach(r => r.addEventListener("change", () => { hide(); setRoute(r.value); }));
+
+  // One explanation box for boxes, arrows and terms: hover shows it, a click keeps it open.
+  let owner = null, pinned = false, timer = 0;
+  function show(el, pin) {
+    clearTimeout(timer);
+    if (owner) owner.removeAttribute("aria-expanded");
+    owner = el; pinned = pin;
+    body.innerHTML = document.getElementById(el.dataset.tip).innerHTML;
+    pop.setAttribute("aria-label", body.querySelector(".tt").textContent);
+    pop.classList.toggle("pinned", pin);
+    if (!pop.matches(":popover-open")) pop.showPopover();
+    place();
+    if (pin) { el.setAttribute("aria-expanded", "true"); pop.focus({ preventScroll: true }); }
+  }
+  function place() {
+    pop.style.cssText = "";
+    if (innerWidth > 700) {
+      const a = owner.getBoundingClientRect(), p = pop.getBoundingClientRect();
+      const left = Math.max(12, Math.min(a.left + a.width / 2 - p.width / 2, innerWidth - p.width - 12));
+      const below = a.bottom + 10, top = below + p.height < innerHeight - 8 ? below : Math.max(8, a.top - p.height - 10);
+      pop.style.left = left + "px"; pop.style.top = top + "px";
+    }
+  }
+  function hide(back) {
+    clearTimeout(timer);
+    if (pop.matches(":popover-open")) pop.hidePopover();
+    if (owner) { owner.removeAttribute("aria-expanded"); if (back) owner.focus({ preventScroll: true }); }
+    owner = null; pinned = false;
+  }
+  document.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("click", () => pinned && owner === el ? hide(true) : show(el, true));
+    el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(() => show(el, false), 180); } });
+    el.addEventListener("pointerleave", () => { if (!pinned) { clearTimeout(timer); timer = setTimeout(hide, 160); } });
+  });
+  pop.addEventListener("pointerenter", () => clearTimeout(timer));
+  pop.addEventListener("pointerleave", () => { if (!pinned) timer = setTimeout(hide, 160); });
+  pop.addEventListener("click", e => { if (!pinned && e.target.closest("summary")) { pinned = true; pop.classList.add("pinned"); } });
+  // Opening the technical details makes the box taller: place it again.
+  pop.addEventListener("toggle", e => { if (owner && e.target !== pop) place(); }, true);
+  addEventListener("resize", () => { if (owner) place(); });
+  pop.querySelector(".x").addEventListener("click", () => hide(true));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && owner) hide(pinned); });
+  document.addEventListener("pointerdown", e => { if (pinned && !pop.contains(e.target) && !e.target.closest("[data-tip]")) hide(); });
+  addEventListener("scroll", () => { if (owner) pinned ? place() : hide(); }, { passive: true });
+
+  // A skill card marks its boxes on the full map.
+  document.querySelectorAll(".show").forEach(b => b.addEventListener("click", () => {
+    document.querySelector("[name=path][value=all]").checked = true;
+    setRoute("all");
+    const hits = [...map.querySelectorAll(".node")].filter(n => n.dataset.skill.split(" ").includes(b.dataset.show));
+    hits.forEach(n => n.classList.add("hit"));
+    hits[0].focus({ preventScroll: true });
+    hits[0].scrollIntoView({ block: "center" });
+  }));
+  setRoute(document.querySelector("[name=path]:checked").value);
+}
+</script>
+</body>
+</html>
