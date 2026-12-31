@@ -148,7 +148,7 @@ def line_mismatches(issues: list[SprintIssue]) -> list[Finding]:
 
 
 def reasons_with_refs(issues: list[SprintIssue]) -> list[Finding]:
-    """A number inside a reason is not counted as a blocker, so it is named (S-1.134)."""
+    """A number in a reason is not counted as a blocker, so it is named (S-1.134)."""
     return [
         Finding("REASON-REF", [i.number], refs(i.reason_refs))
         for i in issues
