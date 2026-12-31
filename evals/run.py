@@ -5,9 +5,12 @@ fake gh first on PATH, and runs `claude plugin eval` on it, one run per case and
 one per model group (S-1.106). Which cases run follows the files changed against
 origin/main (S-1.81): a covered skill runs
 its own tag, a changed case runs itself, a change in skills/dev-setup/reference/ or in
-the runner (anything in evals/ but the cases, the guide and the runner's tests) runs
-them all. Only the chosen cases are copied into the plugin. Linux and cloud only: Bash
-in a case needs the sandbox (bubblewrap and socat).
+the runner (anything in evals/ but the cases, the guide and the runner's tests, and
+doc_map.json too) runs them all. A change in skills/dev-setup/reference/ runs the skills
+doc_map.json lists for that document; a document it does not list runs them all
+(S-1.93). --case runs the named cases whatever the diff. Only the chosen cases are
+copied into the plugin. Linux and cloud only: Bash in a case needs the sandbox
+(bubblewrap and socat).
 The decision: docs/decisions/183-skill-evals.md.
 
 Exit codes: 0 every chosen case ran and passed (or nothing to run), 1 a case failed,
@@ -59,7 +62,13 @@ SKILLS = (
 # folder: dev-setup's folder is also the pipeline's shared home (scripts, actions,
 # templates), so only its SKILL.md, the text the cases test, selects them (S-1.125).
 SKILL_PATHS = {"dev-setup": ("skills/dev-setup/SKILL.md",)}
-RUN_ALL = ("skills/dev-setup/reference/",)
+REFERENCE_DIR = "skills/dev-setup/reference/"
+# Pipeline document -> the covered skills that read it (S-1.93). An empty list: no skill
+# reads it, so a change in it runs nothing. A document not in it runs every skill.
+DOC_MAP = EVALS / "doc_map.json"
+# How many cases `claude plugin eval` runs at once in one run (-j, 1 to 8). 1 until the
+# end-of-sprint measurement of S-1.93 sets it (reference/tests.md).
+CONCURRENCY = 1
 CASES_DIR = "evals/cases/"
 HOLDOUT_DIR = "evals/holdout/"
 # What in evals/ no case reads: the guide, the runner's tests and what only they use.
@@ -154,6 +163,7 @@ class Selection(NamedTuple):
     tags: list[str]
     cases: list[str]
     reason: str  # why nothing runs, when both are empty
+    why: dict[str, str] = {}  # the file that chose each skill (S-1.93)
 
 
 def is_tool_side(path: str) -> bool:
@@ -169,8 +179,13 @@ def case_folder(path: str) -> str | None:
     return rest.split("/")[0] if "/" in rest else None
 
 
+def load_doc_map() -> dict[str, list[str]]:
+    """The pipeline documents and the skills that read each (evals/doc_map.json)."""
+    return json.loads(DOC_MAP.read_text(encoding="utf-8"))
+
+
 def selection_for(files: list[str]) -> Selection:
-    """The cases these changed files run (S-1.81), and why when there are none."""
+    """The cases these changed files run (S-1.81, S-1.93), and why none when empty."""
     evals_files = [f for f in files if f.startswith("evals/")]
     holdout = [f for f in evals_files if f.startswith(HOLDOUT_DIR)]
     in_cases = [f for f in evals_files if f.startswith(CASES_DIR)]
@@ -182,17 +197,29 @@ def selection_for(files: list[str]) -> Selection:
         and not is_tool_side(f)
         and not (f in in_cases and case_folder(f))
     ]
-    if runner or any(f.startswith(RUN_ALL) for f in files):
-        return Selection(list(SKILLS), [], "")
-    tags = [
-        s
-        for s in SKILLS
-        if any(f.startswith(SKILL_PATHS.get(s, (f"skills/{s}/",))) for f in files)
-    ]
+    if runner:
+        return Selection(list(SKILLS), [], "", {s: runner[0] for s in SKILLS})
+    docs = [f for f in files if f.startswith(REFERENCE_DIR)]
+    doc_map = load_doc_map() if docs else {}
+    unmapped = [f for f in docs if f[len(REFERENCE_DIR) :] not in doc_map]
+    if unmapped:
+        return Selection(list(SKILLS), [], "", {s: unmapped[0] for s in SKILLS})
+    why: dict[str, str] = {}
+    for doc in docs:
+        for skill in doc_map[doc[len(REFERENCE_DIR) :]]:
+            why.setdefault(skill, doc)
+    for skill in SKILLS:
+        own = SKILL_PATHS.get(skill, (f"skills/{skill}/",))
+        changed = [f for f in files if f.startswith(own)]
+        if changed:
+            why[skill] = changed[0]
+    tags = [s for s in SKILLS if s in why]
     cases = sorted({case_folder(f) for f in in_cases})
     if tags or cases:
-        return Selection(tags, cases, "")
-    if holdout and len(holdout) == len(evals_files):
+        return Selection(tags, cases, "", why)
+    if docs:
+        reason = "השינוי נוגע רק במסמכי צינור שאף סקיל מכוסה לא קורא"
+    elif holdout and len(holdout) == len(evals_files):
         reason = "השינוי נוגע רק בסט השמור, שרץ ב---holdout"
     elif holdout:
         reason = "השינוי נוגע רק במדריך, בבדיקות של כלי ההרצה ובסט השמור"
@@ -402,6 +429,26 @@ class Group(NamedTuple):
     table_model: str | None  # what the table gives these cases, when overridden
 
 
+def chosen_reasons(
+    names: list[str], selection: Selection, cases_dir: Path
+) -> list[str]:
+    """One line per skill that runs: how many cases, and what chose it (S-1.93)."""
+    by_folder = {
+        case_header(y)[0]: y.parent.name for y in cases_dir.glob("*/case.yaml")
+    }
+    lines: dict[str, list[str]] = {}
+    for name in names:
+        lines.setdefault(skill_of(name, SKILLS), []).append(name)
+    out = []
+    for skill, skill_names in lines.items():
+        why = selection.why.get(skill)
+        if not why:
+            own = [by_folder.get(n, n) for n in skill_names]
+            why = "התרחיש שהשתנה: " + ", ".join(f for f in own if f in selection.cases)
+        out.append(f"נבחר {skill}: {len(skill_names)} תרחישים, לפי {why}")
+    return out
+
+
 def table_row(skill: str) -> dict | None:
     """The row of the models table a skill's cases run on, or None for no row."""
     key = SKILL_ROWS.get(skill)
@@ -480,6 +527,7 @@ def eval_command(
     command += ["--allow-tools", "Bash", "Write", "Edit", *WORKTREE_GRANTS]
     if (plugin / ".mcp.json").exists():
         command += ["--allow-real-servers", "--allow-tools", SESSIONS_TOOLS]
+    command += ["--concurrency", str(args.concurrency)]
     if args.case:
         command += ["--case", args.case]
     return command
@@ -523,6 +571,13 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     parser.add_argument("--case", help="only the cases whose name matches this glob")
     parser.add_argument(
+        "--concurrency",
+        type=int,
+        choices=range(1, 9),
+        default=CONCURRENCY,
+        help="cases run at once in each run, 1 to 8 (S-1.93)",
+    )
+    parser.add_argument(
         "--max-cost-usd", type=float, default=DEFAULT_CEILING_USD, help="cost ceiling"
     )
     parser.add_argument(
@@ -538,11 +593,12 @@ def main(argv: list[str] | None = None) -> int:
     """Pick the cases, run them, and print one line per skill."""
     args = parse_args(argv)
     try:
-        selection = (
-            Selection(list(SKILLS), [], "")
-            if args.all or args.holdout
-            else selection_for(changed_files(args.base))
-        )
+        # --case names its cases, so the diff does not choose them (S-1.93).
+        if args.all or args.holdout or args.case:
+            why = "--all" if args.all else "--holdout" if args.holdout else "הבקשה בשמו"
+            selection = Selection(list(SKILLS), [], "", {s: why for s in SKILLS})
+        else:
+            selection = selection_for(changed_files(args.base))
     except BaseMissingError:
         print(f"לא הורץ: אין {args.base} להשוואה. הריצו git fetch, או --all.")
         return 2
@@ -576,13 +632,16 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(work)
         return 0
     chosen = [name for _, _, names in plans for name in names]
+    why_lines = chosen_reasons(chosen, selection, cases_dir)
     if args.dry_run:
         for group, plugin, _ in plans:
             print(" ".join(eval_command(plugin, args, group.model)))
             print(group_note(group, args.model))
+        print("\n".join(why_lines))
         print(f"תרחישים: {', '.join(chosen)}")
         shutil.rmtree(work)
         return 0
+    print("\n".join(why_lines))
     print(
         f"מריץ: {', '.join(chosen)}{' (הסט השמור)' if args.holdout else ''}",
         flush=True,

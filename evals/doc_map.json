@@ -1,0 +1,230 @@
+{
+ "after-merge.md": [
+  "dev-ship"
+ ],
+ "base-details.md": [
+  "dev-code"
+ ],
+ "board.md": [
+  "dev-setup"
+ ],
+ "bug-without-plan.md": [
+  "dev-code"
+ ],
+ "chat-decisions.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "cloud.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-merge-review",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "dependencies.md": [
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "diagram.md": [],
+ "drift.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-setup",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "follow-ups.md": [
+  "dev-code",
+  "dev-issue",
+  "dev-orchestrate"
+ ],
+ "git-flow.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-next",
+  "dev-setup",
+  "dev-spec",
+  "dev-orchestrate"
+ ],
+ "handoff.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-spec"
+ ],
+ "issue-body.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-merge-review",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "issue-lifecycle-en.html": [],
+ "issue-lifecycle.html": [],
+ "merge-review-spec.md": [
+  "dev-merge-review"
+ ],
+ "models.md": [
+  "dev-code",
+  "dev-plan",
+  "dev-orchestrate"
+ ],
+ "orchestrate-local.md": [
+  "dev-orchestrate"
+ ],
+ "orchestrate-project.md": [
+  "dev-orchestrate"
+ ],
+ "orchestrate-spec.md": [
+  "dev-spec",
+  "dev-orchestrate"
+ ],
+ "orchestrate.md": [
+  "dev-orchestrate"
+ ],
+ "orient.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-spec",
+  "dev-sprint-plan"
+ ],
+ "owners.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-merge-review",
+  "dev-setup",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "parallel.md": [
+  "dev-code"
+ ],
+ "params.md": [
+  "dev-plan",
+  "dev-orchestrate"
+ ],
+ "pipeline.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-merge-review",
+  "dev-setup",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "plan-child-before-code.md": [
+  "dev-plan"
+ ],
+ "plan-revision.md": [
+  "dev-plan"
+ ],
+ "process-tasks.md": [
+  "dev-ship",
+  "dev-issue",
+  "dev-orchestrate"
+ ],
+ "protect-main.md": [
+  "dev-setup"
+ ],
+ "repo-files.md": [
+  "dev-setup"
+ ],
+ "review-app.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-setup"
+ ],
+ "reviewer-merge.md": [
+  "dev-ship"
+ ],
+ "setup.md": [
+  "dev-issue",
+  "dev-setup"
+ ],
+ "spec-breakdown.md": [
+  "dev-issue"
+ ],
+ "spec-change-update.md": [
+  "dev-issue"
+ ],
+ "spec-pr-after-merge.md": [
+  "dev-ship",
+  "dev-orchestrate"
+ ],
+ "spec-small-task.md": [
+  "dev-spec"
+ ],
+ "specs.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-plan",
+  "dev-issue",
+  "dev-next",
+  "dev-merge-review",
+  "dev-setup",
+  "dev-spec",
+  "dev-sprint-plan",
+  "dev-orchestrate"
+ ],
+ "sprint-end-audit.md": [
+  "dev-orchestrate"
+ ],
+ "sprint-end-evals.md": [
+  "dev-orchestrate"
+ ],
+ "tests.md": [
+  "dev-ship",
+  "dev-code",
+  "dev-merge-review",
+  "dev-setup",
+  "dev-spec"
+ ],
+ "usage.md": [
+  "dev-ship",
+  "dev-plan"
+ ],
+ "ux.md": [
+  "dev-code",
+  "dev-plan",
+  "dev-spec"
+ ],
+ "wait-ci.md": [
+  "dev-code",
+  "dev-merge-review",
+  "dev-spec"
+ ],
+ "web-guidance.md": [
+  "dev-code"
+ ]
+}
