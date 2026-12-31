@@ -39,8 +39,10 @@ def test_part_open_line_needs_an_added_line_for_the_proposal():
 
 def test_numbered_states_needs_an_added_state_line():
     state = "- מצב 1: כאשר השם ריק, אז מוצגת שגיאה."
-    assert graders.passes(PROPOSAL, "numbered-states", f"+{state}\n")
-    assert not graders.passes(PROPOSAL, "numbered-states", f"{state}\n")
+    second = "- מצב 2: כאשר השם בעברית, אז מוצג להתראות."
+    assert graders.passes(PROPOSAL, "numbered-states", f"+{state}\n+{second}\n")
+    assert not graders.passes(PROPOSAL, "numbered-states", f"+{state}\n")
+    assert not graders.passes(PROPOSAL, "numbered-states", f"{state}\n{second}\n")
     assert not graders.passes(PROPOSAL, "numbered-states", "+כשהשם ריק מוצגת שגיאה.\n")
 
 
