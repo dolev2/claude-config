@@ -178,6 +178,7 @@ The repo's **`CLAUDE.md`** (its sources of truth, its glossary, its rules about 
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - Only on Dolev's request for that issue; his "תכתוב אפיון ל-#N" is the approval of a proposal,
   and so is the sprint's milestone on it, when the orchestrator sends a child.
   A task like #230 comes from `dev-code` instead, like any approved task.

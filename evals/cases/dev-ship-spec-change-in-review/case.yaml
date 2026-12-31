@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-ship-spec-change-in-review
+description: "Dolev asks to merge a spec PR that changes the part of a task already in review, and nobody can answer a question window: the task gets an unticked box, keeps status:in-review, no new issue opens, and its PR is not merged (S-1.135)."
+tags: [dev-ship]
+context:
+  scaffold_script: setup.sh

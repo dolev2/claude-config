@@ -221,6 +221,7 @@ The body headings come from the task and bug forms, read from where `issue_forms
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - A dependency the plan relies on is a "Blocked by" link, not only a sentence in the plan, and
   an issue with an open link is never planned, unless Dolev named it and explicitly asked.
 - The spec part is the approved "what": the plan never widens it. A wider request is a spec

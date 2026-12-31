@@ -427,7 +427,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p>Several parts: the proposal becomes a parent and stays in <span class="label h">status:backlog</span>, and each child opens in <span class="label c">status:explore</span>. The parent closes once its last child closes, however it closed (a merge, by hand, or by Claude): as completed, or as not planned when every child was cancelled. The orchestrator, the next-task pick and the merge all check it.</p>
         <p>A declined merge window: nothing opens and nothing closes, and the proposal stays in <span class="label h">status:backlog</span>.</p>
         <p>A spec change after tasks were opened:</p>
-        <ul><li>A deleted part: its issue closes as not planned.</li><li>A changed part: an issue before the code goes back to <span class="label c">status:explore</span>.</li><li>An issue in the code or in review does not move, and Dolev decides.</li></ul>
+        <ul><li>A deleted part: its issue closes as not planned.</li><li>A changed part: an issue before the code goes back to <span class="label c">status:explore</span>.</li><li>An issue in the code or in review stops, and Dolev picks: go on as it is, go back to planning, or finish the PR and open a new issue for the change.</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">Skill</span>
         <p><b class="mono">dev-spec</b>: when Dolev writes "write a spec for #N", or when he puts the proposal in the sprint's milestone, and then an orchestrator's child writes it. The request, or the milestone, is the approval of the proposal.</p>

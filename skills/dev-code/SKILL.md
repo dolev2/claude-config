@@ -64,6 +64,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
    (`python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <N> --ref origin/<default>`; a bug with
    no short plan yet: `... spec_part.py <file> <S-x.y> --ref origin/<default>`, with the ids of
    the related task's line; `reference/specs.md`, "קריאת האפיון").
+   A `finish-by-part` comment on the issue: read the part with `--ref <sha>` of that line instead.
    A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
    row `search` (`reference/models.md`).
 
@@ -221,6 +222,7 @@ hand-off of step 11 does the same in this session.
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - Never merge here; the merge is `dev-ship`'s, on Dolev's typed request for that issue or his
   approval in the permission window after the run of S-3.13 (step 11).
 - Never switch branches in the shared working copy; code is written in a worktree (in a
