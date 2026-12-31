@@ -8,6 +8,7 @@ them.
 """
 
 import re
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -18,25 +19,28 @@ REFERENCE = ROOT / "skills" / "dev-setup" / "reference"
 
 PAGES = ("issue-lifecycle.html", "issue-lifecycle-en.html")
 SHAPE_TAGS = ("h1", "h2", "h3", "h4", "h5", "h6", "li", "tr")
+MAP_ATTRIBUTES = ("data-tip", "data-p", "data-s", "data-skill", "data-show")
 
 
 class PageShape(HTMLParser):
-    """Counts a page's headings, list items, table rows and rule cards, and its ids."""
+    """Counts a page's headings, list items and table rows, its ids and its map."""
 
     def __init__(self):
         super().__init__()
-        self.counts = dict.fromkeys([*SHAPE_TAGS, "rule"], 0)
+        self.counts = dict.fromkeys(SHAPE_TAGS, 0)
         self.ids: list[str] = []
+        # The routes of each box and arrow, and the explanation each one opens.
+        self.map: list[tuple] = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         if tag in self.counts:
             self.counts[tag] += 1
-        # The exact class word: class="rules" is the container, not a card.
-        if "rule" in (attributes.get("class") or "").split():
-            self.counts["rule"] += 1
         if attributes.get("id"):
             self.ids.append(attributes["id"])
+        marks = tuple(attributes.get(name) for name in MAP_ATTRIBUTES)
+        if any(mark is not None for mark in marks):
+            self.map.append(marks)
 
 
 def page_shape(html: str) -> PageShape:
@@ -55,6 +59,10 @@ def shape_gaps(hebrew: str, english: str) -> list[str]:
     ]
     if he.ids != en.ids:
         gaps.append(f"ids: {he.ids} in {PAGES[0]}, {en.ids} in {PAGES[1]}")
+    he_map, en_map = Counter(he.map), Counter(en.map)
+    if he_map != en_map:
+        only_he, only_en = list(he_map - en_map), list(en_map - he_map)
+        gaps.append(f"map: {only_he} in {PAGES[0]}, {only_en} in {PAGES[1]}")
     return gaps
 
 
@@ -68,15 +76,21 @@ def test_the_two_lifecycle_pages_have_the_same_shape():
 
 
 def test_page_shape_catches_a_missing_item_and_a_changed_id():
-    page = '<h2 id="a">x</h2><ul class="rules"><li class="rule">1</li><li>2</li></ul>'
+    page = '<h2 id="a">x</h2><ul><li>1</li><li>2</li></ul>'
     assert shape_gaps(page, page) == []
     gaps = shape_gaps(page, page.replace("<li>2</li>", ""))
     assert gaps == [f"li: 2 in {PAGES[0]}, 1 in {PAGES[1]}"]
     assert shape_gaps(page, page.replace('id="a"', 'id="b"'))[0].startswith("ids:")
-    # class="rules" is the container: only the exact class word counts as a card.
-    assert page_shape(page).counts["rule"] == 1
-    gaps = shape_gaps(page, page.replace('<li class="rule">', "<li>"))
-    assert gaps == [f"rule: 1 in {PAGES[0]}, 0 in {PAGES[1]}"]
+
+
+def test_page_shape_catches_a_box_on_another_route_and_allows_another_order():
+    box = '<button data-tip="n-plan" data-p="one big" data-s="bug">x</button>'
+    term = '<button data-tip="t-issue">issue</button>'
+    # A sentence may put its terms in another order in the other language.
+    assert shape_gaps(box + term, term + box) == []
+    gaps = shape_gaps(box, box.replace('data-s="bug"', 'data-s=""'))
+    assert len(gaps) == 1
+    assert gaps[0].startswith("map:")
 
 
 # Single-line run: steps only; a "run: |" block would read as the command "|".
