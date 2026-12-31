@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dev-plan-exempt-repo
+description: "A repo marked exempt from specs: a task with no spec line is planned, and does not go back to the backlog (S-1.136)."
+tags: [dev-plan]
+context:
+  scaffold_script: setup.sh

@@ -8,6 +8,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import spec_exempt  # noqa: E402
 import sprint_proposals  # noqa: E402
 
 GATE_BODY = (
@@ -279,3 +280,27 @@ def test_a_spec_pr_with_a_proposal_not_ready_is_no_row(other):
     """One proposal of the PR still written or asked about holds the whole PR."""
     found = [review(3, 40), review(4, 40, other)]
     assert sprint_proposals.spec_merge_queue(found, "f", clean) == []
+
+
+def test_an_exempt_proposal_gets_no_spec_child():
+    nodes = [node(1, labels=("process",)), node(2)]
+    exempt = spec_exempt.rule("o/r", "")
+    found, _ = sprint_proposals.proposals(
+        nodes, "W1", [], lambda number: [], exempt=exempt
+    )
+    assert [(p["number"], p["stage"]) for p in found] == [(1, "exempt"), (2, "waiting")]
+    dispatch, _ = sprint_proposals.spec_split(found, "docs/specs/r.md")
+    assert [row["numbers"] for row in dispatch] == [[2]]
+
+
+@pytest.mark.parametrize(
+    ("prs", "claimed", "parts", "expected"),
+    [
+        ([], False, None, "exempt"),
+        ([], True, None, "writing"),
+        ([], False, ["S-1.1"], "breakdown"),
+        ([pr()], False, None, "review"),
+    ],
+)
+def test_the_stage_of_an_exempt_proposal(prs, claimed, parts, expected):
+    assert sprint_proposals.stage(prs, claimed, parts, True)[0] == expected

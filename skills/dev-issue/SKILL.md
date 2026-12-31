@@ -84,14 +84,15 @@ function names. dolev-hub shows it in the sprint's progress, and `issue_body.one
 it. In a breakdown it comes from the part's first sentence. It is a section a person may edit,
 so later rewrites keep it as it is (`reference/issue-body.md`).
 
-**The `אפיון:` line** names the part the task implements (the format: `$HOME/.claude/docs/specs/README.md`). **A task opens only with this line, to an open part** (`reference/specs.md`, "מתי נכתב אפיון"): read the spec in `docs/specs/` on `origin/<default>` and find the part. This holds for every task, a manual task included; a bug, a backlog idea, a follow-up task, an umbrella and a decision are not tasks here.
+**The `אפיון:` line** names the part the task implements (the format: `$HOME/.claude/docs/specs/README.md`). **A task opens only with this line, to an open part** (`reference/specs.md`, "מתי נכתב אפיון"): read the spec in `docs/specs/` on `origin/<default>` and find the part. This holds for every task, a manual task included, but an exempt one; a bug, a backlog idea, a follow-up task, an umbrella and a decision are not tasks here.
+**An exempt task** (`reference/specs.md`, "מי פטור מאפיון": a marked repo, `spec_exempt.py` with no number; a process task outside claude-config; a manual task) opens without the line, as in step 3, and the report says "משימה, פטורה מאפיון: <why>".
 1. **An open part fits:** the line names it, and the task opens as in step 3.
-2. **No open part fits, or the task changes a part that is already Done:** it opens as a backlog idea instead (`status:backlog`, the `Triage` milestone, no `אפיון:` line), and the report of step 5 offers "תכתוב אפיון ל-#N". A change to a Done part is first a change to the spec.
+2. **No open part fits** (not an exempt task)**, or the task changes a part that is already Done:** it opens as a backlog idea instead (`status:backlog`, the `Triage` milestone, no `אפיון:` line), and the report of step 5 offers "תכתוב אפיון ל-#N". A change to a Done part is first a change to the spec.
 
 **The `מטרה בספרינט:` line:** every issue that opens with a milestone says which goal of that sprint it serves, as `מטרה בספרינט: <milestone> · <n>. <goal>`, the goal's words as the milestone's description has them. Where the line goes, how the goal is chosen, a bug's line, and what to do when no goal fits: `reference/pipeline.md`, "מטרות הספרינט". In `Triage`: no line. An issue that opens with no line says so in the report of step 5.
 
-The list of step 1, or the report of step 5, shows which of the two each item is: "משימה (S-x.y)", or "הצעה בבקלוג: אין חלק".
-`dev-plan` sends a task without an open part back to the backlog, so a task opened without
+The list of step 1, or the report of step 5, shows which each item is: "משימה (S-x.y)", "משימה, פטורה מאפיון", or "הצעה בבקלוג: אין חלק".
+`dev-plan` sends any other task without an open part back to the backlog, so a task opened without
 the line only waits there.
 A backlog idea gets no line: it is a proposal, and gets its spec when Dolev asks for one (`dev-spec`).
 
@@ -114,7 +115,7 @@ question in the body, not a "Blocked by" link to some other issue.
 
 | kind | labels | milestone |
 |---|---|---|
-| task, with the `אפיון:` line to an open part (step 2) | `task`, `area:*`, `status:explore` | the sprint it belongs to |
+| task, with the `אפיון:` line to an open part, or exempt (step 2) | `task`, `area:*`, `status:explore` | the sprint it belongs to |
 | bug | `bug`, `area:*`, `status:ready-to-execute` | always `current_sprint` |
 | process (work management, rules, aligning with claude-config) | `process` added to the task's labels | always `current_sprint` |
 | manual task (only Dolev can do it: Claude has no access) | `task`, `area:*`, `status:plan-questions`, with what he must check or answer as unticked boxes in the open-questions section (`reference/pipeline.md`, the `status:plan-questions` row) | the sprint it belongs to |

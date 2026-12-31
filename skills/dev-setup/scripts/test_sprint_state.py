@@ -1274,3 +1274,46 @@ def test_reviewing_flag_rejects_a_bad_value(monkeypatch):
     with pytest.raises(SystemExit) as raised:
         sprint_state.main(["--reviewing", "x"])
     assert raised.value.code == 2
+
+
+def test_spec_gaps_leave_out_an_exempt_issue():
+    """S-1.136: a process task and a manual task are no gap, a plain task is."""
+    nodes = [
+        spec_node(1, labels=("status:explore", "process")),
+        spec_node(2, labels=("status:plan-questions", "task")),
+        spec_node(3),
+    ]
+    found = sprint_state.spec_gaps(nodes, {}, sprint_state.spec_exempt.rule("o/r", ""))
+    assert [gap["message"].split()[0] for gap in found] == ["#3"]
+
+
+def test_an_exempt_proposal_is_not_dispatched_to_a_spec_child():
+    result = sprint_state.state(
+        [node(3, "backlog", labels=("process",)), node(4, "backlog")],
+        "W1",
+        [],
+        no_pr_status,
+        exempt=sprint_state.spec_exempt.rule("o/r", ""),
+    )
+    assert [p["stage"] for p in result["proposals"]] == ["exempt", "waiting"]
+    assert result["dispatch"][0]["numbers"] == [4]
+
+
+def test_repo_exempt_reads_the_mark_on_the_default_branch(monkeypatch):
+    monkeypatch.setattr(sprint_state, "git", lambda *args: ".")
+    monkeypatch.setattr(
+        sprint_state.spec_exempt, "read_docs", lambda root, ref: "Spec exempt: yes"
+    )
+    assert sprint_state.repo_exempt("o/r", "main")({"labels": set(), "body": ""}) == (
+        "repo"
+    )
+
+
+def test_repo_exempt_not_read_marks_nothing(monkeypatch):
+    def broken(*args):
+        raise ValueError("not a repo")
+
+    monkeypatch.setattr(sprint_state, "git", broken)
+    assert (
+        sprint_state.repo_exempt("o/r", "main")({"labels": set(), "body": ""}) is None
+    )
