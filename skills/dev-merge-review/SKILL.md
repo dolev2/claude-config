@@ -18,14 +18,14 @@ Never: write code, commit, rebase, push, or edit the PR, issue body or a label n
 ## Step 1: Gates
 A failed gate is result 3.
 1. One issue (`Closes #<I>`, spec PR: `Refs #<I>`).
-2. `merge_route.py <I>` (`--spec` on `claude/spec-*`, and on a small task: its PR body says so, `specs.md`, "משימה קטנה") says `reviewer` (`pipeline.md`, "מה הולך לדולב").
+2. `merge_route.py <I>` (`--spec` on `claude/spec-*` or a small task, `specs.md`) says `reviewer` (`pipeline.md`, "מה הולך לדולב").
 3. No unticked open question in issue or PR (`issue-body.md`, "שאלות פתוחות").
-4. PR `mergeable` is `true` (REST). `null` is still computing: ask again. `false`: result 2.
+4. PR `mergeable` is `true` (REST); `null`: ask again; else result 2.
 5. `wait_ci.py --sha <sha>`: `success`, or `billing-flag`, `billing`, `none` (`wait-ci.md`, "השורה הראשונה של הפלט"), then step 3's local checks decide.
 
 ## Step 2: Read
 Spec PR: `reference/merge-review-spec.md` replaces steps 2-3.
-Task PR: `git diff origin/<default>...<sha>`, PR body, Plan, hand-off comment, `spec_part.py <I> --ref origin/<default>`, or `--ref <sha>` of a `finish-by-part` comment (`specs.md`, "קריאת האפיון").
+Task PR: `git diff origin/<default>...<sha>`, PR body, Plan, hand-off comment, `spec_part.py <I> --ref origin/<default>` (`finish-by-part`: its `<sha>`; `specs.md`, "קריאת האפיון").
 
 ## Step 3: Check
 1. Code does what Plan and part say, no more.
@@ -35,7 +35,7 @@ Task PR: `git diff origin/<default>...<sha>`, PR body, Plan, hand-off comment, `
 Merge test: detached worktree on `origin/<default>`, local `git merge --no-ff <sha>`, never pushed, `CLAUDE.md` checks (`tests.md`); always remove the worktree. Conflict or failure: result 2.
 
 ## Step 4: Result
-`gh api -X POST repos/<repo>/pulls/<PR>/reviews --input <file>`, a JSON file with `commit_id` (`<sha>`), `event` (`COMMENT`) and `body` (`issue-body.md`, "עריכת הגוף"). The body: heading "סוקר לפני מיזוג", result, checks, findings (file, reason), mark last.
+`gh api -X POST repos/<repo>/pulls/<PR>/reviews --input <file>` (JSON: `commit_id` `<sha>`, `event` `COMMENT`, `body`): heading "סוקר לפני מיזוג", result, checks, findings (file, reason), mark last.
 1. `<!-- pre-merge-review: approved -->`, then `dev-ship` "Reviewer mode".
 2. `<!-- pre-merge-review: repair -->`: fixable inside the Plan, or needs rebase. Issue to `status:needs-repair`, comment with the review link.
 3. `<!-- pre-merge-review: dolev -->`: label stays, one-line issue comment. When: 2 `repair` reviews already; the fix changes Plan or part; a gate failed; unreadable or unclear.
