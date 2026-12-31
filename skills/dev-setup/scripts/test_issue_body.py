@@ -7,6 +7,7 @@ from issue_body import (
     dependency_line,
     goal_lines,
     one_line,
+    reason_refs,
     spec_line,
     with_goal_line,
     without_goal_lines,
@@ -224,3 +225,23 @@ def test_with_goal_line_goes_above_the_rule_that_closes_the_context():
     old = "### הקשר / קישורים\n\nתלוי ב: #2\n\n---\n### Plan\n\nטקסט\n"
     new = f"### הקשר / קישורים\n\nתלוי ב: #2\n{NEW}\n\n---\n### Plan\n\nטקסט\n"
     assert with_goal_line(old, NEW) == new
+
+
+@pytest.mark.parametrize(
+    "context, blockers, inside",
+    [
+        ("תלוי ב: #13 (המבנים של המנוע), #14 (מסך הכניסה).", [13, 14], []),
+        ("תלוי ב: #4, #7.", [4, 7], []),
+        ("תלוי ב: #4 (המנוע), #7.", [4, 7], []),
+        ("Depends on: #4 (the engine, see #9)", [4], [9]),
+        ("תלוי ב: #4 (ההחלטה (של #9) על המבנה, #8)", [4], [8, 9]),
+        ("תלוי ב: #4 (מחליף את #9), #5 (כמו #9)", [4, 5], [9]),
+        ("תלוי ב: #4 (המנוע, #7", [4, 7], []),
+        ("תלוי ב: #4 (כמו owner/name#9, חלק S-1.2)", [4], []),
+        ("תלוי ב: אין.", [], []),
+        ("אפיון: docs/specs/a.md S-1.1 (#9)", None, []),
+    ],
+)
+def test_a_reason_in_parentheses_is_not_a_blocker(context, blockers, inside):
+    assert dependency_line(context) == blockers
+    assert reason_refs(context) == inside

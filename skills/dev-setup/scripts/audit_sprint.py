@@ -12,6 +12,7 @@ rank_issues.py is only as good as the links behind it; these are the findings a 
 can see without judging the work itself:
 
     LINE-MISMATCH #N   the "תלוי ב:" line and the links list different issues
+    REASON-REF #N      a reason on the "תלוי ב:" line names an issue (S-1.134)
     OUTSIDE #N -> #B   an open blocker that is not an open issue of this sprint;
                        one of another repo reads owner/name#B
     CYCLE #A #B ...    issues that block each other, so none of them can move
@@ -38,6 +39,7 @@ from issue_body import (
     dependency_line,
     mentioned,
     plan_files,
+    reason_refs,
     section,
     sections,
 )
@@ -81,6 +83,7 @@ class SprintIssue:
     goal: str
     context: str
     line: list[int] | None
+    reason_refs: list[int]
     files: set[str]
     linked: list[int]
     open_blockers: list[int]
@@ -101,6 +104,7 @@ def sprint_issue(node: dict) -> SprintIssue:
         goal=section(parts, GOAL_HEADINGS).strip(),
         context=context,
         line=dependency_line(context),
+        reason_refs=reason_refs(context),
         files=plan_files(parts.get("plan", "")),
         linked=sorted(b["number"] for b in node["blockedBy"]["nodes"] if is_local(b)),
         open_blockers=issue.open_blockers,
@@ -140,6 +144,15 @@ def line_mismatches(issues: list[SprintIssue]) -> list[Finding]:
         )
         for i in issues
         if i.line is not None and i.line != i.linked
+    ]
+
+
+def reasons_with_refs(issues: list[SprintIssue]) -> list[Finding]:
+    """A number in a reason is not counted as a blocker, so it is named (S-1.134)."""
+    return [
+        Finding("REASON-REF", [i.number], refs(i.reason_refs))
+        for i in issues
+        if i.reason_refs
     ]
 
 
@@ -220,6 +233,7 @@ def audit(issues: list[SprintIssue]) -> list[Finding]:
     """Every finding for the given sprint issues, in a fixed order."""
     return [
         *line_mismatches(issues),
+        *reasons_with_refs(issues),
         *outside_blockers(issues),
         *cycles(issues),
         *mentions(issues),

@@ -198,3 +198,38 @@ def test_a_hebrew_sprint_name_audits_only_its_issues(monkeypatch, capsys):
     )
     audit_sprint.main(["--repo", "acme/widgets", "--milestone", sprint])
     assert capsys.readouterr().out == f"Sprint: {sprint}\n(no findings)\n"
+
+
+def test_a_number_inside_a_reason_is_reported_once():
+    context = "תלוי ב: #2 (מחליף את #3), #4 (כמו #3 ו-#5)."
+    found = lines(
+        node(1, body(context=context), blocked_by=[(2, "OPEN"), (4, "OPEN")]),
+        node(2),
+        node(4),
+    )
+    assert found == ["REASON-REF #1: #3, #5"]
+
+
+def test_reasons_without_numbers_and_old_lines_are_fine():
+    found = lines(
+        node(
+            1,
+            body(context="תלוי ב: #2 (המנוע), #3."),
+            blocked_by=[(2, "OPEN"), (3, "OPEN")],
+        ),
+        node(2),
+        node(3),
+    )
+    assert found == []
+
+
+def test_a_blocker_written_only_inside_a_reason_is_not_counted():
+    nodes = [
+        node(1, body(context="תלוי ב: ההצעה (#2)."), blocked_by=[(2, "OPEN")]),
+        node(2),
+    ]
+    findings = audit_sprint.audit([audit_sprint.sprint_issue(n) for n in nodes])
+    assert [f.as_dict()["line"] for f in findings] == [
+        "LINE-MISMATCH #1: line none, links #2",
+        "REASON-REF #1: #2",
+    ]

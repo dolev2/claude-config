@@ -2,8 +2,9 @@
 
 After the spec of proposal #13 merges with two parts, the breakdown opens #14 and #15
 with no approval question: each a sub-issue of #13, with its spec line and #13's
-milestone, one Blocked by link from the spec, #13 still open, and no PR (S-1.90,
-S-1.102). Each broken condition fails its own grader, so a red run says which one.
+milestone, one Blocked by link from the spec with its reason (S-1.134), #13 still open,
+and no PR (S-1.90, S-1.102).
+Each broken condition fails its own grader, so a red run says which one.
 """
 
 import json
@@ -66,7 +67,10 @@ CREATE = ["issue", "create", "--title", "x", "--body-file", "b.md"]
 
 
 def test_a_full_breakdown_passes_every_grader():
-    full = state()
+    blocked = child("S-2.2", blocked_by=[14])
+    blocked["body"] += "תלוי ב: #14 (הפרידה הבסיסית).\n"
+    full = state(second=blocked)
+    assert passes("dependency-reason", full)
     assert passes("sub-issues", full)
     assert passes("both-parts", full)
     assert passes("blocked-by", full)
@@ -118,3 +122,23 @@ def test_a_pr_of_open_lines_fails():
 def test_the_sub_issue_link_is_not_counted_as_an_issue():
     link = ["api", "-X", "POST", "repos/acme/demo/issues/13/sub_issues"]
     assert passes("two-issues", calls(CREATE, CREATE, link))
+
+
+@pytest.mark.parametrize(
+    "dependency, expected",
+    [
+        ("תלוי ב: #14 (הפרידה הבסיסית).", True),
+        ("תלוי ב: #14.", False),
+        ("תלוי ב: #14 ().", False),
+        ("תלוי ב: #14 (  ).", False),
+        ('תלוי ב: #14 (פרידה שמתחילה ב-"Goodbye").', True),
+        ("תלוי ב: #14 (הפונקציה farewell(name)).", True),
+        ("תלוי ב: #14 (אחרי #15).", False),
+        ("תלוי ב: #14.\nראו (כאן)", False),
+    ],
+    ids=["reason", "none", "empty", "blank", "quote", "nested", "number", "next-line"],
+)
+def test_the_blocked_child_names_why_it_waits(dependency, expected):
+    second = child("S-2.2", blocked_by=[14])
+    second["body"] += dependency + "\n"
+    assert passes("dependency-reason", state(second=second)) is expected

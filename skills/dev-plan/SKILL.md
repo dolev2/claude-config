@@ -143,7 +143,7 @@ The body headings come from the task and bug forms, read from where `issue_forms
 
    **Keep the dependencies true** (`reference/dependencies.md`). If exploration shows the issue
    needs something another issue delivers and no link says so, add the "Blocked by" link and the
-   `#B` on the dependency line (both, in the same run). A listed dependency that is not needed:
+   `#B` on the dependency line, with its reason (both, in the same run). A listed dependency that is not needed:
    remove both, and say why in the plan log. A business detail a person still owes is an open
    question, not a link. When Dolev explicitly asked to plan a blocked issue, write down what
    the plan assumes about a blocker that has no plan yet.

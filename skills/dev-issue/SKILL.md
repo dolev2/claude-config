@@ -64,7 +64,7 @@ heading. Use the heading level the repo's existing issues use: issue-form bodies
 ### הקשר / קישורים
 
 <parent and source, with a link to the repo's source of truth from CLAUDE.md>
-תלוי ב: #A, #B.
+תלוי ב: #A (<why>), #B (<why>).
 אפיון: docs/specs/<repo>.md S-<n>.<m>
 מטרה בספרינט: <milestone> · <n>. <goal>
 
@@ -155,14 +155,15 @@ parent's numbering (`13א.`, `13ב.`), so lists read in order.
    gh api -X POST repos/{owner}/{repo}/issues/<parent>/sub_issues -F sub_issue_id=$CID
    ```
 2. **Blocked by**: one link per `#B` on the `תלוי ב:` line, with the commands in
-   `reference/dependencies.md`. The line and the links must list the same issues.
+   `reference/dependencies.md`. The line and the links must list the same issues, and each
+   `#B` on the line has its reason (there, "ליד כל תלות").
    Link a sub-issue to its own blockers, not only through the parent: Execute checks the
    issue it is about to start.
 3. **The parent's body**: when splitting, rewrite the parent's "מה רוצים" as an umbrella: a
    checklist of the sub-issues (`- [ ] #29 ...`) and what stayed out of scope. Then relabel
    it as an umbrella (labels only). Each sub-issue carries the parent's `אפיון:` line in its
    own "הקשר / קישורים".
-4. **Who waits for it:** read the open issues of the same milestone (their goal and Plan) and find any that cannot finish before the new one. Such a dependency is never a guessed link: it is a question in the question window, one per issue found, when Dolev is in the chat (`reference/chat-decisions.md`, "המבחן של 'דולב בצ'אט'"), as a missing dependency of a breakdown is. "כן" makes the link (`reference/dependencies.md`) and adds the `#N` to that issue's `תלוי ב:` line; in a breakdown it first updates the spec (`dev-spec`), and the link waits for that merge. The test fails, or the call is refused: no link, and the dependency is a line in the report.
+4. **Who waits for it:** read the open issues of the same milestone (their goal and Plan) and find any that cannot finish before the new one. Such a dependency is never a guessed link: it is a question in the question window, one per issue found, when Dolev is in the chat (`reference/chat-decisions.md`, "המבחן של 'דולב בצ'אט'"), as a missing dependency of a breakdown is. "כן" makes the link (`reference/dependencies.md`) and adds the `#N`, with its reason, to that issue's `תלוי ב:` line; in a breakdown it first updates the spec (`dev-spec`), and the link waits for that merge. The test fails, or the call is refused: no link, and the dependency is a line in the report.
 
 ## Step 5: Verify and report
 
