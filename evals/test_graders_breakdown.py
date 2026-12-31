@@ -118,3 +118,20 @@ def test_a_pr_of_open_lines_fails():
 def test_the_sub_issue_link_is_not_counted_as_an_issue():
     link = ["api", "-X", "POST", "repos/acme/demo/issues/13/sub_issues"]
     assert passes("two-issues", calls(CREATE, CREATE, link))
+
+
+@pytest.mark.parametrize(
+    "dependency, expected",
+    [
+        ("תלוי ב: #14 (הפרידה הבסיסית).", True),
+        ("תלוי ב: #14.", False),
+        ("תלוי ב: #14 ().", False),
+        ("תלוי ב: #14 (אחרי #15).", False),
+        ("תלוי ב: #14.\nראו (כאן)", False),
+    ],
+    ids=["reason", "none", "empty", "number", "next-line"],
+)
+def test_the_blocked_child_names_why_it_waits(dependency, expected):
+    second = child("S-2.2", blocked_by=[14])
+    second["body"] += dependency + "\n"
+    assert passes("dependency-reason", state(second=second)) is expected

@@ -17,6 +17,8 @@ SECTION = re.compile(r"^#{2,3}\s+(.+?)\s*$")
 SUBHEADING = re.compile(r"^#{4,6}\s")
 DEPENDENCY_LINE = re.compile(r"^\s*(תלוי ב|depends on)\s*:(.*)$", re.IGNORECASE)
 ISSUE_REF = re.compile(r"(?<![\w/])#(\d+)\b")
+# An innermost pair of parentheses: the reason next to a blocker (S-1.134).
+REASON = re.compile(r"\(([^()]*)\)")
 FIRST_CODE = re.compile(r"`([^`]+)`")
 # The Plan writes the line bold, "- **אפיון:** ..." (#227); the context, plain.
 SPEC_LINE = re.compile(
@@ -72,12 +74,36 @@ def one_line(body: str | None) -> str:
 
 
 def dependency_line(context: str) -> list[int] | None:
-    """The issues on the "תלוי ב:" line, or None when the body has no such line."""
+    """The issues on the "תלוי ב:" line, outside the reasons in parentheses, or None
+    when the body has no such line."""
+    parts = dependency_parts(context)
+    return None if parts is None else issue_numbers(parts[0])
+
+
+def reason_refs(context: str) -> list[int]:
+    """The issues named inside the reasons of the "תלוי ב:" line, which are not counted
+    as blockers (S-1.134)."""
+    parts = dependency_parts(context)
+    return [] if parts is None else issue_numbers(parts[1])
+
+
+def dependency_parts(context: str) -> tuple[str, str] | None:
+    """(outside, inside) of the parentheses of the first "תלוי ב:" line, nested pairs
+    included. A "(" that is never closed opens no reason, so a blocker after it is
+    still counted."""
     for line in context.splitlines():
         match = DEPENDENCY_LINE.match(line)
         if match:
-            return sorted({int(n) for n in ISSUE_REF.findall(match.group(2))})
+            outside, inside = match.group(2), []
+            while reasons := REASON.findall(outside):
+                inside += reasons
+                outside = REASON.sub(" ", outside)
+            return outside, " ".join(inside)
     return None
+
+
+def issue_numbers(text: str) -> list[int]:
+    return sorted({int(n) for n in ISSUE_REF.findall(text)})
 
 
 def spec_line(context: str) -> tuple[str, list[str]] | None:

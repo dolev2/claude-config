@@ -70,7 +70,7 @@ a question or a line in the report.
       on the spec it reads, a Plan on a decision issue. Propose each missing link, with that
       reason in one line.
    3. **The findings of `audit_sprint.py`**, judged as "בדיקת הסדר" says (`MENTION`,
-      `OVERLAP`, `LINE-MISMATCH`, `OUTSIDE`, `CYCLE`).
+      `OVERLAP`, `LINE-MISMATCH`, `REASON-REF`, `OUTSIDE`, `CYCLE`).
    4. **The order:** the `rank_issues.py` order as it is, and the order once every
       proposed link is in (the same rule by hand, `dependencies.md`, "סדר בתוך הספרינט": a
       blocked issue waits, the weight is how many issues wait on it), each issue with its
@@ -119,7 +119,8 @@ His choice in the window is his decision (`reference/chat-decisions.md`), also f
 `Triage`. Every edit of an issue body follows `reference/issue-body.md`, "עריכת הגוף" (read the body
 fresh first). Apply each by its owner:
 
-1. **A link added or removed:** the link and the `תלוי ב:` line together (`dependencies.md`).
+1. **A link added or removed:** the link and the `תלוי ב:` line together (`dependencies.md`);
+   the reason of an added one is the line you gave Dolev for it (step 2, check 2).
 2. **A move into or out of the sprint:** the milestone, then the goal line rewritten for the
    new sprint, or deleted for `Triage` (`pipeline.md`, "מטרות הספרינט", item 3).
 3. **A merge:** `dev-issue`'s rules; the surviving issue's body takes the other's goal, and a
