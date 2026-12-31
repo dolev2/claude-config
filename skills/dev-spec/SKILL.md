@@ -172,7 +172,7 @@ The repo's **`CLAUDE.md`** (its sources of truth, its glossary, its rules about 
    1. **The label:** a task (the second kind) moves to Dolev's turn (section 1: `status:ready-to-execute` or `status:needs-repair` → `status:in-review`). A proposal keeps `status:backlog`; the `Refs` line already links the PR to it.
    2. **The comment on the issue:** for a proposal, the comment with the PR's link, with the "מודלים" line (section 2, item 2); a proposal with no such comment gets it in one. A task gets the hand-off comment of section 2.
    3. **The consumption** is recorded on the issues of the PR, in one call (section 3: `usage.py record <N> [<N> ...]`).
-   4. **The chat message, in Hebrew** (section 4, items 1 and 3): the link to the PR's changes first, the parts it adds, the `diff` blocks of its `.md` files (none for an orchestrator's child), the open questions left, and the next step: he reads the file in the PR and approves the merge's permission window, or asks for fixes in words. **The merge is the approval of the "what".** No screenshots.
+   4. **The chat message, in Hebrew** (section 4, items 1 and 3): the link to the PR's changes first, the parts it adds, the `diff` blocks of its `.md` files (none for an orchestrator's child), the open questions left, and the next step: the pre-merge reviewer has it (item 5), or he reads the file in the PR and approves the merge's permission window (item 6); either way he can ask for fixes in words. **The merge is the approval of the "what".** No screenshots.
    5. **The reviewer:** when `merge_route.py <N> --spec` returns `reviewer`, open it as section 5, item 2, says instead of running `dev-ship`; it does not open: the run below follows. A PR with several `Refs` lines opens none: the guard needs one issue, and the message says "הסוקר שלפני המיזוג לא נפתח: ה-PR מכיל כמה הצעות".
    6. **The merge** is not asked in the question window. When the conditions of section 5, item 3, hold (Dolev in the chat, CI green on the last push or the billing flag on or no CI, and no unticked box left in the PR body's open questions; no follow-up tasks here), the chat message ends with the PR's number, the CI state, the `line` of section 5, item 4 (`merge_route.py <N> --spec`) and the fixed line "החלון שקופץ עכשיו הוא שאלת המיזוג: אישור ממזג, דחייה משאירה בסקירה"; then run `dev-ship` on the PR at once. Declining the window leaves the PR for review. An unticked box: wait for his answer. The test fails (an orchestrator's child among them): the message is the hand-off. A fix he asks for in words revises the file on the same branch (step 8, a revision).
 
@@ -183,7 +183,7 @@ The repo's **`CLAUDE.md`** (its sources of truth, its glossary, its rules about 
   and so is the sprint's milestone on it, when the orchestrator sends a child.
   A task like #230 comes from `dev-code` instead, like any approved task.
 - Never merge here. The merge is `dev-ship`'s, on his typed request or his approval in the
-  permission window, and it is the approval.
+  permission window, or the pre-merge reviewer's (step 9, item 5), and it is the approval.
 - Never invent a requirement or business data; a gap is an open question in the PR body.
 - A spec says what, not how: no detail an owner doc holds is copied into it.
 - One spec per repo, `docs/specs/<repo>.md`; a topic is a chapter in it, never a new file.

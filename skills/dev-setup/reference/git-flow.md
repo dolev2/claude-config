@@ -120,7 +120,7 @@
   6. **מה אסור:** לפתור כך rebase שיש בו ולו התנגשות אחת מחוץ לתוכן העניינים, לפתור את תוכן העניינים בלקיחת צד בלי לכתוב אותו מחדש, ולהמשיך כשבדיקת האפיון נכשלת. קבצים אחרים שנוצרים לבד (מדריך הקבצים, ERD) לא בכלל (S-4.23, משימת תהליך מ-dolev2/ChargingManagement#202 דרך #722, 5.12.2026).
 - **התנגשות בשלב Code** (ו-`toc_rebase.py` לא החזיר 0): `git rebase --abort`, הסטטוס נשאר כמו שהוא, תגובה ב-issue עם רשימת
   הקבצים, ואין PR.
-- **בשלב ה-Merge:** `gh pr view <N> --json mergeable,mergeStateStatus`. כל תשובה שאינה `MERGEABLE`:
+- **בשלב ה-Merge:** `gh pr view <N> --json mergeable,mergeStateStatus`. `UNKNOWN`: GitHub עוד מחשב, ושואלים שוב. כל תשובה אחרת שאינה `MERGEABLE`:
   rebase, דחיפה, בדיקות מחדש, ורק אז merge.
 - **לפני כל merge, גם ה-CI**, אם יש ב-repo workflow שרץ על PR. ב-repo פרטי בחשבון חינמי אין branch
   protection, ו-PR אדום ניתן ל-merge. לכן מחכים: `gh pr checks <N> --watch --fail-fast`.
