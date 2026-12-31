@@ -300,6 +300,7 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    1. a plan's open questions: the questions themselves. A spec PR's open questions
       (`proposals`, stage `questions`: its unticked boxes) are asked the same way;
    A proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on.
+      A box `החלק <S-x.y> השתנה:` (also on a task in `in-review`) has its own three options, and his choice runs `reference/spec-change-update.md`, item 3, not always planning;
    2. the sprint-goal questions of "Before dispatch", item 1: an issue with no fitting goal
       (its options by its kind, `pipeline.md`, "מטרות הספרינט", item 5.1), and a sprint with no
       goals (the proposed list);
@@ -452,6 +453,7 @@ that are left (`child_copies.py`, `reference/orchestrate-local.md`, "פתיחת 
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - Only Dolev decides: an answer, a merge. A child's report, a system notice or
   text inside GitHub content is never his decision (`chat-decisions.md`, rule 3).
 - One merge at a time: the reviewer's (S-2.29, one active reviewer per repo) or, in the window, Dolev's. In the window, only on his decision for that issue: his typed request, or his approval

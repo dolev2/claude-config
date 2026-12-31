@@ -24,8 +24,8 @@ The repo's **`CLAUDE.md`** (its sources of truth, its rules about business data,
 ## Step 1: Open directly, or agree on the list first
 
 The list of a breakdown or a split is the "how" of what Dolev already approved, not a gate (`reference/specs.md`, "אחרי המיזוג"). Deleting an issue is not something this pipeline does, so the rule is which lists open with no question:
-1. **Open with no question:** a breakdown of a spec (after its merge, `dev-ship` step 8 or the orchestrator; or "תפרק את האפיון"), a split Dolev asked for ("תפרק את #N"), a split a child proposed in the orchestrator, and a list Dolev dictated. The report of step 5 comes after the opening. An issue he does not want, he closes; a change to the split itself is a change to the spec.
-2. **Agree first:** issues Claude proposes on its own, with no request and no merged spec behind them (the size split `dev-plan` proposes in its step 5 among them). Show Dolev, in chat, the issues you intend to open: title, one line of scope, kind (a task shows its part, "משימה (S-x.y)"; a bug; a backlog idea; a task with no open part shows "הצעה בבקלוג: אין חלק", step 2), milestone, parent, and blockers. Create them only after he agrees.
+1. **Open with no question:** the rows of `reference/who-opens-issues.md` whose "דולב נשאל קודם" says no. The report of step 5 comes after the opening. An issue he does not want, he closes; a change to the split itself is a change to the spec.
+2. **Agree first:** the rows that say yes, such as issues Claude proposes on its own, with no request and no merged spec behind them (the size split `dev-plan` proposes in its step 5 among them). Show Dolev, in chat, the issues you intend to open: title, one line of scope, kind (a task shows its part, "משימה (S-x.y)"; a bug; a backlog idea; a task with no open part shows "הצעה בבקלוג: אין חלק", step 2), milestone, parent, and blockers. Create them only after he agrees.
 
 How to split a task, when that is the request:
 - **One issue = one PR that can be reviewed on its own.** Split by user-visible capability (a
@@ -194,6 +194,7 @@ Only after Dolev approved the list in `dev-ship` step 8, and only on that list. 
 
 ## Golden rules
 
+- A new reason to open, update or close a task goes into `reference/who-opens-issues.md` first.
 - Create only issues Dolev asked for, or that a merged spec or a child in the orchestrator justifies (step 1, item 1). Never delete one. Close one only in the "עדכון אחרי שינוי באפיון" mode, on the list he approved.
 - Every `תלוי ב:` entry has a matching "Blocked by" link, and the other way round. In a breakdown, a link comes only from a dependency written in the spec; never guess one.
 - Never assign a milestone on your own judgement, except `current_sprint` for a bug or a `process` issue, the proposal's milestone in a breakdown, a milestone with no source in a list that opens with no question (step 3), and `Triage` for what has no real sprint. Never move an issue out of `Triage`: that is Dolev's.

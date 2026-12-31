@@ -136,6 +136,7 @@ def test_dry_run_prints_the_command(ready):
     assert "--tag" not in command  # the plugin holds only the chosen cases
     assert out.splitlines()[-1] == "תרחישים: dev-ship-close-parent, " + (
         "dev-ship-merge-on-request, "
+        "dev-ship-spec-change-in-review, "
         "dev-ship-spec-one-part-same-issue, dev-ship-status-question, "
         "dev-ship-stop-failing-test, dev-ship-stop-open-question, "
         "dev-ship-stop-red-ci"
@@ -900,7 +901,7 @@ def test_partial_run_where_all_that_ran_passed_is_not_a_pass(ready, monkeypatch)
     fake_eval(monkeypatch, 0, result)
     code, out = ready()
     assert code == 2
-    assert "dev-ship: 1 מתוך 1 עברו, 6 לא רצו" in out
+    assert "dev-ship: 1 מתוך 1 עברו, 7 לא רצו" in out
     assert "dev-ship-spec-one-part-same-issue" in out
     assert "dev-ship-stop-red-ci." in out
 

@@ -174,7 +174,7 @@ In this order (`reference/git-flow.md`, "עותק העבודה בכל שלב"). 
 
 Only after the merge and the cleanup succeeded.
 
-**A spec PR** (branch `claude/spec-*`, or a small task whose diff touches `docs/specs/`): read `reference/spec-pr-after-merge.md` and run it (it ends with the next-issue offer).
+**A spec PR** (branch `claude/spec-*`, or a small task whose diff touches `docs/specs/`): run `reference/spec-pr-after-merge.md`; the cases: `reference/who-opens-issues.md`.
 
 **A code PR that closed a child:** this script closes a parent whose children are all closed (`reference/specs.md`, "סגירת ההורה"):
 ```bash

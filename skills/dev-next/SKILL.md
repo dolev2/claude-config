@@ -153,6 +153,7 @@ lives in its owner file.
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - One issue per run of this skill, handed to one phase (`reference/git-flow.md`).
 - Never pick a blocked issue (not for planning either), an issue outside the current sprint, one in `Triage`, or one without a milestone. An issue
   Dolev names is the exception, as always (`reference/pipeline.md`).

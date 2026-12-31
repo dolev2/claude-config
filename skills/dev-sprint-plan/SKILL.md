@@ -155,6 +155,7 @@ recommend "לא עכשיו".
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - Nothing changes before Dolev's choice in the question window: no link, milestone, body or goal.
 - Never touch an issue in review or repair beyond a line in the report.
 - Never pick or start an issue: the next issue is `dev-next`'s, its Plan `dev-plan`'s.

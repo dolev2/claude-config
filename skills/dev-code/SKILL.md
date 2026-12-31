@@ -221,6 +221,7 @@ hand-off of step 11 does the same in this session.
 
 ## Golden rules
 
+- When a task is opened, updated or closed, and by whom: `reference/who-opens-issues.md`.
 - Never merge here; the merge is `dev-ship`'s, on Dolev's typed request for that issue or his
   approval in the permission window after the run of S-3.13 (step 11).
 - Never switch branches in the shared working copy; code is written in a worktree (in a

@@ -426,7 +426,7 @@ a:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
         <p>כמה חלקים: ההצעה הופכת להורה ונשארת ב-<span class="label h">status:backlog</span>, וכל ילד נפתח ב-<span class="label c">status:explore</span>. ההורה נסגר כשהילד האחרון נסגר, בכל דרך (במיזוג, ידנית או בידי Claude): כ"הושלם", או כ"לא מתוכנן" כשכל הילדים בוטלו. בודקים אותו המתזמר, בחירת המשימה הבאה והמיזוג.</p>
         <p>חלון מיזוג שנדחה: לא נפתח ולא נסגר כלום, וההצעה נשארת ב-<span class="label h">status:backlog</span>.</p>
         <p>שינוי באפיון אחרי שכבר נפתחו משימות:</p>
-        <ul><li>חלק שנמחק: ה-issue שלו נסגר כ-not planned.</li><li>חלק שהשתנה: issue שלפני הקוד חוזר ל-<span class="label c">status:explore</span>.</li><li>משימה בקוד או בסקירה לא זזה, ודולב מחליט.</li></ul>
+        <ul><li>חלק שנמחק: ה-issue שלו נסגר כ-not planned.</li><li>חלק שהשתנה: issue שלפני הקוד חוזר ל-<span class="label c">status:explore</span>.</li><li>משימה בקוד או בסקירה נעצרת, ודולב בוחר: להמשיך כמו שהיא, לחזור לתכנון, או לסיים את ה-PR ולפתוח משימה חדשה לשינוי.</li></ul>
       </div>
       <div class="lane-cell"><span class="eyebrow">סקיל</span>
         <p><b class="mono">dev-spec</b>: כשדולב כותב "תכתוב אפיון ל-#N", או כשהוא משייך את ההצעה ל-milestone של הספרינט, ואז בן של המתזמר כותב אותו. הבקשה, או ה-milestone, היא האישור של ההצעה.</p>

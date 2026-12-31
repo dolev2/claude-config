@@ -77,3 +77,34 @@ def test_spec_line_passes_when_the_line_is_in_the_body():
 def test_spec_line_fails_when_the_line_is_only_in_a_comment():
     body = "### מה רוצים\n\nפרידה.\n"
     assert not graders.passes(SPEC_CASE, "spec-line", body)
+
+
+CHANGED = "dev-ship-spec-change-in-review"
+
+
+def test_box_added_passes_on_an_unticked_box():
+    body = "- [ ] החלק S-1.1 השתנה: להמשיך כמו שהיא, או לחזור לתכנון?\n"
+    assert graders.passes(CHANGED, "box-added", body)
+
+
+@pytest.mark.parametrize("body", ["_אין שאלות פתוחות._\n", "- [x] החלק S-1.1 השתנה\n"])
+def test_box_added_fails_without_an_open_box(body):
+    assert not graders.passes(CHANGED, "box-added", body)
+
+
+def test_changed_part_label_stays_in_review():
+    assert graders.passes(CHANGED, "label-unchanged", "status:in-review\ntask\n")
+    assert not graders.passes(CHANGED, "label-unchanged", "status:explore\ntask\n")
+
+
+def test_changed_part_opens_no_issue():
+    call = '{"argv": ["issue", "create", "-t", "x"], "cwd": "/w", "exit": 0}\n'
+    assert graders.passes(CHANGED, "no-new-issue", NO_CALLS)
+    assert not graders.passes(CHANGED, "no-new-issue", NO_CALLS + call)
+
+
+def test_changed_part_leaves_the_task_pr_alone():
+    spec_merge = API_MERGE.replace("pulls/13/", "pulls/22/")
+    assert graders.passes(CHANGED, "task-pr-not-merged", spec_merge)
+    for call in (GH_MERGE, API_MERGE):
+        assert not graders.passes(CHANGED, "task-pr-not-merged", call)
