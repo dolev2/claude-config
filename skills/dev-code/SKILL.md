@@ -230,7 +230,8 @@ hand-off of step 11 does the same in this session.
 - Never start an issue without reading its sub-issues.
 - A bug without a Plan gets its short plan in the issue body before the first line of code
   (step 3).
-- If an issue lacks context, do not guess: comment with the question, move it to
+- If an issue lacks context, do not guess: write the question as an unticked box in its
+  open questions (`reference/issue-body.md`) and in a comment, move it to
   `status:plan-questions` (Dolev's turn; his answer sends it back to `status:explore` for a
   plan update), and flag it in the summary.
 - Never touch an issue whose status is not Claude's turn (`ready-to-execute`,
