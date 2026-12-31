@@ -1304,6 +1304,7 @@ def test_repo_exempt_reads_the_mark_on_the_default_branch(monkeypatch):
     monkeypatch.setattr(
         sprint_state.spec_exempt, "read_docs", lambda root, ref: "Spec exempt: yes"
     )
+    monkeypatch.setattr(sprint_state.spec_exempt, "git", lambda *args: ".")
     assert sprint_state.repo_exempt("o/r", "main")({"labels": set(), "body": ""}) == (
         "repo"
     )

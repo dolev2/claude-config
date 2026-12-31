@@ -67,7 +67,7 @@ The body headings come from the task and bug forms, read from where `issue_forms
    three milestone cases and the text of each). It does not count toward the issues of the run,
    and the summary gives it a line of its own (step 8). **With no `אפיון:` line, first run**
    `spec_exempt.py <N> --ref origin/<default>` (`reference/specs.md`, "מי פטור מאפיון"): exit 0,
-   plan it with the full plan; only Dolev can carry it out, the question path (step 7).
+   plan it with the full plan; only Dolev can carry it out, the question path (step 7), with no branch and no `**Branch:**` line.
 
    **An issue with a Plan already** (Dolev answered, or its spec part changed): revise the plan
    in place, as `reference/plan-revision.md` says. A fresh issue is planned from scratch.

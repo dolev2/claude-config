@@ -157,7 +157,7 @@ from rank_issues import (
     rank,
     with_started_umbrellas,
 )
-from spec_check import gaps, git, parse_spec, spec_files_at
+from spec_check import exempt_rule, gaps, git, parse_spec, spec_files_at
 from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_goal_guard import LABEL as GOAL_LABEL
@@ -635,10 +635,10 @@ def repo_exempt(repo: str, base: str) -> Callable[[dict], str | None]:
     """
     try:
         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
-        claude_md = spec_exempt.read_docs(root, f"origin/{base}")
-    except (ValueError, OSError):
-        claude_md = ""
-    return spec_exempt.rule(repo, claude_md)
+    except (ValueError, OSError) as err:
+        print(f"CLAUDE.md not read, no repo is marked exempt: {err}", file=sys.stderr)
+        return spec_exempt.rule(repo, "")
+    return exempt_rule(root, f"origin/{base}", repo)
 
 
 def specs_or_warning(base: str) -> tuple[dict[str, str], str | None]:

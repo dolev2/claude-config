@@ -40,7 +40,6 @@ when the issues were not read.
 
 import argparse
 import os
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -53,6 +52,7 @@ import spec_exempt
 import spec_open_lines
 import spec_repo_line
 import spec_toc
+from spec_exempt import git
 from spec_parse import Part, parse_spec
 
 SPECS_DIR = "docs/specs"
@@ -115,16 +115,6 @@ def spec_files(root: Path) -> dict[str, str]:
         for path in sorted(folder.glob("*.md"))
         if is_spec(path.name)
     }
-
-
-def git(root: Path, *args: str) -> str:
-    """The stdout of a git command in `root`; a failure raises ValueError."""
-    done = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, encoding="utf-8"
-    )
-    if done.returncode != 0:
-        raise ValueError(f"git {' '.join(args)}: {done.stderr.strip()}")
-    return done.stdout
 
 
 def spec_files_at(root: Path, ref: str) -> dict[str, str]:
@@ -358,7 +348,8 @@ def exempt_rule(
             repo = None
     try:
         claude_md = spec_exempt.read_docs(root, ref)
-    except (ValueError, OSError):
+    except (ValueError, OSError) as err:
+        print(f"CLAUDE.md not read, no repo is marked exempt: {err}", file=sys.stderr)
         claude_md = ""
     return spec_exempt.rule(repo or "", claude_md)
 

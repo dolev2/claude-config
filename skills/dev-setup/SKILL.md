@@ -96,7 +96,7 @@ Expect `ready: True`, `missing_files: []` and `lint: []`. The file changes are u
 
 ## Step 8: Move to the spec-first order (a repo installed before it)
 
-Found by either sign:
+Found by either sign (a repo marked exempt, `spec_exempt.py` exit 0, needs only the size check):
 
 ```bash
 grep -n "spec-check" .github/workflows/tests.yml

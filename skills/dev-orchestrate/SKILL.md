@@ -57,7 +57,7 @@ Not before (S-7.8, #868). The map, in `reference/`:
    first after the `billing_flag` notice below: from which session (the prompt's
    `המתזמר הקודם:` line), and why (its `הסיבה:` line). Then one line per approved proposal (`proposals`,
    S-2.14), with its stage in words: `waiting` "מחכה לבן אפיון", `writing` "בכתיבה",
-   `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
+   `questions` "שאלות", `review` "אפיון לסקירה", `exempt` "פטורה מאפיון: עוברת לתכנון", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
    מתפרקת" (its spec merged, or an open spec part already names it, `parts`: S-1.102).
    Proposals one spec PR or one spec child writes together (S-1.95) each show their stage
    with that PR once it has one (`pr`), as "בכתיבה, PR #<P>", so the shared PR is plain.

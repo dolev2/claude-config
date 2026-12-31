@@ -84,12 +84,15 @@ def spec_line(context: str) -> tuple[str, list[str]] | None:
     """(spec file, section ids) from the "אפיון:" line, or None without such a line.
 
     A broken line keeps what it has: "" for a missing file, [] for missing ids, so that
-    spec_check.py reports it instead of passing over it (claude-config #226).
+    spec_check.py reports it instead of passing over it (claude-config #226). The line
+    "אפיון: פטורה: <why>" of an exempt task's Plan names no spec, so it is none (#645).
     """
     for line in context.splitlines():
         match = SPEC_LINE.match(line)
         if match:
             rest = match.group(2)
+            if rest.strip().startswith(("פטורה", "exempt")):
+                continue
             path = SPEC_PATH.search(rest)
             ids = list(dict.fromkeys(SPEC_ID.findall(rest)))
             return (repo_path(path.group(0)) if path else "", ids)

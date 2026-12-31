@@ -183,6 +183,16 @@ def test_an_exempt_issue_needs_no_line():
     assert len(spec_check.gaps({}, found)) == 3
 
 
+@pytest.mark.parametrize("why", ["process", "הריפו מסומן ב-CLAUDE.md", "manual"])
+def test_the_plan_line_of_an_exempt_task_is_no_spec_line(why):
+    exempt = spec_check.spec_exempt.rule("o/r", "Spec exempt: yes")
+    body = (
+        "### הקשר / קישורים\nx\n\n### Plan\n\n**Branch:** `claude/issue-1-x`\n\n"
+        f"#### בקצרה\n- **אפיון:** פטורה: {why}\n"
+    )
+    assert spec_check.issue_gaps({}, issue(1, body, "status:in-review"), exempt) == []
+
+
 def test_a_line_of_an_exempt_issue_is_still_checked():
     exempt = spec_check.spec_exempt.rule("o/r", "Spec exempt: yes")
     specs = {SPEC: spec_check.parse_spec(VALID)[0]}
