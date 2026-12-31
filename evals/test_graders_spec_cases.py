@@ -37,6 +37,13 @@ def test_part_open_line_needs_an_added_line_for_the_proposal():
     assert not graders.passes(PROPOSAL, "part-open-line", "+**מצב:** פתוח (#12)\n")
 
 
+def test_numbered_states_needs_an_added_state_line():
+    state = "- מצב 1: כאשר השם ריק, אז מוצגת שגיאה."
+    assert graders.passes(PROPOSAL, "numbered-states", f"+{state}\n")
+    assert not graders.passes(PROPOSAL, "numbered-states", f"{state}\n")
+    assert not graders.passes(PROPOSAL, "numbered-states", "+כשהשם ריק מוצגת שגיאה.\n")
+
+
 def test_proposal_in_backlog_needs_backlog_as_the_only_status():
     assert graders.passes(PROPOSAL, "proposal-in-backlog", "task\nstatus:backlog\n")
     assert not graders.passes(
