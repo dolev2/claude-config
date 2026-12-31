@@ -82,6 +82,9 @@ The repo's **`CLAUDE.md`** (its sources of truth, its glossary, its rules about 
      empty, loading, error, success, a lot of data, destructive actions, phone width, language
      and direction), and write only what applies. Work with nothing a user sees says so in one
      line, and why;
+   - **its numbered states**, `מצב <k>: כאשר …, אז …`, in every new part and every part this run
+     changes, by the README's "מצבים" section: it has the next number of an existing part, and
+     when a part has no states. A value nobody set is an open question (step 5);
    - **what is out**, and which part or issue has it;
    - **a dependency on another part**, written in the part that depends: "תלוי ב-S-1.2". The
      breakdown reads its "Blocked by" links from these lines only, so a dependency that is not
