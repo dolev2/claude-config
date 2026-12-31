@@ -299,8 +299,10 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    questions, most important first (`chat-decisions.md`):
    1. a plan's open questions: the questions themselves. A spec PR's open questions
       (`proposals`, stage `questions`: its unticked boxes) are asked the same way;
+      A box `החלק <S-x.y> השתנה:` has its own three options, and his choice runs `reference/spec-change-update.md`,
+      item 3, not always planning. A task in `in-review` holds one too: `waiting_dolev` does not list it, so read
+      the body of each `in-review` issue of the sprint for an unticked box that starts with `החלק `;
    A proposal in stage `breakdown` is not a question (S-1.102, S-1.66): step 4 moves it on.
-      A box `החלק <S-x.y> השתנה:` (also on a task in `in-review`) has its own three options, and his choice runs `reference/spec-change-update.md`, item 3, not always planning;
    2. the sprint-goal questions of "Before dispatch", item 1: an issue with no fitting goal
       (its options by its kind, `pipeline.md`, "מטרות הספרינט", item 5.1), and a sprint with no
       goals (the proposed list);

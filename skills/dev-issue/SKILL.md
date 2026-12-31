@@ -24,7 +24,7 @@ The repo's **`CLAUDE.md`** (its sources of truth, its rules about business data,
 ## Step 1: Open directly, or agree on the list first
 
 The list of a breakdown or a split is the "how" of what Dolev already approved, not a gate (`reference/specs.md`, "אחרי המיזוג"). Deleting an issue is not something this pipeline does, so the rule is which lists open with no question:
-1. **Open with no question:** the rows of `reference/who-opens-issues.md` whose "דולב נשאל קודם" says no. The report of step 5 comes after the opening. An issue he does not want, he closes; a change to the split itself is a change to the spec.
+1. **Open with no question:** the rows of `reference/who-opens-issues.md` whose "דולב נשאל קודם" says no (a row marked "עוד לא נבנה" does not count). The report of step 5 comes after the opening. An issue he does not want, he closes; a change to the split itself is a change to the spec.
 2. **Agree first:** the rows that say yes, such as issues Claude proposes on its own, with no request and no merged spec behind them (the size split `dev-plan` proposes in its step 5 among them). Show Dolev, in chat, the issues you intend to open: title, one line of scope, kind (a task shows its part, "משימה (S-x.y)"; a bug; a backlog idea; a task with no open part shows "הצעה בבקלוג: אין חלק", step 2), milestone, parent, and blockers. Create them only after he agrees.
 
 How to split a task, when that is the request:
@@ -190,7 +190,7 @@ After a spec merges, for a proposal with several parts (`dev-ship` step 8, or th
 
 ## Mode: update after a spec change (עדכון אחרי שינוי באפיון)
 
-Only after Dolev approved the list in `dev-ship` step 8, and only on that list. Read `reference/spec-change-update.md` and follow it.
+Only after Dolev approved the list in `dev-ship` step 8, and only on that list, or after his answer to a `החלק <S-x.y> השתנה:` box. Read `reference/spec-change-update.md` and follow it.
 
 ## Golden rules
 

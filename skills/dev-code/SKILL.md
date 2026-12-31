@@ -64,6 +64,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
    (`python "$HOME/.claude/skills/dev-setup/scripts/spec_part.py" <N> --ref origin/<default>`; a bug with
    no short plan yet: `... spec_part.py <file> <S-x.y> --ref origin/<default>`, with the ids of
    the related task's line; `reference/specs.md`, "קריאת האפיון").
+   A `finish-by-part` comment on the issue: read the part with `--ref <sha>` of that line instead.
    A search agent (`Agent` with `subagent_type: "Explore"`) gets `model` and `effort` of the
    row `search` (`reference/models.md`).
 
