@@ -104,7 +104,7 @@ The repo's **`CLAUDE.md`** (its working rules and test commands) is read before 
    **Then the spec, in the same PR** (`reference/specs.md`, "סימון Done"): under every id on
    the issue's `אפיון:` line, the line `**מצב:** Done (#<N>)`, first non-empty line under the
    part's heading, with the cases of a part several tasks build, and of a breakdown or split
-   child, as that section says. A bug marks nothing. Before the push in step 9, rewrite the
+   child, as that section says. A bug, and an exempt task with no line, mark nothing. Before the push in step 9, rewrite the
    table of contents and check:
    `python "$HOME/.claude/skills/dev-setup/scripts/spec_check.py" --toc`, then `... spec_check.py --no-issues`.
    In claude-config itself, run them from the repo (`skills/dev-setup/scripts/spec_check.py`).

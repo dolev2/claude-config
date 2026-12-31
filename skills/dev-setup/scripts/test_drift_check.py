@@ -333,3 +333,31 @@ def test_fix_leaves_the_review_app_line_and_main_prints_it(repo, monkeypatch, ca
     assert drift_check.main(["--fix"]) == 0
     assert (repo / "CLAUDE.md").read_text("utf-8") == before
     assert "Windows-only: a.ps1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "marked, lines",
+    [
+        (
+            False,
+            [
+                "report no spec in docs/specs/ (dev-setup step 8)",
+                "report no spec-check step in .github/workflows/tests.yml "
+                "(dev-setup step 8)",
+                "report no size-check step in .github/workflows/tests.yml "
+                "(dev-setup step 8)",
+            ],
+        ),
+        (
+            True,
+            [
+                "report no size-check step in .github/workflows/tests.yml "
+                "(dev-setup step 8)"
+            ],
+        ),
+    ],
+)
+def test_an_exempt_repo_is_not_asked_for_a_spec(tmp_path, marked, lines):
+    if marked:
+        (tmp_path / "CLAUDE.md").write_text("Spec exempt: yes\n", encoding="utf-8")
+    assert drift_check.order_gaps(tmp_path) == lines

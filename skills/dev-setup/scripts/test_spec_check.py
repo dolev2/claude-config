@@ -171,6 +171,44 @@ def test_open_line_with_no_open_issue_warns_once_per_number():
     assert "not an open issue" in found[0].message
 
 
+def test_an_exempt_issue_needs_no_line():
+    exempt = spec_check.spec_exempt.rule("o/r", "")
+    found = [
+        issue(1, "", "status:explore", "process"),
+        issue(2, "", "status:plan-questions"),
+        issue(3, "", "status:explore", "task"),
+    ]
+    messages = [f.message for f in spec_check.gaps({}, found, exempt)]
+    assert len(messages) == 1 and messages[0].startswith("#3 has no spec line")
+    assert len(spec_check.gaps({}, found)) == 3
+
+
+@pytest.mark.parametrize("why", ["process", "הריפו מסומן ב-CLAUDE.md", "manual"])
+def test_the_plan_line_of_an_exempt_task_is_no_spec_line(why):
+    exempt = spec_check.spec_exempt.rule("o/r", "Spec exempt: yes")
+    body = (
+        "### הקשר / קישורים\nx\n\n### Plan\n\n**Branch:** `claude/issue-1-x`\n\n"
+        f"#### בקצרה\n- **אפיון:** פטורה: {why}\n"
+    )
+    assert spec_check.issue_gaps({}, issue(1, body, "status:in-review"), exempt) == []
+
+
+def test_a_line_of_an_exempt_issue_is_still_checked():
+    exempt = spec_check.spec_exempt.rule("o/r", "Spec exempt: yes")
+    specs = {SPEC: spec_check.parse_spec(VALID)[0]}
+    found = spec_check.issue_gaps(specs, pointing(4, "S-9.9"), exempt)
+    assert [f.message for f in found] == [f"#4 points at {SPEC} S-9.9: no such part"]
+
+
+def test_main_reads_the_mark_of_the_repo(tmp_path, monkeypatch, capsys):
+    (tmp_path / "CLAUDE.md").write_text("Spec exempt: yes\n", encoding="utf-8")
+    monkeypatch.setattr(
+        spec_check, "fetch_issues", lambda repo: [issue(3, "", "status:explore")]
+    )
+    assert spec_check.main(["--root", str(tmp_path), "--repo", REPO]) == 0
+    assert "#3" not in capsys.readouterr().out
+
+
 def test_pointed_part_is_no_gap():
     assert spec_check.gaps(SPECS, ALL_POINTING) == []
 

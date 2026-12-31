@@ -14,6 +14,9 @@ Two kinds of findings, by Dolev's answer on #226:
   files alone (#242), an open part without its line, a part marked out of scope, and
   more than one spec file in a repo not yet merged into one.
 
+An issue exempt from the spec-first rule (spec_exempt.py, S-1.136) without a line is
+no gap; a line it does have is checked like any other.
+
 A chapter's "בריפו:" line that names a folder the repo does not have is an error, and a
 chapter without the line a warning (S-1.38, spec_repo_line.py); with --ref the folders
 are read from that ref's tree.
@@ -37,7 +40,6 @@ when the issues were not read.
 
 import argparse
 import os
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -46,9 +48,11 @@ from typing import NamedTuple
 import gh_rest
 import issue_body
 import spec_changes
+import spec_exempt
 import spec_open_lines
 import spec_repo_line
 import spec_toc
+from spec_exempt import git
 from spec_parse import Part, parse_spec
 
 SPECS_DIR = "docs/specs"
@@ -113,16 +117,6 @@ def spec_files(root: Path) -> dict[str, str]:
     }
 
 
-def git(root: Path, *args: str) -> str:
-    """The stdout of a git command in `root`; a failure raises ValueError."""
-    done = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, encoding="utf-8"
-    )
-    if done.returncode != 0:
-        raise ValueError(f"git {' '.join(args)}: {done.stderr.strip()}")
-    return done.stdout
-
-
 def spec_files_at(root: Path, ref: str) -> dict[str, str]:
     """spec_files(root), but read from the git `ref` and not from the disk.
 
@@ -164,12 +158,19 @@ def pointers(issues: list[dict]) -> dict[tuple[str, str], list[dict]]:
     return found
 
 
-def issue_gaps(specs: dict[str, list[Part]], issue: dict) -> list[Finding]:
-    """What one open issue's spec line lacks, or points at in vain."""
+def issue_gaps(
+    specs: dict[str, list[Part]],
+    issue: dict,
+    exempt: Callable[[dict], str | None] | None = None,
+) -> list[Finding]:
+    """What one open issue's spec line lacks, or points at in vain.
+
+    `exempt` is spec_exempt.rule(): an issue it exempts needs no line.
+    """
     number = issue["number"]
     line = issue_spec(issue)
     if line is None:
-        if "status:backlog" in issue["labels"]:
+        if "status:backlog" in issue["labels"] or (exempt and exempt(issue)):
             return []
         return [Finding(None, None, f"#{number} has no spec line ({EXAMPLE_LINE})")]
     path, ids = line[0].removeprefix("./"), line[1]
@@ -209,9 +210,13 @@ def open_line_gaps(
     return found
 
 
-def gaps(specs: dict[str, list[Part]], issues: list[dict]) -> list[Finding]:
+def gaps(
+    specs: dict[str, list[Part]],
+    issues: list[dict],
+    exempt: Callable[[dict], str | None] | None = None,
+) -> list[Finding]:
     """Every gap between the open issues and the specs. Gaps warn; they never fail."""
-    found = [gap for issue in issues for gap in issue_gaps(specs, issue)]
+    found = [gap for issue in issues for gap in issue_gaps(specs, issue, exempt)]
     pointed = pointers(issues)
     open_numbers = {issue["number"] for issue in issues}
     for path, parts in specs.items():
@@ -327,6 +332,26 @@ def repo_name(root: Path, given: str | None) -> str:
     if not repo:
         sys.exit(gh_rest.NOT_A_REPO)
     return repo
+
+
+def exempt_rule(
+    root: Path, ref: str | None, repo: str | None
+) -> Callable[[dict], str | None]:
+    """spec_exempt's rule for this repo, its CLAUDE.md from the disk or from `ref`.
+
+    A CLAUDE.md that cannot be read marks nothing: the check still warns.
+    """
+    if not repo:
+        try:
+            repo = gh_rest.repo_from_url(git(root, "remote", "get-url", "origin"))
+        except ValueError:
+            repo = None
+    try:
+        claude_md = spec_exempt.read_docs(root, ref)
+    except (ValueError, OSError) as err:
+        print(f"CLAUDE.md not read, no repo is marked exempt: {err}", file=sys.stderr)
+        claude_md = ""
+    return spec_exempt.rule(repo or "", claude_md)
 
 
 def toc_findings(
@@ -510,7 +535,8 @@ def main(argv: list[str] | None = None) -> int:
             # file, so it may not fail CI either (Dolev's answer on #226).
             warnings.append(Finding(None, None, f"issues not read: {stop.code}"))
         else:
-            warnings += gaps(specs, issues)
+            exempt = exempt_rule(Path(args.root), args.ref, args.repo)
+            warnings += gaps(specs, issues, exempt)
 
     for finding in errors:
         emit("error", finding)

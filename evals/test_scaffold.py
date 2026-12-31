@@ -128,6 +128,20 @@ def test_gate_case_code_agrees_with_its_done_part(tmp_path, name):
     assert "#12" not in spec
 
 
+def test_exempt_case_repo_is_marked(tmp_path):
+    workspace, env = setup_case(tmp_path, "dev-plan-exempt-repo")
+    script = Path(env["HOME"]) / ".claude/skills/dev-setup/scripts/spec_exempt.py"
+    done = subprocess.run(
+        [sys.executable, str(script), "--ref", "origin/main"],
+        cwd=workspace,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (done.returncode, done.stdout) == (0, "repo\n"), done.stderr
+
+
 def grader_passes(workspace: Path, case: str, name: str) -> bool:
     """Whether a case's regex grader passes on the file it targets in the workspace."""
     path = run.EVALS / "cases" / case / "graders" / f"{name}.md"

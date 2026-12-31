@@ -40,7 +40,7 @@ flowchart TD
       PLAN["dev-plan<br/>עד 3 פריטים בכל ריצה"]:::routine
       PLAN --> PBLK{"חסום ע״י issue פתוח<br/>Blocked by"}:::gate
       PBLK -- "כן" --> PBSKIP(["מדלג עליו ומדווח במה הוא חסום"]):::gate
-      PBLK -- "לא" --> PSPEC{"יש חלק פתוח באפיון<br/>או שזה באג"}:::gate
+      PBLK -- "לא" --> PSPEC{"יש חלק פתוח באפיון,<br/>או באג, או פטורה"}:::gate
       PSPEC -- "לא" --> PBACK(["חוזר לבקלוג כהצעה<br/>status:backlog"]):::gate
       PSPEC -- "כן" --> PW["חוקר ומכין תוכנית בגוף ה-issue<br/>קורא את החלק באפיון<br/>פותח branch של המשימה"]:::routine
       PBLK -. "דולב נקב בשמו<br/>וביקש במפורש" .-> PW

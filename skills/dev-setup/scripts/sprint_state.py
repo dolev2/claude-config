@@ -57,10 +57,11 @@ The keys:
                      child together
     proposals        the sprint's approved proposals (backlog, in its milestone,
                      S-2.14): {number, title, stage, pr, parts, waits_on}, stage
-                     waiting, writing, questions, review or breakdown
+                     waiting, writing, questions, review, exempt or breakdown
                      (sprint_proposals.py). parts: the open spec parts on
                      origin/<default> that already name the issue; with any, the
-                     stage is breakdown, its spec already merged (S-1.102). In
+                     stage is breakdown, its spec already merged (S-1.102). An
+                     exempt one (spec_exempt.py, S-1.136) gets no spec child. In
                      dependency order (S-2.27): a blocker first, then by number;
                      waits_on: its open blockers that are proposals too
     proposal_cycles  groups of proposals that block each other, each by number; they
@@ -109,7 +110,8 @@ The keys:
     spec_gaps        only with --spec: spec_check.py's gaps between ALL open issues and
                      the specs on origin/<default>, as [{path, line, message}]. An
                      error in a spec file is not here: that is CI's job (spec_check.py).
-                     Specs that could not be read are one gap that says so
+                     Specs that could not be read are one gap that says so. An issue
+                     exempt from the spec-first rule needs no line (spec_exempt.py)
 
 --may-evals <N> prints only {may_run_evals, holders} and exits 0 when #N may run the
 skill evals now, 1 when another evals child is at work (S-2.28): Dolev's request in a
@@ -140,6 +142,7 @@ import models
 import params
 import review_marks
 import review_queue
+import spec_exempt
 import sprint_evals
 from audit_sprint import SprintIssue, audit, is_shared_doc, sprint_issue
 from gh_rest import api, current_repo, open_issue_nodes
@@ -154,7 +157,7 @@ from rank_issues import (
     rank,
     with_started_umbrellas,
 )
-from spec_check import gaps, git, parse_spec, spec_files_at
+from spec_check import exempt_rule, gaps, git, parse_spec, spec_files_at
 from sprint_evals import hold_by_evals
 from sprint_github import branch_files, pr_files, pr_status, spec_prs
 from sprint_goal_guard import LABEL as GOAL_LABEL
@@ -373,6 +376,7 @@ def state(
     reviewing: set[int] = frozenset(),
     billing_on: bool = False,
     pending: set[int] = frozenset(),
+    exempt: Callable[[dict], str | None] | None = None,
 ) -> dict:
     """The sprint's state, with what it reads from GitHub passed in as functions.
 
@@ -387,6 +391,7 @@ def state(
     `route_of(entry)`, `review_of(entry)`, `skipped` (reviewer_not_opened heads),
     `reviewing` (issues with a reviewer at work), `billing_on` and `pending` (issues
     with a follow-up not yet asked) feed review_queue.annotate (S-2.29).
+    `exempt` is spec_exempt.rule(): a proposal it exempts gets no spec child.
     """
     in_sprint = [
         n for n in nodes if n["milestone"] and n["milestone"]["title"] == sprint
@@ -422,7 +427,9 @@ def state(
     dispatch, held, held_evals = dispatch_split(
         candidates, files, in_flight, evals, evals_running, escalated
     )
-    found, proposal_cycles = proposals(nodes, sprint, claimed, spec_prs_of, open_parts)
+    found, proposal_cycles = proposals(
+        nodes, sprint, claimed, spec_prs_of, open_parts, exempt
+    )
     # A spec child goes out before any other child (S-2.14).
     spec_dispatch, spec_held = spec_split(found, spec_file)
 
@@ -587,7 +594,11 @@ def escalated_issues(comments: list[dict]) -> set[int]:
     }
 
 
-def spec_gaps(nodes: list[dict], files: dict[str, str]) -> list[dict]:
+def spec_gaps(
+    nodes: list[dict],
+    files: dict[str, str],
+    exempt: Callable[[dict], str | None] | None = None,
+) -> list[dict]:
     """spec_check's gaps between the open issues `nodes` and the spec `files`.
 
     Every open issue counts, not only the sprint's: a spec part is covered by any open
@@ -602,7 +613,7 @@ def spec_gaps(nodes: list[dict], files: dict[str, str]) -> list[dict]:
         }
         for n in nodes
     ]
-    return [finding._asdict() for finding in gaps(specs, issues)]
+    return [finding._asdict() for finding in gaps(specs, issues, exempt)]
 
 
 def repo_specs(base: str) -> dict[str, str]:
@@ -615,6 +626,19 @@ def repo_specs(base: str) -> dict[str, str]:
     # Best effort: offline, the last fetched origin/<base> is still worth reading.
     subprocess.run(["git", "-C", str(root), "fetch", "-q", "origin", base], timeout=120)
     return spec_files_at(root, f"origin/{base}")
+
+
+def repo_exempt(repo: str, base: str) -> Callable[[dict], str | None]:
+    """spec_exempt's rule, with the CLAUDE.md on origin/<base> (repo_specs fetched it).
+
+    Not read: nothing is marked, and the other two exemptions still hold.
+    """
+    try:
+        root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+    except (ValueError, OSError) as err:
+        print(f"CLAUDE.md not read, no repo is marked exempt: {err}", file=sys.stderr)
+        return spec_exempt.rule(repo, "")
+    return exempt_rule(root, f"origin/{base}", repo)
 
 
 def specs_or_warning(base: str) -> tuple[dict[str, str], str | None]:
@@ -720,6 +744,7 @@ def main(argv: list[str] | None = None) -> None:
     # Read on every run, not only with --spec: a proposal an open part already names
     # is at its breakdown, not a spec to write (S-1.102).
     files, unread = specs_or_warning(base)
+    exempt = repo_exempt(repo, base)
     # One read of the comments, for the follow-ups and the declined merges.
     issues, comments, pulls = follow_ups.fetch(repo, sprint)
     declined = merge_declines.declined_heads(comments)
@@ -753,13 +778,14 @@ def main(argv: list[str] | None = None) -> None:
         set(args.reviewing),
         billing is not None,
         {task["issue"] for task in follow["follow_ups"]},
+        exempt,
     )
     result |= shas
     result["billing_flag"] = billing
     result |= follow
     if args.spec:
         warning = {"path": None, "line": None, "message": unread}
-        result["spec_gaps"] = [warning] if unread else spec_gaps(nodes, files)
+        result["spec_gaps"] = [warning] if unread else spec_gaps(nodes, files, exempt)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

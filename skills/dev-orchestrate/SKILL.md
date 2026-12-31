@@ -57,7 +57,7 @@ Not before (S-7.8, #868). The map, in `reference/`:
    first after the `billing_flag` notice below: from which session (the prompt's
    `המתזמר הקודם:` line), and why (its `הסיבה:` line). Then one line per approved proposal (`proposals`,
    S-2.14), with its stage in words: `waiting` "מחכה לבן אפיון", `writing` "בכתיבה",
-   `questions` "שאלות", `review` "אפיון לסקירה", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
+   `questions` "שאלות", `review` "אפיון לסקירה", `exempt` "פטורה מאפיון: עוברת לתכנון", `breakdown` "האפיון מוזג: ממשיכה לתכנון או
    מתפרקת" (its spec merged, or an open spec part already names it, `parts`: S-1.102).
    Proposals one spec PR or one spec child writes together (S-1.95) each show their stage
    with that PR once it has one (`pr`), as "בכתיבה, PR #<P>", so the shared PR is plain.
@@ -283,6 +283,9 @@ not send any (`orchestrate.md`, "איך המתזמר יודע שבן התקדם"
    אישור בסשן-בן"): open the children of one check, and archive the ones step 3 verified as done,
    in one message, the reviewer of `review_open` among them, and say before it how many prompts are coming and that they are permission
    prompts, not questions.
+   **An exempt proposal** (`proposals`, stage `exempt`: `reference/specs.md`, "מי פטור מאפיון"): in
+   this check, with no question, `status:backlog` → `status:explore` and a comment that says why;
+   a planning child next check, like any `explore` issue.
    **A breakdown** (`proposals`, stage `breakdown`: its spec is on `<default>` and the proposal
    is still in the backlog, a backup, since `dev-ship` step 8 moves a proposal on after its
    merge): in this check, with no question (S-1.102, S-1.66), the same next step as `dev-ship`

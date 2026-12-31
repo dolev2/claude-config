@@ -65,7 +65,9 @@ The body headings come from the task and bug forms, read from where `issue_forms
    missing or names a Done part, gets no plan and no branch: move it `status:explore` →
    `status:backlog` with the comment of `reference/specs.md`, "issue בלי אפיון" (it holds the
    three milestone cases and the text of each). It does not count toward the issues of the run,
-   and the summary gives it a line of its own (step 8).
+   and the summary gives it a line of its own (step 8). **With no `אפיון:` line, first run**
+   `spec_exempt.py <N> --ref origin/<default>` (`reference/specs.md`, "מי פטור מאפיון"): exit 0,
+   plan it with the full plan; only Dolev can carry it out, the question path (step 7), with no branch and no `**Branch:**` line.
 
    **An issue with a Plan already** (Dolev answered, or its spec part changed): revise the plan
    in place, as `reference/plan-revision.md` says. A fresh issue is planned from scratch.
@@ -111,13 +113,13 @@ The body headings come from the task and bug forms, read from where `issue_forms
 
    **An issue with a spec line gets the short Plan:** "בקצרה" (`- **אפיון:**`, `- **איפה באפיון:**`,
    "החלטות שמחכות לדולב"), then "פירוט טכני". No "חוויית משתמש": the part holds it.
-   **The full plan is only for a bug back in planning** (`dev-code` sends a bug that deletes
-   something or changes a contract to `status:explore`): its template, with "חוויית משתמש" from
-   the checklist of `reference/ux.md`, is in `reference/issue-body.md`. A task without an open
-   part never gets here: the gate of step 2 sent it back.
+   **The full plan is for a bug back in planning** (`dev-code` sends a bug that deletes
+   something or changes a contract to `status:explore`) **and for an exempt task**: its template, with "חוויית משתמש" from
+   the checklist of `reference/ux.md`, is in `reference/issue-body.md`. Any other task without an
+   open part never gets here: the gate of step 2 sent it back.
 
    **The rules of the sub-headings are in `reference/issue-body.md`**, which owns them. Here, when to write each:
-   1. **"איפה באפיון":** every plan.
+   1. **"איפה באפיון":** every plan of an issue with a part.
    2. **"בדיקות":** one line per change in the plan, by the table in `~/.claude/rules/code-tests.md`: the kind of test its row requires, the cases, and the test file.
    3. **"עבודה במקביל":** when the work touches more than one layer and splits into 2 to 3 parts with no file in common. If every file touches both sides, leave it out.
    4. **"החלטה רוחבית":** when the plan decides something other tasks will follow (a tool, an architecture or a work rule that outlives the task). A choice that holds for this task alone stays in "הגישה".

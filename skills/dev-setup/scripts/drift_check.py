@@ -33,6 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import spec_exempt
 from gh_rest import api_list, current_repo
 from gh_rest import run as gh_run
 from lint_check import LOCAL_MARKERS, TEMPLATES, shared_part
@@ -156,13 +157,18 @@ def file_gaps(root: Path) -> list[str]:
 
 
 def order_gaps(root: Path) -> list[str]:
-    """The `report` lines: signs of a repo from before the spec-first order (S-1.34)."""
+    """The `report` lines: signs of a repo from before the spec-first order (S-1.34).
+
+    A repo marked exempt from specs (S-1.136) lacks none; size-check is still asked.
+    """
     gaps = []
-    if not list((root / SPECS).glob("*.md")):
+    exempt = spec_exempt.repo_marked(spec_exempt.read_docs(root))
+    if not exempt and not list((root / SPECS).glob("*.md")):
         gaps.append(f"report no spec in {SPECS}/ (dev-setup step 8)")
     workflow = root / TESTS_WORKFLOW
     text = read_text(workflow) if workflow.exists() else ""
-    for step in ("spec-check", "size-check"):
+    steps = ("size-check",) if exempt else ("spec-check", "size-check")
+    for step in steps:
         if step not in text:
             gaps.append(f"report no {step} step in {TESTS_WORKFLOW} (dev-setup step 8)")
     return gaps

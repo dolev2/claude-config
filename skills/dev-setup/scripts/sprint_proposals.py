@@ -17,6 +17,8 @@ is tested without a network:
     writing    a child is working on it (--claimed)
     questions  an open spec PR whose "שאלות פתוחות" section has an unticked box
     review     an open spec PR with no open question: in the merge queue
+    exempt     would be waiting, but is exempt from the spec-first rule (S-1.136,
+               spec_exempt.py): no spec child; the orchestrator sends it to planning
     breakdown  no open spec PR, and a merged spec PR or an open spec part that already
                names it (`פתוח (#N)`): its spec is on the default branch and it is
                still in the backlog. The orchestrator goes on with it as dev-ship's
@@ -65,13 +67,17 @@ def has_open_question(pr_body: str) -> bool:
 
 
 def stage(
-    prs: list[dict], is_claimed: bool, parts: list[str] | None = None
+    prs: list[dict],
+    is_claimed: bool,
+    parts: list[str] | None = None,
+    exempt: bool = False,
 ) -> tuple[str, dict | None]:
     """(stage, the spec PR it is read from or None), from the proposal's spec PRs.
 
     `prs` are [{number, state, branch, body, headSha}], state "open", "merged" or
     "closed". A PR closed without a merge counts for nothing: the proposal waits again.
-    `parts` are the open spec parts whose status line names the issue.
+    `parts` are the open spec parts whose status line names the issue. An `exempt`
+    proposal with no spec PR or part needs none.
     """
     specs = [pr for pr in prs if pr["branch"].startswith(SPEC_BRANCH)]
     open_pr = next((pr for pr in specs if pr["state"] == "open"), None)
@@ -84,7 +90,7 @@ def stage(
         ), open_pr
     if parts or merged:
         return "breakdown", merged
-    return "waiting", None
+    return ("exempt" if exempt else "waiting"), None
 
 
 def proposals(
@@ -93,6 +99,7 @@ def proposals(
     claimed: list[int],
     spec_prs_of: Callable[[int], list[dict]],
     open_parts: dict[int, list[str]] | None = None,
+    exempt: Callable[[dict], str | None] | None = None,
 ) -> tuple[list[dict], list[list[int]]]:
     """(every approved proposal of the sprint, the cycles among them).
 
@@ -102,12 +109,25 @@ def proposals(
     cycle is named once, in the cycles). They come in the order of
     S-2.27 (dependency_order.py): a blocker before what waits on it, then by number.
     A blocked proposal only moves down: its spec does not wait for its blockers' code.
+    `exempt` is spec_exempt.rule(), over {labels, body} of the issue.
     """
     open_parts = open_parts or {}
     approved = {
         node["number"]: parse_issue(node) for node in nodes if is_proposal(node, sprint)
     }
     titles = {node["number"]: node["title"] for node in nodes}
+    exempted = {
+        node["number"]
+        for node in nodes
+        if exempt
+        and node["number"] in approved
+        and exempt(
+            {
+                "labels": {label["name"] for label in node["labels"]["nodes"]},
+                "body": node.get("body") or "",
+            }
+        )
+    }
 
     def waits_on(number: int) -> list[int]:
         return [b for b in approved[number].open_blockers if b in approved]
@@ -117,7 +137,9 @@ def proposals(
     found = []
     for number in order:
         parts = open_parts.get(number, [])
-        name, pr = stage(spec_prs_of(number), number in claimed, parts)
+        name, pr = stage(
+            spec_prs_of(number), number in claimed, parts, number in exempted
+        )
         found.append(
             {
                 "number": number,

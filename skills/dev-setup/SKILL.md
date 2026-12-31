@@ -82,7 +82,7 @@ Add a short section to the repo's `CLAUDE.md` (create the file only if Dolev agr
 ```
 
 Then "הרמה לסקירה", in the format of `reference/review-app.md`: ask Dolev for the command, the ports with the variable that moves each, and the URL, or write `אין אפליקציה.` A Windows-only command (`.ps1`, `.cmd`): also ask for one that runs on Linux (`פקודה`), and write the Windows one as `פקודה ב-Windows`; without it, offer a task in that repo for the Linux one.
-Keep `CLAUDE.md` to what is specific to the repo (`rules/code-general.md`). A rule already in `~/.claude/rules/` and repeated there: tell Dolev, do not delete it.
+Keep `CLAUDE.md` to what is specific to the repo (`rules/code-general.md`). The spec exemption line (`reference/specs.md`, "מי פטור מאפיון") only when Dolev asks. A rule already in `~/.claude/rules/` and repeated there: tell Dolev, do not delete it.
 It also needs a tests section with the exact commands, lint included (`reference/tests.md`); none: ask, never guess.
 `missing_files` names `README.md (file guide)` or `lint` names the check: `reference/repo-files.md`, "מדריך הקבצים" and "בדיקת המדריך". Fill the guide from the files actually in the repo, never guess a file's purpose.
 
@@ -96,7 +96,7 @@ Expect `ready: True`, `missing_files: []` and `lint: []`. The file changes are u
 
 ## Step 8: Move to the spec-first order (a repo installed before it)
 
-Found by either sign:
+Found by either sign (a repo marked exempt, `spec_exempt.py` exit 0, needs only the size check):
 
 ```bash
 grep -n "spec-check" .github/workflows/tests.yml

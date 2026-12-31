@@ -103,13 +103,13 @@ that step, not before.
    | none (`decision`) | Dolev | his decision, closed with a comment |
    | `plan-questions` | Dolev | his answers, in the issue's "שאלות פתוחות"; then it goes back to `status:explore` |
    | `in-review` | Dolev | his review of the PR, then a fix (`needs-repair`) or his request in the chat to merge it (dev-ship) |
-   | `backlog` | Dolev | his "תכתוב אפיון ל-#N", which runs **dev-spec** (`reference/specs.md`) |
+   | `backlog` | Dolev | his "תכתוב אפיון ל-#N", which runs **dev-spec** (`reference/specs.md`); exempt (`spec_exempt.py`): no spec, his move to `status:explore` |
 
    Before routing, tell Dolev in Hebrew, in one or two lines, which issue you picked and why: whether it
    is a bug (say "באג: נבחר לפני משימה חדשה"), labelled `priority:high` (say "עדיפות גבוהה: דולב סימן אותה לראש הסדר"), or a `process` issue, how many issues wait on it, and the next one or two below it.
    Next to the issue, its part in the spec: the id and the part's name, from the `אפיון:` line
    of its body (`gh issue view <N> --json body`) and the heading in that file on
-   `origin/<default>`; no line: "בלי אפיון". The ranking does not change for it. Then invoke the phase skill with the
+   `origin/<default>`; no line: "בלי אפיון", or "פטורה מאפיון" when `spec_exempt.py` exits 0. The ranking does not change for it. Then invoke the phase skill with the
    issue number, and, for a paused issue asked about in step 1, his choice there: the phase
    skill does not ask again. Both phase skills take the issue Dolev named over their own ranking, and
    still apply every gate of their own (the WIP gate, the blocked check, the sprint).
